@@ -10,8 +10,9 @@ Previously called GolpoGhor — renamed GolpoNeer in October 2026. (The reposito
 
 ## For readers
 
-- **37 published stories, 510 chapters, over 1.1 million words** — and growing.
+- **38 published stories, 511 chapters, over 1.1 million words** — and growing.
 - **Bangla classics and English classics side by side** — Tagore, Sarat Chandra, and Bankim alongside Alice, Oz, Jekyll and Hyde, and more, plus original stories from new writers.
+- **Bangla translations of English classics** — starting with O. Henry's *The Last Leaf* (শেষ পাতা), published chapter by chapter.
 - **Discover by mood and genre** — Horror, Mystery, Fantasy, Romance, History, Science Fiction, and more, with shelves for new arrivals, featured stories, and quick reads.
 - **A reader that stays out of the way** — themes, font sizes, and spacing you can adjust to your eyes, and your place saved as you go.
 - **Keepsakes** — save a line you love as a beautiful card to keep or share.
