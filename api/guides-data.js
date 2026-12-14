@@ -212,6 +212,13 @@ export const BOOK_GUIDES = {
         }
       }
     ],
+    "readCta": {
+      "to": "/genres/romance",
+      "label": {
+        "bn": "এমন আরও গল্প পড়ুন গল্পনীড়ে",
+        "en": "Read more stories like this on GolpoNeer"
+      }
+    },
     "related": [
       {
         "to": "/characters/himu",
@@ -444,6 +451,13 @@ export const BOOK_GUIDES = {
         }
       }
     ],
+    "readCta": {
+      "to": "/tags/tagore",
+      "label": {
+        "bn": "রবীন্দ্রনাথের গল্প পড়ুন গল্পনীড়ে",
+        "en": "Read Tagore's stories on GolpoNeer"
+      }
+    },
     "related": [
       {
         "to": "/stories/golponeer/কাবুলিওয়ালা",
@@ -457,13 +471,6 @@ export const BOOK_GUIDES = {
         "label": {
           "bn": "হৈমন্তী — রবীন্দ্রনাথের ছোটগল্প",
           "en": "Haimanti — a Tagore short story"
-        }
-      },
-      {
-        "to": "/tags/tagore",
-        "label": {
-          "bn": "রবীন্দ্রনাথের সব গল্প গল্পনীড়ে",
-          "en": "All Tagore stories on GolpoNeer"
         }
       },
       {
@@ -676,14 +683,14 @@ export const BOOK_GUIDES = {
         }
       }
     ],
+    "readCta": {
+      "to": "/stories/golponeer/দেবদাস",
+      "label": {
+        "bn": "পুরো উপন্যাসটি ফ্রি পড়ুন",
+        "en": "Read the full novel free"
+      }
+    },
     "related": [
-      {
-        "to": "/stories/golponeer/দেবদাস",
-        "label": {
-          "bn": "দেবদাস পুরো উপন্যাস পড়ুন গল্পনীড়ে",
-          "en": "Read the full Devdas novel on GolpoNeer"
-        }
-      },
       {
         "to": "/books/shesher-kobita",
         "label": {
@@ -878,6 +885,13 @@ export const BOOK_GUIDES = {
         }
       }
     ],
+    "readCta": {
+      "to": "/discover",
+      "label": {
+        "bn": "গল্পনীড়ে গল্প পড়ুন",
+        "en": "Read stories on GolpoNeer"
+      }
+    },
     "related": [
       {
         "to": "/characters/himu",
@@ -1081,6 +1095,13 @@ export const CHARACTER_GUIDES = {
         }
       }
     ],
+    "readCta": {
+      "to": "/books/himu",
+      "label": {
+        "bn": "হিমু সিরিজের বই ও পড়ার ক্রম দেখুন",
+        "en": "See the Himu books and reading order"
+      }
+    },
     "related": [
       {
         "to": "/books/himu",
@@ -1275,6 +1296,13 @@ export const CHARACTER_GUIDES = {
         }
       }
     ],
+    "readCta": {
+      "to": "/genres/mystery",
+      "label": {
+        "bn": "রহস্য গল্প পড়ুন গল্পনীড়ে",
+        "en": "Read mystery stories on GolpoNeer"
+      }
+    },
     "related": [
       {
         "to": "/characters/himu",

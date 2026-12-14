@@ -64,6 +64,9 @@ export interface BookGuide {
   sections: GuideSection[];
   quotes: GuideQuote[];
   faq: GuideFaq[];
+  /** Prominent read button under the header: the full text when it is
+   *  on GolpoNeer, otherwise the closest reading on the site. */
+  readCta?: GuideLink;
   related: GuideLink[];
 }
 
@@ -79,6 +82,9 @@ export interface CharacterGuide {
   sections: GuideSection[];
   quotes: GuideQuote[];
   faq: GuideFaq[];
+  /** Prominent read button under the header: the full text when it is
+   *  on GolpoNeer, otherwise the closest reading on the site. */
+  readCta?: GuideLink;
   related: GuideLink[];
 }
 
@@ -209,6 +215,7 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         },
       },
     ],
+    readCta: { to: "/genres/romance", label: { bn: "এমন আরও গল্প পড়ুন গল্পনীড়ে", en: "Read more stories like this on GolpoNeer" } },
     related: [
       { to: "/characters/himu", label: { bn: "হিমু চরিত্র — হুমায়ূন আহমেদের আরেক কিংবদন্তি", en: "Himu — Humayun Ahmed's other legend" } },
       { to: "/characters/misir-ali", label: { bn: "মিসির আলি চরিত্র", en: "Misir Ali, the rationalist" } },
@@ -336,10 +343,10 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         },
       },
     ],
+    readCta: { to: "/tags/tagore", label: { bn: "রবীন্দ্রনাথের গল্প পড়ুন গল্পনীড়ে", en: "Read Tagore's stories on GolpoNeer" } },
     related: [
       { to: "/stories/golponeer/কাবুলিওয়ালা", label: { bn: "কাবুলিওয়ালা — গল্পনীড়ে পড়ুন", en: "Read Kabuliwala on GolpoNeer" } },
       { to: "/stories/golponeer/haimanti", label: { bn: "হৈমন্তী — রবীন্দ্রনাথের ছোটগল্প", en: "Haimanti — a Tagore short story" } },
-      { to: "/tags/tagore", label: { bn: "রবীন্দ্রনাথের সব গল্প গল্পনীড়ে", en: "All Tagore stories on GolpoNeer" } },
       { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদ", en: "Opekkha by Humayun Ahmed" } },
     ],
   },
@@ -457,8 +464,8 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         },
       },
     ],
+    readCta: { to: "/stories/golponeer/দেবদাস", label: { bn: "পুরো উপন্যাসটি ফ্রি পড়ুন", en: "Read the full novel free" } },
     related: [
-      { to: "/stories/golponeer/দেবদাস", label: { bn: "দেবদাস পুরো উপন্যাস পড়ুন গল্পনীড়ে", en: "Read the full Devdas novel on GolpoNeer" } },
       { to: "/books/shesher-kobita", label: { bn: "শেষের কবিতা — রবীন্দ্রনাথ ঠাকুর", en: "Shesher Kobita by Tagore" } },
       { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদ", en: "Opekkha by Humayun Ahmed" } },
       { to: "/genres/romance", label: { bn: "আরও রোমান্স গল্প গল্পনীড়ে", en: "More romance on GolpoNeer" } },
@@ -560,6 +567,7 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         },
       },
     ],
+    readCta: { to: "/discover", label: { bn: "গল্পনীড়ে গল্প পড়ুন", en: "Read stories on GolpoNeer" } },
     related: [
       { to: "/characters/himu", label: { bn: "হিমু চরিত্র পরিচিতি", en: "Meet Himu the character" } },
       { to: "/characters/misir-ali", label: { bn: "মিসির আলি — হিমুর বিপরীত মেরু", en: "Misir Ali — Himu's opposite pole" } },
@@ -668,6 +676,7 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
         },
       },
     ],
+    readCta: { to: "/books/himu", label: { bn: "হিমু সিরিজের বই ও পড়ার ক্রম দেখুন", en: "See the Himu books and reading order" } },
     related: [
       { to: "/books/himu", label: { bn: "হিমু সিরিজের বইয়ের তালিকা", en: "The Himu series book list" } },
       { to: "/characters/misir-ali", label: { bn: "মিসির আলি — যুক্তির মানুষ", en: "Misir Ali — the man of logic" } },
@@ -772,6 +781,7 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
         },
       },
     ],
+    readCta: { to: "/genres/mystery", label: { bn: "রহস্য গল্প পড়ুন গল্পনীড়ে", en: "Read mystery stories on GolpoNeer" } },
     related: [
       { to: "/characters/himu", label: { bn: "হিমু — যুক্তির বিপরীত মেরু", en: "Himu — the opposite pole" } },
       { to: "/books/himu", label: { bn: "হিমু সিরিজের বইয়ের তালিকা", en: "The Himu series book list" } },

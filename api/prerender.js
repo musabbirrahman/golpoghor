@@ -191,7 +191,7 @@ function stripBakeTags(shell) {
  *  description, canonical, optional JSON-LD script, and the body
  *  content inside #root. Function replacers throughout so content
  *  containing $-patterns can never expand as a replacement string. */
-function injectShell(shell, { title, description, canonical, jsonLd, content }) {
+function injectShell(shell, { title, description, canonical, jsonLd, content, og }) {
   let html = stripBakeTags(shell);
   html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
   html = html.replace(
@@ -202,6 +202,23 @@ function injectShell(shell, { title, description, canonical, jsonLd, content }) 
     /<link rel="canonical" href="[^"]*"[^>]*>/,
     () => `<link rel="canonical" href="${esc(canonical)}" />`,
   );
+  if (og) {
+    // Per-page og/twitter tags (guides): the shell's generic values
+    // would otherwise describe the homepage. Note this render only
+    // reaches search indexers (INDEXER_UA gate); social scrapers
+    // still receive the untouched SPA shell.
+    const ogTitle = `<meta property="og:title" content="${esc(og.title)}" />`;
+    const ogDesc = `<meta property="og:description" content="${esc(og.description)}" />`;
+    const ogUrl = `<meta property="og:url" content="${esc(og.url)}" />`;
+    const twTitle = `<meta name="twitter:title" content="${esc(og.title)}" />`;
+    const twDesc = `<meta name="twitter:description" content="${esc(og.description)}" />`;
+    html = html
+      .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/, () => ogTitle)
+      .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/, () => ogDesc)
+      .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/, () => ogUrl)
+      .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/, () => twTitle)
+      .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/, () => twDesc);
+  }
   if (jsonLd) html = html.replace("</head>", () => `${jsonLd}\n</head>`);
   if (html.includes('<div id="root"></div>')) {
     html = html.replace('<div id="root"></div>', () => `<div id="root">${content}</div>`);
@@ -291,6 +308,11 @@ function guideFaq(faq) {
   return parts;
 }
 
+function guideCta(cta) {
+  if (!cta) return [];
+  return [`<p><a href="${SITE}${encodePath(cta.to)}">${esc(cta.label.bn)}</a></p>`];
+}
+
 function guideRelated(related) {
   if (!related.length) return [];
   const items = related
@@ -344,6 +366,7 @@ function resolveGuide(kind, slug) {
       `<p><a href="${SITE}/books">বই পরিচিতি</a> · ${esc(g.kind.bn)}</p>`,
       `<h1>${esc(g.title.bn)}</h1>`,
       `<p>${esc(g.author.bn)}</p>`,
+      ...guideCta(g.readCta),
       ...g.intro.map((para) => `<p>${esc(para.bn)}</p>`),
       ...guideFacts(g.facts),
       ...guideSections(g.sections),
@@ -380,6 +403,7 @@ function resolveGuide(kind, slug) {
       `<p><a href="${SITE}/characters">প্রিয় চরিত্র</a></p>`,
       `<h1>${esc(g.name.bn)}</h1>`,
       `<p>সৃষ্টি: ${esc(g.creator.bn)}</p>`,
+      ...guideCta(g.readCta),
       ...g.intro.map((para) => `<p>${esc(para.bn)}</p>`),
       ...guideFacts(g.facts),
       ...guideSections(g.sections),
@@ -529,6 +553,7 @@ async function serveGuide(req, res, kind) {
     canonical,
     jsonLd: guide.jsonLd,
     content: guide.content,
+    og: { title: guide.title, description: guide.description, url: canonical },
   });
   res.setHeader(
     "Cache-Control",

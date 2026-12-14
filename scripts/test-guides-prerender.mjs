@@ -57,6 +57,14 @@ check("opekkha: NO bake preload", !opekkha.body.includes('rel="preload"'));
 check("opekkha: NO baked featured data", !opekkha.body.includes("__BAKED_FEATURED__"));
 check("opekkha: shell JS bundle still present", /\/assets\/index-[^"]+\.js/.test(opekkha.body));
 check("opekkha: Organization JSON-LD kept", opekkha.body.includes('"@type": "Organization"'));
+check("opekkha: read CTA", opekkha.body.includes('href="https://golponeer.com/genres/romance"') && opekkha.body.includes("এমন আরও গল্প পড়ুন গল্পনীড়ে"));
+check("opekkha: og:title is the guide's", opekkha.body.includes('<meta property="og:title" content="অপেক্ষা — হুমায়ূন আহমেদ: কাহিনী, চরিত্র ও পাঠ-পর্যালোচনা | GolpoNeer" />'));
+check("opekkha: og:url is the guide's", opekkha.body.includes('<meta property="og:url" content="https://golponeer.com/books/opekkha" />'));
+check("opekkha: twitter:title is the guide's", opekkha.body.includes('<meta name="twitter:title" content="অপেক্ষা'));
+check("opekkha: NO generic og:title", !opekkha.body.includes('property="og:title" content="GolpoNeer — গল্পনীড় · A nest for stories"'));
+check("opekkha: og:description is the guide's", opekkha.body.includes('<meta property="og:description" content="হুমায়ূন আহমেদের অপেক্ষা উপন্যাসের কাহিনী'));
+check("opekkha: twitter:description is the guide's", opekkha.body.includes('<meta name="twitter:description" content="হুমায়ূন আহমেদের অপেক্ষা উপন্যাসের কাহিনী'));
+check("opekkha: NO generic og:description", !opekkha.body.includes('property="og:description"') || !opekkha.body.includes("Read and publish stories in Bangla and English — originals"));
 
 // 2. হিমু character guide (Googlebot).
 const himu = await call({ kind: "character", slug: "himu" }, GB);

@@ -133,6 +133,17 @@ function Related({ related, locale }: { related: GuideLink[]; locale: "bn" | "en
   );
 }
 
+function ReadCta({ cta, locale }: { cta?: GuideLink; locale: "bn" | "en" }) {
+  if (!cta) return null;
+  return (
+    <div className="mt-4">
+      <ButtonLink to={cta.to} size="lg">
+        {cta.label[locale]}
+      </ButtonLink>
+    </div>
+  );
+}
+
 function Facts({
   facts,
   locale,
@@ -208,6 +219,7 @@ export function BookGuidePage() {
         <h1 className="mt-2 font-serif text-3xl font-bold">{guide.title[locale]}</h1>
         <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
         <p className="mt-2 text-sm text-ink-faint">{guide.author[locale]}</p>
+        <ReadCta cta={guide.readCta} locale={locale} />
         <div className="mt-6 rounded-xl bg-white p-6 shadow-card sm:p-8">
           {guide.intro.map((para, i) => (
             <p key={i} className="mt-2 leading-relaxed text-ink-soft first:mt-0">
@@ -284,6 +296,7 @@ export function CharacterGuidePage() {
           {locale === "bn" ? "সৃষ্টি: " : "Created by "}
           {guide.creator[locale]}
         </p>
+        <ReadCta cta={guide.readCta} locale={locale} />
         <div className="mt-6 rounded-xl bg-white p-6 shadow-card sm:p-8">
           {guide.intro.map((para, i) => (
             <p key={i} className="mt-2 leading-relaxed text-ink-soft first:mt-0">
