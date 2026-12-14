@@ -454,6 +454,8 @@ export function Footer() {
             { to: "/discover", label: t("nav", "discover") },
             { to: "/search", label: t("nav", "search") },
             { to: "/keepsakes", label: t("footer", "keepsakesShelf") },
+            { to: "/books", label: t("footer", "bookGuides") },
+            { to: "/characters", label: t("footer", "characters") },
           ])}
 
           {col(t("footer", "readWrite"), [

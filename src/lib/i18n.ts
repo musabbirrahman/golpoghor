@@ -38,6 +38,8 @@ const dict = {
     licence: { bn: "কিপসেক লাইসেন্স", en: "Keepsake licence" },
     keepsakesPolicy: { bn: "কিপসেক নীতি", en: "Keepsakes policy" },
     keepsakesShelf: { bn: "কিপসেক শেলফ", en: "Keepsakes shelf" },
+    bookGuides: { bn: "বই পরিচিতি", en: "Book guides" },
+    characters: { bn: "প্রিয় চরিত্র", en: "Beloved characters" },
     contact: { bn: "যোগাযোগ", en: "Contact" },
   },
   home: {

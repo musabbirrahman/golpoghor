@@ -24,4 +24,6 @@ jobs:
       - run: npm run build
       - run: node scripts/check-taxonomy-parity.mjs
       - run: node scripts/check-legal-docs-parity.mjs
+      - run: node scripts/check-guides-parity.mjs
+      - run: node scripts/test-guides-prerender.mjs
       - run: node scripts/test-demo-provider.mjs

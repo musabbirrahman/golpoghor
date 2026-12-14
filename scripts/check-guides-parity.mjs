@@ -1,0 +1,84 @@
+/**
+ * Parity check: the guide data the prerender serves must match the
+ * data the SPA renders.
+ *
+ * Compares `src/lib/guides.ts` (single source of truth, imported by
+ * `src/pages/guides.tsx`) with `api/guides-data.js` (the generated
+ * plain-JS copy, imported by `api/prerender.js` and
+ * `api/sitemap.js`). If they differ, the copy is stale — regenerate:
+ *
+ *   node scripts/generate-guides.mjs
+ *
+ * Also checks the order arrays name exactly the guides that exist,
+ * so an index page cannot link to a missing guide (or hide one).
+ *
+ * Run: `node scripts/check-guides-parity.mjs`
+ * CI: wired into `.github/workflows/ci.yml` (after the legal check).
+ */
+import {
+  APP_PAGE as SRC_APP,
+  BOOKS_INDEX as SRC_BOOKS_INDEX,
+  BOOK_GUIDES as SRC_BOOKS,
+  BOOK_ORDER as SRC_BOOK_ORDER,
+  CHARACTERS_INDEX as SRC_CHARACTERS_INDEX,
+  CHARACTER_GUIDES as SRC_CHARACTERS,
+  CHARACTER_ORDER as SRC_CHARACTER_ORDER,
+} from "../src/lib/guides.ts";
+import {
+  APP_PAGE as API_APP,
+  BOOKS_INDEX as API_BOOKS_INDEX,
+  BOOK_GUIDES as API_BOOKS,
+  BOOK_ORDER as API_BOOK_ORDER,
+  CHARACTERS_INDEX as API_CHARACTERS_INDEX,
+  CHARACTER_GUIDES as API_CHARACTERS,
+  CHARACTER_ORDER as API_CHARACTER_ORDER,
+} from "../api/guides-data.js";
+
+const failures = [];
+function fail(msg) {
+  failures.push(msg);
+  console.error(`FAIL: ${msg}`);
+}
+
+function compare(name, src, api) {
+  if (JSON.stringify(src) !== JSON.stringify(api)) {
+    fail(`${name} differs between src/lib/guides.ts and api/guides-data.js — regenerate with: node scripts/generate-guides.mjs`);
+  }
+}
+
+compare("BOOK_GUIDES", SRC_BOOKS, API_BOOKS);
+compare("CHARACTER_GUIDES", SRC_CHARACTERS, API_CHARACTERS);
+compare("BOOK_ORDER", SRC_BOOK_ORDER, API_BOOK_ORDER);
+compare("CHARACTER_ORDER", SRC_CHARACTER_ORDER, API_CHARACTER_ORDER);
+compare("BOOKS_INDEX", SRC_BOOKS_INDEX, API_BOOKS_INDEX);
+compare("CHARACTERS_INDEX", SRC_CHARACTERS_INDEX, API_CHARACTERS_INDEX);
+compare("APP_PAGE", SRC_APP, API_APP);
+
+// Order arrays must name exactly the guides that exist.
+for (const slug of SRC_BOOK_ORDER) {
+  if (!(slug in SRC_BOOKS)) fail(`BOOK_ORDER names "${slug}", which is not in BOOK_GUIDES`);
+}
+for (const slug of Object.keys(SRC_BOOKS)) {
+  if (!SRC_BOOK_ORDER.includes(slug)) fail(`book guide "${slug}" is missing from BOOK_ORDER — it would not appear on /books`);
+}
+for (const slug of SRC_CHARACTER_ORDER) {
+  if (!(slug in SRC_CHARACTERS)) fail(`CHARACTER_ORDER names "${slug}", which is not in CHARACTER_GUIDES`);
+}
+for (const slug of Object.keys(SRC_CHARACTERS)) {
+  if (!SRC_CHARACTER_ORDER.includes(slug)) fail(`character guide "${slug}" is missing from CHARACTER_ORDER — it would not appear on /characters`);
+}
+
+for (const [slug, g] of Object.entries(SRC_BOOKS)) {
+  if (g.slug !== slug) fail(`book guide key "${slug}" has slug "${g.slug}" — key and slug must match`);
+}
+for (const [slug, g] of Object.entries(SRC_CHARACTERS)) {
+  if (g.slug !== slug) fail(`character guide key "${slug}" has slug "${g.slug}" — key and slug must match`);
+}
+
+if (failures.length > 0) {
+  console.error(`\nGuides parity FAILED (${failures.length} issue${failures.length === 1 ? "" : "s"}).`);
+  process.exit(1);
+}
+console.log(
+  `Guides parity OK: ${Object.keys(SRC_BOOKS).length} books, ${Object.keys(SRC_CHARACTERS).length} characters, all matching.`,
+);

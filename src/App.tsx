@@ -6,6 +6,13 @@ import { Layout, ScrollToTopOnNavigate } from "./components/layout";
 import { ButtonLink, EmptyState } from "./components/ui";
 import { HomePage, DiscoverPage, SearchPage } from "./pages/discovery";
 import { LegalPage } from "./pages/legal";
+import {
+  AppGuidePage,
+  BookGuidePage,
+  BooksIndexPage,
+  CharacterGuidePage,
+  CharactersIndexPage,
+} from "./pages/guides";
 import { StoryPage, AuthorPage } from "./pages/story";
 import { ReaderPage } from "./pages/reader";
 import { LoginPage, SignupPage, ResetPasswordPage, SetPasswordPage } from "./pages/auth";
@@ -103,6 +110,12 @@ const router = createBrowserRouter([
       { path: "/contact", element: <LegalPage slug="contact" /> },
       { path: "/licence", element: <LegalPage slug="licence" /> },
       { path: "/keepsakes-policy", element: <LegalPage slug="keepsakes" /> },
+      // Book & character guides at the inherited URLs (see lib/guides.ts).
+      { path: "/books", element: <BooksIndexPage /> },
+      { path: "/books/:slug", element: <BookGuidePage /> },
+      { path: "/characters", element: <CharactersIndexPage /> },
+      { path: "/characters/:slug", element: <CharacterGuidePage /> },
+      { path: "/app", element: <AppGuidePage /> },
       { path: "/keepsakes", lazy: () => import("./pages/keepsakes-shelf").then((m) => ({ Component: m.KeepsakesShelfPage })) },
       { path: "/shelves/:slug", lazy: () => import("./pages/shelf").then((m) => ({ Component: m.ShelfPage })) },
       { path: "/genres/:slug", lazy: () => import("./pages/genre").then((m) => ({ Component: m.GenrePage })) },

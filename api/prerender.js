@@ -43,6 +43,15 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DOCS } from "./legal-docs.js";
+import {
+  APP_PAGE,
+  BOOKS_INDEX,
+  BOOK_GUIDES,
+  BOOK_ORDER,
+  CHARACTERS_INDEX,
+  CHARACTER_GUIDES,
+  CHARACTER_ORDER,
+} from "./guides-data.js";
 
 const SITE = "https://golponeer.com";
 
@@ -178,6 +187,30 @@ function stripBakeTags(shell) {
     .replace(/<script>window\.__BAKED_FEATURED__=[\s\S]*?<\/script>/g, "");
 }
 
+/** Inject a prerendered page into the SPA shell: title, meta
+ *  description, canonical, optional JSON-LD script, and the body
+ *  content inside #root. Function replacers throughout so content
+ *  containing $-patterns can never expand as a replacement string. */
+function injectShell(shell, { title, description, canonical, jsonLd, content }) {
+  let html = stripBakeTags(shell);
+  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+    () => `<meta name="description" content="${esc(description)}" />`,
+  );
+  html = html.replace(
+    /<link rel="canonical" href="[^"]*"[^>]*>/,
+    () => `<link rel="canonical" href="${esc(canonical)}" />`,
+  );
+  if (jsonLd) html = html.replace("</head>", () => `${jsonLd}\n</head>`);
+  if (html.includes('<div id="root"></div>')) {
+    html = html.replace('<div id="root"></div>', () => `<div id="root">${content}</div>`);
+  } else {
+    html = html.replace(/<div id="root">\s*<\/div>/, () => `<div id="root">${content}</div>`);
+  }
+  return html;
+}
+
 /** A standalone HTML page (no SPA shell) for the no-shell fallback. */
 function standaloneHtml(slug, canonical) {
   const doc = DOCS[slug];
@@ -193,7 +226,321 @@ function standaloneHtml(slug, canonical) {
   );
 }
 
+
+/**
+ * Book & character guides (/books/*, /characters/*, /app).
+ *
+ * These URLs are inherited from golponeer.com's previous owner and
+ * still rank in Google; the SPA renders them from src/lib/guides.ts
+ * and this function mirrors that render (Bangla, the default locale)
+ * for search indexers from the generated api/guides-data.js copy.
+ * Unlike the legal pages, guides carry their own meta description —
+ * that is what searchers see under the result.
+ */
+
+/** Truncate a meta description to ~160 chars, preferring a word
+ *  boundary — mirrors metaDescription in src/lib/page-meta.ts. */
+function metaDescription(text) {
+  const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!clean) return SHELL_DESCRIPTION;
+  if (clean.length <= 160) return clean;
+  const cut = clean.slice(0, 157);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 100 ? cut.slice(0, lastSpace) : cut).trimEnd() + "…";
+}
+
+/** Percent-encode each path segment (Bangla slugs stay valid). */
+function encodePath(pathname) {
+  return pathname
+    .split("/")
+    .map((seg) => (seg ? encodeURIComponent(seg) : seg))
+    .join("/");
+}
+
+function guideSections(sections) {
+  const parts = [];
+  for (const section of sections) {
+    parts.push(`<section><h2>${esc(section.h.bn)}</h2>`);
+    for (const para of section.paras) parts.push(`<p>${esc(para.bn)}</p>`);
+    parts.push(`</section>`);
+  }
+  return parts;
+}
+
+function guideQuotes(quotes) {
+  if (!quotes.length) return [];
+  const parts = [`<section><h2>বিখ্যাত উক্তি</h2>`];
+  for (const q of quotes) {
+    parts.push(
+      `<blockquote>${esc(q.text.bn)}` +
+        (q.note ? `<footer>${esc(q.note.bn)}</footer>` : "") +
+        `</blockquote>`,
+    );
+  }
+  parts.push(`</section>`);
+  return parts;
+}
+
+function guideFaq(faq) {
+  if (!faq.length) return [];
+  const parts = [`<section><h2>সাধারণ প্রশ্ন</h2>`];
+  for (const f of faq) {
+    parts.push(`<div><h3>${esc(f.q.bn)}</h3><p>${esc(f.a.bn)}</p></div>`);
+  }
+  parts.push(`</section>`);
+  return parts;
+}
+
+function guideRelated(related) {
+  if (!related.length) return [];
+  const items = related
+    .map((l) => `<li><a href="${SITE}${encodePath(l.to)}">${esc(l.label.bn)}</a></li>`)
+    .join("");
+  return [`<nav><h2>আরও পড়ুন</h2><ul>${items}</ul></nav>`];
+}
+
+function guideFacts(facts) {
+  const items = facts
+    .map((f) => `<div><dt>${esc(f.label.bn)}:</dt><dd>${esc(f.value.bn)}</dd></div>`)
+    .join("");
+  return [`<dl>${items}</dl>`];
+}
+
+function faqNode(faq) {
+  if (!faq.length) return null;
+  return {
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({
+      "@type": "Question",
+      name: f.q.bn,
+      acceptedAnswer: { "@type": "Answer", text: f.a.bn },
+    })),
+  };
+}
+
+function breadcrumbNode(items) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: SITE + it.path,
+    })),
+  };
+}
+
+function jsonLdScript(graph) {
+  const payload = { "@context": "https://schema.org", "@graph": graph.filter(Boolean) };
+  return `<script type="application/ld+json" data-page-jsonld>${JSON.stringify(payload).replace(/</g, "\\u003c")}</script>`;
+}
+
+/** Resolve a guide request to everything the serve step needs, or
+ *  null when the kind/slug does not name a real guide (404). */
+function resolveGuide(kind, slug) {
+  if (kind === "book" && Object.hasOwn(BOOK_GUIDES, slug)) {
+    const g = BOOK_GUIDES[slug];
+    const parts = [
+      `<p><a href="${SITE}/books">বই পরিচিতি</a> · ${esc(g.kind.bn)}</p>`,
+      `<h1>${esc(g.title.bn)}</h1>`,
+      `<p>${esc(g.author.bn)}</p>`,
+      ...g.intro.map((para) => `<p>${esc(para.bn)}</p>`),
+      ...guideFacts(g.facts),
+      ...guideSections(g.sections),
+      ...guideQuotes(g.quotes),
+      ...guideFaq(g.faq),
+      ...guideRelated(g.related),
+    ];
+    return {
+      path: `/books/${g.slug}`,
+      title: `${g.metaTitle.bn} | GolpoNeer`,
+      description: metaDescription(g.metaDescription.bn),
+      content: parts.join("\n"),
+      jsonLd: jsonLdScript([
+        {
+          "@type": "Book",
+          name: g.title.bn,
+          author: { "@type": "Person", name: g.author.bn },
+          inLanguage: "bn",
+          datePublished: g.year,
+          url: `${SITE}/books/${g.slug}`,
+          description: g.metaDescription.bn,
+        },
+        breadcrumbNode([
+          { name: "বই পরিচিতি", path: "/books" },
+          { name: g.title.bn, path: `/books/${g.slug}` },
+        ]),
+        faqNode(g.faq),
+      ]),
+    };
+  }
+  if (kind === "character" && Object.hasOwn(CHARACTER_GUIDES, slug)) {
+    const g = CHARACTER_GUIDES[slug];
+    const parts = [
+      `<p><a href="${SITE}/characters">প্রিয় চরিত্র</a></p>`,
+      `<h1>${esc(g.name.bn)}</h1>`,
+      `<p>সৃষ্টি: ${esc(g.creator.bn)}</p>`,
+      ...g.intro.map((para) => `<p>${esc(para.bn)}</p>`),
+      ...guideFacts(g.facts),
+      ...guideSections(g.sections),
+      ...guideQuotes(g.quotes),
+      ...guideFaq(g.faq),
+      ...guideRelated(g.related),
+    ];
+    return {
+      path: `/characters/${g.slug}`,
+      title: `${g.metaTitle.bn} | GolpoNeer`,
+      description: metaDescription(g.metaDescription.bn),
+      content: parts.join("\n"),
+      jsonLd: jsonLdScript([
+        {
+          "@type": "Article",
+          headline: g.metaTitle.bn,
+          about: { "@type": "Person", name: g.name.bn },
+          author: { "@type": "Organization", name: "GolpoNeer", url: SITE },
+          inLanguage: "bn",
+          url: `${SITE}/characters/${g.slug}`,
+          description: g.metaDescription.bn,
+        },
+        breadcrumbNode([
+          { name: "প্রিয় চরিত্র", path: "/characters" },
+          { name: g.name.bn, path: `/characters/${g.slug}` },
+        ]),
+        faqNode(g.faq),
+      ]),
+    };
+  }
+  if (kind === "books" || kind === "characters") {
+    const page = kind === "books" ? BOOKS_INDEX : CHARACTERS_INDEX;
+    const cards =
+      kind === "books"
+        ? BOOK_ORDER.map((s) => ({
+            to: `/books/${s}`,
+            title: BOOK_GUIDES[s].title.bn,
+            sub: BOOK_GUIDES[s].author.bn,
+            blurb: BOOK_GUIDES[s].blurb.bn,
+          }))
+        : CHARACTER_ORDER.map((s) => ({
+            to: `/characters/${s}`,
+            title: CHARACTER_GUIDES[s].name.bn,
+            sub: CHARACTER_GUIDES[s].creator.bn,
+            blurb: CHARACTER_GUIDES[s].blurb.bn,
+          }));
+    const parts = [
+      `<h1>${esc(page.title.bn)}</h1>`,
+      ...page.intro.map((para) => `<p>${esc(para.bn)}</p>`),
+      ...cards.map(
+        (c) =>
+          `<div><h2><a href="${SITE}${c.to}">${esc(c.title)}</a></h2>` +
+          `<p>${esc(c.sub)}</p><p>${esc(c.blurb)}</p></div>`,
+      ),
+      ...guideRelated(page.related),
+    ];
+    return {
+      path: page.path,
+      title: `${page.metaTitle.bn} | GolpoNeer`,
+      description: metaDescription(page.metaDescription.bn),
+      content: parts.join("\n"),
+      jsonLd: jsonLdScript([
+        {
+          "@type": "ItemList",
+          name: page.title.bn,
+          itemListElement: cards.map((c, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: c.title,
+            url: SITE + c.to,
+          })),
+        },
+      ]),
+    };
+  }
+  if (kind === "app") {
+    const page = APP_PAGE;
+    const parts = [
+      `<h1>${esc(page.title.bn)}</h1>`,
+      ...page.intro.map((para) => `<p>${esc(para.bn)}</p>`),
+      ...guideSections(page.sections),
+      ...guideFaq(page.faq),
+      ...guideRelated(page.related),
+    ];
+    return {
+      path: page.path,
+      title: `${page.metaTitle.bn} | GolpoNeer`,
+      description: metaDescription(page.metaDescription.bn),
+      content: parts.join("\n"),
+      jsonLd: jsonLdScript([
+        {
+          "@type": "WebPage",
+          name: page.metaTitle.bn,
+          url: SITE + page.path,
+          description: page.metaDescription.bn,
+          inLanguage: "bn",
+        },
+        faqNode(page.faq),
+      ]),
+    };
+  }
+  return null;
+}
+
+async function serveGuide(req, res, kind) {
+  const slug = String(req.query.slug ?? "");
+  const guide = resolveGuide(kind, slug);
+  if (!guide) {
+    res.status(404).send("Page not found");
+    return;
+  }
+  const canonical = `${SITE}${guide.path}`;
+  const ua = String(req.headers["user-agent"] ?? "");
+  const shell = readShell();
+
+  // Not a search indexer: serve the SPA shell untouched (the app),
+  // or redirect to the page when the shell is unavailable.
+  if (!INDEXER_UA.test(ua)) {
+    if (shell) {
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.status(200).send(shell);
+    } else {
+      res.redirect(302, canonical);
+    }
+    return;
+  }
+
+  // Search indexer, no shell available: standalone content, never cached.
+  if (!shell) {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.status(200).send(
+      `<!doctype html><html lang="bn"><head><meta charset="utf-8">` +
+        `<title>${esc(guide.title)}</title>` +
+        `<meta name="description" content="${esc(guide.description)}">` +
+        `<link rel="canonical" href="${esc(canonical)}">` +
+        guide.jsonLd +
+        `</head><body>${guide.content}</body></html>`,
+    );
+    return;
+  }
+
+  const html = injectShell(shell, {
+    title: guide.title,
+    description: guide.description,
+    canonical,
+    jsonLd: guide.jsonLd,
+    content: guide.content,
+  });
+  res.setHeader(
+    "Cache-Control",
+    "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+  );
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.status(200).send(html);
+}
+
 export default async function handler(req, res) {
+  const kind = String(req.query.kind ?? "");
+  if (kind) return serveGuide(req, res, kind);
   const slug = String(req.query.slug ?? "");
   const page = PAGES[slug];
   if (!page || !DOCS[page.doc]) {
@@ -229,24 +576,13 @@ export default async function handler(req, res) {
   }
 
   // Search indexer, shell available: inject the page into the shell.
-  let html = stripBakeTags(shell);
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
-  html = html.replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
-    `<meta name="description" content="${esc(SHELL_DESCRIPTION)}" />`,
-  );
-  html = html.replace(
-    /<link rel="canonical" href="[^"]*"[^>]*>/,
-    `<link rel="canonical" href="${esc(canonical)}" />`,
-  );
-  const faq = faqJsonLd(doc);
-  if (faq) html = html.replace("</head>", `${faq}\n</head>`);
-  const content = renderContent(page.doc);
-  if (html.includes('<div id="root"></div>')) {
-    html = html.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
-  } else {
-    html = html.replace(/<div id="root">\s*<\/div>/, `<div id="root">${content}</div>`);
-  }
+  const html = injectShell(shell, {
+    title,
+    description: SHELL_DESCRIPTION,
+    canonical,
+    jsonLd: faqJsonLd(doc),
+    content: renderContent(page.doc),
+  });
 
   res.setHeader(
     "Cache-Control",
