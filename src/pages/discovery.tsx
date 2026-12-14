@@ -17,17 +17,20 @@ import type { Story, StoryLanguage } from "../lib/types";
 
 const PAGE_SIZE = 24;
 
-/** Start Here spotlight: six short, complete, single-chapter stories,
- *  each finishable in about ten minutes. The hook is the story's real
- *  opening line, stored here (not fetched from the chapter text at
- *  render time). Reading times come from the site's shared
- *  readingMinutes() over each story's real word count — 220 wpm for
- *  English, 180 wpm for Bangla — so the badge matches every other
- *  reading-time display on the site. Verified against the live
- *  database 2026-11-12: Tell-Tale 2,102w/10min, Kabuliwala 2,344w/13min,
- *  Magi 2,084w/9min, Chuti 1,891w/11min, Open Window 1,235w/6min,
- *  Postmaster 1,651w/9min. */
-const START_HERE: { id: string; hook: string }[] = [
+/** Start Here spotlight ("One story. Ten minutes."): auto-rotating
+ *  since 2026-12-14 (owner decision — no eligible story left forever).
+ *  The pool is every complete story with a cover that reads in about
+ *  ten minutes (3–13 min by the shared readingMinutes(): 220 wpm
+ *  English, 180 wpm Bangla), interleaved Bangla/English, shown as a
+ *  daily window of six that moves one step per day — the same pattern
+ *  as the More stories rotation below. New short publishes join the
+ *  pool on their own; no code change needed.
+ *
+ *  These are curated opening lines for stories we have them for,
+ *  stored here (not fetched from chapter text at render time). A
+ *  featured story without a curated hook shows its summary instead.
+ *  Add an entry here when a new classic deserves its real first line. */
+const START_HERE_HOOKS: { id: string; hook: string }[] = [
   {
     id: "ef49b1ef-324f-4eb3-8f27-4b94f8561c7b",
     hook: "True! — nervous — very, very dreadfully nervous I had been and am; but why will you say that I am mad?",
@@ -54,19 +57,28 @@ const START_HERE: { id: string; hook: string }[] = [
   },
 ];
 
-/** Start Here spotlight (v2): one story featured large — big cover,
- *  its real opening line as the hook, reading time, one "Start reading"
- *  button — with the other five as small cards below. The featured
- *  story rotates daily (day number mod 6), so there is always a fresh
- *  pick. A plain shelf would not pull a cold visitor in; this is the
- *  section that has to do that job. */
+/** Start Here spotlight: one story featured large — big cover, its
+ *  opening line (or summary) as the hook, reading time, one "Start
+ *  reading" button — with the other five as small cards below. The
+ *  caller passes today's window of six from the eligible pool; the
+ *  head of the window is featured, so the featured story changes
+ *  daily and every eligible story gets its turn. A plain shelf would
+ *  not pull a cold visitor in; this is the section that has to do
+ *  that job. */
 function StartHere({ stories }: { stories: Story[] }) {
   const { t } = useApp();
-  const dayNum = Math.floor(Date.now() / 86400000);
-  const featuredIdx = stories.length ? dayNum % stories.length : 0;
-  const featured = stories[featuredIdx];
-  const rest = stories.filter((_, i) => i !== featuredIdx);
+  const featured = stories[0];
+  const rest = stories.slice(1);
   if (!featured) return null;
+  const curatedHook = START_HERE_HOOKS.find((c) => c.id === featured.id)?.hook;
+  const summary = (featured.summary ?? "").trim();
+  // Trim at a word boundary: a raw slice can split a Bangla conjunct
+  // (যুক্তবর্ণ) or a surrogate pair and leave broken glyphs.
+  const summaryHook =
+    summary.length > 160
+      ? summary.slice(0, summary.lastIndexOf(" ", 157) > 0 ? summary.lastIndexOf(" ", 157) : 157).trimEnd() + "…"
+      : summary;
+  const hookText = curatedHook ?? summaryHook;
   const minutes = readingMinutes(featured.word_count ?? 0, featured.language);
   return (
     <section className="mt-10">
@@ -92,9 +104,11 @@ function StartHere({ stories }: { stories: Story[] }) {
             )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
-            <p className="font-serif text-xl italic leading-relaxed sm:text-2xl">
-              “{START_HERE.find((c) => c.id === featured.id)?.hook ?? ""}”
-            </p>
+            {hookText && (
+              <p className="font-serif text-xl italic leading-relaxed sm:text-2xl">
+                {curatedHook ? `“${hookText}”` : hookText}
+              </p>
+            )}
             <h3 className="font-serif text-2xl font-bold leading-snug">
               {featured.title}
             </h3>
@@ -195,13 +209,43 @@ export function HomePage() {
   const moreRotated = moreList.length > 12
     ? Array.from({ length: 12 }, (_, i) => moreList[(moreStart + i) % moreList.length])
     : moreList;
-  // Start Here spotlight: the six curated stories, in the curated order,
-  // picked out of the same base fetch that feeds More stories — no extra
-  // network call, and the same derivation pattern the Discover shelves
-  // use. A story missing from the fetch (unpublished, hidden) simply
-  // drops out of the list; the spotlight hides entirely if none load.
-  const startHereById = new Map(moreList.map((s) => [s.id, s]));
-  const startHereStories = START_HERE.map((c) => startHereById.get(c.id)).filter((s): s is Story => !!s);
+  // Start Here spotlight: auto-rotating pool derived from the same base
+  // fetch that feeds More stories — no extra network call. Eligible =
+  // complete, has a cover, reads in about ten minutes (3–13 min).
+  // Bangla and English interleave (Bangla first) so the mix holds;
+  // oldest first within each language. Today's six are a daily window
+  // into the pool, stable within a day; the window head is featured.
+  // Every eligible story cycles through — none is left forever — and
+  // new short publishes join the pool automatically. Unpublished or
+  // hidden stories simply are not in the fetch; the spotlight hides
+  // entirely if the pool is empty. NOTE: moreList caps at the newest
+  // 100 stories — once the catalogue passes 100, the oldest eligible
+  // stories fall out of this pool (same ceiling as More stories).
+  // Revisit the base fetch before then.
+  const startHerePool = (() => {
+    const eligible = moreList.filter((s) => {
+      if (s.status !== "complete" || !s.cover_path) return false;
+      const m = readingMinutes(s.word_count ?? 0, s.language);
+      return m >= 3 && m <= 13;
+    });
+    const byAge = (a: Story, b: Story) =>
+      a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id);
+    const bnPool = eligible.filter((s) => s.language === "bn").sort(byAge);
+    const enPool = eligible.filter((s) => s.language !== "bn").sort(byAge);
+    const mixed: Story[] = [];
+    for (let i = 0; i < Math.max(bnPool.length, enPool.length); i++) {
+      if (bnPool[i]) mixed.push(bnPool[i]);
+      if (enPool[i]) mixed.push(enPool[i]);
+    }
+    return mixed;
+  })();
+  const startHereStart = startHerePool.length
+    ? Math.floor(Date.now() / 86400000) % startHerePool.length
+    : 0;
+  const startHereStories = Array.from(
+    { length: Math.min(6, startHerePool.length) },
+    (_, i) => startHerePool[(startHereStart + i) % startHerePool.length],
+  );
   const keepsakes = useQuery({ queryKey: ["public-keepsakes"], queryFn: () => dp.listPublicKeepsakes(8) });
 
   return (
