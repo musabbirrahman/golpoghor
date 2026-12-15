@@ -563,8 +563,123 @@ async function serveGuide(req, res, kind) {
   res.status(200).send(html);
 }
 
+/**
+ * Discover (/discover) — the story index. Indexers get the page
+ * title/meta plus a linked list of published stories (title,
+ * author, summary), so new publishes are discoverable from the
+ * site's own index page, not only from the sitemap. No chapter
+ * text is ever included. Cache is short (60s + SWR) because the
+ * list changes with every publish.
+ */
+const SUPABASE_URL =
+  process.env.VITE_SUPABASE_URL ||
+  process.env.SUPABASE_URL ||
+  "https://gwqngoywcupkytyxukfu.supabase.co";
+const SUPABASE_KEY =
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  "sb_publishable_zynfKNRZXjfZSFX6dVrdhg_mimIkF1h";
+
+async function serveDiscover(req, res) {
+  const canonical = `${SITE}/discover`;
+  const title = "ঘুরে দেখুন — বাংলা ও ইংরেজি গল্প | GolpoNeer";
+  const description =
+    "গল্পনীড়ে প্রকাশিত সব গল্প এক জায়গায় — রবীন্দ্রনাথ, শরৎচন্দ্রসহ ক্লাসিক বাংলা গল্প ও নতুন লেখকদের গল্প, সম্পূর্ণ ফ্রি পড়ুন। Read Bangla and English stories free on GolpoNeer.";
+  const ua = String(req.headers["user-agent"] ?? "");
+  const shell = readShell();
+
+  if (!INDEXER_UA.test(ua)) {
+    if (shell) {
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.status(200).send(shell);
+    } else {
+      res.redirect(302, canonical);
+    }
+    return;
+  }
+
+  let stories = [];
+  let ok = false;
+  try {
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/stories?select=title,slug,summary,original_author,author:profiles!stories_author_id_fkey(username),chapters!inner(id)&chapters.status=eq.published&chapters.limit=1&status=in.(ongoing,complete)&order=updated_at.desc,id.asc&limit=100`,
+      {
+        signal: AbortSignal.timeout(3500),
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      },
+    );
+    if (r.ok) {
+      const data = await r.json();
+      if (Array.isArray(data)) {
+        stories = data;
+        ok = true;
+      }
+    }
+  } catch {
+    stories = [];
+  }
+
+  const items = stories
+    .filter((st) => st.slug && st.author && st.author.username)
+    .map((st) => {
+      const url = `${SITE}/stories/${encodeURIComponent(st.author.username)}/${encodeURIComponent(st.slug)}`;
+      const by = st.original_author ? ` — ${esc(st.original_author)}` : "";
+      const sum = st.summary?.trim() ? `<p>${esc(metaDescription(st.summary))}</p>` : "";
+      return `<li><a href="${esc(url)}">${esc(st.title)}</a>${by}${sum}</li>`;
+    });
+  const content = [
+    `<h1>ঘুরে দেখুন</h1>`,
+    `<p>গল্পনীড়ে প্রকাশিত গল্পসমূহ — বাংলা ও ইংরেজি, ক্লাসিক ও নতুন লেখকদের লেখা, সম্পূর্ণ ফ্রি।</p>`,
+    `<ul>`,
+    ...items,
+    `</ul>`,
+    `<p><a href="${SITE}/books">বই পরিচিতি</a> · <a href="${SITE}/characters">চরিত্র পরিচিতি</a> · <a href="${SITE}/write">নিজে গল্প লিখুন</a></p>`,
+  ].join("\n");
+  const jsonLd = jsonLdScript([
+    {
+      "@type": "CollectionPage",
+      name: "ঘুরে দেখুন",
+      url: canonical,
+      description,
+      inLanguage: "bn",
+    },
+  ]);
+
+  res.setHeader(
+    "Cache-Control",
+    ok
+      ? "public, max-age=60, s-maxage=60, stale-while-revalidate=3600"
+      : "no-store",
+  );
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  if (!shell) {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).send(
+      `<!doctype html><html lang="bn"><head><meta charset="utf-8">` +
+        `<title>${esc(title)}</title>` +
+        `<meta name="description" content="${esc(description)}">` +
+        `<link rel="canonical" href="${esc(canonical)}">` +
+        jsonLd +
+        `</head><body>${content}</body></html>`,
+    );
+    return;
+  }
+  res.status(200).send(
+    injectShell(shell, {
+      title,
+      description,
+      canonical,
+      jsonLd,
+      content,
+      og: { title, description, url: canonical },
+    }),
+  );
+}
+
 export default async function handler(req, res) {
   const kind = String(req.query.kind ?? "");
+  if (kind === "discover") return serveDiscover(req, res);
   if (kind) return serveGuide(req, res, kind);
   const slug = String(req.query.slug ?? "");
   const page = PAGES[slug];
