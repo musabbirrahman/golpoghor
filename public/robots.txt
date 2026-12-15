@@ -2,7 +2,8 @@ User-agent: GPTBot
 Disallow: /
 
 User-agent: ChatGPT-User
-Disallow: /
+Allow: /
+Disallow: /stories/*/*/*
 
 User-agent: ClaudeBot
 Disallow: /
@@ -21,13 +22,22 @@ User-agent: Applebot-Extended
 Disallow: /
 
 User-agent: PerplexityBot
-Disallow: /
+Allow: /
+Disallow: /stories/*/*/*
 
 User-agent: cohere-ai
 Disallow: /
 
 User-agent: Meta-ExternalAgent
 Disallow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /stories/*/*/*
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /stories/*/*/*
 
 User-agent: *
 Allow: /

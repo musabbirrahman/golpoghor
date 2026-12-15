@@ -62,7 +62,7 @@ const SHELL_DESCRIPTION =
 
 /** Search indexers only. Social bots are deliberately excluded — they
  *  keep the SPA shell, as they do today. */
-const INDEXER_UA = /googlebot|bingbot|google-inspectiontool/i;
+const INDEXER_UA = /googlebot|bingbot|google-inspectiontool|oai-searchbot|perplexitybot|claude-searchbot|chatgpt-user/i;
 
 /** Rewrite slug -> the page's URL path and its key in DOCS. */
 const PAGES = {

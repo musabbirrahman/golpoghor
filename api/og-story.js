@@ -57,7 +57,7 @@ import { fileURLToPath } from "node:url";
 // Search indexers only — full prerendered body HTML goes to these UAs.
 // Social bots keep the lightweight OG head-only response (they only parse
 // <head> meta and have strict time/size caps).
-const INDEXER_UA = /googlebot|bingbot|google-inspectiontool/i;
+const INDEXER_UA = /googlebot|bingbot|google-inspectiontool|oai-searchbot|perplexitybot|claude-searchbot|chatgpt-user/i;
 
 // The SPA shell template (dist/index.html), bundled via vercel.json
 // `includeFiles`, read once and cached. Returns null when it cannot be
