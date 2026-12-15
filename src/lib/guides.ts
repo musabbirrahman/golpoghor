@@ -635,6 +635,15 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
         ],
       },
       {
+        h: { bn: "কোন বই দিয়ে শুরু করবেন", en: "Which Himu book to start with" },
+        paras: [
+          {
+            bn: "নতুন পাঠকের জন্য সেরা শুরু ‘ময়ূরাক্ষী’ (১৯৯০) — সিরিজের প্রথম বই, যেখানে হিমু, রূপা আর মহাপুরুষ-সাধনার শুরু। এরপর ‘দরজার ওপাশে’ (১৯৯২) হিমুর মানবিক দিকটা আরও গভীর করে। আর হিমুর কাব্যিক, কোমল রূপ দেখতে পড়ুন ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ (১৯৯৬)। প্রতিটি উপন্যাস আলাদাভাবে পড়া যায়, তাই ক্রম না মেনেও শুরু করা যায়।",
+            en: "The best start is Moyurakkhi (1990), the first book, where Himu, Rupa and the mahapurush quest begin. Next, Dorjar Opashe (1992) deepens Himu's humane side. For his poetic, tender side, read Himur Hate Koyekti Nilpoddo (1996). Each novel stands alone, so you can start anywhere.",
+          },
+        ],
+      },
+      {
         h: { bn: "কেন হিমু এত প্রিয়", en: "Why Himu is so loved" },
         paras: [
           {
@@ -736,6 +745,15 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
           {
             bn: "মিসির আলির যাত্রা শুরু ‘দেবী’ (১৯৮৫) দিয়ে — অতীন্দ্রিয় ক্ষমতাসম্পন্ন তরুণী রানুর রহস্য নিয়ে। এরপর এসেছে নিশীথিনী, অন্যভুবন, নিষাদ, বৃহন্নলা, ভয়, বিপদ, অনীশ, তন্দ্রাবিলাসসহ অনেক উপন্যাস। ২০১৮ সালে ‘দেবী’ উপন্যাস অবলম্বনে চলচ্চিত্রও তৈরি হয়েছে।",
             en: "Misir Ali's journey begins with Debi (1985), the mystery of Ranu, a young woman with extrasensory perception. Then came Nishithini, Onnobhubon, Nishad, Brihonnola, Bhoy, Bipod, Onish, Tandra Bilash and many more. Debi was also made into a film in 2018.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কোন বই দিয়ে শুরু করবেন", en: "Which Misir Ali book to start with" },
+        paras: [
+          {
+            bn: "শুরু করুন ‘দেবী’ (১৯৮৫) দিয়ে — মিসির আলির প্রথম আবির্ভাব, যেখানে রানুর অদ্ভুত ক্ষমতার রহস্য যুক্তি দিয়ে খুলতে চান তিনি। এরপর ‘নিশীথিনী’ (১৯৮৮) সিরিজের অন্যতম সেরা রহস্য। ছোট আকারে স্বাদ নিতে ‘ভয়’ (১৯৯১) — ‘চোখ’, ‘জিন-কফিল’ ও ‘সঙ্গিনী’ তিনটি গল্পের সংকলন। প্রতিটি বই আলাদাভাবে পড়া যায়।",
+            en: "Start with Debi (1985), Misir Ali's debut, where he tries to explain Ranu's strange powers with logic. Next, Nishithini (1988) is among the series' finest mysteries. For a shorter taste, Bhoy (1991) collects three stories: Chokh, Jin-Kofil and Songini. Each book stands alone.",
           },
         ],
       },
