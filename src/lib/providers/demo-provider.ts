@@ -638,6 +638,8 @@ export class DemoProvider implements DataProvider {
       rows = rows.filter((s) => this.isPublicStory(s));
     }
     if (f.authorId) rows = rows.filter((s) => s.author_id === f.authorId);
+    if (f.originalAuthors?.length)
+      rows = rows.filter((s) => s.original_author != null && f.originalAuthors!.includes(s.original_author));
     if (f.language) rows = rows.filter((s) => s.language === f.language);
     if (f.genre) {
       const wanted = normalizeGenre(f.genre);

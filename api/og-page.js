@@ -13,7 +13,11 @@
  *   plain "{display} | GolpoNeer" otherwise; bio wins as the
  *   description, else the generated author description when the author
  *   has stories, else the site description. Image: the public avatar
- *   when set, else the generic cover.
+ *   when set, else the generic cover. When no profile owns the
+ *   username but it is a registered classic author
+ *   (src/lib/classic-authors.ts), the classic-author page serves
+ *   instead: bilingual possessive title, story count + titles in the
+ *   description, Person JSON-LD, stories by original_author.
  * - genre: the bilingual genre title and the Bangla SEO meta description
  *   from the genre page (TAXONOMY_META, hand-synced with
  *   src/lib/taxonomy-seo.ts).
@@ -320,6 +324,63 @@ const TAG_PAGES = {
   },
 };
 
+// Classic-author registry mirror of src/lib/classic-authors.ts
+// (CLASSIC_AUTHORS): public author pages for classic writers with no
+// GolpoNeer account, whose stories carry original_author. Three slugs
+// are inherited from the domain's previous owner and still rank.
+// Kept in sync by scripts/check-classic-authors-parity.mjs (CI).
+// A registry slug only serves when NO profile owns the username.
+const CLASSIC_AUTHORS = {
+  "rabindranath-tagore": {
+    slug: "rabindranath-tagore",
+    bn: "রবীন্দ্রনাথ ঠাকুর",
+    en: "Rabindranath Tagore",
+    titleBn: "রবীন্দ্রনাথ ঠাকুরের গল্প",
+    match: ["রবীন্দ্রনাথ ঠাকুর"],
+  },
+  "kazi-nazrul-islam": {
+    slug: "kazi-nazrul-islam",
+    bn: "কাজী নজরুল ইসলাম",
+    en: "Kazi Nazrul Islam",
+    titleBn: "কাজী নজরুল ইসলামের গল্প",
+    match: ["কাজী নজরুল ইসলাম"],
+  },
+  "sharat-chandra-chattopadhyay": {
+    slug: "sharat-chandra-chattopadhyay",
+    bn: "শরৎচন্দ্র চট্টোপাধ্যায়",
+    en: "Sarat Chandra Chattopadhyay",
+    titleBn: "শরৎচন্দ্র চট্টোপাধ্যায়ের গল্প",
+    match: ["শরৎচন্দ্র চট্টোপাধ্যায়"],
+  },
+  "o-henry": {
+    slug: "o-henry",
+    bn: "ও. হেনরি",
+    en: "O. Henry",
+    titleBn: "ও. হেনরির গল্প",
+    match: ["O. Henry"],
+  },
+  "bankimchandra-chattopadhyay": {
+    slug: "bankimchandra-chattopadhyay",
+    bn: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+    en: "Bankim Chandra Chattopadhyay",
+    titleBn: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের গল্প",
+    match: ["বঙ্কিমচন্দ্র চট্টোপাধ্যায়"],
+  },
+};
+
+// Title/description wording mirrors classicAuthorTitle /
+// classicAuthorDescription in src/lib/classic-authors.ts exactly.
+function classicAuthorTitle(a) {
+  return `${a.titleBn} · ${a.en} stories | GolpoNeer`;
+}
+function classicAuthorDescription(a, count, titles) {
+  if (count > 0) {
+    const named = titles.slice(0, 3).join(", ");
+    return `${a.titleBn} — ${a.en} stories on GolpoNeer: ${count}টি গল্প${named ? ` (${named})` : ""}। সব গল্প ফ্রি, অ্যাকাউন্ট ছাড়াই পড়ুন।`;
+  }
+  return `${a.titleBn} ও ${a.en} stories — GolpoNeer-এ ফ্রি পড়ুন, অ্যাকাউন্ট ছাড়াই।`;
+}
+
 export default async function handler(req, res) {
   const params =
     req.query ?? Object.fromEntries(new URL(req.url, "https://golponeer.com").searchParams);
@@ -507,6 +568,63 @@ export default async function handler(req, res) {
       jsonLd = { "@context": "https://schema.org", "@graph": graph };
       pageStories = stories;
       pageData = { kind: "author", profile, avatarUrl, isAuthor };
+    } else {
+      // No profile owns this username. If it is a registered classic
+      // author, serve their public page instead of the generic 404:
+      // stories matched by original_author, same published-chapter
+      // gate as every other list. Object.hasOwn guard: prototype keys
+      // ("constructor", "__proto__") must fall through to the 404.
+      const classicKey = String(currentUsername).trim().toLowerCase();
+      const classic = Object.hasOwn(CLASSIC_AUTHORS, classicKey)
+        ? CLASSIC_AUTHORS[classicKey]
+        : undefined;
+      if (classic) {
+        const merged = new Map();
+        for (const match of classic.match) {
+          const rows = await listStories(
+            `original_author=eq.${encodeURIComponent(match)}`,
+            100
+          );
+          for (const r of rows) merged.set(r.id, r);
+        }
+        const stories = [...merged.values()].sort((a, b) => {
+          if (a.published_at == null && b.published_at == null)
+            return (a.id ?? "").localeCompare(b.id ?? "");
+          if (a.published_at == null) return 1;
+          if (b.published_at == null) return -1;
+          return (
+            b.published_at.localeCompare(a.published_at) ||
+            (a.id ?? "").localeCompare(b.id ?? "")
+          );
+        });
+        found = true;
+        ogType = "profile";
+        title = classicAuthorTitle(classic);
+        desc = classicAuthorDescription(
+          classic,
+          stories.length,
+          stories.map((s) => s.title)
+        );
+        canonical = `https://golponeer.com/authors/${encPath(classic.slug)}`;
+        const graph = [
+          {
+            "@type": "Person",
+            name: classic.bn,
+            alternateName: classic.en,
+            url: canonical,
+            jobTitle: "Author",
+          },
+          breadcrumbList([
+            ["Home", "https://golponeer.com/"],
+            [`${classic.bn} · ${classic.en}`, canonical],
+          ]),
+        ];
+        const books = await booksFor(stories);
+        if (books.length > 0) graph.push(itemList(books));
+        jsonLd = { "@context": "https://schema.org", "@graph": graph };
+        pageStories = stories;
+        pageData = { kind: "classic-author", classic };
+      }
     }
   } else if (kind === "genre" && params.slug) {
     const def = genreFromSlug(params.slug);
@@ -709,6 +827,11 @@ export default async function handler(req, res) {
       parts.push(`<h1>${esc(display)}</h1>`);
       if (profile.bio) parts.push(`<p>${esc(profile.bio)}</p>`);
       parts.push(await renderStoryList(pageStories, false));
+    } else if (pageData.kind === "classic-author") {
+      const { classic } = pageData;
+      parts.push(`<h1>${esc(classic.bn)} · ${esc(classic.en)}</h1>`);
+      parts.push(`<p>${esc(desc)}</p>`);
+      parts.push(await renderStoryList(pageStories, false));
     } else if (pageData.kind === "genre") {
       const { def, subtitle } = pageData;
       parts.push(`<h1>${esc(def.bn)} · ${esc(def.en)}</h1>`);
@@ -858,4 +981,4 @@ ${found
 // taxonomy tables above are hand-synced copies of src/lib/ — the parity
 // script imports them to prove they still match. Vercel only uses the
 // default handler export; these add nothing to the served response.
-export { GENRES, TAXONOMY_META, TAXONOMY_SUBTITLES, SUBCATEGORIES, SUBCATEGORY_GROUPS, TAG_PAGES };
+export { GENRES, TAXONOMY_META, TAXONOMY_SUBTITLES, SUBCATEGORIES, SUBCATEGORY_GROUPS, TAG_PAGES, CLASSIC_AUTHORS };

@@ -128,10 +128,24 @@ const SUBCATEGORY_ORDER = [
   "twist-irony", "everyday-life", "epic", "urban", "dark", "lyric",
   "narrative",
 ];
+// Classic-author pages — mirror of src/lib/classic-authors.ts
+// (slugs + original_author match values), kept in sync by
+// scripts/check-classic-authors-parity.mjs. A slug is listed only
+// when it has >= 1 public story and no profile owns the username —
+// the same gate as profile authors; a 0-story classic page (Nazrul
+// today) stays live at 200 but out of the sitemap (soft-404 signal).
+const CLASSIC_AUTHORS = {
+  "rabindranath-tagore": ["রবীন্দ্রনাথ ঠাকুর"],
+  "kazi-nazrul-islam": ["কাজী নজরুল ইসলাম"],
+  "sharat-chandra-chattopadhyay": ["শরৎচন্দ্র চট্টোপাধ্যায়"],
+  "o-henry": ["O. Henry"],
+  "bankimchandra-chattopadhyay": ["বঙ্কিমচন্দ্র চট্টোপাধ্যায়"],
+};
+const CLASSIC_AUTHOR_SLUGS = Object.keys(CLASSIC_AUTHORS);
 
 async function buildSitemapXml() {
   const stories = await getAll(
-    "stories?select=id,slug,genre,subcategories,tags,cover_path,updated_at,author:profiles!stories_author_id_fkey(username)" +
+    "stories?select=id,slug,genre,subcategories,tags,cover_path,updated_at,original_author,author:profiles!stories_author_id_fkey(username)" +
       "&status=in.(ongoing,complete)&order=updated_at.desc,id.asc"
   );
   const publishedRows = await getAll(
@@ -187,6 +201,21 @@ async function buildSitemapXml() {
       lastmod: (p.updated_at ?? "").slice(0, 10) || undefined,
       priority: "0.6",
     });
+  }
+  // Classic-author pages (no account; stories by original_author).
+  // Skip any slug ANY profile owns (even with 0 public stories — the
+  // SPA/bot handlers serve that profile, not the classic page), and
+  // skip 0-story classics, matching the profile-author gate above.
+  const profileNames = new Set(profiles.map((p) => p.username.toLowerCase()));
+  const classicCounts = new Map();
+  for (const s of publicStories) {
+    if (s.original_author) classicCounts.set(s.original_author, (classicCounts.get(s.original_author) ?? 0) + 1);
+  }
+  for (const slug of CLASSIC_AUTHOR_SLUGS) {
+    if (profileNames.has(slug)) continue;
+    const count = CLASSIC_AUTHORS[slug].reduce((n, name) => n + (classicCounts.get(name) ?? 0), 0);
+    if (count === 0) continue;
+    urls.push({ loc: `${BASE}/authors/${seg(slug)}`, priority: "0.6" });
   }
   for (const sh of shelves) {
     urls.push({
@@ -262,4 +291,4 @@ export default async function handler(req, res) {
 }
 
 // Named exports for scripts/check-taxonomy-parity.mjs (CI guard).
-export { GENRE_SLUGS, GENRE_ALIASES, SUBCATEGORY_ORDER };
+export { GENRE_SLUGS, GENRE_ALIASES, SUBCATEGORY_ORDER, CLASSIC_AUTHOR_SLUGS, CLASSIC_AUTHORS };

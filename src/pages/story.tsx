@@ -14,6 +14,11 @@ import { CARD_TEMPLATES, keepsakeAttribution } from "../lib/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
 import { formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
 import { usePageMeta, useJsonLd, SHELL_TITLE } from "../lib/page-meta";
+import {
+  classicAuthorFor,
+  classicAuthorTitle,
+  classicAuthorDescription,
+} from "../lib/classic-authors";
 import type { TiptapNode } from "../lib/types";
 
 // Long chapter lists collapse: only the first page shows until the
@@ -1257,6 +1262,27 @@ export function AuthorPage() {
     enabled: !!profile,
   });
 
+  // Classic-author page: when no profile owns the username but it is a
+  // registered classic author (lib/classic-authors.ts), the page lists
+  // their stories by original_author instead of 404ing. A real profile
+  // always wins — this only renders on a profile miss. All hooks stay
+  // above the early returns below.
+  const classic = classicAuthorFor(username);
+  const classicStoriesQuery = useQuery({
+    queryKey: ["stories", { classicAuthor: classic?.slug }],
+    queryFn: () => dp.listStories({ originalAuthors: classic!.match, limit: 100 }),
+    enabled: !!classic && !profileQuery.isLoading && !profile,
+  });
+  const classicStories = classicStoriesQuery.data?.stories ?? [];
+  const showClassic = !profileQuery.isLoading && !profile && !!classic;
+  const classicDescription = classic
+    ? classicAuthorDescription(
+        classic,
+        classicStoriesQuery.data?.total ?? classicStories.length,
+        classicStories.map((s) => s.title)
+      )
+    : undefined;
+
   // Author identity (search): an author with >= 1 public story gets the
   // full treatment — "Author" in the title, a generated description when
   // they wrote no bio, and jobTitle in the Person schema. Profiles with
@@ -1282,9 +1308,11 @@ export function AuthorPage() {
       ? isAuthor
         ? `${profile.display_name} · Author on GolpoNeer`
         : `${profile.display_name} | GolpoNeer`
-      : SHELL_TITLE,
-    description: authorDescription,
-    path: `/authors/${username}`,
+      : showClassic && classic
+        ? classicAuthorTitle(classic)
+        : SHELL_TITLE,
+    description: profile ? authorDescription : showClassic ? classicDescription : undefined,
+    path: `/authors/${showClassic && classic ? classic.slug : username}`,
   });
   useJsonLd(
     profile
@@ -1338,7 +1366,53 @@ export function AuthorPage() {
               : []),
           ],
         })
-      : null
+      : showClassic && classic
+        ? JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Person",
+                name: classic.bn,
+                alternateName: classic.en,
+                url: `https://golponeer.com/authors/${classic.slug}`,
+                jobTitle: "Author",
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  {
+                    "@type": "ListItem",
+                    position: 1,
+                    name: t("nav", "home"),
+                    item: "https://golponeer.com/",
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: `${classic.bn} · ${classic.en}`,
+                    item: `https://golponeer.com/authors/${classic.slug}`,
+                  },
+                ],
+              },
+              ...(classicStories.length > 0
+                ? [
+                    {
+                      "@type": "ItemList",
+                      itemListElement: classicStories.map((s, i) => ({
+                        "@type": "ListItem",
+                        position: i + 1,
+                        item: {
+                          "@type": "Book",
+                          name: s.title,
+                          url: `https://golponeer.com/stories/${s.author?.username ?? "golponeer"}/${s.slug}`,
+                        },
+                      })),
+                    },
+                  ]
+                : []),
+            ],
+          })
+        : null
   );
 
   const followQuery = useQuery({
@@ -1366,6 +1440,61 @@ export function AuthorPage() {
   if (profileQuery.isLoading) return <Layout><AuthorHeroSkeleton /></Layout>;
   if (!profile) {
     if (profileRedirectPending) return <Layout><Spinner /></Layout>;
+    if (classic) {
+      // Classic-author page (no account): heading + their public
+      // stories, same card grid as a profile author page.
+      return (
+        <Layout>
+          <div className="-mx-4 bg-gradient-to-b from-sage-dark via-sage to-paper" aria-hidden>
+            <div className="h-32 sm:h-40 lg:h-52" />
+          </div>
+          <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-end sm:text-left">
+            <div className="-mt-14 shrink-0 rounded-full ring-4 ring-gold sm:-mt-[72px] lg:-mt-[88px]">
+              <Avatar name={classic.bn} size="xl" />
+            </div>
+            <div className="min-w-0 flex-1 sm:pb-2">
+              <h1 className="font-serif text-3xl font-bold sm:text-4xl">{classic.bn} · {classic.en}</h1>
+              <p className="mt-2 max-w-2xl text-ink-soft">{classicDescription}</p>
+            </div>
+          </div>
+          {classicStoriesQuery.isLoading ? (
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((i) => <AuthorStoryCardSkeleton key={i} />)}
+            </div>
+          ) : classicStories.length ? (
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {classicStories.map((s) => {
+                const minutes = readingMinutes(s.word_count ?? 0, s.language);
+                const count = s.chapter_count ?? 0;
+                return (
+                  <Link key={s.id} to={`/stories/${s.author?.username ?? "golponeer"}/${s.slug}`} className="block h-full">
+                    <div className="flex h-full gap-3 rounded-xl bg-white p-3 shadow-card hover:shadow-lift">
+                      <Cover story={s} className="aspect-[3/4] w-24 shrink-0 rounded-lg sm:w-28" thumb small />
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <div className="flex flex-wrap gap-1.5">
+                          <StatusBadge status={s.status} />
+                          <Badge tone="sage">{genreLabel(s.genre, locale)}</Badge>
+                        </div>
+                        <h3 className="mt-2 font-serif font-semibold leading-snug clamp-2">{s.title}</h3>
+                        {s.summary && <p className="mt-1 text-sm text-ink-soft clamp-2">{s.summary}</p>}
+                        <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+                          <Badge tone="sage">{count} {count === 1 ? t("story", "chapterSingular") : t("story", "chapters")}</Badge>
+                          {minutes > 0 && <Badge tone="sage">~{minutes} {t("story", "minRead")}</Badge>}
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-8">
+              <EmptyState title={t("discover", "noResults")} action={<ButtonLink to="/discover">{t("discover", "title")}</ButtonLink>} />
+            </div>
+          )}
+        </Layout>
+      );
+    }
     return (
       <Layout>
         <EmptyState title={t("errors", "notFound")} action={<ButtonLink to="/discover">{t("discover", "title")}</ButtonLink>} />

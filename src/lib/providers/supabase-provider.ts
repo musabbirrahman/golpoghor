@@ -426,6 +426,7 @@ export class SupabaseProvider implements DataProvider {
       q = q.in("status", ["ongoing", "complete"]);
     }
     if (f.authorId) q = q.eq("author_id", f.authorId);
+    if (f.originalAuthors?.length) q = q.in("original_author", f.originalAuthors);
     if (f.language) q = q.eq("language", f.language);
     if (f.genre) q = q.in("genre", genreAliases(normalizeGenre(f.genre)));
     if (f.subcategories?.length) {

@@ -51,6 +51,9 @@ export interface StoryFilters {
   tag?: string;
   q?: string;
   authorId?: string;
+  /** Classic-author pages: stories whose original_author is any of
+   *  these exact values (see lib/classic-authors.ts). */
+  originalAuthors?: string[];
   /** default: published only (ongoing+complete) */
   includeDrafts?: boolean;
   sort?: "newest" | "popular" | "most_viewed" | "featured";

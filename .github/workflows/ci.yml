@@ -23,6 +23,7 @@ jobs:
       - run: npx tsc -b
       - run: npm run build
       - run: node scripts/check-taxonomy-parity.mjs
+      - run: node scripts/check-classic-authors-parity.mjs
       - run: node scripts/check-legal-docs-parity.mjs
       - run: node scripts/check-guides-parity.mjs
       - run: node scripts/test-guides-prerender.mjs
