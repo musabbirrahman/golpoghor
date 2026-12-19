@@ -27,9 +27,9 @@ export function ScrollToTopOnNavigate() {
 function Brand() {
   const { t } = useApp();
   return (
-    <Link to="/" className="flex items-center gap-2" aria-label="GolpoNeer home">
-      <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg object-cover sm:h-9 sm:w-9" />
-      <span className="hidden font-serif text-lg font-bold tracking-tight sm:inline sm:text-xl">{t("brand", "brand")}</span>
+    <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="GolpoNeer home">
+      <img src="/logo.png" alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover xl:h-9 xl:w-9" />
+      <span className="hidden font-serif text-lg font-bold tracking-tight sm:inline xl:text-xl">{t("brand", "brand")}</span>
     </Link>
   );
 }
@@ -37,13 +37,13 @@ function Brand() {
 function LocaleToggle() {
   const { locale, setLocale } = useApp();
   return (
-    <div className="flex overflow-hidden rounded-lg border border-ink/15 text-sm" role="group" aria-label="Interface language">
+    <div className="flex shrink-0 overflow-hidden rounded-lg border border-ink/15 text-xs sm:text-sm" role="group" aria-label="Interface language">
       {(["bn", "en"] as const).map((l) => (
         <button
           key={l}
           onClick={() => setLocale(l)}
           aria-pressed={locale === l}
-          className={`px-2 py-1.5 font-medium transition-colors sm:px-2.5 ${
+          className={`px-1.5 py-1.5 font-medium transition-colors sm:px-2 xl:px-2.5 ${
             locale === l ? "bg-river text-white" : "bg-white text-ink-soft hover:bg-sage"
           }`}
         >
@@ -90,7 +90,7 @@ function SearchBox({ mobile = false, inputRef, onClose, onSubmitDone }: { mobile
     <form
       ref={formRef}
       role="search"
-      className={mobile ? "relative min-w-0 flex-1" : "relative hidden w-48 lg:block xl:w-80"}
+      className={mobile ? "relative min-w-0 flex-1" : "relative ml-auto hidden min-w-[140px] max-w-[260px] flex-1 lg:block"}
       onSubmit={(e) => {
         e.preventDefault();
         setShow(false);
@@ -169,7 +169,7 @@ function AccountMenu() {
     return (
       <Link
         to="/login"
-        className="rounded-lg bg-river px-3 py-2 text-sm font-medium text-white hover:bg-river-dark sm:px-4"
+        className="shrink-0 whitespace-nowrap rounded-lg bg-river px-2.5 py-2 text-xs font-medium text-white hover:bg-river-dark sm:px-3 sm:text-sm xl:px-4"
       >
         {t("nav", "signIn")}
       </Link>
@@ -177,7 +177,7 @@ function AccountMenu() {
   }
 
   return (
-    <div className="relative" ref={wrapRef}>
+    <div className="relative shrink-0" ref={wrapRef}>
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex h-9 w-9 items-center justify-center rounded-full bg-river font-serif font-semibold text-paper"
@@ -302,16 +302,16 @@ export function Header() {
     };
   }, [mobileSearchOpen]);
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-2.5 py-2 text-sm font-medium transition-colors xl:px-3 ${
+    `rounded-lg px-1.5 py-1.5 text-[13px] font-medium transition-colors lg:px-2.5 lg:py-2 lg:text-sm xl:px-3 ${
       isActive ? "bg-sage text-ink" : "text-ink-soft hover:bg-sage/60 hover:text-ink"
     }`;
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/95 backdrop-blur" style={mobileSearchOpen && chromeBarOffset > 0 ? { top: chromeBarOffset } : undefined}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
-        <div className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-out ${mobileSearchOpen ? "max-lg:max-w-0 max-lg:opacity-0" : "max-lg:max-w-[200px] max-lg:opacity-100"}`}>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-3 sm:gap-2 sm:px-4 xl:gap-3">
+        <div className={`shrink-0 whitespace-nowrap transition-all duration-300 ease-out ${mobileSearchOpen ? "max-lg:max-w-0 max-lg:overflow-hidden max-lg:opacity-0" : "max-lg:opacity-100"}`}>
           <Brand />
         </div>
-        <nav className={`ml-2 hidden items-center gap-1 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out md:flex ${mobileSearchOpen ? "max-lg:max-w-0 max-lg:opacity-0" : "max-lg:max-w-[600px] max-lg:opacity-100"}`} aria-label="Primary">
+        <nav className={`hidden shrink-0 items-center gap-0.5 whitespace-nowrap transition-all duration-300 ease-out md:flex xl:ml-2 xl:gap-1 ${mobileSearchOpen ? "max-lg:max-w-0 max-lg:overflow-hidden max-lg:opacity-0" : "max-lg:opacity-100"}`} aria-label="Primary">
           <NavLink to="/" className={linkCls} end>{t("nav", "home")}</NavLink>
           <NavLink to="/discover" className={linkCls}>{t("nav", "discover")}</NavLink>
           <NavLink to="/guides" className={linkCls}>{t("nav", "guides")}</NavLink>
@@ -320,7 +320,7 @@ export function Header() {
           {session && <NavLink to="/write" className={linkCls}>{t("nav", "write")}</NavLink>}
         </nav>
         {!isReader && (
-          <div ref={searchAreaRef} className={`flex min-w-0 flex-1 items-center gap-2 lg:hidden ${mobileSearchOpen ? "max-lg:absolute max-lg:inset-x-3 max-lg:top-3.5 max-lg:z-10" : ""}`}>
+          <div ref={searchAreaRef} className={`flex min-w-0 flex-1 items-center gap-2 md:ml-auto md:flex-none lg:hidden ${mobileSearchOpen ? "max-lg:absolute max-lg:inset-x-3 max-lg:top-3.5 max-lg:z-10" : ""}`}>
             {mobileSearchOpen ? (
               <>
                 <div className="min-w-0 flex-1 origin-right animate-[header-search-pop_0.3s_ease-out]">
@@ -344,19 +344,19 @@ export function Header() {
                 onClick={() => setMobileSearchOpen(true)}
                 aria-expanded={false}
                 aria-label={t("nav", "search")}
-                className="flex h-9 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 text-sm text-ink-faint hover:text-ink"
+                className="flex h-9 min-w-0 flex-1 items-center gap-1 rounded-full border border-ink/15 bg-white px-2.5 text-[13px] text-ink-faint hover:text-ink sm:gap-1.5 sm:px-3 sm:text-sm md:w-9 md:flex-none md:justify-center md:px-0"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="shrink-0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="h-4 w-4 shrink-0 sm:h-[18px] sm:w-[18px]">
                   <circle cx="11" cy="11" r="7" />
                   <line x1="21" y1="21" x2="16.5" y2="16.5" />
                 </svg>
-                <span className="truncate">{t("nav", "search")}</span>
+                <span className="truncate md:hidden">{t("nav", "search")}</span>
               </button>
             )}
           </div>
         )}
-        <div className={`ml-auto flex items-center gap-2 transition-opacity duration-300 ease-out sm:gap-3 ${mobileSearchOpen ? "max-lg:pointer-events-none max-lg:opacity-0" : "max-lg:opacity-100"}`}>
-          {!isReader && <SearchBox />}
+        {!isReader && <SearchBox />}
+        <div className={`flex shrink-0 items-center gap-1.5 transition-opacity duration-300 ease-out sm:gap-2 xl:gap-3 ${isReader ? "ml-auto" : ""} ${mobileSearchOpen ? "max-lg:pointer-events-none max-lg:opacity-0" : "max-lg:opacity-100"}`}>
           <LocaleToggle />
           <NotificationBell />
           <AccountMenu />
@@ -386,25 +386,26 @@ export function BottomNav() {
         ]
       : []),
   ];
+  const compact = items.length > 4;
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-paper/95 backdrop-blur md:hidden"
       aria-label="Mobile"
     >
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+      <div className="flex items-stretch justify-around px-1">
         {items.map((it) => (
           <NavLink
             key={it.to}
             to={it.to}
             end={it.to === "/"}
             className={({ isActive }) =>
-              `flex min-w-0 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-                isActive ? "text-river" : "text-ink-faint"
-              }`
+              `flex grow shrink-0 basis-auto flex-col items-center justify-center gap-0.5 whitespace-nowrap px-1 py-2 font-medium leading-tight ${
+                compact ? "text-[10px] min-[390px]:text-[11px]" : "text-[11px]"
+              } ${isActive ? "text-river" : "text-ink-faint"}`
             }
           >
             <span className="flex h-[18px] items-center justify-center text-lg leading-none" aria-hidden>{it.icon}</span>
-            <span className="max-w-full truncate px-0.5">{it.label}</span>
+            <span>{it.label}</span>
           </NavLink>
         ))}
       </div>
