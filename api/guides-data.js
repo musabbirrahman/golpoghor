@@ -38,6 +38,10 @@ export const BOOK_GUIDES = {
       "bn": "স্বামী নিখোঁজ, স্ত্রী সুরাইয়ার বছরের পর বছর অপেক্ষা — হুমায়ূন আহমেদের সবচেয়ে হৃদয়ছোঁয়া উপন্যাসগুলোর একটি।",
       "en": "A husband vanishes; his wife Suraiya waits for years. One of Humayun Ahmed's most moving novels."
     },
+    "hook": {
+      "bn": "স্বামী নিখোঁজ, তবু সংসার আগলে সুরাইয়ার দীর্ঘ অপেক্ষার গল্প।",
+      "en": "A husband vanishes, and Suraiya holds a quiet household together in long waiting."
+    },
     "intro": [
       {
         "bn": "একজন মানুষ হঠাৎ নিখোঁজ হয়ে গেলে তার পরিবারের কী হয়? হুমায়ূন আহমেদের ‘অপেক্ষা’ (১৯৯৭) সেই প্রশ্নের উত্তর খোঁজে ধীরে, নিঃশব্দে — মধ্যবিত্ত ঢাকার এক ছোট্ট সংসারের ভেতর দিয়ে।",
@@ -277,6 +281,10 @@ export const BOOK_GUIDES = {
       "bn": "শিলংয়ের পাহাড়ে অমিত আর লাবণ্যের প্রেম — বাংলা সাহিত্যের সবচেয়ে কাব্যিক উপন্যাস।",
       "en": "Amit and Labanya fall in love in the Shillong hills — Bengali literature's most poetic novel."
     },
+    "hook": {
+      "bn": "শিলংয়ের পাহাড়ে অমিত-লাবণ্যের প্রেম — কবিতা কি সংসারে টেকে?",
+      "en": "Amit and Labanya's poetic romance in Shillong — can poetry survive marriage?"
+    },
     "intro": [
       {
         "bn": "‘শেষের কবিতা’ (১৯২৯) রবীন্দ্রনাথ ঠাকুরের সবচেয়ে কাব্যিক উপন্যাস — প্রেমের গল্প, কিন্তু প্রেমের চেয়েও বেশি এটি ভাষা, কবিতা আর আধুনিক মনের গল্প। শিলংয়ের পাহাড়ি পথে গাড়ি দুর্ঘটনায় পরিচয় হয় বিলেতফেরত ব্যারিস্টার অমিত রায় আর শিক্ষিকা লাবণ্যের।",
@@ -508,6 +516,10 @@ export const BOOK_GUIDES = {
     "blurb": {
       "bn": "দেবদাস, পার্বতী আর চন্দ্রমুখী — বাংলা সাহিত্যের সবচেয়ে বিখ্যাত বিয়োগান্ত প্রেমের উপন্যাস, গল্পনীড়ে ফ্রি পড়ুন।",
       "en": "Devdas, Parvati and Chandramukhi — Bengali literature's most famous tragic love story, free to read on GolpoNeer."
+    },
+    "hook": {
+      "bn": "সমাজের বাধায় ভেঙে যাওয়া শৈশবের প্রেম — পুরো উপন্যাস ফ্রি পড়ুন।",
+      "en": "Childhood love broken by status — read the full classic novel free on GolpoNeer."
     },
     "intro": [
       {
@@ -741,6 +753,10 @@ export const BOOK_GUIDES = {
       "bn": "হলুদ পাঞ্জাবি, খালি পা, যুক্তির বিপরীতে চলা হিমু — সিরিজের বইয়ের তালিকা ও পড়ার ক্রম।",
       "en": "Yellow panjabi, bare feet, a life against logic — the Himu series book list and reading order."
     },
+    "hook": {
+      "bn": "হিমু সিরিজের সব প্রধান বই আর নতুন পাঠকের জন্য পড়ার ক্রম।",
+      "en": "The main Himu novels and the best reading order for new readers."
+    },
     "intro": [
       {
         "bn": "হিমু বাংলা সাহিত্যের সবচেয়ে প্রিয় চরিত্রদের একজন — হলুদ পাঞ্জাবি পরে, খালি পায়ে ঢাকার রাস্তায় হেঁটে বেড়ানো এক বেকার যুবক, যার জীবনদর্শনই হলো যুক্তির বিপরীতে চলা। হুমায়ূন আহমেদের এই সিরিজ শুরু হয় ১৯৯০ সালে ‘ময়ূরাক্ষী’ দিয়ে, তারপর একে একে এসেছে কুড়িটির বেশি হিমু উপন্যাস।",
@@ -946,6 +962,10 @@ export const CHARACTER_GUIDES = {
     "blurb": {
       "bn": "হলুদ পাঞ্জাবি পরে খালি পায়ে হেঁটে বেড়ানো হিমু — যুক্তির বিপরীতে চলাই যার জীবনদর্শন।",
       "en": "Himu walks barefoot in a yellow panjabi, living deliberately against logic."
+    },
+    "hook": {
+      "bn": "হলুদ পাঞ্জাবি, খালি পা — যুক্তির বিপরীতে হাঁটা বাংলা সাহিত্যের কিংবদন্তি।",
+      "en": "Yellow panjabi, bare feet — the legend who walks deliberately against logic."
     },
     "intro": [
       {
@@ -1159,6 +1179,10 @@ export const CHARACTER_GUIDES = {
     "blurb": {
       "bn": "যুক্তি দিয়ে অতিপ্রাকৃত রহস্যের জট খোলেন মিসির আলি — হুমায়ূন আহমেদের যুক্তিবাদী গোয়েন্দা।",
       "en": "Misir Ali untangles supernatural mysteries with pure logic — Humayun Ahmed's rationalist detective."
+    },
+    "hook": {
+      "bn": "অলৌকিক রহস্যের পেছনে মানুষের মন খোঁজেন যুক্তিবাদী মিসির আলি।",
+      "en": "The rationalist psychology lecturer who untangles supernatural mysteries with logic."
     },
     "intro": [
       {
@@ -1556,4 +1580,151 @@ export const APP_PAGE = {
       }
     }
   ]
+};
+export const GUIDES_HUB = {
+  "path": "/guides",
+  "title": {
+    "bn": "গাইড — বই নিয়ে জানুন",
+    "en": "Guides — know the book before you read"
+  },
+  "intro": {
+    "bn": "বইটা কেমন, চরিত্রটা কে, কোথা থেকে শুরু করবেন — বাংলা ও ইংরেজিতে সহজ পরিচিতি। গাইড পড়ুন, গল্পে ঢুকুন, চাইলে নিজের গল্পও লিখুন।",
+    "en": "What the book is like, who the character is, and where to start — clear bilingual guides. Read a guide, open a story, or write your own."
+  },
+  "metaTitle": {
+    "bn": "গাইড — বই নিয়ে জানুন: বাংলা বই ও চরিত্র পরিচিতি",
+    "en": "Guides — Know the Book Before You Read: Bangla Book & Character Guides"
+  },
+  "metaDescription": {
+    "bn": "অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলি — বইটা কেমন, চরিত্রটা কে, কোথা থেকে শুরু করবেন জানুন গল্পনীড়ের গাইডে।",
+    "en": "Opekkha, Shesher Kobita, Devdas, Himu and Misir Ali — clear Bangla and English book and character guides on GolpoNeer."
+  },
+  "popular": [
+    {
+      "kind": "book",
+      "slug": "opekkha"
+    },
+    {
+      "kind": "character",
+      "slug": "himu"
+    },
+    {
+      "kind": "book",
+      "slug": "shesher-kobita"
+    }
+  ],
+  "authors": [
+    {
+      "id": "rabindranath-tagore",
+      "name": {
+        "bn": "রবীন্দ্রনাথ ঠাকুর",
+        "en": "Rabindranath Tagore"
+      },
+      "authorPage": "/authors/rabindranath-tagore",
+      "guides": [
+        {
+          "kind": "book",
+          "slug": "shesher-kobita"
+        }
+      ]
+    },
+    {
+      "id": "humayun-ahmed",
+      "name": {
+        "bn": "হুমায়ূন আহমেদ",
+        "en": "Humayun Ahmed"
+      },
+      "guides": [
+        {
+          "kind": "book",
+          "slug": "opekkha"
+        },
+        {
+          "kind": "book",
+          "slug": "himu"
+        },
+        {
+          "kind": "character",
+          "slug": "himu"
+        },
+        {
+          "kind": "character",
+          "slug": "misir-ali"
+        }
+      ]
+    },
+    {
+      "id": "sharat-chandra-chattopadhyay",
+      "name": {
+        "bn": "শরৎচন্দ্র চট্টোপাধ্যায়",
+        "en": "Sarat Chandra Chattopadhyay"
+      },
+      "authorPage": "/authors/sharat-chandra-chattopadhyay",
+      "guides": [
+        {
+          "kind": "book",
+          "slug": "devdas"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": {
+        "bn": "গাইড কী?",
+        "en": "What are guides?"
+      },
+      "a": {
+        "bn": "গল্পনীড়ের গাইডগুলো হলো বই ও চরিত্র নিয়ে লেখা সহজ, মৌলিক বাংলা ও ইংরেজি পরিচিতি। বইটা কেমন, প্রধান চরিত্র কে আর কোথা থেকে পড়া শুরু করবেন — সব এক জায়গায় পাবেন।",
+        "en": "GolpoNeer guides are short, original bilingual introductions to famous books and characters — covering what the book is like, who matters in it, and where to begin."
+      }
+    },
+    {
+      "q": {
+        "bn": "বই পড়া কি ফ্রি?",
+        "en": "Is reading free?"
+      },
+      "a": {
+        "bn": "হ্যাঁ, গল্পনীড়ে সব গাইড ও প্রকাশিত গল্প পড়া সম্পূর্ণ ফ্রি — কোনো অ্যাকাউন্ট ছাড়াই। পাবলিক ডোমেইনের উপন্যাস যেমন দেবদাস পুরোটা এখানে ফ্রি পড়া যায়।",
+        "en": "Yes, every guide and published story on GolpoNeer is completely free to read, with no account required — including full public-domain classics like Devdas."
+      }
+    },
+    {
+      "q": {
+        "bn": "কোথা থেকে শুরু করব?",
+        "en": "Where should I start?"
+      },
+      "a": {
+        "bn": "উপরের জনপ্রিয় গাইড সারি থেকে অপেক্ষা, হিমু বা শেষের কবিতা দিয়ে শুরু করতে পারেন। হুমায়ূন আহমেদের রহস্য পছন্দ হলে মিসির আলি, আর পুরো উপন্যাস ফ্রি পড়তে চাইলে দেবদাস বেছে নিন।",
+        "en": "Start with Opekkha, Himu or Shesher Kobita in the popular row above. Pick Misir Ali if you enjoy logical mysteries, or Devdas to step straight into a full classic novel for free."
+      }
+    },
+    {
+      "q": {
+        "bn": "নিজের গল্প লিখতে পারি?",
+        "en": "Can I write my own story?"
+      },
+      "a": {
+        "bn": "অবশ্যই। ফ্রি অ্যাকাউন্ট খুলে বাংলা বা ইংরেজিতে নিজের গল্প ও চরিত্র প্রকাশ করতে পারবেন — লেখা ও প্রকাশ করা সবসময় ফ্রি।",
+        "en": "Yes. Open a free account to write and publish your own stories and characters in Bangla or English — writing and publishing are always free."
+      }
+    }
+  ],
+  "writeCta": {
+    "heading": {
+      "bn": "পড়া শেষ? এবার নিজের গল্প লিখুন",
+      "en": "Done reading? Write your own story"
+    },
+    "body": {
+      "bn": "মনে জমে থাকা কোনো গল্প বা চরিত্র থাকলে আজই বাংলা বা ইংরেজিতে লিখতে শুরু করুন — গল্পনীড়ে প্রকাশ করা সম্পূর্ণ ফ্রি।",
+      "en": "Have a story or character of your own? Start writing in Bangla or English today — publishing on GolpoNeer is always free."
+    },
+    "cta": {
+      "to": "/write",
+      "label": {
+        "bn": "লেখা শুরু করুন",
+        "en": "Start writing"
+      }
+    }
+  }
 };

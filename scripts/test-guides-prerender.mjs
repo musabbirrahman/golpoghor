@@ -96,6 +96,77 @@ check("app: canonical", app.body.includes('href="https://golponeer.com/app"'));
 check("app: h1", app.body.includes("<h1>গল্পনীড় অ্যাপ</h1>"));
 check("app: FAQ", app.body.includes("গল্পনীড় অ্যাপ কোথায় ডাউনলোড করব?"));
 
+// 4b. Guides hub (Googlebot) — CollectionPage + ItemList + FAQPage, all links.
+const hub = await call({ kind: "guides" }, GB);
+check("guides hub: 200", hub.statusCode === 200);
+check("guides hub: 1h cache", /s-maxage=3600/.test(hub.headers["Cache-Control"] || ""));
+check(
+  "guides hub: title",
+  hub.body.includes("<title>গাইড — বই নিয়ে জানুন: বাংলা বই ও চরিত্র পরিচিতি | GolpoNeer</title>"),
+);
+check(
+  "guides hub: canonical",
+  hub.body.includes('<link rel="canonical" href="https://golponeer.com/guides" />'),
+);
+check(
+  "guides hub: own meta description",
+  hub.body.includes("বইটা কেমন, চরিত্রটা কে, কোথা থেকে শুরু করবেন জানুন গল্পনীড়ের গাইডে।"),
+);
+check(
+  "guides hub: og:title",
+  hub.body.includes('<meta property="og:title" content="গাইড — বই নিয়ে জানুন: বাংলা বই ও চরিত্র পরিচিতি | GolpoNeer" />'),
+);
+check(
+  "guides hub: og:description",
+  hub.body.includes('<meta property="og:description" content="অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলি'),
+);
+check(
+  "guides hub: og:url",
+  hub.body.includes('<meta property="og:url" content="https://golponeer.com/guides" />'),
+);
+check(
+  "guides hub: twitter:title",
+  hub.body.includes('<meta name="twitter:title" content="গাইড — বই নিয়ে জানুন'),
+);
+check(
+  "guides hub: twitter:description",
+  hub.body.includes('<meta name="twitter:description" content="অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলি'),
+);
+check("guides hub: h1", hub.body.includes("<h1>গাইড — বই নিয়ে জানুন</h1>"));
+for (const h2 of ["জনপ্রিয় গাইড", "বই পরিচিতি", "চরিত্র পরিচিতি", "লেখক অনুযায়ী", "সাধারণ প্রশ্ন"]) {
+  check(`guides hub: section ${h2}`, hub.body.includes(`<h2>${h2}</h2>`));
+}
+for (const slug of ["opekkha", "shesher-kobita", "devdas", "himu"]) {
+  check(`guides hub: links /books/${slug}`, hub.body.includes(`href="https://golponeer.com/books/${slug}"`));
+}
+for (const slug of ["himu", "misir-ali"]) {
+  check(`guides hub: links /characters/${slug}`, hub.body.includes(`href="https://golponeer.com/characters/${slug}"`));
+}
+check(
+  "guides hub: links Tagore author page",
+  hub.body.includes('href="https://golponeer.com/authors/rabindranath-tagore"'),
+);
+check(
+  "guides hub: links Sarat Chandra author page",
+  hub.body.includes('href="https://golponeer.com/authors/sharat-chandra-chattopadhyay"'),
+);
+check(
+  "guides hub: NO Humayun Ahmed author page link",
+  !hub.body.includes("/authors/humayun-ahmed"),
+);
+check("guides hub: links /write", hub.body.includes('href="https://golponeer.com/write"'));
+check("guides hub: CollectionPage JSON-LD", hub.body.includes('"@type":"CollectionPage"'));
+check("guides hub: ItemList JSON-LD", hub.body.includes('"@type":"ItemList"'));
+check("guides hub: FAQPage JSON-LD", hub.body.includes('"@type":"FAQPage"'));
+check("guides hub: NO bake preload", !hub.body.includes('rel="preload"'));
+check("guides hub: NO baked featured data", !hub.body.includes("__BAKED_FEATURED__"));
+
+// Non-indexer UA on /guides — untouched SPA shell, no-store.
+const hubBrowser = await call({ kind: "guides" }, BROWSER);
+check("guides hub browser UA: 200", hubBrowser.statusCode === 200);
+check("guides hub browser UA: no-store", hubBrowser.headers["Cache-Control"] === "no-store");
+check("guides hub browser UA: NO injected h1", !hubBrowser.body.includes("<h1>গাইড — বই নিয়ে জানুন</h1>"));
+
 // 5. দেবদাস guide links to the story on GolpoNeer (encoded Bangla slug).
 const devdas = await call({ kind: "book", slug: "devdas" }, GB);
 check("devdas: 200", devdas.statusCode === 200);

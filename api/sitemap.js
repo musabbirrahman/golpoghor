@@ -176,6 +176,7 @@ async function buildSitemapXml() {
     { loc: `${BASE}/login`, priority: "0.4" },
     { loc: `${BASE}/signup`, priority: "0.4" },
     // Book & character guides at the inherited URLs (see lib/guides.ts).
+    { loc: `${BASE}/guides`, priority: "0.7" },
     { loc: `${BASE}/books`, priority: "0.7" },
     ...BOOK_ORDER.map((slug) => ({ loc: `${BASE}/books/${seg(slug)}`, priority: "0.7" })),
     { loc: `${BASE}/characters`, priority: "0.7" },

@@ -1,4 +1,4 @@
-import { createBrowserRouter, Outlet, RouterProvider, useRouteError } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/react";
 import { AppProvider, useApp } from "./lib/app-context";
@@ -12,6 +12,7 @@ import {
   BooksIndexPage,
   CharacterGuidePage,
   CharactersIndexPage,
+  GuidesHubPage,
 } from "./pages/guides";
 import { StoryPage, AuthorPage } from "./pages/story";
 import { ReaderPage } from "./pages/reader";
@@ -111,6 +112,8 @@ const router = createBrowserRouter([
       { path: "/licence", element: <LegalPage slug="licence" /> },
       { path: "/keepsakes-policy", element: <LegalPage slug="keepsakes" /> },
       // Book & character guides at the inherited URLs (see lib/guides.ts).
+      { path: "/guides", element: <GuidesHubPage /> },
+      { path: "/guide", element: <Navigate to="/guides" replace /> },
       { path: "/books", element: <BooksIndexPage /> },
       { path: "/books/:slug", element: <BookGuidePage /> },
       { path: "/characters", element: <CharactersIndexPage /> },

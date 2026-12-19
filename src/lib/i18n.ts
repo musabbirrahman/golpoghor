@@ -10,6 +10,7 @@ const dict = {
   nav: {
     home: { bn: "হোম", en: "Home" },
     discover: { bn: "ঘুরে দেখুন", en: "Discover" },
+    guides: { bn: "গাইড", en: "Guides" },
     library: { bn: "লাইব্রেরি", en: "Library" },
     write: { bn: "লিখুন", en: "Write" },
     keepsakes: { bn: "কিপসেক", en: "Keepsakes" },

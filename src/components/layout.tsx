@@ -90,7 +90,7 @@ function SearchBox({ mobile = false, inputRef, onClose, onSubmitDone }: { mobile
     <form
       ref={formRef}
       role="search"
-      className={mobile ? "relative min-w-0 flex-1" : "relative hidden w-64 lg:block lg:w-80"}
+      className={mobile ? "relative min-w-0 flex-1" : "relative hidden w-48 lg:block xl:w-80"}
       onSubmit={(e) => {
         e.preventDefault();
         setShow(false);
@@ -302,7 +302,7 @@ export function Header() {
     };
   }, [mobileSearchOpen]);
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    `rounded-lg px-2.5 py-2 text-sm font-medium transition-colors xl:px-3 ${
       isActive ? "bg-sage text-ink" : "text-ink-soft hover:bg-sage/60 hover:text-ink"
     }`;
   return (
@@ -314,6 +314,7 @@ export function Header() {
         <nav className={`ml-2 hidden items-center gap-1 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out md:flex ${mobileSearchOpen ? "max-lg:max-w-0 max-lg:opacity-0" : "max-lg:max-w-[600px] max-lg:opacity-100"}`} aria-label="Primary">
           <NavLink to="/" className={linkCls} end>{t("nav", "home")}</NavLink>
           <NavLink to="/discover" className={linkCls}>{t("nav", "discover")}</NavLink>
+          <NavLink to="/guides" className={linkCls}>{t("nav", "guides")}</NavLink>
           <NavLink to="/keepsakes" className={linkCls}>{t("nav", "keepsakes")}</NavLink>
           {session && <NavLink to="/library" className={linkCls}>{t("nav", "library")}</NavLink>}
           {session && <NavLink to="/write" className={linkCls}>{t("nav", "write")}</NavLink>}
@@ -367,9 +368,16 @@ export function Header() {
 
 export function BottomNav() {
   const { t, session } = useApp();
+  const guidesIcon = (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </svg>
+  );
   const items = [
     { to: "/", label: t("nav", "home"), icon: "⌂" },
     { to: "/discover", label: t("nav", "discover"), icon: "❦" },
+    { to: "/guides", label: t("nav", "guides"), icon: guidesIcon },
     { to: "/keepsakes", label: t("nav", "keepsakes"), icon: "✦" },
     ...(session
       ? [
@@ -390,13 +398,13 @@ export function BottomNav() {
             to={it.to}
             end={it.to === "/"}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+              `flex min-w-0 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
                 isActive ? "text-river" : "text-ink-faint"
               }`
             }
           >
-            <span className="text-lg leading-none" aria-hidden>{it.icon}</span>
-            {it.label}
+            <span className="flex h-[18px] items-center justify-center text-lg leading-none" aria-hidden>{it.icon}</span>
+            <span className="max-w-full truncate px-0.5">{it.label}</span>
           </NavLink>
         ))}
       </div>
@@ -454,6 +462,7 @@ export function Footer() {
             { to: "/discover", label: t("nav", "discover") },
             { to: "/search", label: t("nav", "search") },
             { to: "/keepsakes", label: t("footer", "keepsakesShelf") },
+            { to: "/guides", label: t("nav", "guides") },
             { to: "/books", label: t("footer", "bookGuides") },
             { to: "/characters", label: t("footer", "characters") },
           ])}

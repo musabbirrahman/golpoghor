@@ -23,6 +23,7 @@ import {
   CHARACTERS_INDEX as SRC_CHARACTERS_INDEX,
   CHARACTER_GUIDES as SRC_CHARACTERS,
   CHARACTER_ORDER as SRC_CHARACTER_ORDER,
+  GUIDES_HUB as SRC_HUB,
 } from "../src/lib/guides.ts";
 import {
   APP_PAGE as API_APP,
@@ -32,6 +33,7 @@ import {
   CHARACTERS_INDEX as API_CHARACTERS_INDEX,
   CHARACTER_GUIDES as API_CHARACTERS,
   CHARACTER_ORDER as API_CHARACTER_ORDER,
+  GUIDES_HUB as API_HUB,
 } from "../api/guides-data.js";
 
 const failures = [];
@@ -53,6 +55,31 @@ compare("CHARACTER_ORDER", SRC_CHARACTER_ORDER, API_CHARACTER_ORDER);
 compare("BOOKS_INDEX", SRC_BOOKS_INDEX, API_BOOKS_INDEX);
 compare("CHARACTERS_INDEX", SRC_CHARACTERS_INDEX, API_CHARACTERS_INDEX);
 compare("APP_PAGE", SRC_APP, API_APP);
+compare("GUIDES_HUB", SRC_HUB, API_HUB);
+
+// Validate every guide reference inside GUIDES_HUB (prototype-safe).
+function checkHubRef(ref, where) {
+  const map = ref.kind === "book" ? SRC_BOOKS : ref.kind === "character" ? SRC_CHARACTERS : null;
+  if (!map || !Object.hasOwn(map, ref.slug)) {
+    fail(`GUIDES_HUB.${where} references missing ${ref.kind} guide "${ref.slug}"`);
+  }
+}
+for (const ref of SRC_HUB.popular) checkHubRef(ref, "popular");
+for (const author of SRC_HUB.authors) {
+  for (const ref of author.guides) checkHubRef(ref, `authors[${author.id}].guides`);
+}
+
+// Every guide must carry non-empty bilingual hooks for /guides hub cards.
+for (const [slug, g] of Object.entries(SRC_BOOKS)) {
+  if (!g.hook?.bn?.trim() || !g.hook?.en?.trim()) {
+    fail(`book guide "${slug}" is missing a bilingual hook`);
+  }
+}
+for (const [slug, g] of Object.entries(SRC_CHARACTERS)) {
+  if (!g.hook?.bn?.trim() || !g.hook?.en?.trim()) {
+    fail(`character guide "${slug}" is missing a bilingual hook`);
+  }
+}
 
 // Order arrays must name exactly the guides that exist.
 for (const slug of SRC_BOOK_ORDER) {

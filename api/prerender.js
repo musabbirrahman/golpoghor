@@ -51,6 +51,7 @@ import {
   CHARACTERS_INDEX,
   CHARACTER_GUIDES,
   CHARACTER_ORDER,
+  GUIDES_HUB,
 } from "./guides-data.js";
 
 const SITE = "https://golponeer.com";
@@ -431,6 +432,78 @@ function resolveGuide(kind, slug) {
           { name: g.name.bn, path: `/characters/${g.slug}` },
         ]),
         faqNode(g.faq),
+      ]),
+    };
+  }
+  if (kind === "guides") {
+    const hub = GUIDES_HUB;
+    const resolveRef = (ref) => {
+      if (ref.kind === "book" && Object.hasOwn(BOOK_GUIDES, ref.slug)) {
+        const g = BOOK_GUIDES[ref.slug];
+        return { to: `/books/${g.slug}`, title: g.title.bn, author: g.author.bn, hook: g.hook.bn, badge: "বই" };
+      }
+      if (ref.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, ref.slug)) {
+        const g = CHARACTER_GUIDES[ref.slug];
+        return { to: `/characters/${g.slug}`, title: g.name.bn, author: g.creator.bn, hook: g.hook.bn, badge: "চরিত্র" };
+      }
+      return null;
+    };
+    const popularCards = hub.popular.map(resolveRef).filter(Boolean);
+    const bookCards = BOOK_ORDER.map((slug) => resolveRef({ kind: "book", slug })).filter(Boolean);
+    const characterCards = CHARACTER_ORDER.map((slug) => resolveRef({ kind: "character", slug })).filter(Boolean);
+    const allCards = [...bookCards, ...characterCards];
+
+    const renderCard = (c, showBadge) =>
+      `<li>` +
+      (showBadge ? `<span>${esc(c.badge)}</span> ` : "") +
+      `<a href="${SITE}${encodePath(c.to)}">${esc(c.title)}</a>` +
+      ` — ${esc(c.author)}<p>${esc(c.hook)}</p></li>`;
+
+    const authorItems = hub.authors.map((author) => {
+      const links = author.guides
+        .map(resolveRef)
+        .filter(Boolean)
+        .map((g) => `<a href="${SITE}${encodePath(g.to)}">${esc(g.title)}</a>`);
+      if (author.authorPage) {
+        links.push(`<a href="${SITE}${encodePath(author.authorPage)}">লেখকের সব গল্প</a>`);
+      }
+      return `<div><h3>${esc(author.name.bn)}</h3><p>${links.join(" · ")}</p></div>`;
+    });
+
+    const parts = [
+      `<h1>${esc(hub.title.bn)}</h1>`,
+      `<p>${esc(hub.intro.bn)}</p>`,
+      `<section><h2>জনপ্রিয় গাইড</h2><ul>${popularCards.map((c) => renderCard(c, true)).join("")}</ul></section>`,
+      `<section><h2>বই পরিচিতি</h2><p><a href="${SITE}/books">সব বই পরিচিতি</a></p><ul>${bookCards.map((c) => renderCard(c, false)).join("")}</ul></section>`,
+      `<section><h2>চরিত্র পরিচিতি</h2><p><a href="${SITE}/characters">সব চরিত্র</a></p><ul>${characterCards.map((c) => renderCard(c, false)).join("")}</ul></section>`,
+      `<section><h2>লেখক অনুযায়ী</h2>${authorItems.join("")}</section>`,
+      ...guideFaq(hub.faq),
+      `<section><h2>${esc(hub.writeCta.heading.bn)}</h2><p>${esc(hub.writeCta.body.bn)}</p><p><a href="${SITE}${encodePath(hub.writeCta.cta.to)}">${esc(hub.writeCta.cta.label.bn)}</a></p></section>`,
+    ];
+    return {
+      path: hub.path,
+      title: `${hub.metaTitle.bn} | GolpoNeer`,
+      description: metaDescription(hub.metaDescription.bn),
+      content: parts.join("\n"),
+      jsonLd: jsonLdScript([
+        {
+          "@type": "CollectionPage",
+          name: hub.title.bn,
+          url: SITE + hub.path,
+          description: hub.metaDescription.bn,
+          inLanguage: "bn",
+        },
+        {
+          "@type": "ItemList",
+          name: hub.title.bn,
+          itemListElement: allCards.map((c, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: c.title,
+            url: SITE + c.to,
+          })),
+        },
+        faqNode(hub.faq),
       ]),
     };
   }

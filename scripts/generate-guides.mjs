@@ -22,6 +22,7 @@ import {
   CHARACTERS_INDEX,
   CHARACTER_GUIDES,
   CHARACTER_ORDER,
+  GUIDES_HUB,
 } from "../src/lib/guides.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,7 +49,8 @@ const body =
   `export const CHARACTER_ORDER = ${JSON.stringify(CHARACTER_ORDER)};\n` +
   `export const BOOKS_INDEX = ${JSON.stringify(BOOKS_INDEX, null, 2)};\n` +
   `export const CHARACTERS_INDEX = ${JSON.stringify(CHARACTERS_INDEX, null, 2)};\n` +
-  `export const APP_PAGE = ${JSON.stringify(APP_PAGE, null, 2)};\n`;
+  `export const APP_PAGE = ${JSON.stringify(APP_PAGE, null, 2)};\n` +
+  `export const GUIDES_HUB = ${JSON.stringify(GUIDES_HUB, null, 2)};\n`;
 
 writeFileSync(outPath, header + body);
 console.log(
