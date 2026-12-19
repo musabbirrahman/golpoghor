@@ -47,7 +47,16 @@ const COVER_VARIANTS: Record<string, CoverVariant> = {
   "book:himu": "paper",
   "book:devdas": "ink",
   "character:himu": "ink",
+  "book:pather-panchali": "river",
+  "book:kapalkundala": "ink",
+  "book:kabuliwala": "paper",
+  "book:srikanta": "river",
 };
+
+function coverVariantFor(kind: "book" | "character", slug: string): CoverVariant {
+  const key = `${kind}:${slug}`;
+  return Object.hasOwn(COVER_VARIANTS, key) ? COVER_VARIANTS[key] : "river";
+}
 
 function localizeDigits(value: string, locale: "bn" | "en"): string {
   if (locale !== "bn") return value;
@@ -265,13 +274,33 @@ function parseCharacterEntries(
   section: GuideSection,
   locale: "bn" | "en",
 ): CharacterEntry[] | null {
-  if (section.h.en !== "Main characters" && section.h.en !== "People in Himu's world") {
+  if (
+    section.h.en !== "Main characters" &&
+    section.h.en !== "People in Himu's world" &&
+    section.h.en !== "People in Misir Ali's world"
+  ) {
     return null;
   }
+  const nonEmptyParas = section.paras.map((p) => p[locale].trim()).filter(Boolean);
+  if (nonEmptyParas.length >= 2) {
+    const paraEntries: CharacterEntry[] = [];
+    let allMatched = true;
+    for (const text of nonEmptyParas) {
+      const dashIdx = text.indexOf(" — ");
+      if (dashIdx > 0 && dashIdx <= 44 && !/[।.]/.test(text.slice(0, dashIdx))) {
+        paraEntries.push({
+          name: text.slice(0, dashIdx).trim(),
+          desc: text.slice(dashIdx + 3).trim(),
+        });
+      } else {
+        allMatched = false;
+        break;
+      }
+    }
+    if (allMatched && paraEntries.length >= 2) return paraEntries;
+  }
   const entries: CharacterEntry[] = [];
-  for (const para of section.paras) {
-    const text = para[locale].trim();
-    if (!text) continue;
+  for (const text of nonEmptyParas) {
     const sentences = text.split(/(?<=[।.])\s+/);
     for (const raw of sentences) {
       const sentence = raw.trim();
@@ -848,7 +877,7 @@ function GuideDetailView({
   const endCtaRef = useRef<HTMLDivElement | null>(null);
 
   const authorPage = authorPageFor(kind, slug);
-  const variant = COVER_VARIANTS[`${kind}:${slug}`] ?? "river";
+  const variant = coverVariantFor(kind, slug);
   const heroMeta = extractHeroMeta(kind, facts, locale, year);
   const coverKindLabel = subKindLabel ?? kindPill[locale];
 
@@ -1246,7 +1275,7 @@ function resolveGuideCard(ref: GuidesHubRef): HubCardData | null {
       hook: g.hook,
       badge: { bn: "বই", en: "Book" },
       kindLabel: g.kind,
-      variant: COVER_VARIANTS[`book:${g.slug}`] ?? "river",
+      variant: coverVariantFor("book", g.slug),
     };
   }
   if (ref.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, ref.slug)) {
@@ -1260,7 +1289,7 @@ function resolveGuideCard(ref: GuidesHubRef): HubCardData | null {
       hook: g.hook,
       badge: { bn: "চরিত্র", en: "Character" },
       kindLabel: { bn: "চরিত্র", en: "Character" },
-      variant: COVER_VARIANTS[`character:${g.slug}`] ?? "river",
+      variant: coverVariantFor("character", g.slug),
     };
   }
   return null;

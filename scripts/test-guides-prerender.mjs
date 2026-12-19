@@ -81,7 +81,16 @@ const books = await call({ kind: "books" }, GB);
 check("books: 200", books.statusCode === 200);
 check("books: h1", books.body.includes("<h1>বই পরিচিতি</h1>"));
 check("books: canonical", books.body.includes('href="https://golponeer.com/books"'));
-for (const slug of ["opekkha", "shesher-kobita", "devdas", "himu"]) {
+for (const slug of [
+  "opekkha",
+  "shesher-kobita",
+  "devdas",
+  "himu",
+  "pather-panchali",
+  "kapalkundala",
+  "kabuliwala",
+  "srikanta",
+]) {
   check(`books: links /books/${slug}`, books.body.includes(`href="https://golponeer.com/books/${slug}"`));
 }
 check("books: ItemList JSON-LD", books.body.includes('"@type":"ItemList"'));
@@ -138,7 +147,16 @@ check("guides hub: h1", hub.body.includes("<h1>গাইড — বই নিয
 for (const h2 of ["জনপ্রিয় গাইড", "বই পরিচিতি", "চরিত্র পরিচিতি", "লেখক অনুযায়ী", "সাধারণ প্রশ্ন"]) {
   check(`guides hub: section ${h2}`, hub.body.includes(`<h2>${h2}</h2>`));
 }
-for (const slug of ["opekkha", "shesher-kobita", "devdas", "himu"]) {
+for (const slug of [
+  "opekkha",
+  "shesher-kobita",
+  "devdas",
+  "himu",
+  "pather-panchali",
+  "kapalkundala",
+  "kabuliwala",
+  "srikanta",
+]) {
   check(`guides hub: links /books/${slug}`, hub.body.includes(`href="https://golponeer.com/books/${slug}"`));
 }
 for (const slug of ["himu", "misir-ali"]) {
@@ -151,6 +169,14 @@ check(
 check(
   "guides hub: links Sarat Chandra author page",
   hub.body.includes('href="https://golponeer.com/authors/sharat-chandra-chattopadhyay"'),
+);
+check(
+  "guides hub: links Bankimchandra author page",
+  hub.body.includes('href="https://golponeer.com/authors/bankimchandra-chattopadhyay"'),
+);
+check(
+  "guides hub: NO Bibhutibhushan author page link",
+  !hub.body.includes("/authors/bibhutibhushan-bandyopadhyay"),
 );
 check(
   "guides hub: NO Humayun Ahmed author page link",
@@ -176,6 +202,70 @@ check(
   "devdas: story link encoded",
   devdas.body.includes(`href="https://golponeer.com/stories/golponeer/${encodeURIComponent("দেবদাস")}"`),
 );
+
+// 5b. Batch 1 new book guides (Googlebot) — full prerender, metadata, JSON-LD, FAQ, readCta.
+const newBookChecks = [
+  {
+    slug: "pather-panchali",
+    title: "পথের পাঁচালী — বিভূতিভূষণ বন্দ্যোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    h1: "পথের পাঁচালী",
+    author: "বিভূতিভূষণ বন্দ্যোপাধ্যায়",
+    metaSnippet: "পথের পাঁচালী",
+    fact: "বিচিত্রা পত্রিকায় ১৯২৮–২৯",
+    quote: "পথের কোনো শেষ নেই",
+    ctaHref: "https://golponeer.com/stories/golponeer/pother-pachali",
+  },
+  {
+    slug: "kapalkundala",
+    title: "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    h1: "কপালকুণ্ডলা",
+    author: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+    metaSnippet: "কপালকুণ্ডলা",
+    fact: "১৮৬৬",
+    quote: "পথিক, তুমি পথ হারাইয়াছ?",
+    ctaHref: "https://golponeer.com/stories/golponeer/kopalkundala",
+  },
+  {
+    slug: "kabuliwala",
+    title: "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুর: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    h1: "কাবুলিওয়ালা",
+    author: "রবীন্দ্রনাথ ঠাকুর",
+    metaSnippet: "কাবুলিওয়ালা",
+    fact: "সাধনা পত্রিকা",
+    quote: "তিনিও পিতা, আমিও পিতা",
+    ctaHref: `https://golponeer.com/stories/golponeer/${encodeURIComponent("কাবুলিওয়ালা")}`,
+  },
+  {
+    slug: "srikanta",
+    title: "শ্রীকান্ত — শরৎচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    h1: "শ্রীকান্ত",
+    author: "শরৎচন্দ্র চট্টোপাধ্যায়",
+    metaSnippet: "শ্রীকান্ত",
+    fact: "১৯১৭–১৯৩৩",
+    quote: "মানুষের ভালোবাসার চেয়ে বড় সত্য",
+    ctaHref: `https://golponeer.com/stories/golponeer/${encodeURIComponent("শ্রীকান্ত-প্রথম-পর্ব")}`,
+  },
+];
+for (const nb of newBookChecks) {
+  const r = await call({ kind: "book", slug: nb.slug }, GB);
+  check(`${nb.slug}: 200`, r.statusCode === 200);
+  check(`${nb.slug}: 1h cache`, /s-maxage=3600/.test(r.headers["Cache-Control"] || ""));
+  check(`${nb.slug}: title`, r.body.includes(`<title>${nb.title}</title>`));
+  check(`${nb.slug}: canonical`, r.body.includes(`<link rel="canonical" href="https://golponeer.com/books/${nb.slug}" />`));
+  check(`${nb.slug}: own meta description`, r.body.includes(`name="description" content="`) && r.body.includes(nb.metaSnippet));
+  check(`${nb.slug}: meta is not shell description`, !r.body.includes('name="description" content="GolpoNeer (গল্পনীড়) — read and publish'));
+  check(`${nb.slug}: h1`, r.body.includes(`<h1>${nb.h1}</h1>`));
+  check(`${nb.slug}: author line`, r.body.includes(`<p>${nb.author}</p>`));
+  check(`${nb.slug}: fact`, r.body.includes(nb.fact));
+  check(`${nb.slug}: core sections`, r.body.includes("<h2>কাহিনী সংক্ষেপ</h2>") && r.body.includes("<h2>প্রধান চরিত্র</h2>") && r.body.includes("<h2>বিষয়বস্তু ও থিম</h2>") && r.body.includes("<h2>রচনাশৈলী ও ভাষা</h2>") && r.body.includes("<h2>ঐতিহাসিক ও সাংস্কৃতিক পটভূমি</h2>"));
+  check(`${nb.slug}: quote`, r.body.includes(nb.quote));
+  const faqMatches = r.body.match(/"@type":"Question"/g) || [];
+  check(`${nb.slug}: FAQ section (>= 5 questions)`, r.body.includes("<h2>সাধারণ প্রশ্ন</h2>") && faqMatches.length >= 5, `found ${faqMatches.length}`);
+  check(`${nb.slug}: Book + FAQPage + BreadcrumbList JSON-LD`, r.body.includes('"@type":"Book"') && r.body.includes('"@type":"FAQPage"') && r.body.includes('"@type":"BreadcrumbList"') && r.body.includes("data-page-jsonld"));
+  check(`${nb.slug}: readCta link`, r.body.includes(`href="${nb.ctaHref}"`));
+  check(`${nb.slug}: og/twitter tags`, r.body.includes(`<meta property="og:title" content="${nb.title}" />`) && r.body.includes(`<meta property="og:url" content="https://golponeer.com/books/${nb.slug}" />`) && r.body.includes('<meta name="twitter:title"'));
+  check(`${nb.slug}: NO bake preload / __BAKED_FEATURED__`, !r.body.includes('rel="preload"') && !r.body.includes("__BAKED_FEATURED__"));
+}
 
 // 6. Non-indexer UA — the SPA shell untouched, no-store.
 const browser = await call({ kind: "book", slug: "opekkha" }, BROWSER);
@@ -246,6 +336,90 @@ for (const slug of ["toString", "constructor", "hasOwnProperty", "__proto__"]) {
       edition_source: null,
       author_id: "u-gp",
     },
+    {
+      id: "st-pother",
+      title: "পথের পাঁচালী",
+      slug: "pother-pachali",
+      summary: "বিভূতিভূষণ বন্দ্যোপাধ্যায়ের অমর উপন্যাস।",
+      status: "ongoing",
+      cover_path: null,
+      language: "bn",
+      genre: "সমকালীন",
+      tags: ["ক্লাসিক"],
+      subcategories: [],
+      published_at: "2026-10-03T00:00:00Z",
+      updated_at: "2026-10-03T00:00:00Z",
+      origin_type: "classic",
+      original_author: "বিভূতিভূষণ বন্দ্যোপাধ্যায়",
+      original_title: "পথের পাঁচালী",
+      translator_name: null,
+      adapter_name: null,
+      edition_source: null,
+      author_id: "u-gp",
+    },
+    {
+      id: "st-kopal",
+      title: "কপালকুণ্ডলা",
+      slug: "kopalkundala",
+      summary: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের রোমান্টিক উপন্যাস।",
+      status: "complete",
+      cover_path: null,
+      language: "bn",
+      genre: "রোমান্স",
+      tags: ["ক্লাসিক"],
+      subcategories: [],
+      published_at: "2026-10-04T00:00:00Z",
+      updated_at: "2026-10-04T00:00:00Z",
+      origin_type: "classic",
+      original_author: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+      original_title: "কপালকুণ্ডলা",
+      translator_name: null,
+      adapter_name: null,
+      edition_source: null,
+      author_id: "u-gp",
+    },
+    {
+      id: "st-kabuli",
+      title: "কাবুলিওয়ালা",
+      slug: "কাবুলিওয়ালা",
+      summary: "রবীন্দ্রনাথ ঠাকুরের বিখ্যাত ছোটগল্প।",
+      status: "complete",
+      cover_path: null,
+      language: "bn",
+      genre: "ছোটগল্প",
+      tags: ["ক্লাসিক", "রবীন্দ্রনাথ ঠাকুর"],
+      subcategories: [],
+      published_at: "2026-10-05T00:00:00Z",
+      updated_at: "2026-10-05T00:00:00Z",
+      origin_type: "classic",
+      original_author: "রবীন্দ্রনাথ ঠাকুর",
+      original_title: "কাবুলিওয়ালা",
+      translator_name: null,
+      adapter_name: null,
+      edition_source: null,
+      author_id: "u-gp",
+    },
+    {
+      id: "st-srikanta",
+      title: "শ্রীকান্ত (প্রথম পর্ব)",
+      slug: "শ্রীকান্ত-প্রথম-পর্ব",
+      summary: "শরৎচন্দ্র চট্টোপাধ্যায়ের আত্মজৈবনিক উপন্যাস।",
+      status: "complete",
+      cover_path: null,
+      language: "bn",
+      genre: "সমকালীন",
+      tags: ["ক্লাসিক"],
+      subcategories: [],
+      published_at: "2026-10-06T00:00:00Z",
+      updated_at: "2026-10-06T00:00:00Z",
+      origin_type: "classic",
+      original_author: "শরৎচন্দ্র চট্টোপাধ্যায়",
+      original_title: "শ্রীকান্ত",
+      translator_name: null,
+      adapter_name: null,
+      edition_source: null,
+      author_id: "u-gp",
+    },
   ];
   const mockResp = (data) =>
     Promise.resolve({ ok: true, status: 200, json: async () => data });
@@ -299,18 +473,59 @@ for (const slug of ["toString", "constructor", "hasOwnProperty", "__proto__"]) {
       !unmappedStory.body.includes("/books/") && !unmappedStory.body.includes("/characters/"),
     );
 
+    const potherStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "pother-pachali" });
+    check("og-story pother-pachali: 200", potherStory.statusCode === 200);
+    check(
+      "og-story pother-pachali: links /books/pather-panchali guide",
+      potherStory.body.includes('href="https://golponeer.com/books/pather-panchali"') &&
+        potherStory.body.includes("বই পরিচিতি পড়ুন: পথের পাঁচালী"),
+    );
+
+    const kopalStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "kopalkundala" });
+    check("og-story kopalkundala: 200", kopalStory.statusCode === 200);
+    check(
+      "og-story kopalkundala: links /books/kapalkundala guide",
+      kopalStory.body.includes('href="https://golponeer.com/books/kapalkundala"') &&
+        kopalStory.body.includes("বই পরিচিতি পড়ুন: কপালকুণ্ডলা"),
+    );
+
+    const kabuliStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "কাবুলিওয়ালা" });
+    check("og-story kabuliwala: 200", kabuliStory.statusCode === 200);
+    check(
+      "og-story kabuliwala: links /books/kabuliwala guide",
+      kabuliStory.body.includes('href="https://golponeer.com/books/kabuliwala"') &&
+        kabuliStory.body.includes("বই পরিচিতি পড়ুন: কাবুলিওয়ালা"),
+    );
+
+    const srikantaStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "শ্রীকান্ত-প্রথম-পর্ব" });
+    check("og-story srikanta: 200", srikantaStory.statusCode === 200);
+    check(
+      "og-story srikanta: links /books/srikanta guide",
+      srikantaStory.body.includes('href="https://golponeer.com/books/srikanta"') &&
+        srikantaStory.body.includes("বই পরিচিতি পড়ুন: শ্রীকান্ত"),
+    );
+
     const tagore = await callHandler(ogPageHandler, { kind: "author", username: "rabindranath-tagore" });
     check("og-page tagore: 200", tagore.statusCode === 200);
     check(
-      "og-page tagore: links /books/shesher-kobita",
-      tagore.body.includes('href="https://golponeer.com/books/shesher-kobita"'),
+      "og-page tagore: links /books/shesher-kobita and /books/kabuliwala",
+      tagore.body.includes('href="https://golponeer.com/books/shesher-kobita"') &&
+        tagore.body.includes('href="https://golponeer.com/books/kabuliwala"'),
     );
 
     const sharat = await callHandler(ogPageHandler, { kind: "author", username: "sharat-chandra-chattopadhyay" });
     check("og-page sharat: 200", sharat.statusCode === 200);
     check(
-      "og-page sharat: links /books/devdas",
-      sharat.body.includes('href="https://golponeer.com/books/devdas"'),
+      "og-page sharat: links /books/devdas and /books/srikanta",
+      sharat.body.includes('href="https://golponeer.com/books/devdas"') &&
+        sharat.body.includes('href="https://golponeer.com/books/srikanta"'),
+    );
+
+    const bankim = await callHandler(ogPageHandler, { kind: "author", username: "bankimchandra-chattopadhyay" });
+    check("og-page bankim: 200", bankim.statusCode === 200);
+    check(
+      "og-page bankim: links /books/kapalkundala",
+      bankim.body.includes('href="https://golponeer.com/books/kapalkundala"'),
     );
 
     const nazrul = await callHandler(ogPageHandler, { kind: "author", username: "kazi-nazrul-islam" });

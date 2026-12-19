@@ -148,8 +148,8 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       en: "Opekkha by Humayun Ahmed: Story, Characters and Review",
     },
     metaDescription: {
-      bn: "হুমায়ূন আহমেদের অপেক্ষা উপন্যাসের কাহিনী, প্রধান চরিত্র ও বিষয়বস্তু — সুরাইয়ার দীর্ঘ অপেক্ষা আর মধ্যবিত্ত জীবনের টানাপোড়েনের গল্প।",
-      en: "Humayun Ahmed's Opekkha: the story, main characters and themes of Suraiya's long wait and a middle-class family's quiet struggle.",
+      bn: "হুমায়ূন আহমেদের অপেক্ষা উপন্যাসের কাহিনী, চরিত্র বিশ্লেষণ, থিম ও পাঠ-পর্যালোচনা — সুরাইয়ার দীর্ঘ অপেক্ষা আর মধ্যবিত্ত জীবনের টানাপোড়েনের গল্প।",
+      en: "Humayun Ahmed's Opekkha: full spoiler-aware story, deep character analysis, themes, writing style and reading guide to Suraiya's long wait.",
     },
     blurb: {
       bn: "স্বামী নিখোঁজ, স্ত্রী সুরাইয়ার বছরের পর বছর অপেক্ষা — হুমায়ূন আহমেদের সবচেয়ে হৃদয়ছোঁয়া উপন্যাসগুলোর একটি।",
@@ -161,17 +161,17 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
     },
     intro: [
       {
-        bn: "একজন মানুষ হঠাৎ নিখোঁজ হয়ে গেলে তার পরিবারের কী হয়? হুমায়ূন আহমেদের ‘অপেক্ষা’ (১৯৯৭) সেই প্রশ্নের উত্তর খোঁজে ধীরে, নিঃশব্দে — মধ্যবিত্ত ঢাকার এক ছোট্ট সংসারের ভেতর দিয়ে।",
-        en: "What happens to a family when a man suddenly disappears? Humayun Ahmed's Opekkha (1997) searches for the answer slowly and quietly, through one small middle-class household in Dhaka.",
+        bn: "একজন মানুষ কোনো খবর না দিয়ে, কোনো চিহ্ন না রেখে হঠাৎ জীবন থেকে হারিয়ে গেলে তার পেছনে পড়ে থাকা পরিবারের দিনগুলো কীভাবে কাটে? হুমায়ূন আহমেদের ‘অপেক্ষা’ (১৯৯৭) সেই গভীর, নীরব প্রশ্নের উত্তর খোঁজে ঢাকার এক মধ্যবিত্ত সংসারের ভেতর দিয়ে।",
+        en: "When a man vanishes from everyday life without warning or trace, how do the people left behind survive the days that follow? Humayun Ahmed's Opekkha (1997) explores that quiet, devastating question from inside an ordinary middle-class household in Dhaka.",
       },
       {
-        bn: "স্ত্রী সুরাইয়া, পাঁচ বছরের ছেলে ইমন আর ছোট ভাই ফিরোজকে নিয়ে ছিল হাসানুজ্জামানের ছোট পরিবার। একদিন তিনি আর বাড়ি ফিরলেন না। তারপর শুরু হয় অপেক্ষা — দিনের পর দিন, বছরের পর বছর। এই উপন্যাস সেই অপেক্ষারই দিনলিপি।",
-        en: "Hasanuzzaman's small family was his wife Suraiya, five-year-old son Imon, and younger brother Firoz. One day he simply did not come home. Then the waiting began — day after day, year after year. This novel is the diary of that wait.",
+        bn: "স্ত্রী সুরাইয়া, ছোট্ট ছেলে ইমন আর দেবর ফিরোজকে নিয়ে ছিল হাসানুজ্জামানের শান্ত সংসার। একদিন তিনি বেরিয়ে গিয়ে আর ফিরলেন না। সেদিন থেকেই শুরু হয় এক দীর্ঘ অপেক্ষা — মাস পেরিয়ে বছর যায়, বাইরের পৃথিবী বদলে যায়, কিন্তু সুরাইয়ার মনের ঘড়ি যেন আটকে থাকে প্রত্যাবর্তনের বিশ্বাসে। ২২০ পৃষ্ঠার এই উপন্যাস সেই অপেক্ষারই সূক্ষ্ম, মর্মস্পর্শী আখ্যান।",
+        en: "Hasanuzzaman's small world consists of his wife Suraiya, their young son Imon, and his younger brother Firoz. One day he simply does not come home. From that moment a long wait takes over: months harden into years, the city keeps changing, yet Suraiya's inner clock stays fixed on the hope of his return. Running to 220 pages, this novel is an intimate portrait of what waiting does to the human heart.",
       },
     ],
     facts: [
       { label: { bn: "লেখক", en: "Author" }, value: { bn: "হুমায়ূন আহমেদ (১৯৪৮–২০১২)", en: "Humayun Ahmed (1948–2012)" } },
-      { label: { bn: "ধরন", en: "Type" }, value: { bn: "সমকালীন উপন্যাস", en: "Contemporary novel" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "সমকালীন পারিবারিক উপন্যাস", en: "Contemporary family novel" } },
       { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "ডিসেম্বর ১৯৯৭", en: "December 1997" } },
       { label: { bn: "প্রকাশনী", en: "Publisher" }, value: { bn: "আফসার ব্রাদার্স", en: "Afsar Brothers" } },
       { label: { bn: "পৃষ্ঠা", en: "Pages" }, value: { bn: "২২০", en: "220" } },
@@ -182,12 +182,16 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
         paras: [
           {
-            bn: "হাসানুজ্জামান নিখোঁজ হওয়ার পর সুরাইয়ার জীবন থেমে যায় এক জায়গায়, অথচ চারপাশের জীবন থামে না। ইমন বড় হয়, স্কুলে যায়, প্রশ্ন করতে শেখে। ফিরোজের জীবনেও আসে নিজের টানাপোড়েন। সংসার চালানোর হিসাব, আত্মীয়দের পরামর্শ, সমাজের কৌতূহল — সবকিছুর মাঝখানে সুরাইয়া আঁকড়ে থাকেন একটাই বিশ্বাস: মানুষটা ফিরবে।",
-            en: "After Hasanuzzaman disappears, Suraiya's life stops in one place — but life around her does not. Imon grows up, starts school, learns to ask questions. Firoz faces struggles of his own. Household accounts, relatives' advice, society's curiosity — through all of it Suraiya holds on to one belief: he will come back.",
+            bn: "সতর্কতা: নিচের সারসংক্ষেপে উপন্যাসের মূল বাঁক ও পরিণতির ইঙ্গিত রয়েছে। উপন্যাসের শুরুতে আমরা দেখি ঢাকার একটি সাদামাটা মধ্যবিত্ত পরিবার — হাসানুজ্জামান, তার স্ত্রী সুরাইয়া, ছেলে ইমন এবং ছোট ভাই ফিরোজ। তাদের জীবনে কোনো অতিরঞ্জন নেই, আছে প্রতিদিনের ছোট ছোট অভ্যাস, সংসারের হিসাব আর পারস্পরিক মমতা। কিন্তু কোনো এক সাধারণ দিনে হাসানুজ্জামান নিখোঁজ হয়ে যান। মৃত্যু হলে মানুষ শোকের শেষ খুঁজে পায়, কবর বা স্মৃতির সামনে দাঁড়িয়ে মেনে নেওয়ার চেষ্টা করে। কিন্তু নিখোঁজ মানুষের ক্ষেত্রে কোনো ইতি টানা যায় না।",
+            en: "Spoiler note: the summary below discusses major developments and the emotional arc through the ending. The novel opens inside a modest middle-class home in Dhaka shared by Hasanuzzaman, his wife Suraiya, their young son Imon, and his younger brother Firoz. Nothing about their life is extravagant; it is built from ordinary routines, household budgets, and quiet affection. Then, on an unremarkable day, Hasanuzzaman disappears. A death allows grief to reach a boundary, a grave where closure can slowly begin. A disappearance refuses closure altogether.",
           },
           {
-            bn: "উপন্যাসে বড় কোনো ঘটনা নেই, আছে সময়ের ধীর বয়ে চলা। সেই ধীরগতিই এর শক্তি। পাঠক সুরাইয়ার সঙ্গে সঙ্গে অপেক্ষা করতে শেখেন, আর বুঝতে পারেন — অপেক্ষা শুধু কষ্ট নয়, বেঁচে থাকার একটা কারণও।",
-            en: "There are no big events in this novel, only the slow passage of time — and that slowness is its strength. The reader learns to wait alongside Suraiya, and understands that waiting is not only pain; it is also a reason to live.",
+            bn: "মাঝের অংশে উপন্যাস এগিয়ে চলে সময়ের ধীর, বাস্তবসম্মত গতিতে। অভাব, অনিশ্চয়তা আর সমাজের কৌতূহলী চোখের সামনে সুরাইয়া একা হাতে সংসার আগলে রাখেন। আত্মীয়স্বজন নানা পরামর্শ দেন, কেউ কেউ বাস্তবতা মেনে নিয়ে নতুন করে ভাবতে বলেন, কিন্তু সুরাইয়া নিজেকে স্থির রাখেন এক অনড় বিশ্বাসে — তার স্বামী একদিন ফিরে আসবেন। এদিকে ইমন ধীরে ধীরে বড় হতে থাকে; যে বাবাকে সে প্রায় মনেই করতে পারে না, সেই বাবার শূন্যতা নিয়ে সে স্কুলে যায়, প্রশ্ন করে, নিজের মতো করে জগৎ বোঝে। ফিরোজের সামনেও দাঁড়ায় নৈতিক ও ব্যক্তিগত দ্বন্দ্ব — ভাবির প্রতি দায়িত্ববোধ, ভাইয়ের স্মৃতি আর নিজের ভবিষ্যৎ গড়ার আকাঙ্ক্ষার টানাপোড়েন।",
+            en: "The middle of the novel moves at the unhurried, truthful pace of lived time. Surrounded by financial strain, uncertainty, and the intrusive curiosity of relatives and neighbours, Suraiya keeps the household afloat on her own. Well-wishers urge her to accept the worst and move on, yet she holds steadily to one conviction: her husband will come back. Meanwhile, Imon grows from a small child into a boy carrying the shape of a father he barely remembers, asking questions no adult can comfortably answer. Firoz is caught in his own quiet dilemma, balancing loyalty to his missing brother and sister-in-law against the pull of his own youth and future.",
+          },
+          {
+            bn: "উপন্যাসের শক্তি কোনো নাটকীয় রহস্য-উন্মোচন বা চমকপ্রদ মোড়ে নয়, বরং মানুষের মনের ভেতরে নীরবে জমে ওঠা ক্লান্তি, মায়া আর আশার দ্বন্দ্বে। শেষ পর্যন্ত ‘অপেক্ষা’ কোনো সরল সুখান্ত বা সস্তা সান্ত্বনার গল্প হয়ে দাঁড়ায় না। বরং এটি দেখায়, দীর্ঘ অনিশ্চয়তার পরেও মানুষ কীভাবে অপেক্ষাকেই তার বেঁচে থাকার অবলম্বনে পরিণত করে — যেন প্রত্যাবর্তনের ক্ষীণ সম্ভাবনাটুকুই প্রতিদিন সকালে ঘুম থেকে ওঠার কারণ হয়ে থাকে।",
+            en: "The novel's emotional force does not come from melodramatic plot twists or a neat detective-style reveal; it comes from the slow accumulation of fatigue, tenderness, and stubborn hope inside ordinary people. By the end, Opekkha refuses both easy consolation and neat tragedy. Instead, it reveals how waiting itself stops being merely an absence of action and turns into a fragile structure for survival — the single thread holding a grieving family upright from one morning to the next.",
           },
         ],
       },
@@ -195,12 +199,20 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "প্রধান চরিত্র", en: "Main characters" },
         paras: [
           {
-            bn: "সুরাইয়া — উপন্যাসের প্রাণ। স্বামীর অনুপস্থিতিতে সংসারের হাল ধরেন, কিন্তু মনের ভেতরে সময়কে আটকে রাখেন সেই দিনটিতে, যেদিন হাসানুজ্জামান ফিরবেন। তার ধৈর্য আর জেদই গল্পকে এগিয়ে নেয়।",
-            en: "Suraiya — the heart of the novel. She runs the household in her husband's absence, yet inside, she keeps time frozen at the day he will return. Her patience and stubbornness carry the story.",
+            bn: "সুরাইয়া — উপন্যাসের নৈতিক ও আবেগিক কেন্দ্রবিন্দু। স্বামীর নিখোঁজ হওয়ার পর ভেঙে না পড়ে তিনি সংসারের প্রতিটি দায়িত্ব নিজের কাঁধে তুলে নেন। বাইরের মানুষের কাছে তার এই জেদ কখনো অবাস্তব মনে হয়, কিন্তু ভেতরে ভেতরে তিনি জানেন এই অপেক্ষাই তাকে টিকিয়ে রেখেছে। হুমায়ূন আহমেদ তাকে অতিমানবী করে দেখাননি; তার ক্লান্তি, অভিমান, নিঃসঙ্গতা আর দৃঢ়তা — সব মিলিয়ে তিনি এক অনন্য সাধারণ বাঙালি নারী।",
+            en: "Suraiya — the novel's emotional centre. After her husband vanishes, she refuses to collapse and shoulders every household burden alone. Her conviction can look stubborn to outsiders, yet she knows giving up the wait would mean giving up herself. Humayun Ahmed avoids turning her into a saint; her fatigue, pride, loneliness, and quiet iron make her feel unmistakably human.",
           },
           {
-            bn: "ইমন — পাঁচ বছরের শিশু থেকে বড় হয়ে ওঠা ছেলে। বাবাকে প্রায় না চিনেই বাবার জন্য অপেক্ষা করা তার শৈশবের সবচেয়ে বড় সত্য। ফিরোজ — হাসানুজ্জামানের ছোট ভাই, ভাবির পাশে দাঁড়ানো আর নিজের জীবন গোছানোর দ্বন্দ্বে থাকা এক যুবক। আর হাসানুজ্জামান — অনুপস্থিত থেকেও প্রতিটি পৃষ্ঠায় উপস্থিত।",
-            en: "Imon — the boy who grows up waiting for a father he barely knew. Firoz — Hasanuzzaman's younger brother, torn between standing by his sister-in-law and building his own life. And Hasanuzzaman himself — absent, yet present on every page.",
+            bn: "ইমন — যে শৈশব থেকে একটি অনুপস্থিত পিতার ছায়ায় বড় হয়। তার ছোট ছোট প্রশ্ন ও পর্যবেক্ষণ উপন্যাসের বেদনাকে আরও ধারালো করে তোলে। বড়রা যখন কষ্ট লুকানোর চেষ্টা করে, ইমনের সহজ চোখ সেই নীরবতাকে ধরে ফেলে। সে একই সঙ্গে সুরাইয়ার বেঁচে থাকার শক্তি এবং হারানো সময়ের জীবন্ত সাক্ষী।",
+            en: "Imon — the son who grows up inside the outline of an absent father. His small questions and unguarded observations sharpen the novel's grief without ever feeling forced. While the adults carefully manage their silence, Imon sees through it with a child's directness. He is both Suraiya's strongest reason to endure and a living reminder of how many years have quietly slipped away.",
+          },
+          {
+            bn: "ফিরোজ — হাসানুজ্জামানের ছোট ভাই, যার চরিত্রে মধ্যবিত্ত পরিবারের দায়িত্ববোধ ও ব্যক্তিগত স্বপ্নের সংঘাত স্পষ্ট হয়ে উঠেছে। ভাবির অসহায়ত্বের পাশে দাঁড়াতে গিয়ে তাকে নিজের জীবনের অনেক হিসাব নতুন করে করতে হয়। তার নীরব সংগ্রাম গল্পটিকে কেবল স্বামী-স্ত্রীর অপেক্ষায় সীমাবদ্ধ না রেখে পুরো পরিবারের আখ্যানে পরিণত করে।",
+            en: "Firoz — Hasanuzzaman's younger brother, who embodies the collision between family duty and personal ambition common in middle-class South Asian homes. Standing beside his sister-in-law forces him to renegotiate his own youth, plans, and emotional loyalties. His understated struggles widen the novel from a private marital grief into a fuller portrait of a family held in suspension.",
+          },
+          {
+            bn: "হাসানুজ্জামান — পুরো উপন্যাসে সশরীরে অনুপস্থিত থেকেও তিনিই সবচেয়ে প্রবল উপস্থিতি। সংসারের প্রতিটি সিদ্ধান্ত, ইমনের প্রতিটি কৌতূহল এবং সুরাইয়ার প্রতিটি নীরব সন্ধ্যায় তার স্মৃতি ও অসমাপ্ত জীবন ঘুরেফিরে আসে। তার অনুপস্থিতিই চরিত্রগুলোর আসল স্বরূপ উন্মোচন করে দেয়।",
+            en: "Hasanuzzaman — physically absent throughout nearly the entire book, yet its most powerful presence. Every household decision, every question Imon asks, and every quiet evening Suraiya sits through is shaped by his memory and the unfinished life he left behind. By removing him from the room, the novel reveals the true depth and fragility of everyone who loved him.",
           },
         ],
       },
@@ -208,8 +220,38 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
         paras: [
           {
-            bn: "‘অপেক্ষা’ একই সঙ্গে মধ্যবিত্তের টানাপোড়েন আর প্রিয় মানুষের প্রতি অকৃত্রিম ভালোবাসার গল্প। হুমায়ূন আহমেদের অন্যান্য উপন্যাসের মতো এখানেও বড় দর্শন আসে ছোট ছোট মুহূর্তে — এক কাপ চা, একটা চিঠি, দরজার দিকে তাকিয়ে থাকা। অপেক্ষা এখানে শাস্তি নয়; অপেক্ষাই সুরাইয়ার বেঁচে থাকার টনিক।",
-            en: "Opekkha is at once a story of middle-class struggle and of unshakeable love. As in Humayun Ahmed's other novels, the big philosophy arrives in small moments — a cup of tea, a letter, a gaze fixed on the door. Waiting here is not a punishment; it is Suraiya's tonic for staying alive.",
+            bn: "উপন্যাসের মূল বিষয়বস্তু হলো অপেক্ষার মনস্তত্ত্ব — অসম্পূর্ণ শোক কীভাবে মানুষের সময়বোধকে বদলে দেয়। নিখোঁজ হওয়া এমন এক শূন্যতা, যা না দেয় পূর্ণ বিদায়ের অধিকার, না দেয় স্বাভাবিক জীবনে ফেরার নিশ্চয়তা। এই ধূসর জগতেই সুরাইয়ার ভালোবাসা পরীক্ষিত হয়। হুমায়ূন আহমেদ দেখান, অপেক্ষা কেবল কষ্টের নাম নয়; অনিশ্চয়তার বিরুদ্ধে টিকে থাকার জন্য মানুষ কখনো কখনো আশাকেই সবচেয়ে বড় শক্তি করে নেয়।",
+            en: "At its core, Opekkha explores the psychology of waiting and how unresolved loss distorts time. Disappearance leaves neither the finality to mourn properly nor the certainty to start over. Inside that pause, hope acts as a lifeline people cling to simply to keep living.",
+          },
+          {
+            bn: "এর পাশাপাশি উঠে এসেছে বাংলাদেশের শহুরে মধ্যবিত্ত পরিবারের অর্থনৈতিক অনিশ্চয়তা, সামাজিক প্রত্যাশা ও নারীর নীরব দৃঢ়তা। একাকী একজন নারীর সংসার চালানো শুধু আর্থিক লড়াই নয়, তা সামাজিক নজরদারি ও অযাচিত সহানুভূতির বিরুদ্ধেও প্রতিদিনের সংগ্রাম। তবু পরিবার, ভালোবাসা ও ছোট ছোট মানবিক সান্নিধ্যই শেষ পর্যন্ত অন্ধকারকে সহনীয় করে তোলে।",
+            en: "Alongside grief runs a sharp portrait of urban middle-class life in Bangladesh: tight budgets, unasked-for advice from extended kin, and the quiet resilience expected of women. Running a household alone is not only a financial challenge; it also means enduring constant social scrutiny and pity. Even so, the novel stays deeply humane, finding warmth in modest gestures of loyalty and everyday companionship.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "হুমায়ূন আহমেদের চেনা সংক্ষিপ্ত বাক্য, সহজ চলিত বাংলা ও পরিমিত সংলাপ ‘অপেক্ষা’য় আরও শান্ত ও গভীর রূপ পেয়েছে। তিনি এখানে তার জনপ্রিয় হাস্যরসকে প্রায় সংযত রেখে বিষণ্ণতা ও নীরবতাকে কথা বলার জায়গা দিয়েছেন। এক কাপ চা, বন্ধ দরজার দিকে তাকিয়ে থাকা, কিংবা সংলাপের মাঝের ছোট্ট বিরতি — এই সাধারণ দৃশ্যগুলো দিয়েই তিনি বিশাল আবেগ তৈরি করেন।",
+            en: "Humayun Ahmed's hallmark short sentences, lucid colloquial Bangla, and natural dialogue take on a quieter, more restrained gravity in Opekkha. Here he dials back his familiar playful humour so silence and ache can breathe. Huge emotions arrive inside tiny, concrete details: a cooling cup of tea, eyes drifting toward a shut door, a pause between two plain sentences.",
+          },
+          {
+            bn: "উপন্যাসের আখ্যানভঙ্গি সরলরৈখিক হলেও সময়ের বয়ে চলাটা অনুভূত হয় সূক্ষ্ম আবহ ও চরিত্রগুলোর মানসিক পরিবর্তনের মধ্য দিয়ে। অতিরঞ্জিত কান্না বা উচ্চকণ্ঠ বক্তৃতার বদলে সংযমই এই গদ্যকে পাঠকের হৃদয়ের কাছাকাছি নিয়ে যায়।",
+            en: "Though the narration remains straightforward, the passage of years registers vividly through shifting household moods and subtle changes in how the characters speak to one another. Rather than leaning on loud lamentation, the prose wins its power through understatement.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "নব্বইয়ের দশকের শেষভাগে প্রকাশিত ‘অপেক্ষা’ ছিল সেই সময়ের বাংলাদেশের শহুরে মধ্যবিত্ত পাঠকের একান্ত চেনা জগতের প্রতিচ্ছবি। আশির ও নব্বইয়ের দশকে ঢাকার দ্রুত বিস্তার, শিক্ষিত মধ্যবিত্ত পরিবারের উত্থান এবং একুশে বইমেলাকেন্দ্রিক পাঠাভ্যাসের জোয়ার হুমায়ূন আহমেদের উপন্যাসগুলোকে ঘরে ঘরে পৌঁছে দিয়েছিল।",
+            en: "Published in late 1997, Opekkha spoke directly to the lived world of urban middle-class Bangladesh at the turn of the century. During the 1980s and 1990s, rapid Dhaka expansion and the booming culture of the Ekushey Book Fair carried Humayun Ahmed's novels into millions of homes, redefining popular serious fiction in Bangla.",
+          },
+          {
+            bn: "বাংলা সাহিত্যে বিয়োগান্ত প্রেম বা বিরহের ঐতিহ্য বহু পুরনো, কিন্তু ‘অপেক্ষা’ সেই ঐতিহ্যকে জমিদারবাড়ি বা রোমান্টিক দূরত্ব থেকে নামিয়ে এনে সাধারণ ফ্ল্যাট-বাসা ও প্রতিদিনের সংসারের বাস্তবতায় বসিয়েছে। আর তাই পাঠকের কাছে এই বেদনা কোনো দূরের কল্পনা নয়, যেন পাশের বাড়িরই গল্প।",
+            en: "While Bengali literature has a long heritage of separation and longing, Opekkha moves that emotion out of zamindar estates and poetic landscapes into ordinary Dhaka rooms and everyday duties. That grounding made the sorrow feel unsettlingly close — less like distant romance and more like a story unfolding next door.",
           },
         ],
       },
@@ -217,8 +259,17 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
         paras: [
           {
-            bn: "হুমায়ূন আহমেদের উপন্যাস সাধারণত আকারে ছোট, কিন্তু ‘অপেক্ষা’ ২২০ পৃষ্ঠার — তার বড় উপন্যাসগুলোর একটি। প্রায় তিন দশক পরেও বইটি নতুন পাঠকের কাছে পৌঁছায়, কারণ এর প্রশ্নটা চিরকালের: যাকে ভালোবাসি, সে ফিরবে তো? যারা হুমায়ূন আহমেদ পড়া শুরু করতে চান, তাদের জন্য ‘অপেক্ষা’ অন্যতম সেরা শুরু।",
-            en: "Humayun Ahmed's novels are usually short, but Opekkha runs to 220 pages — one of his longer works. Nearly three decades on it keeps finding new readers, because its question is timeless: will the one I love come back? For anyone starting with Humayun Ahmed, Opekkha is one of the finest places to begin.",
+            bn: "প্রকাশের প্রায় তিন দশক পরেও ‘অপেক্ষা’ হুমায়ূন আহমেদের সবচেয়ে বেশি আলোচিত ও প্রিয় উপন্যাসগুলোর তালিকায় রয়ে গেছে। সাধারণত তার উপন্যাসগুলো আকারে ছোট হলেও ২২০ পৃষ্ঠার এই বইটি তাকে চরিত্রগুলোর মানসিক পরিবর্তন ধীরে ধীরে ফুটিয়ে তোলার সুযোগ দিয়েছে। প্রিয় মানুষকে হারানোর ভয় ও ফিরে পাওয়ার আশা চিরকালের — তাই আজকের পাঠকও সুরাইয়ার নীরবতা ও ইমনের বড় হয়ে ওঠার সঙ্গে গভীর একাত্মতা অনুভব করেন।",
+            en: "Nearly three decades after publication, Opekkha endures among Humayun Ahmed's most widely read and remembered novels. Because it runs longer than many of his brisker books, it gives his characters room to age, hesitate, and deepen quietly. The fear of losing someone loved — and the stubborn wish that they might return — never dates, which is why new generations keep discovering it.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "যারা দ্রুতগতির থ্রিলারের চেয়ে শান্ত, মনস্তাত্ত্বিক ও আবেগঘন পারিবারিক উপন্যাস ভালোবাসেন, তাদের জন্য ‘অপেক্ষা’ চমৎকার পছন্দ। হুমায়ূন আহমেদের জগতে নতুন ঢুকতে চাইলে হিমু বা মিসির আলির সিরিজের পাশাপাশি তার এই সিরিয়াস পারিবারিক উপন্যাসটি পড়া জরুরি — তাতে লেখকের গদ্যের আরেকটি গভীর ও সংবেদনশীল দিক ধরা পড়ে। পড়া শেষে চাইলে গল্পনীড়ে একই মেজাজের রোমান্স ও মানবিক সম্পর্কের গল্প ঘুরে দেখতে পারেন।",
+            en: "Opekkha suits readers who prefer quiet, emotionally resonant family fiction over fast-paced plotting. If you are new to Humayun Ahmed, pairing this standalone novel with his Himu or Misir Ali series reveals the full range of his craft — showing how deeply he could write sorrow without losing warmth. Afterward, explore similar relationship-driven stories across GolpoNeer's romance shelf.",
           },
         ],
       },
@@ -236,22 +287,43 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       {
         q: { bn: "অপেক্ষা উপন্যাসের লেখক কে?", en: "Who wrote Opekkha?" },
         a: {
-          bn: "অপেক্ষা বাংলাদেশের জনপ্রিয় কথাসাহিত্যিক হুমায়ূন আহমেদের (১৯৪৮–২০১২) লেখা উপন্যাস।",
-          en: "Opekkha is a novel by Humayun Ahmed (1948–2012), Bangladesh's most beloved storyteller.",
+          bn: "অপেক্ষা বাংলাদেশের জনপ্রিয় কথাসাহিত্যিক হুমায়ূন আহমেদের (১৯৪৮–২০১২) লেখা সমকালীন উপন্যাস।",
+          en: "Opekkha was written by Humayun Ahmed (1948–2012), Bangladesh's most widely loved novelist and storyteller.",
         },
       },
       {
-        q: { bn: "অপেক্ষা কবে প্রকাশিত হয়?", en: "When was Opekkha published?" },
+        q: { bn: "অপেক্ষা কবে ও কোথা থেকে প্রকাশিত হয়?", en: "When and where was Opekkha first published?" },
         a: {
           bn: "উপন্যাসটি প্রথম প্রকাশিত হয় ১৯৯৭ সালের ডিসেম্বরে, আফসার ব্রাদার্স থেকে। বইটি ২২০ পৃষ্ঠার এবং উৎসর্গ করা হয়েছে কণ্ঠশিল্পী ফিরোজা বেগমকে।",
-          en: "It was first published in December 1997 by Afsar Brothers. The book is 220 pages and is dedicated to the singer Firoza Begum.",
+          en: "It was first published in December 1997 by Afsar Brothers in Dhaka. The book spans 220 pages and is dedicated to the celebrated singer Firoza Begum.",
         },
       },
       {
-        q: { bn: "অপেক্ষা উপন্যাসের কাহিনী কী নিয়ে?", en: "What is Opekkha about?" },
+        q: { bn: "অপেক্ষা উপন্যাসের মূল কাহিনী কী?", en: "What is Opekkha about?" },
         a: {
-          bn: "স্বামী হাসানুজ্জামান হঠাৎ নিখোঁজ হয়ে যাওয়ার পর স্ত্রী সুরাইয়ার বছরের পর বছর অপেক্ষা, ছেলে ইমনের বড় হয়ে ওঠা আর মধ্যবিত্ত সংসারের টানাপোড়েন নিয়েই এই উপন্যাস।",
-          en: "After her husband Hasanuzzaman suddenly disappears, Suraiya waits for years while her son Imon grows up — a quiet story of love, patience and middle-class struggle.",
+          bn: "স্বামী হাসানুজ্জামান হঠাৎ নিখোঁজ হয়ে যাওয়ার পর স্ত্রী সুরাইয়ার দীর্ঘ অপেক্ষা, ছেলে ইমনের বড় হয়ে ওঠা এবং ছোট ভাই ফিরোজকে নিয়ে মধ্যবিত্ত সংসারের টানাপোড়েনই এর মূল কাহিনী।",
+          en: "After Hasanuzzaman suddenly vanishes, his wife Suraiya waits for years while raising their son Imon alongside younger brother Firoz — a quiet portrait of unresolved grief, patience, and middle-class resilience.",
+        },
+      },
+      {
+        q: { bn: "অপেক্ষা কি কোনো সিরিজের বই?", en: "Is Opekkha part of a series?" },
+        a: {
+          bn: "না, অপেক্ষা একটি স্বতন্ত্র উপন্যাস। হিমু বা মিসির আলির মতো এটি কোনো ধারাবাহিক সিরিজের অংশ নয়, তাই আগের কোনো বই পড়ার দরকার হয় না।",
+          en: "No, Opekkha is a standalone novel. Unlike the Himu or Misir Ali books, it belongs to no series and can be read directly on its own.",
+        },
+      },
+      {
+        q: { bn: "হুমায়ূন আহমেদের অন্য বইগুলোর তুলনায় অপেক্ষা কেমন আলাদা?", en: "How does Opekkha differ from Humayun Ahmed's other novels?" },
+        a: {
+          bn: "তার অনেক উপন্যাসই সংক্ষিপ্ত ও হাস্যরসাত্মক হলেও অপেক্ষা তুলনামূলকভাবে দীর্ঘ (২২০ পৃষ্ঠা), শান্ত ও বিষণ্ণ। এতে চমকের চেয়ে সময়ের ধীর গতি ও মানবিক অনুভূতি বেশি গুরুত্ব পেয়েছে।",
+          en: "Many of his novels are brief and briskly humorous, whereas Opekkha is longer (220 pages), quieter, and more elegiac — privileging the slow weight of time and inner feeling over plot twists.",
+        },
+      },
+      {
+        q: { bn: "অপেক্ষা উপন্যাসটি কি গল্পনীড়ে আছে?", en: "Is the full text of Opekkha on GolpoNeer?" },
+        a: {
+          bn: "না। হুমায়ূন আহমেদের লেখা কপিরাইটভুক্ত, তাই গল্পনীড়ে কেবল এই মৌলিক পরিচিতি ও পাঠ-পর্যালোচনা রয়েছে। পুরো বইটি পড়তে অনুমোদিত মুদ্রিত বা ই-বুক সংস্করণ সংগ্রহ করুন।",
+          en: "No. Humayun Ahmed's works remain in copyright, so GolpoNeer provides this original guide and review only. Please read the full novel through an authorised print or digital edition.",
         },
       },
     ],
@@ -274,8 +346,8 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       en: "Shesher Kobita by Tagore: Story, Characters and Famous Lines",
     },
     metaDescription: {
-      bn: "রবীন্দ্রনাথ ঠাকুরের শেষের কবিতা উপন্যাসের কাহিনী, অমিত-লাবণ্যের প্রেম, প্রধান চরিত্র ও বিখ্যাত উক্তি — গল্পনীড়ের বই পরিচিতি।",
-      en: "Tagore's Shesher Kobita: Amit and Labanya's love story, main characters, themes and the famous lines everyone quotes.",
+      bn: "রবীন্দ্রনাথ ঠাকুরের শেষের কবিতা উপন্যাসের পূর্ণাঙ্গ কাহিনী, অমিত-লাবণ্যের প্রেম, চরিত্র বিশ্লেষণ, ভাষাশৈলী ও বিখ্যাত উক্তি — গল্পনীড়ের বিস্তারিত গাইড।",
+      en: "Tagore's Shesher Kobita: full story, Amit and Labanya's love, deep character analysis, themes, poetic style, historical context and famous lines.",
     },
     blurb: {
       bn: "শিলংয়ের পাহাড়ে অমিত আর লাবণ্যের প্রেম — বাংলা সাহিত্যের সবচেয়ে কাব্যিক উপন্যাস।",
@@ -287,19 +359,19 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
     },
     intro: [
       {
-        bn: "‘শেষের কবিতা’ (১৯২৯) রবীন্দ্রনাথ ঠাকুরের সবচেয়ে কাব্যিক উপন্যাস — প্রেমের গল্প, কিন্তু প্রেমের চেয়েও বেশি এটি ভাষা, কবিতা আর আধুনিক মনের গল্প। শিলংয়ের পাহাড়ি পথে গাড়ি দুর্ঘটনায় পরিচয় হয় বিলেতফেরত ব্যারিস্টার অমিত রায় আর শিক্ষিকা লাবণ্যের।",
-        en: "Shesher Kobita (1929), The Last Poem, is Rabindranath Tagore's most poetic novel — a love story, but even more a story of language, poetry and the modern mind. On a hill road in Shillong, a car accident introduces Amit Ray, a barrister returned from England, to Labanya, a schoolteacher.",
+        bn: "রবীন্দ্রনাথ ঠাকুরের ‘শেষের কবিতা’ (১৯২৯) বাংলা সাহিত্যের সবচেয়ে উজ্জ্বল ও কাব্যিক উপন্যাসগুলোর একটি। ওপরের চোখে এটি শিলংয়ের পাহাড়ে দুই তরুণ-তরুণীর প্রেমের গল্প; কিন্তু গভীরে এটি ভাষা, রুচি, আধুনিক মন এবং ভালোবাসা বনাম সংসারের এক তীক্ষ্ণ দার্শনিক প্রশ্ন।",
+        en: "Rabindranath Tagore's Shesher Kobita (1929), often translated as The Last Poem, is one of the most luminous and poetic novels in Bengali literature. On the surface it follows a hill-station romance in Shillong; beneath the surface it examines language, artistic taste, modern selfhood, and the quiet tension between romantic intensity and married life.",
       },
       {
-        bn: "অমিত কথায় কথায় কবিতা আওড়ায়, লাবণ্য শোনে, হাসে, আবার গভীরে ডুবে যায়। দুজনের প্রেম জমে ওঠে কবিতা আর বুদ্ধির খেলায় — কিন্তু রবীন্দ্রনাথ প্রশ্ন তোলেন: যে প্রেম কবিতায় এত সুন্দর, সংসারের প্রতিদিনের জীবনে তা টিকবে তো?",
-        en: "Amit quotes poetry at every turn; Labanya listens, laughs, and slowly falls. Their love grows through verse and wit — but Tagore asks the harder question: can a love so beautiful in poetry survive the everyday life of marriage?",
+        bn: "কুয়াশাঘেরা পাহাড়ি পথে একটি সামান্য গাড়ি দুর্ঘটনা একত্র করে দেয় অক্সফোর্ডফেরত ব্যারিস্টার অমিত রায় আর শান্ত, বিদুষী শিক্ষিকা লাবণ্যকে। দুজনের পরিচয় দ্রুত রূপ নেয় বুদ্ধির খেলা, আড্ডা ও কবিতার উচ্ছ্বাসে। কিন্তু উপন্যাসের শেষে রবীন্দ্রনাথ পাঠকের সামনে ছুড়ে দেন অস্বস্তিকর প্রশ্ন: যে প্রেম কবিতায় এত অপরূপ, প্রতিদিনের সংসারের ব্যবহারে কি তার দীপ্তি অক্ষুণ্ণ থাকে?",
+        en: "A minor motor collision on a misty mountain road brings together Amit Ray, an Oxford-educated barrister overflowing with wit, and Labanya, a composed, widely read teacher. Acquaintance sparks into spirited debate, shared poetry, and deep affection. Yet Tagore refuses a conventional fairy-tale finish, asking instead whether a love forged as pure poetry can survive the ordinary friction of a domestic household.",
       },
     ],
     facts: [
       { label: { bn: "লেখক", en: "Author" }, value: { bn: "রবীন্দ্রনাথ ঠাকুর (১৮৬১–১৯৪১)", en: "Rabindranath Tagore (1861–1941)" } },
-      { label: { bn: "ধরন", en: "Type" }, value: { bn: "রোমান্টিক উপন্যাস", en: "Romantic novel" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "রোমান্টিক ও মনস্তাত্ত্বিক উপন্যাস", en: "Romantic and psychological novel" } },
       { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "১৯২৯ (প্রবাসী পত্রিকায় ধারাবাহিক ১৯২৮–২৯)", en: "1929 (serialised in Probasi, 1928–29)" } },
-      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "শিলং, মেঘালয়", en: "Shillong, Meghalaya" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "শিলং, মেঘালয় ও কলকাতা", en: "Shillong, Meghalaya and Calcutta" } },
       { label: { bn: "প্রধান চরিত্র", en: "Main characters" }, value: { bn: "অমিত রায়, লাবণ্য, কেতকী, শোভনলাল", en: "Amit Ray, Labanya, Ketaki, Shobhanlal" } },
     ],
     sections: [
@@ -307,12 +379,16 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
         paras: [
           {
-            bn: "শিলংয়ে বেড়াতে এসে অমিতের গাড়ির সঙ্গে ধাক্কা লাগে লাবণ্যদের গাড়ির। সেই ধাক্কা থেকেই পরিচয়, তারপর প্রতিদিনের আড্ডা, কবিতা পড়া, পাহাড়ে হাঁটা। অমিতের ঝকঝকে বুদ্ধি আর কাব্যিক উচ্ছ্বাসে লাবণ্য মুগ্ধ হয়; লাবণ্যের গভীর, শান্ত মন অমিতকে টানে। দুজনে বাগদান পর্যন্ত এগিয়ে যায়।",
-            en: "Holidaying in Shillong, Amit's car collides with Labanya's. From that collision comes acquaintance, then daily adda, poetry readings and hill walks. Labanya is charmed by Amit's sparkling wit; Amit is drawn to her deep, quiet mind. The two move towards engagement.",
+            bn: "সতর্কতা: নিচের সারসংক্ষেপে উপন্যাসের পরিণতি স্পষ্টভাবে আলোচনা করা হয়েছে। গল্পের শুরু কলকাতার অভিজাত ও ফ্যাশনসচেতন সমাজের প্রতিনিধি অমিত রায়কে দিয়ে — বিলেতফেরত ব্যারিস্টার, কথার জাদুকর, যার কাছে জীবন ও সাহিত্য একধরনের শিল্পীত ক্রীড়া। অবকাশ যাপনের জন্য শিলংয়ে এসে তার গাড়ির সঙ্গে ধাক্কা লাগে লাবণ্যদের গাড়ির। সেই দুর্ঘটনা থেকেই পরিচয়, তারপর যোগমায়ার আশ্রয়ে থাকা লাবণ্যের সঙ্গে প্রতিদিনের আলাপ ও পাহাড়ি পথে হাঁটা।",
+            en: "Spoiler note: the summary below includes the novel's ending. The story introduces Amit Ray in fashionable Calcutta society — a barrister back from England, dazzling with paradox and literary taste, treating life itself like an aesthetic performance. While holidaying in Shillong, his motorcar collides with Labanya's. That accident opens the door to daily visits at the home of Labanya's guardian, Jogamaya, long hill walks, and electric conversation.",
           },
           {
-            bn: "কিন্তু অমিতের অতীত থেকে ফিরে আসে কেতকী — যাকে সে একদিন আংটি পরিয়েছিল। আর লাবণ্যের জীবনে আছে শোভনলালের নীরব ভালোবাসা। শেষে অমিত বিয়ে করে কেতকীকে, লাবণ্য শোভনলালকে। প্রেমটা থেকে যায় কবিতায় — অমিতের লেখা শেষ কবিতায়, যেখানে বিদায়ও হয়ে ওঠে সুন্দর।",
-            en: "But from Amit's past returns Ketaki, the woman he once gave a ring to. And in Labanya's life stands Shobhanlal's silent love. In the end Amit marries Ketaki and Labanya marries Shobhanlal. The love survives in poetry — in Amit's last poem, where even farewell becomes beautiful.",
+            bn: "মাঝের অংশে দুজনের সম্পর্ক দ্রুত গভীর হয়ে ওঠে। অমিত তার প্রিয় কাল্পনিক কবি ‘নিবারণ চক্রবর্তী’র (আসলে সে নিজেই) কবিতা শুনিয়ে লাবণ্যকে মুগ্ধ করতে চায়, এমনকি রবীন্দ্রনাথের নিজস্ব কাব্যরীতি নিয়েও বিদ্রূপ করে! লাবণ্য অমিতের উচ্ছ্বাস বোঝে, আবার নিজের গভীর স্থিরতা দিয়ে অমিতকে নতুনভাবে ভাবতে শেখায়। দুজনের বাগদানও স্থির হয়। কিন্তু অমিতের ভেতরে প্রেমের আদর্শ রূপটি বাস্তবের চেয়েও বড় হয়ে ওঠে; সে চায় সম্পর্কটা যেন প্রতিদিনের অভ্যাসে মলিন না হয়।",
+            en: "In the middle section, their bond deepens through intellect and verse. Amit courts Labanya with poems by his fictional rebel poet Nibaran Chakraborty (his own playful alter ego), even teasing the established style of Rabindranath Tagore himself. Labanya delights in his brilliance while grounding him with her calm, serious mind. The two move toward engagement — yet Amit instinctively resists turning a luminous ideal into domestic habit.",
+          },
+          {
+            bn: "ঠিক তখনই গল্পে ঘটে নাটকীয় মোড়: অমিতের অতীত জীবন থেকে শিলংয়ে চলে আসে কেতকী (কেটি) মিত্র, যাকে অমিত একদিন আংটি পরিয়েছিল। অন্যদিকে লাবণ্যের অতীতেও রয়ে গেছে শোভনলালের নীরব, অবিচল ভালোবাসা। লাবণ্য বুঝে যায়, অমিতের মন কেতকীর প্রতি দায়বদ্ধ, আর অমিতের কল্পনাপ্রবণ ভালোবাসা সংসারের ধুলো সইতে পারবে না। শেষ পর্যন্ত অমিত ফিরে যায় কেতকীর কাছে, আর লাবণ্য বিয়ে করে ধৈর্যশীল শোভনলালকে। উপন্যাসের শেষ পাতায় থাকে লাবণ্যের উদ্দেশে লেখা অমিতের এক অসামান্য বিদায়ী কবিতা — যেখানে না-পাওয়ার বেদনাই হয়ে ওঠে শাশ্বত সৌন্দর্য।",
+            en: "Then comes the turning point: Ketaki (Katie) Mitra, the woman from Amit's earlier life in England to whom he once gave a ring, arrives in Shillong. Meanwhile, Shobhanlal — the quiet admirer who has loved Labanya steadily for years — remains in her orbit. Seeing clearly both Amit's lingering tie to Ketaki and the gap between his poetic dream and everyday domesticity, Labanya releases him with grace. Amit marries Ketaki; Labanya marries Shobhanlal. What endures is Amit's closing poem to Labanya, transforming farewell into a lasting work of art.",
           },
         ],
       },
@@ -320,12 +396,24 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "প্রধান চরিত্র", en: "Main characters" },
         paras: [
           {
-            bn: "অমিত রায় — বিলেতফেরত ব্যারিস্টার, কথার জাদুকর। তার কাছে জীবন একটা খেলা, প্রেম একটা কবিতা। লাবণ্য — শিক্ষিকা, গভীর ও আত্মমর্যাদাসম্পন্ন; অমিতের উচ্ছ্বাসের বিপরীতে তার নীরবতাই তার শক্তি।",
-            en: "Amit Ray — a barrister returned from England, a magician with words. For him life is a game and love a poem. Labanya — a teacher, deep and self-possessed; against Amit's exuberance, her quietness is her strength.",
+            bn: "অমিত রায় — বাংলা সাহিত্যের অন্যতম চমকপ্রদ ও জটিল নায়ক। বিলেতফেরত এই ব্যারিস্টার কেবল বুদ্ধিমান নয়, প্রচণ্ড আত্মসচেতনও; সে নিজেকে সর্বদা একজন শিল্পী ও দর্শকের চোখে দেখে। অমিতের কথার ঝংকার পাঠককে মুগ্ধ করে, আবার তার দ্বিধা ও সংসারভীতি দেখিয়ে দেয় কেন সে প্রেমের চেয়ে প্রেমের কাব্যিক ধারণাকে বেশি ভালোবাসে।",
+            en: "Amit Ray — one of Bengali literature's most sparkling yet paradoxical heroes. The Oxford-trained barrister is fiercely self-aware, constantly dramatising himself as both artist and observer. His verbal brilliance dazzles the reader, yet his reluctance to anchor himself reveals a man more devoted to the poetic idea of love than to its daily compromises.",
           },
           {
-            bn: "কেতকী (কেটি) — অমিতের অতীতের প্রেম, আধুনিক সমাজের প্রতিনিধি। শোভনলাল — লাবণ্যকে নীরবে ভালোবেসে যাওয়া মানুষ, যার ধৈর্যই শেষ পর্যন্ত জেতে। যোগমায়া — লাবণ্যের আশ্রয়দাত্রী, মাতৃস্নেহের প্রতীক।",
-            en: "Ketaki (Katie) — Amit's past love, a figure of modern society. Shobhanlal — the man who loves Labanya in silence, whose patience finally wins. Jogamaya — Labanya's guardian, a figure of maternal warmth.",
+            bn: "লাবণ্য — সংযম, প্রজ্ঞা ও আত্মমর্যাদার মূর্ত প্রতীক। অমিতের উচ্ছ্বাসের পাশে তার নীরব দৃঢ়তা উপন্যাসের ভারসাম্য রক্ষা করে। সে অন্ধভাবে আবেগে ভেসে যায় না; বরং নিজের হৃদয় ও অমিতের সীমাবদ্ধতা — দুই-ই স্পষ্টভাবে বুঝতে পারে। অমিতকে মুক্ত করে শোভনলালকে বেছে নেওয়ার সিদ্ধান্ত তার দুর্বলতা নয়, গভীর মানসিক পরিণতবোধ।",
+            en: "Labanya — the embodiment of composure, intelligence, and quiet self-respect. Against Amit's restless sparkle, her stillness gives the novel its emotional ballast. She never surrenders blindly to romance; she reads both her own heart and Amit's limitations with remarkable clarity. Letting Amit go and choosing Shobhanlal reflects moral maturity rather than defeat.",
+          },
+          {
+            bn: "কেতকী (কেটি) — আধুনিক, পাশ্চাত্যঘেঁষা সমাজের প্রতিনিধি, যার বাইরের চটক ও অভিমানের আড়ালে রয়েছে গভীর নির্ভরতার আকাঙ্ক্ষা। অমিতের সঙ্গে তার পুরোনো সম্পর্ক কেবল অহংকারের নয়, অভ্যাসেরও; শেষ পর্যন্ত তাকেই অমিতের সংসারের উপযোগী সঙ্গিনী মনে হয়।",
+            en: "Ketaki (Katie) — a portrait of stylish, Anglicised urban modernity whose crisp exterior hides a vulnerable longing for security. Her bond with Amit is rooted in shared past and quiet familiarity, and when the hill-station spell lifts, she becomes the companion suited to his real social world.",
+          },
+          {
+            bn: "শোভনলাল — নীরব, নিষ্ঠাবান ভালোবাসার প্রতীক। অমিতের মতো তার ঝকঝকে বাগ্মিতা নেই, কিন্তু আছে অবিচল ধৈর্য ও শ্রদ্ধা। লাবণ্যের কাছে তার প্রেম প্রতিদিনের শান্ত আশ্রয়, যা ঝড়ের পর স্থায়িত্ব এনে দেয়।",
+            en: "Shobhanlal — the quiet counterpoint to Amit's theatrical brilliance. He possesses no dazzling paradoxes, only patient devotion and steady respect. His love offers Labanya a grounded, enduring refuge after the dazzling storm of Shillong.",
+          },
+          {
+            bn: "যোগমায়া — লাবণ্যের আশ্রয়দাত্রী, যার স্নেহময় ও বাস্তববুদ্ধিসম্পন্ন উপস্থিতি শিলংয়ের পাহাড়ি বাড়িটিকে জীবন্ত ও উষ্ণ করে রাখে। তরুণ-তরুণীদের আবেগের ঝড়কে তিনি মমতার সঙ্গে পর্যবেক্ষণ করেন।",
+            en: "Jogamaya — Labanya's guardian, whose warmth, poise, and practical wisdom anchor the Shillong household. She watches the young lovers' emotional turbulence with affectionate steadiness.",
           },
         ],
       },
@@ -333,8 +421,38 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
         paras: [
           {
-            bn: "‘শেষের কবিতা’র কেন্দ্রীয় প্রশ্ন: প্রেম আর বিয়ে কি একই জিনিস? রবীন্দ্রনাথ দেখান, কিছু প্রেম কবিতা হয়েই সুন্দর, সংসারে নামলেই তার রং ফিকে হয়। অমিত নিজেই বলে — লাবণ্যের সঙ্গে তার সম্পর্কটা ‘ঘড়া’র জল নয়, ‘দীঘি’র জল; প্রতিদিনের ব্যবহারে তা শেষ করা যায় না। এই উপন্যাসে গদ্যের ভেতরে কবিতা এমনভাবে মিশেছে যে পুরো বইটাই একটা দীর্ঘ কবিতা মনে হয়।",
-            en: "The novel's central question: are love and marriage the same thing? Tagore shows that some loves are beautiful only as poetry, and fade when brought down into household routine. Amit himself says his bond with Labanya is not water in a pitcher to be used up daily, but water in a lake. Prose and poetry blend so completely that the whole book feels like one long poem.",
+            bn: "উপন্যাসের কেন্দ্রীয় দ্বন্দ্ব হলো প্রেম বনাম বিবাহ, কিংবা রোমান্টিক আদর্শ বনাম প্রতিদিনের বাস্তবতা। অমিত বিখ্যাত একটি উপমায় বলে, লাবণ্যের সঙ্গে তার ভালোবাসা ‘ঘড়া’র জল নয় যা প্রতিদিন ব্যবহার করে ফুরিয়ে যাবে, বরং ‘দীঘি’র জল — দূর থেকে দেখে শান্তি পাওয়ার জন্য। রবীন্দ্রনাথ এখানে কোনো এক পক্ষের হয়ে রায় দেননি; বরং দেখিয়েছেন, মানুষের জীবনে রোমাঞ্চ ও স্থায়িত্ব — দুইয়েরই আলাদা স্থান রয়েছে।",
+            en: "The novel's defining tension lies between romantic passion and marital durability. In a celebrated metaphor, Amit distinguishes water kept in a daily household pitcher from the vast stillness of a lake — suggesting some loves are meant to be contemplated rather than consumed by routine. Tagore resists declaring either choice morally superior; instead, he acknowledges that human beings crave both intensity and shelter.",
+          },
+          {
+            bn: "আরেকটি বড় থিম হলো আত্মসচেতন আধুনিকতা ও সাহিত্য-সমালোচনা। অমিতের মুখ দিয়ে রবীন্দ্রনাথ নিজের সমকালীন জনপ্রিয় ভাবমূর্তি ও রবীন্দ্র-ভক্তদের অন্ধ অনুকরণকে সূক্ষ্ম ব্যঙ্গে বিদ্ধ করেন। ফলে ‘শেষের কবিতা’ কেবল প্রেমের উপন্যাস নয়, বাংলা সাহিত্যের অন্যতম বুদ্ধিদীপ্ত আত্মসমালোচনামূলক রচনা।",
+            en: "Equally vital is its playful examination of modern self-consciousness and literary taste. Through Amit and Nibaran Chakraborty, Tagore gently mocks both rigid Victorian etiquette and the mindless worship of his own poetic reputation. That self-irony keeps the novel exhilaratingly sharp nearly a century after it was written.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "রবীন্দ্রনাথের চলিত গদ্য যে কতটা ঝকঝকে, ছন্দময় ও কাব্যিক হতে পারে, ‘শেষের কবিতা’ তার শ্রেষ্ঠ নিদর্শন। এখানে গদ্যের ভেতর স্বাভাবিকভাবেই মিশে গেছে কবিতার সুর, দার্শনিক যুক্তি ও তীক্ষ্ণ রসবোধ। সংলাপগুলো বাস্তবের দৈনন্দিন কথাবার্তার চেয়ে কিছুটা শিল্পীত হলেও প্রতিটি বাক্যের পেছনে চরিত্রের মনস্তত্ত্ব ও রুচি নিখুঁতভাবে ফুটে ওঠে।",
+            en: "Shesher Kobita stands as a high-water mark of Tagore's colloquial (chalit) Bangla prose. Wit, philosophy, and lyric melody flow seamlessly together, while inserted verses act not as decoration but as emotional turning points. The dialogue is frankly stylised — brighter and sharper than casual street speech — yet every cadence reveals character with surgical precision.",
+          },
+          {
+            bn: "শিলংয়ের মেঘ, পাইন বন ও পাহাড়ি পথের বর্ণনা কেবল পটভূমি হয়ে থাকে না; তা যেন অমিত ও লাবণ্যের ক্ষণস্থায়ী কিন্তু তীব্র প্রেমেরই প্রতিচ্ছবি।",
+            en: "Shillong's drifting fog, pine slopes, and winding paths function as more than scenic backdrop: they mirror a love suspended briefly above ordinary life.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "বিশ শতকের বিশের দশকের শেষ দিকে রচিত এই উপন্যাস প্রতিফলিত করে তৎকালীন শিক্ষিত, পাশ্চাত্যশিক্ষায় শিক্ষিত বাঙালি মধ্যবিত্ত ও উচ্চবিত্ত সমাজের রুচিবদল। তখন তরুণ প্রজন্মের মধ্যে প্রচলিত সাহিত্য ও সামাজিক রীতির বিরুদ্ধে নতুন কণ্ঠস্বর তৈরি হচ্ছিল। রবীন্দ্রনাথ ৬৭ বছর বয়সে ‘শেষের কবিতা’ লিখে যেন প্রমাণ করলেন, তার গদ্য ও চিন্তা সময়ের চেয়ে এগিয়ে থাকা তরুণদের সঙ্গেই পাল্লা দিতে পারে।",
+            en: "Written in the late 1920s, the novel captures the changing sensibilities of educated, cosmopolitan Bengali society during the interwar era, when younger writers and intellectuals were challenging established literary orthodoxy. Composed by Tagore in his late sixties, Shesher Kobita showed that the master could still out-sparkle the youngest rebels in wit, irony, and modern edge.",
+          },
+          {
+            bn: "শিলং তখন ব্রিটিশ ভারতের পূর্বদিকের জনপ্রিয় পাহাড়ি অবকাশকেন্দ্র — কলকাতার নগরজীবন থেকে দূরে এমন এক মুক্ত পরিসর, যেখানে সামাজিক প্রথার চাপ কিছুটা হালকা হয়। সেই পরিবেশেই অমিত ও লাবণ্যের মতো আধুনিক চরিত্রের বিকাশ সম্ভব হয়েছিল।",
+            en: "Shillong served in that era as an eastern hill-station retreat — distant enough from Calcutta's rigid scrutiny for new emotional possibilities to bloom, yet firmly connected to the city's intellectual elite.",
           },
         ],
       },
@@ -342,8 +460,17 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
         paras: [
           {
-            bn: "প্রায় এক শতাব্দী পরেও ‘শেষের কবিতা’র লাইন মানুষের মুখে মুখে ফেরে। প্রেমে পড়া তরুণ-তরুণী আজও অমিত-লাবণ্যের সংলাপে নিজেদের খুঁজে পায়। রবীন্দ্রনাথের গদ্য কতটা কাব্যিক হতে পারে, তার সেরা প্রমাণ এই উপন্যাস।",
-            en: "Nearly a century on, lines from Shesher Kobita are still on everyone's lips. Young lovers still find themselves in Amit and Labanya's dialogue. It remains the finest proof of how poetic Tagore's prose can be.",
+            bn: "প্রায় এক শতাব্দী পেরিয়ে গেলেও ‘শেষের কবিতা’র সংলাপ ও কবিতার পঙক্তি বাংলা ভাষাভাষী মানুষের প্রেম, বিচ্ছেদ ও আড্ডায় আজও জীবন্ত। আধুনিক সম্পর্কের অনিশ্চয়তা — যেখানে অনুভূতি গভীর হওয়া সত্ত্বেও দুজন মানুষ সবসময় এক পথে চলতে পারে না — আজকের পাঠকের কাছেও তা সমানভাবে প্রাসঙ্গিক।",
+            en: "Nearly a century after publication, lines from Shesher Kobita continue to echo through Bengali courtship, farewells, and literary conversation. Its insight into modern love — that two people can transform each other deeply without being built for the same everyday life — feels remarkably contemporary.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "যারা কাব্যিক ভাষা, বুদ্ধিদীপ্ত সংলাপ ও সূক্ষ্ম মনস্তাত্ত্বিক প্রেমের গল্প পছন্দ করেন, তাদের জন্য ‘শেষের কবিতা’ অবশ্যপাঠ্য। রবীন্দ্রনাথের উপন্যাস পড়তে চাইলে এটি অসাধারণ প্রবেশদ্বার; তবে আগে তার কয়েকটি ছোটগল্প — যেমন গল্পনীড়ে থাকা ‘কাবুলিওয়ালা’ বা ‘হৈমন্তী’ — পড়ে নিলে তার গদ্যের স্বাদ আরও সহজে ধরা দেয়।",
+            en: "This novel is essential reading for anyone drawn to lyrical prose, sparkling dialogue, and bittersweet psychological romance. It makes a brilliant entry point to Tagore's novels, especially if paired with his short stories available free on GolpoNeer, such as Kabuliwala and Haimanti.",
           },
         ],
       },
@@ -366,32 +493,54 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
     ],
     faq: [
       {
-        q: { bn: "শেষের কবিতা কার লেখা?", en: "Who wrote Shesher Kobita?" },
+        q: { bn: "শেষের কবিতা কার লেখা ও কবে প্রকাশিত হয়?", en: "Who wrote Shesher Kobita and when was it published?" },
         a: {
-          bn: "শেষের কবিতা রবীন্দ্রনাথ ঠাকুরের (১৮৬১–১৯৪১) লেখা উপন্যাস, প্রথম প্রকাশিত হয় ১৯২৯ সালে।",
-          en: "Shesher Kobita is a novel by Rabindranath Tagore (1861–1941), first published in 1929.",
+          bn: "শেষের কবিতা রবীন্দ্রনাথ ঠাকুরের (১৮৬১–১৯৪১) লেখা। এটি ১৯২৮–২৯ সালে ‘প্রবাসী’ পত্রিকায় ধারাবাহিকভাবে প্রকাশিত হয় এবং ১৯২৯ সালে বই আকারে বের হয়।",
+          en: "Shesher Kobita was written by Rabindranath Tagore (1861–1941). It was serialised in the magazine Probasi during 1928–29 and published in book form in 1929.",
         },
       },
       {
-        q: { bn: "শেষের কবিতার কাহিনী কী নিয়ে?", en: "What is Shesher Kobita about?" },
+        q: { bn: "শেষের কবিতার মূল কাহিনী কী নিয়ে?", en: "What is Shesher Kobita about?" },
         a: {
-          bn: "শিলংয়ের পাহাড়ে অমিত রায় ও লাবণ্যের প্রেম, আর সেই প্রেম বিয়ের বাস্তবতায় টিকবে কি না — এই প্রশ্ন নিয়েই উপন্যাস। শেষে দুজনে আলাদা মানুষকে বিয়ে করে, প্রেম থেকে যায় কবিতায়।",
-          en: "Amit Ray and Labanya fall in love in the Shillong hills, and the novel asks whether such poetic love can survive marriage. In the end each marries someone else, and the love lives on in poetry.",
+          bn: "শিলংয়ের পাহাড়ে ব্যারিস্টার অমিত রায় ও শিক্ষিকা লাবণ্যের কাব্যিক প্রেম, আর সেই প্রেম বিবাহের দৈনন্দিন বাস্তবতায় টিকবে কি না — এই প্রশ্ন নিয়েই উপন্যাস। শেষে দুজন আলাদা মানুষকে বিয়ে করে, আর প্রেম বেঁচে থাকে কবিতায়।",
+          en: "It follows Amit Ray and Labanya falling in love in Shillong and asks whether intensely poetic love can survive everyday marriage. In the end each marries someone else, while their bond endures in poetry.",
         },
       },
       {
-        q: { bn: "শেষের কবিতার প্রধান চরিত্র কারা?", en: "Who are the main characters?" },
+        q: { bn: "শেষে অমিত ও লাবণ্যের বিয়ে হয় না কেন?", en: "Why do Amit and Labanya not marry each other?" },
         a: {
-          bn: "প্রধান চরিত্র অমিত রায় ও লাবণ্য। এছাড়া আছে কেতকী, শোভনলাল ও যোগমায়া।",
-          en: "The main characters are Amit Ray and Labanya, with Ketaki, Shobhanlal and Jogamaya around them.",
+          bn: "লাবণ্য উপলব্ধি করে যে অমিতের প্রেম বাস্তব সংসারের চেয়ে আদর্শ ও কল্পনার ওপর বেশি নির্ভরশীল, আর অমিতের জীবনে কেতকীর পুরোনো অধিকারও রয়ে গেছে। তাই দুজনেই সম্মানের সঙ্গে বিদায় নেয় — যাতে সম্পর্কটা অভ্যাসে মলিন না হয়।",
+          en: "Labanya recognises that Amit's devotion thrives on poetic idealism more than domestic routine, and that Ketaki still holds a real claim on his past. Both step back with dignity so their love is never worn thin by habit.",
+        },
+      },
+      {
+        q: { bn: "নিবারণ চক্রবর্তী কে?", en: "Who is Nibaran Chakraborty in the novel?" },
+        a: {
+          bn: "নিবারণ চক্রবর্তী অমিত রায়ের তৈরি কাল্পনিক বিদ্রোহী কবি, যার নামে অমিত নিজের লেখা কবিতা আবৃত্তি করে এবং সমকালীন সাহিত্য ও রবীন্দ্র-ভক্তদের ওপর রসিকতা করে।",
+          en: "Nibaran Chakraborty is a fictional rebel poet invented by Amit Ray — a playful alter ego through whom Amit recites his own verses and satirises literary orthodoxy.",
+        },
+      },
+      {
+        q: { bn: "শেষের কবিতা কি সত্যিই একটি কবিতার বই?", en: "Is Shesher Kobita actually a book of poems?" },
+        a: {
+          bn: "না, এটি একটি উপন্যাস। তবে এর গদ্য অত্যন্ত কাব্যিক এবং কাহিনীর মোড়ে মোড়ে বেশ কয়েকটি বিখ্যাত কবিতা ব্যবহৃত হওয়ায় নামটি হয়েছে ‘শেষের কবিতা’।",
+          en: "No — despite its title meaning 'The Last Poem', it is a novel. Its prose is deeply lyrical and several memorable poems punctuate the narrative, culminating in Amit's closing farewell poem.",
+        },
+      },
+      {
+        q: { bn: "গল্পনীড়ে রবীন্দ্রনাথের কী কী লেখা পড়া যায়?", en: "Which Tagore works can I read free on GolpoNeer?" },
+        a: {
+          bn: "‘শেষের কবিতা’র পূর্ণ পাঠ এখনো গল্পনীড়ে নেই, তবে রবীন্দ্রনাথের বহু জনপ্রিয় ছোটগল্প — যেমন কাবুলিওয়ালা, হৈমন্তী, অপরিচিতা, পোস্টমাস্টার ও শাস্তি — গল্পনীড়ে সম্পূর্ণ ফ্রি পড়া যায়।",
+          en: "While the full text of Shesher Kobita is not currently on GolpoNeer, ten classic Tagore short stories — including Kabuliwala, Haimanti, Aparichita, Postmaster, and Shasti — are free to read on the site.",
         },
       },
     ],
     readCta: { to: "/tags/tagore", label: { bn: "রবীন্দ্রনাথের গল্প পড়ুন গল্পনীড়ে", en: "Read Tagore's stories on GolpoNeer" } },
     related: [
-      { to: "/stories/golponeer/কাবুলিওয়ালা", label: { bn: "কাবুলিওয়ালা — গল্পনীড়ে পড়ুন", en: "Read Kabuliwala on GolpoNeer" } },
-      { to: "/stories/golponeer/haimanti", label: { bn: "হৈমন্তী — রবীন্দ্রনাথের ছোটগল্প", en: "Haimanti — a Tagore short story" } },
+      { to: "/books/kabuliwala", label: { bn: "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুরের গাইড", en: "Kabuliwala guide — Rabindranath Tagore" } },
+      { to: "/books/kapalkundala", label: { bn: "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়", en: "Kapalkundala by Bankimchandra" } },
       { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদ", en: "Opekkha by Humayun Ahmed" } },
+      { to: "/authors/rabindranath-tagore", label: { bn: "রবীন্দ্রনাথ ঠাকুরের সব গল্প", en: "All Tagore stories on GolpoNeer" } },
     ],
   },
   devdas: {
@@ -405,8 +554,8 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       en: "Devdas by Sarat Chandra: Story, Characters and Review",
     },
     metaDescription: {
-      bn: "শরৎচন্দ্রের দেবদাস উপন্যাসের কাহিনী, দেবদাস-পার্বতী-চন্দ্রমুখীর চরিত্র ও বিষয়বস্তু। পুরো উপন্যাসটি গল্পনীড়ে ফ্রি পড়ুন।",
-      en: "Sarat Chandra's Devdas: the story of Devdas, Parvati and Chandramukhi, its characters and themes. Read the full novel free on GolpoNeer.",
+      bn: "শরৎচন্দ্রের দেবদাস উপন্যাসের পূর্ণাঙ্গ কাহিনী, দেবদাস-পার্বতী-চন্দ্রমুখী বিশ্লেষণ, থিম ও পাঠ-পর্যালোচনা। পুরো উপন্যাসটি গল্পনীড়ে ফ্রি পড়ুন।",
+      en: "Sarat Chandra's Devdas: full story, deep analysis of Devdas, Parvati and Chandramukhi, themes, style and context. Read the full novel free on GolpoNeer.",
     },
     blurb: {
       bn: "দেবদাস, পার্বতী আর চন্দ্রমুখী — বাংলা সাহিত্যের সবচেয়ে বিখ্যাত বিয়োগান্ত প্রেমের উপন্যাস, গল্পনীড়ে ফ্রি পড়ুন।",
@@ -418,20 +567,20 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
     },
     intro: [
       {
-        bn: "‘দেবদাস’ (১৯১৭) শরৎচন্দ্র চট্টোপাধ্যায়ের সবচেয়ে বিখ্যাত উপন্যাস — আর বাংলা সাহিত্যের সবচেয়ে পরিচিত বিয়োগান্ত প্রেমের গল্প। শৈশবের খেলার সাথি দেবদাস আর পার্বতীর প্রেম ভেঙে যায় সমাজের বাধায়, তারপর শুরু হয় দেবদাসের ধীর আত্মধ্বংস।",
-        en: "Devdas (1917) is Sarat Chandra Chattopadhyay's most famous novel — and Bengali literature's best-known tragic love story. Childhood playmates Devdas and Parvati fall in love, society tears them apart, and Devdas begins his slow self-destruction.",
+        bn: "শরৎচন্দ্র চট্টোপাধ্যায়ের ‘দেবদাস’ (১৯১৭) বাংলা সাহিত্যের সবচেয়ে পরিচিত ও বহুচর্চিত বিয়োগান্ত প্রেমের উপন্যাস। একটি গ্রামের শৈশবের খেলার সাথী দুটি মানুষের প্রেম কীভাবে সামাজিক মর্যাদা, অহংকার আর পুরুষালি সিদ্ধান্তহীনতার চাপে ধ্বংস হয়ে যায় — সেই করুণ আখ্যান এক শতাব্দীরও বেশি সময় ধরে পাঠকের মন আর্দ্র করে রেখেছে।",
+        en: "Sarat Chandra Chattopadhyay's Devdas (1917) is Bengali literature's most recognisable tragic romance. Its story of childhood companions whose love collapses under the combined weight of family status, wounded pride, and crippling indecision has moved South Asian readers — and shaped popular cinema — for more than a century.",
       },
       {
-        bn: "মাত্র ১৭ বছর বয়সে শরৎচন্দ্র উপন্যাসটি লিখেছিলেন ১৯০১ সালে, প্রকাশিত হয় ১৯১৭ সালে। এক শতাব্দীর বেশি সময় ধরে দেবদাস-পার্বতী-চন্দ্রমুখীর ত্রিভুজ পাঠককে কাঁদিয়ে আসছে, তৈরি হয়েছে অসংখ্য চলচ্চিত্র। পুরো উপন্যাসটি গল্পনীড়ে ফ্রি পড়তে পারবেন।",
-        en: "Sarat Chandra wrote it in 1901, at just seventeen; it was published in 1917. For over a century the triangle of Devdas, Parvati and Chandramukhi has moved readers and inspired countless films. You can read the full novel free on GolpoNeer.",
+        bn: "১৯০১ সালের দিকে যৌবনে রচিত এই উপন্যাস দীর্ঘকাল অপ্রকাশিত ছিল; প্রথম মুদ্রিত হয় ১৯১৭ সালে। দেবদাস, পার্বতী (পারো) আর চন্দ্রমুখীর ত্রিভুজ সম্পর্ক নিয়ে তৈরি হয়েছে অসংখ্য চলচ্চিত্র ও নাটক। সবচেয়ে ভালো খবর হলো, পাবলিক ডোমেইনের এই পুরো উপন্যাসটি গল্পনীড়ে অধ্যায় ধরে ফ্রি পড়তে পারবেন।",
+        en: "Drafted around 1901 during Sarat Chandra's youth and kept unpublished for years before appearing in 1917, Devdas went on to become an enduring cultural archetype. Its triangle of Devdas, Parvati (Paro), and Chandramukhi has been adapted again and again across Bengali and Hindi cinema. Better still, because the work is public domain, the full novel is free to read chapter by chapter on GolpoNeer.",
       },
     ],
     facts: [
       { label: { bn: "লেখক", en: "Author" }, value: { bn: "শরৎচন্দ্র চট্টোপাধ্যায় (১৮৭৬–১৯৩৮)", en: "Sarat Chandra Chattopadhyay (1876–1938)" } },
       { label: { bn: "ধরন", en: "Type" }, value: { bn: "বিয়োগান্ত রোমান্টিক উপন্যাস", en: "Tragic romantic novel" } },
-      { label: { bn: "রচনাকাল", en: "Written" }, value: { bn: "১৯০১ (লেখকের বয়স ১৭)", en: "1901 (author aged 17)" } },
+      { label: { bn: "রচনাকাল", en: "Written" }, value: { bn: "আনুমানিক ১৯০১ (যৌবনে রচিত)", en: "c. 1901 (written in his youth)" } },
       { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "১৯১৭", en: "1917" } },
-      { label: { bn: "প্রধান চরিত্র", en: "Main characters" }, value: { bn: "দেবদাস, পার্বতী (পারো), চন্দ্রমুখী", en: "Devdas, Parvati (Paro), Chandramukhi" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "তালসোনাপুর, কলকাতা ও হাতিপোতা", en: "Talsonapur, Calcutta and Hatipota" } },
       { label: { bn: "গল্পনীড়ে", en: "On GolpoNeer" }, value: { bn: "পুরো উপন্যাস ফ্রি পড়া যায়", en: "Full novel free to read" } },
     ],
     sections: [
@@ -439,12 +588,16 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
         paras: [
           {
-            bn: "জমিদারপুত্র দেবদাস আর প্রতিবেশী পার্বতীর শৈশবের বন্ধুত্ব বড় হয়ে প্রেমে রূপ নেয়। কিন্তু দেবদাসের পরিবার এই বিয়ে মেনে নেয় না — পার্বতীদের সামাজিক মর্যাদা কম। অপমানে পার্বতীর বিয়ে হয়ে যায় এক ধনী বিধবা জমিদারের সঙ্গে। দেবদাস তখন কলকাতায় গিয়ে ডুবে যায় মদ আর আত্মগ্লানিতে।",
-            en: "Devdas, a landlord's son, and his neighbour Parvati grow from childhood friends into lovers. But Devdas's family rejects the match — Parvati's family ranks lower. In hurt pride, Parvati is married to a wealthy widowed landlord. Devdas drifts to Calcutta and drowns in drink and remorse.",
+            bn: "সতর্কতা: নিচের সারসংক্ষেপে উপন্যাসের পুরো কাহিনী ও সমাপ্তির বিবরণ রয়েছে। তালসোনাপুর গ্রামের জমিদার নারায়ণ মুখোপাধ্যায়ের ছেলে দেবদাস এবং প্রতিবেশী নীলকণ্ঠ চক্রবর্তীর মেয়ে পার্বতী (পারো) ছোটবেলা থেকেই অবিচ্ছেদ্য সঙ্গী। তাদের ঝগড়া, খুনসুটি আর পারস্পরিক নির্ভরতা বড় হয়ে গভীর প্রেমে রূপ নেয়। কিন্তু পড়াশোনার জন্য দেবদাসকে কলকাতায় পাঠানো হয়, আর সেই দূরত্বেই শহরের আভিজাত্য ও গ্রাম্য সরলতার ব্যবধান বাড়তে থাকে।",
+            en: "Spoiler note: the summary below covers the entire plot including the ending. In the village of Talsonapur, Devdas — son of the zamindar Narayan Mukherjee — and Parvati (Paro), daughter of his neighbour Nilkantha Chakraborty, grow up inseparable. Their childhood quarrels and fierce loyalty mature naturally into love. When Devdas is sent to Calcutta for his studies, however, distance widens the gulf between urban polish and village attachment.",
           },
           {
-            bn: "কলকাতায় তার জীবনে আসে চন্দ্রমুখী — পতিতা হয়েও যার ভালোবাসা সবচেয়ে নিঃস্বার্থ। কিন্তু দেবদাসের মন পড়ে থাকে পার্বতীর কাছেই। শরীর ভেঙে পড়ে, তবু শেষ ইচ্ছা একটাই: মৃত্যুর আগে একবার পার্বতীর বাড়ির দরজায় পৌঁছানো। সেই শেষ যাত্রাই উপন্যাসের সবচেয়ে হৃদয়বিদারক অংশ।",
-            en: "In Calcutta, Chandramukhi enters his life — a courtesan whose love is the most selfless of all. But Devdas's heart stays with Parvati. His body breaks down, yet one wish remains: to reach Parvati's door once before he dies. That final journey is the novel's most heartbreaking passage.",
+            bn: "মাঝের অংশে আসে বিচ্ছেদের সূচনা। পার্বতীর বিয়ের বয়স হলে তার পরিবার জমিদার বাড়িতে প্রস্তাব পাঠায়। কিন্তু দেবদাসের বাবা-মা সামাজিক মর্যাদার পার্থক্য ও আঞ্চলিক রীতির অজুহাতে প্রস্তাব ফিরিয়ে দেন। অপমানে আহত হয়ে পার্বতীর বাবা দ্রুত মেয়েকে বিয়ে ঠিক করেন হাতিপোতার এক ধনী, বয়স্ক বিপত্নীক জমিদার ভুবন চৌধুরীর সঙ্গে। এই সংকটে পার্বতী নিজেই সাহস করে রাতের আঁধারে দেবদাসের কাছে এসে তাকে বিয়ে করার অনুরোধ জানায় — কিন্তু পরিবার ও ভয়ের বিরুদ্ধে দাঁড়াতে না পেরে দেবদাস পিছিয়ে যায়। পরে মন বদলে চিঠি লিখলেও তখন অনেক দেরি হয়ে গেছে; পার্বতীর বিয়ের আসন সাজানো হয়ে গেছে।",
+            en: "The turning crisis arrives when Parvati's family approaches Devdas's household with a marriage proposal. Devdas's parents refuse on grounds of status and custom. Stung by the insult, Parvati's father arranges her marriage to Bhuban Chowdhury, a wealthy, much older widowed zamindar of Hatipota. Desperate yet proud, Parvati goes to Devdas alone at night and begs him to claim her — but Devdas shrinks from defying his father. By the time remorse drives him to write asking her back, pride and duty have already sealed Parvati's fate; her wedding proceeds.",
+          },
+          {
+            bn: "ভেঙে পড়া দেবদাস কলকাতায় ফিরে বন্ধু চুনীলালের সূত্রে পরিচিত হয় চন্দ্রমুখীর সঙ্গে — এক রূপসী ও বুদ্ধিমতী বাঈজি। দেবদাস প্রথমে তাকে ঘৃণা ও অবজ্ঞায় দূরে ঠেলে দিলেও চন্দ্রমুখীর অকপট সেবা ও নিঃস্বার্থ ভালোবাসা তাকে স্তব্ধ করে দেয়। তবু দেবদাসের হৃদয়ে পার্বতীর স্মৃতি মুছে যায় না। অতিরিক্ত মদ্যপানে তার শরীর দ্রুত ভেঙে পড়ে। জীবনের শেষ প্রান্তে তার একটাই ইচ্ছা জেগে ওঠে — মৃত্যুর আগে একবার পার্বতীকে দেখা। জরাজীর্ণ শরীরে দীর্ঘ ট্রেনযাত্রা ও গরুর গাড়ির পথ পাড়ি দিয়ে সে ঠিকই হাতিপোতায় পার্বতীর বাড়ির দরজায় পৌঁছায়, কিন্তু দেখা হওয়ার আগেই সেখানে শেষ নিঃশ্বাস ত্যাগ করে।",
+            en: "Crushed, Devdas returns to Calcutta, where his friend Chunilal introduces him to Chandramukhi, a sharp, dignified courtesan. Though Devdas initially treats her with bitter scorn, Chandramukhi abandons her profession and cares for him with selfless devotion. Yet Devdas cannot stop loving Parvati or punishing himself with drink. As his body fails, one final promise pulls him forward: to see Parvati once before dying. Travelling by train and bullock cart in a feverish haze, he reaches the gate of her estate in Hatipota — only to die outside before she can reach him.",
           },
         ],
       },
@@ -452,12 +605,20 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "প্রধান চরিত্র", en: "Main characters" },
         paras: [
           {
-            bn: "দেবদাস — আবেগপ্রবণ, দুর্বলচিত্ত জমিদারপুত্র; ভালোবাসে গভীরভাবে, কিন্তু লড়তে পারে না। পার্বতী (পারো) — আত্মমর্যাদাসম্পন্ন নারী; প্রত্যাখ্যানের পর নিজের জীবন গুছিয়ে নেয়, তবু দেবদাসকে ভুলতে পারে না।",
-            en: "Devdas — an emotional, weak-willed landlord's son; he loves deeply but cannot fight. Parvati (Paro) — a woman of self-respect who rebuilds her life after rejection, yet never forgets Devdas.",
+            bn: "দেবদাস — বাংলা সাহিত্যের সবচেয়ে বিতর্কিত ও করুণ নায়ক। তার সমস্যা ভালোবাসার অভাব নয়, বরং সাহসের অভাব। সে তীব্রভাবে অনুভব করে, কিন্তু সময়মতো সিদ্ধান্ত নিতে পারে না; তাই অসহায়তার রাগ সে ঝাড়ে নিজের ওপরই। শরৎচন্দ্র তাকে বীর হিসেবে নয়, এক দুর্বল ও আত্মবিনাশী মানুষ হিসেবে এঁকেছেন — এটাই চরিত্রটিকে এত বাস্তব করে তোলে।",
+            en: "Devdas — one of Bengali literature's most flawed and poignant protagonists. His tragedy stems not from a shortage of love but from a shortage of courage. He feels fiercely yet freezes when action is demanded, turning his frustration inward until it consumes him. Sarat Chandra portrays him not as a grand martyr but as an emotionally fragile young man undone by his own hesitation.",
           },
           {
-            bn: "চন্দ্রমুখী — কলকাতার পতিতা, যার নিঃস্বার্থ ভালোবাসা আর আত্মত্যাগ উপন্যাসের নৈতিক কেন্দ্র। সমাজ যাকে সবচেয়ে নিচে রাখে, শরৎচন্দ্র তাকেই দেন সবচেয়ে বড় হৃদয়। চুনীলাল — দেবদাসের বন্ধু, যার সঙ্গেই তার পতনের শুরু।",
-            en: "Chandramukhi — the Calcutta courtesan whose selfless love and sacrifice form the novel's moral centre. Society places her lowest; Sarat Chandra gives her the largest heart. Chunilal — Devdas's friend, companion of his downfall.",
+            bn: "পার্বতী (পারো) — দৃঢ়চেতা, আত্মমর্যাদাসম্পন্ন ও সাহসী নারী। শৈশবের অভিমানী মেয়েটি সংকটের মুহূর্তে দেবদাসের চেয়ে অনেক বেশি স্পষ্ট ও নির্ভীক; সে নিজেই প্রস্তাব নিয়ে এগিয়ে যায়। প্রত্যাখ্যানের পর ভেঙে পড়লেও সে নতুন সংসারে নিজের দায়িত্ব পালন করে, কিন্তু হৃদয়ের গভীর কোণে দেবদাসের স্মৃতি ও শৈশবের প্রতিশ্রুতি অমলিন রাখে।",
+            en: "Parvati (Paro) — spirited, self-respecting, and far braver than the man she loves. Where Devdas hesitates, Parvati acts directly, risking social disgrace to plead for their future together. After his refusal, she enters her marriage with dignity and shoulders her household duties while quietly guarding the memory of her childhood bond.",
+          },
+          {
+            bn: "চন্দ্রমুখী — উপন্যাসের নৈতিক ও মানবিক কেন্দ্রবিন্দু। সমাজের চোখে পতিত এই নারীই শেষ পর্যন্ত হয়ে ওঠেন সবচেয়ে নিঃস্বার্থ, সহিষ্ণু ও উদার চরিত্র। কোনো প্রতিদানের আশা না করেই তিনি দেবদাসের পাশে থাকেন। শরৎচন্দ্র তার মধ্য দিয়ে তৎকালীন সমাজের ভণ্ড নৈতিকতাকে গভীরভাবে প্রশ্নবিদ্ধ করেছেন।",
+            en: "Chandramukhi — the true moral heart of the novel. Cast to the margins by polite society, she proves more generous, clear-sighted, and loyal than anyone claiming respectability. Loving Devdas without demanding possession, she embodies Sarat Chandra's signature challenge to hypocritical social morality.",
+          },
+          {
+            bn: "চুনীলাল ও ধর্মদাস — দেবদাসের দুই বিপরীত সঙ্গী। চুনীলাল শহুরে ভোগবিলাস ও পতনের পথ খুলে দেয়; আর পুরোনো ভৃত্য ধর্মদাস শেষ দিন পর্যন্ত নিঃশব্দ মমতায় দেবদাসের পাশে থেকে পরিবার ও শৈশবের হারানো আশ্রয়কে মনে করিয়ে দেয়।",
+            en: "Chunilal and Dharmadas — the two contrasting companions around Devdas. Chunilal draws him into Calcutta's night-world and escapism, while Dharmadas, the loyal old servant, remains beside him to the bitter end, a quiet echo of the home and innocence Devdas lost.",
           },
         ],
       },
@@ -465,17 +626,56 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
         h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
         paras: [
           {
-            bn: "‘দেবদাস’ শুধু প্রেমের গল্প নয় — এটি জাত-মর্যাদার বাধা, পুরুষের দুর্বলতা আর নারীর শক্তির গল্প। দেবদাস নিজের সিদ্ধান্তহীনতায় ধ্বংস হয়, আর পার্বতী ও চন্দ্রমুখী — দুই নারীই — নিজেদের মতো করে টিকে থাকে। শরৎচন্দ্রের সহানুভূতি সবসময় সমাজের প্রান্তের মানুষের দিকে, এই উপন্যাস তার সেরা উদাহরণ।",
-            en: "Devdas is not only a love story — it is about caste and status barriers, male weakness and female strength. Devdas is destroyed by his own indecision, while Parvati and Chandramukhi each endure in their own way. Sarat Chandra's sympathy always lies with society's marginalised, and this novel is its finest example.",
+            bn: "‘দেবদাস’কে অনেকেই কেবল ব্যর্থ প্রেমের গল্প বলে মনে করেন, কিন্তু এর গভীরে রয়েছে ঊনিশ-বিশ শতকের বাঙালি সমাজের শ্রেণিবৈষম্য, পারিবারিক অহংকার ও নারীর পরাধীনতা। পার্বতীর বিয়ে ঠিক করার ক্ষেত্রে তার নিজস্ব মতামতের কোনো মূল্য ছিল না; আবার চন্দ্রমুখী যতই শুদ্ধ হৃদয়ের হোন, সমাজ তার জন্য সম্মানজনক জায়গা রাখেনি।",
+            en: "Though often remembered simply as a tale of doomed love, Devdas cuts deeply into class hierarchy, family pride, and women's lack of autonomy in turn-of-the-century Bengal. Parvati's feelings carry little weight when her elders negotiate her marriage, while Chandramukhi's extraordinary goodness can never erase the stigma society attaches to her past.",
+          },
+          {
+            bn: "আরেকটি সূক্ষ্ম থিম হলো পুরুষের দুর্বলতা বনাম নারীর সহনশীলতা। দেবদাস নিজেকে ধ্বংস করে পালায়, কিন্তু পার্বতী ও চন্দ্রমুখী — দুই নারীই — অবিচার ও শূন্যতার মুখোমুখি দাঁড়িয়ে নিজেদের মর্যাদা রক্ষা করে টিকে থাকে।",
+            en: "Just as striking is the contrast between male collapse and female endurance. Devdas escapes pain through self-destruction, whereas both Parvati and Chandramukhi confront loss directly and hold their dignity intact.",
           },
         ],
       },
       {
-        h: { bn: "গল্পনীড়ে পড়ুন", en: "Read it on GolpoNeer" },
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
         paras: [
           {
-            bn: "দেবদাস পাবলিক ডোমেইনের সৃষ্টি, আর পুরো উপন্যাসটি গল্পনীড়ে অধ্যায় অনুযায়ী ফ্রি পড়া যায় — কোনো অ্যাকাউন্ট ছাড়াই। পরিচিতি পড়া শেষ হলে সরাসরি উপন্যাসে ঢুকে যান।",
-            en: "Devdas is a public-domain work, and the full novel is free to read chapter by chapter on GolpoNeer — no account needed. Finish this guide and step straight into the novel.",
+            bn: "শরৎচন্দ্রের ভাষা সহজ, মর্মস্পর্শী ও সংলাপনির্ভর। বঙ্কিমচন্দ্রের গম্ভীর তৎসম গদ্য বা রবীন্দ্রনাথের কাব্যিক অলঙ্কারের তুলনায় শরৎচন্দ্রের বাক্যগুলো পাঠকের সরাসরি হৃদয়ে আঘাত করে। দেবদাস ও পার্বতীর অভিমানী সংলাপ, কিংবা চন্দ্রমুখীর সংযত আত্মসমর্পণ — প্রতিটি দৃশ্য যেন মঞ্চের মতো জীবন্ত।",
+            en: "Sarat Chandra's prose is intimate, accessible, and deeply conversational. Without Bankimchandra's stately classicism or Tagore's lyrical sheen, his sentences go straight to the nerve of ordinary feeling. Parvati's sharp pride, Devdas's bruised deflections, and Chandramukhi's gentle steadiness come alive through dialogue that feels immediately spoken.",
+          },
+          {
+            bn: "উপন্যাসের পরিসর তুলনামূলক ছোট হলেও শেষদিকের ট্রেন ও গরুর গাড়ির যাত্রার বর্ণনায় শরৎচন্দ্র এমন এক দমবন্ধ বিষণ্ণতা তৈরি করেন, যা আজও পাঠককে দীর্ঘক্ষণ নাড়া দেয়।",
+            en: "Although the novel itself is remarkably compact, its closing chapters — the slow, feverish journey toward Hatipota — build an unforgettable atmosphere of quiet dread and regret.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "বিশ শতকের গোড়ায় যখন উপন্যাসটি লেখা ও প্রকাশিত হয়, তখন বাঙালি মধ্যবিত্ত সমাজে জমিদারি প্রথার প্রভাব কমতে শুরু করেছে এবং কলকাতা হয়ে উঠেছে আধুনিক শিক্ষিত জীবনের কেন্দ্র। গ্রাম আর শহরের এই টানাপোড়েনেই দেবদাসের মানসিক অস্থিরতার জন্ম। শরৎচন্দ্র সেই প্রথম লেখকদের একজন, যিনি সমাজের প্রান্তিক নারী ও পতিতাদের প্রতি সহানুভূতি জানিয়ে বাংলা উপন্যাসে নতুন মানবিক দিগন্ত খুলেছিলেন।",
+            en: "Composed and published during the early twentieth century, Devdas captures a Bengal shifting from landed village authority toward urban Calcutta modernity. That split between rural roots and city alienation underpins Devdas's restlessness. Historically, Sarat Chandra pioneered a bold empathy for marginalised women in mainstream Bengali fiction, bringing figures like Chandramukhi squarely to the moral centre.",
+          },
+          {
+            bn: "পরবর্তীকালে প্রমথেশ বড়ুয়া (১৯৩৫), বিমল রায় (১৯৫৫) এবং সঞ্জয় লীলা বানসালি (২০০২)-সহ বহু নির্মাতা এই কাহিনীকে পর্দায় রূপান্তরিত করেছেন। প্রতিটি যুগের দর্শকই নিজেদের মতো করে দেবদাসকে নতুনভাবে আবিষ্কার করেছেন।",
+            en: "Later film adaptations — notably by Pramathesh Barua (1935), Bimal Roy (1955), and Sanjay Leela Bhansali (2002) — carried the story across languages and generations, turning 'Devdas' into shorthand for unrequited, self-destructive longing.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
+        paras: [
+          {
+            bn: "সিনেমায় দেবদাসকে প্রায়ই অতি-নাটকীয় বা রোমান্টিসাইজড করে দেখানো হয়, কিন্তু মূল উপন্যাসটি অনেক বেশি সংযত, তীক্ষ্ণ ও বাস্তবসম্মত। যারা কেবল চলচ্চিত্র দেখেছেন, তারা মূল বইটি পড়লে চমকে যাবেন শরৎচন্দ্রের সূক্ষ্ম মনস্তত্ত্ব ও অপ্রতিরোধ্য করুণায়।",
+            en: "Film versions often magnify Devdas into operatic spectacle, yet the original novel is far trimmer, sharper, and more emotionally honest. Readers who know only the movies are routinely struck by how restrained, unsentimental, and quietly devastating Sarat Chandra's actual text feels.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "বাংলা ক্লাসিক সাহিত্যে যারা প্রথম প্রবেশ করতে চান, তাদের জন্য ‘দেবদাস’ অন্যতম সেরা শুরু — এর আকার ছোট, ভাষা প্রাঞ্জল এবং গল্পের গতি টানটান। গল্পনীড়ে পুরো উপন্যাসটি অধ্যায় ধরে সম্পূর্ণ ফ্রি রয়েছে। পড়া শেষে শরৎচন্দ্রের আরেক মহৎ কীর্তি ‘শ্রীকান্ত’ বা ‘মহেশ’ পড়তে পারেন।",
+            en: "Devdas is one of the finest entry points into classic Bengali fiction: brisk in length, direct in language, and unforgettable in feeling. You can read the complete novel free chapter by chapter on GolpoNeer, then continue directly into Sarat Chandra's Srikanta (Part 1) or his searing short story Mahesh.",
           },
         ],
       },
@@ -491,31 +691,53 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
     ],
     faq: [
       {
-        q: { bn: "দেবদাস উপন্যাসের লেখক কে?", en: "Who wrote Devdas?" },
+        q: { bn: "দেবদাস উপন্যাসের লেখক কে ও কবে প্রকাশিত হয়?", en: "Who wrote Devdas and when was it published?" },
         a: {
-          bn: "দেবদাস শরৎচন্দ্র চট্টোপাধ্যায়ের (১৮৭৬–১৯৩৮) লেখা। তিনি মাত্র ১৭ বছর বয়সে ১৯০১ সালে এটি লিখেছিলেন, প্রকাশিত হয় ১৯১৭ সালে।",
-          en: "Devdas was written by Sarat Chandra Chattopadhyay (1876–1938) in 1901, when he was seventeen, and published in 1917.",
+          bn: "দেবদাস শরৎচন্দ্র চট্টোপাধ্যায়ের (১৮৭৬–১৯৩৮) লেখা। তিনি এটি আনুমানিক ১৯০১ সালে যৌবনে রচনা করেছিলেন, আর প্রথম মুদ্রিত হয় ১৯১৭ সালে।",
+          en: "Devdas was written by Sarat Chandra Chattopadhyay (1876–1938). He drafted it around 1901 during his youth, and it was first published in book form in 1917.",
         },
       },
       {
-        q: { bn: "দেবদাসের কাহিনী কী নিয়ে?", en: "What is Devdas about?" },
+        q: { bn: "দেবদাস উপন্যাসের মূল কাহিনী কী?", en: "What is Devdas about?" },
         a: {
-          bn: "শৈশবের প্রেমিকা পার্বতীর সঙ্গে বিয়ে ভেঙে যাওয়ার পর দেবদাসের মদে ডুবে আত্মধ্বংস, আর চন্দ্রমুখীর নিঃস্বার্থ ভালোবাসা নিয়েই এই বিয়োগান্ত উপন্যাস।",
-          en: "After his marriage to childhood sweetheart Parvati is blocked, Devdas destroys himself with drink, while Chandramukhi loves him selflessly — the great Bengali tragic romance.",
+          bn: "শৈশবের প্রেমিকা পার্বতীর সঙ্গে পারিবারিক ও সামাজিক বাধায় বিয়ে না হওয়ার পর দেবদাসের আত্মধ্বংস এবং বাঈজি চন্দ্রমুখীর নিঃস্বার্থ ভালোবাসার বিয়োগান্ত গল্প।",
+          en: "When family status blocks his marriage to childhood sweetheart Parvati, Devdas spirals into alcohol and despair while the courtesan Chandramukhi cares for him selflessly.",
         },
       },
       {
-        q: { bn: "দেবদাস কি গল্পনীড়ে ফ্রি পড়া যায়?", en: "Can I read Devdas free on GolpoNeer?" },
+        q: { bn: "দেবদাস কি পার্বতীকে শেষ পর্যন্ত দেখতে পায়?", en: "Does Devdas get to see Parvati before he dies?" },
         a: {
-          bn: "হ্যাঁ। দেবদাস পাবলিক ডোমেইনের উপন্যাস এবং গল্পনীড়ে পুরোটা ফ্রি পড়া যায়, অ্যাকাউন্ট ছাড়াই।",
-          en: "Yes. Devdas is public domain and the full novel is free on GolpoNeer, no account needed.",
+          bn: "না। মৃত্যুর আগে সে ঠিকই হাতিপোতায় পার্বতীর বাড়ির দরজায় পৌঁছায়, কিন্তু পার্বতী খবর পেয়ে ছুটে আসার আগেই তার মৃত্যু হয়।",
+          en: "No. He manages to reach the gate of Parvati's home in Hatipota, fulfilling his journey, but passes away outside before she can reach him.",
+        },
+      },
+      {
+        q: { bn: "উপন্যাসে চন্দ্রমুখীর ভূমিকা কী?", en: "Why is Chandramukhi so important in the novel?" },
+        a: {
+          bn: "চন্দ্রমুখী উপন্যাসের নৈতিক কেন্দ্র। সমাজের অবহেলিত অবস্থানে থেকেও তিনিই সবচেয়ে নিঃস্বার্থ, শ্রদ্ধাশীল ও ধৈর্যশীল ভালোবাসার পরিচয় দেন।",
+          en: "Chandramukhi serves as the novel's moral centre. Despite social ostracism, she demonstrates the deepest patience, dignity, and selfless love in the story.",
+        },
+      },
+      {
+        q: { bn: "দেবদাস কি গল্পনীড়ে পুরোটা ফ্রি পড়া যায়?", en: "Can I read the full Devdas novel free on GolpoNeer?" },
+        a: {
+          bn: "হ্যাঁ। দেবদাস পাবলিক ডোমেইনের সৃষ্টি এবং গল্পনীড়ে এর ১৬টি অধ্যায়ই সম্পূর্ণ ফ্রি পড়া যায় — কোনো অ্যাকাউন্ট ছাড়াই।",
+          en: "Yes. Devdas is in the public domain, and all 16 chapters are completely free to read on GolpoNeer with no account required.",
+        },
+      },
+      {
+        q: { bn: "দেবদাস অবলম্বনে কোন চলচ্চিত্রগুলো সবচেয়ে বিখ্যাত?", en: "Which film adaptations of Devdas are most famous?" },
+        a: {
+          bn: "প্রমথেশ বড়ুয়ার ১৯৩৫ সালের বাংলা ও হিন্দি সংস্করণ, বিমল রায়ের ১৯৫৫ সালের হিন্দি চলচ্চিত্র এবং সঞ্জয় লীলা বানসালির ২০০২ সালের সংস্করণ বিশেষভাবে খ্যাত।",
+          en: "Among the best-known adaptations are Pramathesh Barua's 1935 classic, Bimal Roy's restrained 1955 Hindi film, and Sanjay Leela Bhansali's opulent 2002 version.",
         },
       },
     ],
     readCta: { to: "/stories/golponeer/দেবদাস", label: { bn: "পুরো উপন্যাসটি ফ্রি পড়ুন", en: "Read the full novel free" } },
     related: [
-      { to: "/books/shesher-kobita", label: { bn: "শেষের কবিতা — রবীন্দ্রনাথ ঠাকুর", en: "Shesher Kobita by Tagore" } },
-      { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদ", en: "Opekkha by Humayun Ahmed" } },
+      { to: "/books/srikanta", label: { bn: "শ্রীকান্ত — শরৎচন্দ্র চট্টোপাধ্যায়", en: "Srikanta by Sarat Chandra" } },
+      { to: "/books/kapalkundala", label: { bn: "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়", en: "Kapalkundala by Bankimchandra" } },
+      { to: "/authors/sharat-chandra-chattopadhyay", label: { bn: "শরৎচন্দ্রের সব গল্প", en: "All Sarat Chandra stories" } },
       { to: "/genres/romance", label: { bn: "আরও রোমান্স গল্প গল্পনীড়ে", en: "More romance on GolpoNeer" } },
     ],
   },
@@ -530,8 +752,8 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       en: "The Himu Series by Humayun Ahmed: Book List and Reading Order",
     },
     metaDescription: {
-      bn: "হুমায়ূন আহমেদের হিমু সিরিজের বইয়ের তালিকা, পড়ার ক্রম আর হিমু চরিত্রের পরিচিতি — ময়ূরাক্ষী থেকে শুরু করে সব হিমু উপন্যাস।",
-      en: "Humayun Ahmed's Himu series: the book list, reading order and an introduction to Himu, from Moyurakkhi onwards.",
+      bn: "হুমায়ূন আহমেদের হিমু সিরিজের বইয়ের তালিকা, পড়ার ক্রম, চরিত্র ও বিশ্লেষণ — ময়ূরাক্ষী থেকে শুরু করে সব প্রধান হিমু উপন্যাসের পূর্ণাঙ্গ গাইড।",
+      en: "Humayun Ahmed's Himu series: complete reading guide, key book list, story structure, characters, themes, style and where to start from Moyurakkhi.",
     },
     blurb: {
       bn: "হলুদ পাঞ্জাবি, খালি পা, যুক্তির বিপরীতে চলা হিমু — সিরিজের বইয়ের তালিকা ও পড়ার ক্রম।",
@@ -543,12 +765,12 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
     },
     intro: [
       {
-        bn: "হিমু বাংলা সাহিত্যের সবচেয়ে প্রিয় চরিত্রদের একজন — হলুদ পাঞ্জাবি পরে, খালি পায়ে ঢাকার রাস্তায় হেঁটে বেড়ানো এক বেকার যুবক, যার জীবনদর্শনই হলো যুক্তির বিপরীতে চলা। হুমায়ূন আহমেদের এই সিরিজ শুরু হয় ১৯৯০ সালে ‘ময়ূরাক্ষী’ দিয়ে, তারপর একে একে এসেছে কুড়িটির বেশি হিমু উপন্যাস।",
-        en: "Himu is one of Bengali literature's most loved characters — a jobless young man in a yellow panjabi who walks Dhaka barefoot, living deliberately against logic. Humayun Ahmed's series began in 1990 with Moyurakkhi and grew to more than twenty Himu novels.",
+        bn: "হলুদ পাঞ্জাবি, খালি পা, পকেটে কোনো টাকা নেই — তবু ঢাকা শহরের অলিগলি ঘুরে বেড়ানো এই যুবকের নাম বাংলা সাহিত্যের সবচেয়ে চেনা প্রতীকদের একটি। হুমায়ূন আহমেদের ‘হিমু সিরিজ’ শুরু হয় ১৯৯০ সালে ‘ময়ূরাক্ষী’ উপন্যাস দিয়ে এবং পরবর্তী দুই দশকে কুড়িটির বেশি উপন্যাসে পরিণত হয় বাংলাদেশের সবচেয়ে জনপ্রিয় ধারাবাহিক সাহিত্যে।",
+        en: "A yellow panjabi, bare feet, and no money in his pockets — yet this wandering young man remains one of the most iconic figures in modern Bengali fiction. Humayun Ahmed's Himu series began in 1990 with Moyurakkhi and grew over the next two decades into more than twenty novels, capturing the imagination of an entire generation in Bangladesh and West Bengal.",
       },
       {
-        bn: "প্রতিটি হিমু উপন্যাস আলাদাভাবে পড়া যায়, তবে ক্রম ধরে পড়লে চরিত্রগুলোর বেড়ে ওঠা ধরা পড়ে। এই পৃষ্ঠায় রইল সিরিজের প্রধান বইগুলোর তালিকা আর নতুন পাঠকের জন্য পড়ার ক্রম।",
-        en: "Each Himu novel stands alone, but reading in order lets you watch the characters grow. This page lists the series' main books and a reading order for new readers.",
+        bn: "প্রতিটি হিমু উপন্যাস আলাদাভাবে পড়া সম্ভব, কিন্তু ক্রম ধরে এগোলে হিমু, রূপা, বাদল আর ঢাকার পরিবর্তনশীল আবহ আরও স্পষ্ট হয়ে ওঠে। এই গাইডে রয়েছে সিরিজের কাঠামো, প্রধান বইগুলোর পরিচিতি, চরিত্র, থিম ও নতুন পাঠকের জন্য সাজানো পড়ার ক্রম।",
+        en: "Every Himu book can be read on its own, yet reading them roughly in sequence reveals subtle shifts in tone, recurring companions, and Dhaka itself. This guide maps the series' structure, principal books, characters, themes, writing style, and the clearest path for first-time readers.",
       },
     ],
     facts: [
@@ -556,33 +778,101 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       { label: { bn: "প্রথম বই", en: "First book" }, value: { bn: "ময়ূরাক্ষী (১৯৯০)", en: "Moyurakkhi (1990)" } },
       { label: { bn: "বইয়ের সংখ্যা", en: "Number of books" }, value: { bn: "কুড়িটির বেশি উপন্যাস", en: "More than twenty novels" } },
       { label: { bn: "প্রধান চরিত্র", en: "Main character" }, value: { bn: "হিমু (হিমালয়)", en: "Himu (Himalay)" } },
-      { label: { bn: "ধরন", en: "Type" }, value: { bn: "সমকালীন উপন্যাস", en: "Contemporary fiction" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "সমকালীন উপন্যাস সিরিজ", en: "Contemporary novel series" } },
     ],
     sections: [
       {
-        h: { bn: "হিমু সিরিজের প্রধান বই", en: "Main books of the series" },
+        h: { bn: "সিরিজের গল্প ও কাঠামো", en: "Story arc and structure of the series" },
         paras: [
           {
-            bn: "সিরিজের শুরুর বইগুলো হলো — ময়ূরাক্ষী (১৯৯০), দরজার ওপাশে (১৯৯২), হিমু (১৯৯৩), পারাপার (১৯৯৪), এবং হিমু (১৯৯৫)। এরপর এসেছে হিমুর হাতে কয়েকটি নীলপদ্ম, হিমু রিমান্ডে, হিমুর মধ্যদুপুর, হিমুর বাবার কথামালাসহ আরও অনেক উপন্যাস। প্রতিটি বইয়েই হিমু ঢাকার রাস্তায় হাঁটে, মানুষের সংকটে জড়িয়ে পড়ে, আর নিজের অদ্ভুত যুক্তিতে সবাইকে চমকে দেয়।",
-            en: "The early books are Moyurakkhi (1990), Dorjar Opashe (1992), Himu (1993), Parapar (1994) and Ebong Himu (1995). Many more followed, including Himur Hate Koyekti Nilpoddo, Himu Remande and Himur Moddhudupur. In each, Himu walks Dhaka's streets, drifts into other people's crises, and startles everyone with his strange logic.",
+            bn: "সতর্কতা: নিচের আলোচনায় সিরিজের শুরুর পর্ব ও উল্লেখযোগ্য বইগুলোর সাধারণ পরিণতি ও বাঁকের ইঙ্গিত রয়েছে। হিমু সিরিজের কোনো একক প্রথাগত শুরু-মধ্য-শেষ নেই; বরং প্রতিটি উপন্যাস যেন একটি বড় নকশার একেকটি পাতা। ‘ময়ূরাক্ষী’ (১৯৯০) দিয়ে যখন হিমুর যাত্রা শুরু হয়, তখন পাঠক জানতে পারেন তার বাবার অদ্ভুত প্রশিক্ষণের কথা — ছেলেকে মহাপুরুষ বানানোর জন্য তিনি তাকে নির্ভীকতা, সত্যবাদিতা ও যুক্তিহীন জীবনযাপনের দীক্ষা দিয়ে গেছেন। বাবার সেই ডায়েরিতে লেখা ছিল অদ্ভুত সব নিয়ম: পকেটহীন হলুদ পাঞ্জাবি পরা, খালি পায়ে হাঁটা, কারও কাছ থেকে টাকা ধার না করা এবং ভয় পেলে ভয়ের মুখোমুখি গিয়ে দাঁড়ানো।",
+            en: "Spoiler note: the overview below touches on the premise and broad arcs of several early and middle Himu novels. Unlike a trilogy marching toward one climax, the Himu series works like an open-ended tapestry of Dhaka episodes. It opens in Moyurakkhi (1990), introducing Himalay and his eccentric father's training manual — rules meant to turn an ordinary boy into a mahapurush (great soul) through honesty, fearlessness, and deliberate defiance of logic. Those rules demanded a pocketless yellow panjabi, bare feet, refusing comfort, and walking directly toward whatever frightened him.",
+          },
+          {
+            bn: "মাঝের বইগুলোতে — যেমন ‘দরজার ওপাশে’ (১৯৯২), ‘হিমু’ (১৯৯৩), ‘পারাপার’ (১৯৯৪), ‘এবং হিমু’ (১৯৯৫) ও ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ (১৯৯৬) — দেখা যায় হিমু কোনো পরিকল্পনা ছাড়াই ঢুকে পড়ে অপরিচিত মানুষ, বিপদগ্রস্ত পরিবার, পুলিশ কর্মকর্তা কিংবা ক্ষমতাবান ধনীদের জীবনে। সে কখনো সরাসরি সমাধান দেয় না; কিন্তু তার উপস্থিতি ও অপ্রত্যাশিত আচরণে মানুষের ভেতরের মুখোশ খুলে পড়ে। ‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে ঘটে এক স্মরণীয় মিলন — যুক্তিবাদী মিসির আলির সঙ্গে অযুক্তিবাদী হিমুর সাক্ষাৎ।",
+            en: "Across the core 1990s titles — Dorjar Opashe (1992), Himu (1993), Parapar (1994), Ebong Himu (1995), and Himur Hate Koyekti Nilpoddo (1996) — a loose rhythm takes shape. Drifting without plan, Himu steps into strangers' crises, troubled households, police stations, and the drawing rooms of wealthy patrons. He rarely offers tidy solutions; instead, his unsettling candour strips away social masks. In Himur Ditiyo Prohor, he famously crosses paths with Humayun Ahmed's rationalist icon, Misir Ali — a joyful collision of intuition and analysis.",
+          },
+          {
+            bn: "পরবর্তী বইগুলোতে — যেমন ‘হিমু রিমান্ডে’, ‘হিমু মামা’, ‘হিমুর মধ্যদুপুর’ ও ‘হিমুর বাবার কথামালা’ — হিমুর চারপাশের ঢাকা শহর আরও জটিল ও অস্থির হয়ে ওঠে; আর হিমুর ভেতরেও একই সঙ্গে মজা, বিষণ্ণতা ও সামাজিক ব্যঙ্গের মাত্রা বাড়ে। রাজনীতি, দুর্নীতি, অহংকার আর ক্ষমতার আস্ফালন সবই সে শান্ত চোখে দেখে। শেষে কোনো বইতেই হিমু থিতু হয় না, রূপা কিংবা সংসারের বাঁধনে বাঁধা পড়ে না; প্রতিটি উপন্যাস শেষে সে আবার খালি পায়ে পথে নেমে পড়ে — যেন পরের বইটি কেবল সেই অসীম হাঁটার পরবর্তী অধ্যায়।",
+            en: "Later instalments — such as Himu Remande, Himu Mama, Himur Moddhudupur, and Himur Babar Kothamala — mix wry satire of contemporary Bangladesh with a quieter undertone of loneliness. Politics, petty corruption, arrogance, and power pass before Himu's calm gaze without ever sticking to him. Yet the ending pattern stays faithful to the character: Himu never settles down, never claims Rupa's love, and never accepts a fixed address. He walks back out into the bright, noisy streets of Dhaka, leaving every novel open like a road.",
           },
         ],
       },
       {
-        h: { bn: "কোন বই দিয়ে শুরু করবেন", en: "Where to start" },
+        h: { bn: "প্রধান চরিত্র", en: "Main characters" },
         paras: [
           {
-            bn: "নতুন পাঠকের জন্য সেরা শুরু ‘ময়ূরাক্ষী’ — এখানেই হিমুর প্রথম আবির্ভাব, রূপা-বাদলসহ পরিচিত মুখগুলোর সঙ্গে পরিচয়। এরপর ‘দরজার ওপাশে’ আর ‘হিমু’ পড়লে চরিত্রটা পুরোপুরি ধরা দেবে। যেকোনো বই আলাদাভাবেও পড়া যায়, গল্প বুঝতে আগের বই লাগে না।",
-            en: "New readers should start with Moyurakkhi — Himu's first appearance, and your introduction to Rupa, Badal and the familiar faces. Then Dorjar Opashe and Himu complete the picture. Any book can also be read on its own; none requires the previous one.",
+            bn: "হিমু (হিমালয়) — সিরিজের প্রাণ। পকেটহীন হলুদ পাঞ্জাবি পরে খালি পায়ে হাঁটা এই যুবক চাকরি করে না, মিথ্যা বলে না এবং অর্থ-মর্যাদার কোনো হিসাব মানে না। তবু তার সহমর্মিতা ও মানুষের মন পড়ে ফেলার আশ্চর্য ক্ষমতা তাকে সাধারণ ভবঘুরে থেকে আলাদা করে।",
+            en: "Himu (Himalay) — the restless spirit of the series. Wearing a pocketless yellow panjabi and walking barefoot, he refuses salaried work, lies, and financial calculation. Yet his startling empathy and uncanny knack for reading human motives lift him far beyond a mere drifter.",
+          },
+          {
+            bn: "রূপা — সিরিজের সবচেয়ে গভীর ও ধৈর্যশীল নারী চরিত্র। সে হিমুকে নিঃশব্দে ভালোবাসে, তার পাগলামি বোঝে এবং প্রতীক্ষা করে। হিমুর জগতের একমাত্র মানুষ, যার সামনে হিমুর উদাসীনতা মাঝে মাঝে একটু কেঁপে ওঠে — তবু সে কখনো তাকে আটকে রাখতে পারে না।",
+            en: "Rupa — the most tender and enduring presence in Himu's orbit. She loves him quietly, accepts his contradictions without trying to domesticate him, and keeps waiting by the window. Around Rupa, Himu's detachment briefly softens — yet he never lets love turn into an anchor.",
+          },
+          {
+            bn: "বাদল — হিমুর খালাতো ভাই ও নিষ্ঠাবান অনুসারী। সে হিমুকে দেবতার মতো শ্রদ্ধা করে এবং তার মতো খালি পায়ে হেঁটে মহাপুরুষ হওয়ার চেষ্টা করে। বাদলের সরল উচ্ছ্বাস ও হাস্যকর প্রচেষ্টা সিরিজের সবচেয়ে আনন্দদায়ক উপাদানগুলোর একটি।",
+            en: "Badal — Himu's cousin and earnest would-be disciple. He worships Himu wholeheartedly and tries to mimic his barefoot wanderings and philosophical composure, providing much of the series' brightest warmth and comedy.",
+          },
+          {
+            bn: "খালা-খালু ও মজিদ — হিমুর পরিচিত সংসারী জগতের প্রতিনিধি। খালুর বিরক্তি আর খালার গোপন স্নেহের ভেতর দিয়ে মধ্যবিত্ত সমাজের দ্বিমুখী আচরণ স্পষ্ট হয়। অন্যদিকে বন্ধু মজিদ কিংবা কখনো কখনো থানার ওসি হারুনের মতো চরিত্ররা হিমুর অদ্ভুত যুক্তির বিপরীতে বাস্তব জগতের মাপকাঠি হিসেবে কাজ করে।",
+            en: "Aunt, Uncle, and Majid — the household world against which Himu stands in relief. His uncle's exasperation and his aunt's quiet worry showcase ordinary middle-class anxieties, while friends like Majid and skeptical officials like OC Harun test Himu's anti-logic against stubborn everyday reality.",
           },
         ],
       },
       {
-        h: { bn: "হিমু কেন এত প্রিয়", en: "Why Himu is so loved" },
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
         paras: [
           {
-            bn: "হিমু চাকরি করে না, টাকার প্রতি তার কোনো টান নেই, সে কখনো মিথ্যা বলে না, আর তার একমাত্র সাধনা মহাপুরুষ হওয়া। মধ্যবিত্ত জীবনের হিসাব-নিকাশের বিপরীতে দাঁড়ানো এই চরিত্র পাঠকের কাছে মুক্তির প্রতীক। হুমায়ূন আহমেদের সহজ ভাষা আর হাস্যরস হিমুকে করেছে প্রজন্মের পর প্রজন্মের প্রিয়।",
-            en: "Himu holds no job, cares nothing for money, never lies, and pursues one ambition: to become a mahapurush, a great soul. Standing against every calculation of middle-class life, he became a symbol of freedom for readers. Humayun Ahmed's simple language and humour made him beloved across generations.",
+            bn: "হিমু সিরিজের সবচেয়ে বড় বিষয়বস্তু হলো ব্যক্তিগত স্বাধীনতা বনাম মধ্যবিত্তের হিসাবী জীবন। চাকরি, বিবাহ, টাকা আর সামাজিক খ্যাতির চাপে থাকা পাঠক হিমুর মধ্যে এক ধরনের স্বপ্নের মুক্তি খুঁজে পান — যেন একজন মানুষ সত্যিই সব নিয়ম ভেঙেও মর্যাদার সঙ্গে বেঁচে থাকতে পারে।",
+            en: "The series revolves around freedom versus the calculations of respectable middle-class life. Readers weighed down by jobs, mortgages, and social expectations find vicarious release in a man who steps outside every spreadsheet without becoming cruel or dishonest.",
+          },
+          {
+            bn: "এর পাশাপাশি আছে মানুষের ভণ্ডামি উন্মোচন, একাকীত্বের সৌন্দর্য এবং শহুরে জীবনের মধ্যে লুকিয়ে থাকা অদ্ভুত কবিত্ব। হিমুর আপাত-হাস্যরসের নিচে প্রায়ই লুকিয়ে থাকে গভীর বিষণ্ণতা — মহাপুরুষ হওয়ার সাধনা করতে গিয়ে সে নিজেই যেন সাধারণ সুখ থেকে চিরকাল দূরে সরে গেছে।",
+            en: "Beneath the breezy wit lie quieter themes: the unmasking of hypocrisy, urban loneliness, and the hidden lyricism of hot afternoons in Dhaka. Becoming a mahapurush exacts a cost — Himu watches ordinary happiness through glass, never quite allowing himself to step inside.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "উত্তম পুরুষে লেখা সহজ, গতিশীল চলিত বাংলা এই সিরিজের অন্যতম শক্তি। হিমুর সংলাপ ছোট, নির্লিপ্ত ও চমকে ভরা; আর তার পর্যবেক্ষণগুলো প্রায়ই তীক্ষ্ণ রসবোধে মোড়া। কঠিন দার্শনিক কথাও হুমায়ূন আহমেদ এখানে চায়ের দোকানের আড্ডার ভাষায় বলে দেন — ফলে গভীর চিন্তাও কখনো ভারী বা পাঠ্যবইসুলভ মনে হয় না।",
+            en: "Told in crisp first-person colloquial Bangla, the series moves briskly and invites effortless binge-reading. Himu's dialogue is deadpan, concise, and disarming, translating philosophical questions into the unpretentious idiom of a Dhaka tea stall — so big ideas never feel stiff or academic.",
+          },
+          {
+            bn: "বর্ষার দুপুর, খাঁ খাঁ রোদ, রাতের রিকশা আর ফ্ল্যাট-বাসার বারান্দার বর্ণনাগুলো এত জীবন্ত যে পাঠক যেন নিজেই হিমুর পাশে বসে শহরটিকে দেখছেন।",
+            en: "Brief, vivid sketches of monsoon afternoons, blazing noon pavements, late-night rickshaws, and balcony tea cups drop the reader directly beside Himu in the living heat of Dhaka.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "নব্বইয়ের দশকে বাংলাদেশের গণতান্ত্রিক উত্তরণ, ক্রমবর্ধমান নগরায়ন ও তরুণদের বেকারত্ব-হতাশার সময়কালে হিমুর আবির্ভাব। হলুদ পাঞ্জাবি পরা এই অস্থির, নির্ভীক যুবক দ্রুতই বিশ্ববিদ্যালয়ের ছাত্রছাত্রী ও তরুণ পাঠকদের আইকনে পরিণত হয়। একুশে বইমেলায় প্রতি বছর নতুন হিমু উপন্যাস প্রকাশ ছিল এক বড় সাংস্কৃতিক উৎসব, আর ঢাকার রাস্তায় হলুদ পাঞ্জাবি হয়ে উঠেছিল এক অঘোষিত সাহিত্যিক পরিচয়।",
+            en: "Emerging in 1990s Bangladesh amid rapid urbanisation, political transitions, and youthful disillusionment, Himu quickly stepped beyond paper into popular culture. Each Ekushey Book Fair awaited a new Himu release like a festival, and wearing a yellow panjabi barefoot became an unmistakable cultural nod among young readers across Dhaka and beyond.",
+          },
+          {
+            bn: "পরবর্তী প্রজন্মের অনেক পাঠকই প্রথম উপন্যাস পড়ার অভ্যাস গড়ে তুলেছেন এই হিমু সিরিজের হাত ধরেই।",
+            en: "For countless readers, the Himu books served as the gateway that turned reluctant teenagers into lifelong lovers of Bangla fiction.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
+        paras: [
+          {
+            bn: "ঢাকার রাস্তাঘাট বদলেছে, ইন্টারনেট ও মোবাইল এসেছে — তবু হিমুর আকর্ষণ ম্লান হয়নি। কারণ মানুষ এখনো চায় এমন একটি চরিত্র, যে ভয়ের সামনেও শান্ত থাকে, টাকার লোভকে হাসতে হাসতে ফিরিয়ে দেয় এবং প্রতিটি সাধারণ দিনকে একটু রহস্যময় করে তোলে। আজকের প্রতিযোগিতামূলক ও অস্থির যুগে হিমুর নির্লিপ্ত হাসি যেন একটুকরো বিশুদ্ধ বাতাস।",
+            en: "Dhaka's skyline and technology have transformed beyond recognition, yet Himu feels stubbornly fresh. Readers still crave a character who refuses panic, laughs off greed, and turns an ordinary scorching noon into a faint mystery. In an exhausted, hyper-connected age, Himu's calm shrug feels like a cool breeze.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "নতুন পাঠকদের জন্য সেরা পড়ার ক্রম হলো: প্রথমে ‘ময়ূরাক্ষী’ (১৯৯০) — যেখানে হিমু, রূপা ও বাদলের সূচনা; তারপর ‘দরজার ওপাশে’ (১৯৯২), ‘হিমু’ (১৯৯৩), ‘পারাপার’ (১৯৯৪) ও ‘এবং হিমু’ (১৯৯৫)। কাব্যিক ও কোমল স্বাদের জন্য পড়ুন ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ (১৯৯৬), আর মিসির আলির সঙ্গে হিমুর যুগলবন্দি দেখতে ‘হিমুর দ্বিতীয় প্রহর’। যারা হালকা মেজাজে গভীর মানবিক গল্প, সূক্ষ্ম রসবোধ ও ঢাকার চেনা আবহ পড়তে ভালোবাসেন, তাদের জন্য এই সিরিজ আদর্শ।",
+            en: "The smoothest reading order for newcomers starts with Moyurakkhi (1990), followed by Dorjar Opashe (1992), Himu (1993), Parapar (1994), and Ebong Himu (1995). For a more lyrical side of the character, pick up Himur Hate Koyekti Nilpoddo (1996); for the landmark crossover with Misir Ali, read Himur Ditiyo Prohor. Anyone looking for warm, briskly written Bangla fiction packed with dry wit and human observation will feel right at home.",
           },
         ],
       },
@@ -598,24 +888,45 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
     ],
     faq: [
       {
-        q: { bn: "হিমু সিরিজের প্রথম বই কোনটি?", en: "What is the first Himu book?" },
+        q: { bn: "হিমু সিরিজের প্রথম বই কোনটি?", en: "What is the first book in the Himu series?" },
         a: {
-          bn: "হিমু সিরিজের প্রথম উপন্যাস ‘ময়ূরাক্ষী’, প্রকাশিত হয় ১৯৯০ সালে।",
-          en: "The first Himu novel is Moyurakkhi, published in 1990.",
+          bn: "হিমু সিরিজের প্রথম উপন্যাস ‘ময়ূরাক্ষী’, যা প্রকাশিত হয় ১৯৯০ সালে। এখান থেকেই হিমু, রূপা ও বাদলের জগতের শুরু।",
+          en: "The first Himu novel is Moyurakkhi, published in 1990. It introduces Himu, Rupa, Badal, and his father's mahapurush teachings.",
         },
       },
       {
-        q: { bn: "হিমু সিরিজে কয়টি বই আছে?", en: "How many Himu books are there?" },
+        q: { bn: "হিমু সিরিজে মোট কয়টি বই আছে?", en: "How many books are in the Himu series?" },
         a: {
-          bn: "হিমুকে নিয়ে হুমায়ূন আহমেদ কুড়িটির বেশি উপন্যাস লিখেছেন। প্রতিটি বই আলাদাভাবে পড়া যায়।",
-          en: "Humayun Ahmed wrote more than twenty novels featuring Himu. Each can be read on its own.",
+          bn: "হিমুকে নিয়ে হুমায়ূন আহমেদ কুড়িটির বেশি উপন্যাস লিখেছেন। প্রতিটি উপন্যাস স্বতন্ত্রভাবেও পড়া যায়।",
+          en: "Humayun Ahmed wrote more than twenty novels featuring Himu. Every instalment stands on its own and can be read independently.",
         },
       },
       {
-        q: { bn: "হিমু পড়া কোন বই দিয়ে শুরু করা ভালো?", en: "Which Himu book should I start with?" },
+        q: { bn: "নতুন পাঠকের জন্য হিমু পড়ার সেরা ক্রম কোনটি?", en: "What is the best reading order for new readers?" },
         a: {
-          bn: "‘ময়ূরাক্ষী’ দিয়ে শুরু করাই ভালো — এটাই হিমুর প্রথম উপন্যাস। এরপর ‘দরজার ওপাশে’ ও ‘হিমু’ পড়তে পারেন।",
-          en: "Start with Moyurakkhi, the first Himu novel, then Dorjar Opashe and Himu.",
+          bn: "‘ময়ূরাক্ষী’ দিয়ে শুরু করে একে একে ‘দরজার ওপাশে’, ‘হিমু’, ‘পারাপার’, ‘এবং হিমু’ ও ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ পড়লে চরিত্রটি সবচেয়ে সুন্দরভাবে ধরা দেয়।",
+          en: "Start with Moyurakkhi, then follow with Dorjar Opashe, Himu, Parapar, Ebong Himu, and Himur Hate Koyekti Nilpoddo to watch the character's world open up cleanly.",
+        },
+      },
+      {
+        q: { bn: "হিমু ও মিসির আলি কি কখনো একই বইয়ে দেখা করেছে?", en: "Do Himu and Misir Ali ever meet in the same book?" },
+        a: {
+          bn: "হ্যাঁ, হুমায়ূন আহমেদের ‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে যুক্তিবাদী মিসির আলি ও অযুক্তিবাদী হিমুর মুখোমুখি সাক্ষাৎ হয়।",
+          en: "Yes — the rationalist Misir Ali and the anti-logic Himu famously meet in the novel Himur Ditiyo Prohor.",
+        },
+      },
+      {
+        q: { bn: "হিমু সিরিজের সব বই কি গল্পনীড়ে আছে?", en: "Can I read the Himu novels on GolpoNeer?" },
+        a: {
+          bn: "না। হুমায়ূন আহমেদের রচনা কপিরাইটভুক্ত থাকায় গল্পনীড়ে কেবল এই গাইড ও পড়ার ক্রম রয়েছে। মূল বই পড়তে অনুমোদিত সংস্করণ ব্যবহার করুন।",
+          en: "No. Humayun Ahmed's books remain in copyright, so GolpoNeer offers this original guide and reading order rather than the novel texts.",
+        },
+      },
+      {
+        q: { bn: "হিমু সবসময় হলুদ পাঞ্জাবি পরে কেন?", en: "Why does Himu always wear a yellow panjabi?" },
+        a: {
+          bn: "হিমুর বাবার অদ্ভুত মহাপুরুষ-প্রশিক্ষণ ও বৈরাগ্যের প্রতীক হিসেবেই তার পকেটহীন হলুদ পাঞ্জাবি। এটি ত্যাগ, মুক্তি ও প্রচলিত জীবন থেকে দূরত্বের চিহ্ন।",
+          en: "The pocketless yellow panjabi stems from his father's eccentric training manual — a visual badge of detachment, simplicity, and refusal of ordinary worldly ambition.",
         },
       },
     ],
@@ -625,6 +936,782 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       { to: "/characters/misir-ali", label: { bn: "মিসির আলি — হিমুর বিপরীত মেরু", en: "Misir Ali — Himu's opposite pole" } },
       { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস", en: "Opekkha by Humayun Ahmed" } },
       { to: "/discover", label: { bn: "গল্পনীড়ে গল্প খুঁজুন", en: "Discover stories on GolpoNeer" } },
+    ],
+  },
+  "pather-panchali": {
+    slug: "pather-panchali",
+    title: { bn: "পথের পাঁচালী", en: "Pather Panchali" },
+    author: { bn: "বিভূতিভূষণ বন্দ্যোপাধ্যায়", en: "Bibhutibhushan Bandyopadhyay" },
+    kind: { bn: "উপন্যাস", en: "Novel" },
+    year: "1929",
+    metaTitle: {
+      bn: "পথের পাঁচালী — বিভূতিভূষণ বন্দ্যোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ",
+      en: "Pather Panchali by Bibhutibhushan: Story, Characters and Analysis",
+    },
+    metaDescription: {
+      bn: "বিভূতিভূষণের পথের পাঁচালী উপন্যাসের পূর্ণাঙ্গ কাহিনী, অপু-দুর্গা-সর্বজয়ার চরিত্র বিশ্লেষণ, থিম ও ভাষাশৈলী। গল্পনীড়ে ফ্রি পড়ুন।",
+      en: "Bibhutibhushan Bandyopadhyay's Pather Panchali: full story, Apu, Durga and Sarbajaya character analysis, themes, style and history. Read free on GolpoNeer.",
+    },
+    blurb: {
+      bn: "নিশ্চিন্দিপুর গ্রামের অপু ও দুর্গার শৈশব, প্রকৃতির বিস্ময় আর দারিদ্র্যের মাঝে স্বপ্ন দেখার অমর উপন্যাস।",
+      en: "Apu and Durga's childhood in rural Nishchindipur — an immortal novel of wonder, poverty and the open road.",
+    },
+    hook: {
+      bn: "অপু-দুর্গার শৈশব, গ্রামবাংলা ও অজানা পথের ডাক — গল্পনীড়ে ফ্রি পড়ুন।",
+      en: "Apu and Durga's childhood and the call of the open road — read free on GolpoNeer.",
+    },
+    intro: [
+      {
+        bn: "বিভূতিভূষণ বন্দ্যোপাধ্যায়ের ‘পথের পাঁচালী’ (১৯২৯) কেবল বাংলা সাহিত্যের অন্যতম শ্রেষ্ঠ উপন্যাসই নয়, বিশ্বসাহিত্যে শৈশব ও প্রকৃতির এক অনন্য মহাকাব্য। গ্রামীণ নিশ্চিন্দিপুর গ্রামের দরিদ্র এক ব্রাহ্মণ পরিবার, ভাঙা ভিটা, বাঁশবাগান আর বর্ষার মেঘের নিচে অপু ও দুর্গা নামের দুটি শিশুর বেড়ে ওঠা পাঠকের মনে চিরস্থায়ী বিস্ময় জাগিয়ে রাখে।",
+        en: "Bibhutibhushan Bandyopadhyay's Pather Panchali (1929) is not only one of the crowning novels of Bengali literature, but one of world fiction's purest celebrations of childhood and nature. Set in the quiet village of Nishchindipur, it follows an impoverished Brahmin family whose cramped house and leaky roof open onto boundless bamboo groves, monsoon fields, and the fierce wonder of two children, Apu and Durga.",
+      },
+      {
+        bn: "‘বিচিত্রা’ পত্রিকায় ধারাবাহিক প্রকাশের পর ১৯২৯ সালে বই আকারে বের হওয়া এই উপন্যাস পরে সত্যজিৎ রায়ের কিংবদন্তি চলচ্চিত্রের (১৯৫৫) মাধ্যমে বিশ্বজুড়ে পরিচিত হয়। তবে মূল উপন্যাসটির গদ্যে এমন এক গভীর কবিত্ব, নীরব বেদনা ও অসংখ্য ছোট চরিত্রের জীবন্ত স্পর্শ রয়েছে, যা কেবল পাতার পর পাতা পড়েই পুরোপুরি অনুভব করা যায়।",
+        en: "Serialised in Bichitra during 1928–29 before appearing as a book in 1929, Pather Panchali reached global fame through Satyajit Ray's landmark 1955 film. Yet the novel holds treasures no cinema can fully contain: an astonishing intimacy with plants, seasons, small village lives, and the aching beauty of passing time.",
+      },
+    ],
+    facts: [
+      { label: { bn: "লেখক", en: "Author" }, value: { bn: "বিভূতিভূষণ বন্দ্যোপাধ্যায় (১৮৯৪–১৯৫০)", en: "Bibhutibhushan Bandyopadhyay (1894–1950)" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "ধ্রুপদী সামাজিক উপন্যাস", en: "Classic social novel" } },
+      { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "১৯২৯ (বিচিত্রা পত্রিকায় ১৯২৮–২৯)", en: "1929 (serialised in Bichitra, 1928–29)" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "নিশ্চিন্দিপুর গ্রাম ও কাশী", en: "Nishchindipur village and Kashi" } },
+      { label: { bn: "চলচ্চিত্র", en: "Film adaptation" }, value: { bn: "সত্যজিৎ রায় (১৯৫৫)", en: "Satyajit Ray (1955)" } },
+      { label: { bn: "গল্পনীড়ে", en: "On GolpoNeer" }, value: { bn: "অধ্যায়সমূহ ফ্রি পড়া যায়", en: "Chapters free to read" } },
+    ],
+    sections: [
+      {
+        h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের সারসংক্ষেপে উপন্যাসের প্রধান মৃত্যুগুলো ও শেষ পর্বের বিবরণ রয়েছে। উপন্যাসের শুরু হয় নিশ্চিন্দিপুর গ্রামের দরিদ্র পুরোহিত ও কথক হরিহর রায়ের পরিবারকে ঘিরে। বৃদ্ধা পিসি ইন্দির ঠাকরুন, সংসারের চাকা সচল রাখা মা সর্বজয়া, দুরন্ত ও কল্পনাপ্রবণ মেয়ে দুর্গা এবং পরে জন্ম নেওয়া ছোট্ট ছেলে অপু — এই চারজনকে নিয়েই তাদের টানাটানির সংসার। সর্বজয়ার বিরক্তি আর ইন্দির ঠাকরুনের অসহায় ভালোবাসার টানাপোড়েনে গ্রামের কঠিন বাস্তবতা শুরুতেই ধরা পড়ে, কিন্তু দুর্গার কাছে সেই ভাঙা ভিটাও ছিল এক বিশাল অ্যাডভেঞ্চারের রাজ্য।",
+            en: "Spoiler note: the summary below includes major deaths and the novel's ending. The narrative opens in Nishchindipur inside the crumbling home of Harihar Ray, a gentle, impractical Brahmin priest and village storyteller. Alongside his overworked wife Sarbajaya lives elderly cousin Indir Thakrun, whose clinging hunger and songs irritate Sarbajaya even as the children love her fiercely. Into this house come spirited Durga and, later, dreamy younger brother Apu — turning poverty itself into a playground of orchard paths, folk tales, and hidden treasures.",
+          },
+          {
+            bn: "মাঝের অংশে উপন্যাস হয়ে ওঠে অপু ও দুর্গার বিস্ময়কর আবিষ্কারের দিনলিপি। তারা একসঙ্গে বনজঙ্গল ঘুরে ফল কুড়ায়, বর্ষায় ভিজে ভোজ খায়, দূর থেকে রেলগাড়ি দেখার স্বপ্ন দেখে এবং বৃদ্ধা পিসি ইন্দির ঠাকরুনের মৃত্যুকে প্রথম শোক হিসেবে অনুভব করে। অভাব বাড়তেই থাকে; হরিহর দূরগ্রামে কাজের সন্ধানে গেলে সর্বজয়াকে একা হাতে সব সামলাতে হয়। দুর্গা কখনো প্রতিবেশীর বাগান থেকে ফল চুরি করে বকুনি খায়, কিন্তু ছোট ভাই অপুর প্রতি তার ভালোবাসা ছিল সীমাহীন।",
+            en: "The heart of the novel unfolds as a luminous chronicle of discovery. Apu and Durga wander through rain-soaked woods, chase the distant whistle of the railway line across open fields, watch folk theatre in the village dark, and experience their first real grief when old Indir Thakrun dies alone beside the path. Meanwhile, debt and hunger tighten. When Harihar leaves on long journeys seeking work, Sarbajaya fights alone to keep her children fed. Impulsive Durga draws gossip and scolding over fallen orchard fruit, yet her fierce tenderness shields Apu at every turn.",
+          },
+          {
+            bn: "উপন্যাসের সবচেয়ে হৃদয়বিদারক মোড় আসে এক প্রবল বর্ষায় — জ্বরে আক্রান্ত হয়ে অকালে মারা যায় দুর্গা। বাবার অনুপস্থিতিতে ও অভাবের মাঝে মেয়ের মৃত্যু সর্বজয়া ও হরিহরের ভেঙে পড়াকে আরও গভীর করে তোলে। এরপর হরিহর পরিবার নিয়ে নিশ্চিন্দিপুর ছেড়ে কাশীতে চলে যায় — কিন্তু মূল উপন্যাস সেখানেই শেষ হয় না (সত্যজিৎ রায়ের চলচ্চিত্র কেবল গ্রামত্যাগে থেমেছিল)। কাশী পর্বে জ্বরে ভুগে হরিহরের মৃত্যু হয়; চরম অসহায়তায় সর্বজয়াকে অপরের বাড়িতে রাঁধুনির কাজ করে সংসার ও অপুর ভরণপোষণ চালাতে হয়। অবশেষে সর্বজয়া ও অপু কাশী ছেড়ে আবার বাংলার পথে রওনা হয় — অপুর মনে তখনও জেগে থাকে অজানা ‘পথের দেবতা’র ডাক, যে যাত্রা ‘অপরাজিত’ উপন্যাসে আরও বিস্তৃত হয়।",
+            en: "The shattering turning point arrives during a relentless monsoon: Durga falls gravely ill and dies before her father can return home. Her loss hollows out the crooked old house, and Harihar moves with Sarbajaya and Apu to Kashi (Varanasi). Unlike Satyajit Ray's film — which ends as the family departs the village — the novel continues through the Kashi chapters: there Harihar falls ill and dies, forcing Sarbajaya to work as a cook in other households to support herself and Apu. Eventually, she and Apu leave Kashi behind to return toward Bengal, with the quiet call of the open road carrying them onward into Aparajito.",
+          },
+        ],
+      },
+      {
+        h: { bn: "প্রধান চরিত্র", en: "Main characters" },
+        paras: [
+          {
+            bn: "অপু (অপূর্বকুমার রায়) — কৌতূহল, কল্পনা ও সংবেদনশীলতার মূর্ত প্রতীক। ছোট্ট অপু পৃথিবীর প্রতিটি সাধারণ দৃশ্যকে — রোদপড়া মাঠ, রেলের লাইন, রামায়ণের গল্প — এক মহাকাব্যিক বিস্ময়ে দেখে। তার বেড়ে ওঠাই উপন্যাসের মূল সূতা, যা পাঠককে নিজের হারানো শৈশবের কথা মনে করিয়ে দেয়।",
+            en: "Apu (Apurbakumar Ray) — the quiet vessel of wonder at the novel's centre. Through Apu's wide eyes, ordinary village sights — sunlit reeds, a brass coin box, stray pages of old epics, the iron mystery of a passing train — turn luminous. His awakening curiosity anchors the entire book.",
+          },
+          {
+            bn: "দুর্গা — উপন্যাসের সবচেয়ে জীবন্ত ও মর্মস্পর্শী চরিত্র। দুরন্ত, নির্ভীক এবং প্রকৃতির সঙ্গে গভীরভাবে মিশে থাকা এই কিশোরী অভাবের মাঝেও আনন্দ খুঁজে নেয়। কখনো ভুল করে বকুনি খায়, তবু ভাইয়ের প্রতি তার মমতা ও অকাল মৃত্যু ‘পথের পাঁচালী’র সবচেয়ে অবিস্মরণীয় বেদনা তৈরি করে।",
+            en: "Durga — the novel's brightest, most unforgettable force of life. Restless, earthy, and brimming with fierce curiosity, she finds joy even when hungry and protects Apu like a small mother. Her sharp vitality makes her sudden death one of the most devastating losses in Bengali fiction.",
+          },
+          {
+            bn: "সর্বজয়া — কঠোর বাস্তবতা ও মাতৃস্নেহের সংঘাতময় প্রতিচ্ছবি। হরিহরের উদাসীনতার বিপরীতে সংসারের প্রকৃত ভার তিনিই বহন করেন। অভাবের জ্বালায় কখনো তাকে রুক্ষ বা অধৈর্য মনে হয়, কিন্তু প্রতিটি কঠোর কথার আড়ালে লুকিয়ে থাকে সন্তানদের বাঁচিয়ে রাখার অসীম ব্যাকুলতা।",
+            en: "Sarbajaya — the fierce human spine of the household. Where Harihar drifts into dreams and promises, Sarbajaya counts every grain of rice and confronts neighbours' gossip directly. Poverty makes her sharp-tongued and exhausted, yet every harsh word hides a mother's terrifying devotion.",
+          },
+          {
+            bn: "হরিহর রায় — সহজ-সরল, স্বপ্নবিলাসী কিন্তু বাস্তববুদ্ধিতে দুর্বল পিতা। ভালো মানুষ হওয়া সত্ত্বেও তিনি সংসারের অর্থনৈতিক সংকট কাটাতে পারেন না। তার নিরীহ আশাবাদ ও অদক্ষতাই উপন্যাসের বাস্তব করুণাকে আরও গভীর করে।",
+            en: "Harihar Ray — gentle, learned, and quietly impractical. Full of old stories and modest pride, he dreams of writing and better patrons while failing to secure a roof against the rain. His helpless decency deepens the tragedy without offering anyone an easy villain.",
+          },
+          {
+            bn: "ইন্দির ঠাকরুন — গ্রামীণ সমাজের অসহায় বৃদ্ধত্ব ও অতীত স্মৃতির প্রতিনিধি। ছেঁড়া কাঁথা, পানের বাটা আর পুরোনো ছড়ার ঝুলি নিয়ে তিনি একদিকে সর্বজয়ার বিরক্তির কারণ, অন্যদিকে অপু-দুর্গার শৈশবের সবচেয়ে মধুর গল্পের আশ্রয়।",
+            en: "Indir Thakrun — the frail, stubborn embodiment of forgotten old age. Clinging to her tattered shawl and village rhymes, she becomes a painful mirror of scarcity and unwanted dependence, yet remains the tenderest early companion in Apu and Durga's childhood.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "‘পথের পাঁচালী’র সবচেয়ে বড় থিম হলো প্রকৃতির সঙ্গে মানুষের আধ্যাত্মিক সংযোগ এবং অসীম ‘পথে’র আহ্বান। বিভূতিভূষণ দেখান, দারিদ্র্য মানুষকে কষ্ট দিলেও মানুষের কল্পনা ও প্রকৃতির সৌন্দর্যকে পুরোপুরি কেড়ে নিতে পারে না। নিশ্চিন্দিপুরের গাছপালা, নদী, পাখির ডাক এখানে নিছক সাজসজ্জা নয় — বরং তা মানুষের বেঁচে থাকার আশ্রয়।",
+            en: "The novel's defining theme is the quiet partnership between human memory, nature, and the open road. Bibhutibhushan shows how poverty wounds dignity and cuts lives short, yet cannot extinguish the imagination awakened by bamboo leaves, clouds, and far horizons. Nature is never mere backdrop here; it is Apu's first teacher and refuge.",
+          },
+          {
+            bn: "এর পাশাপাশি রয়েছে সময়ের অমোঘ বয়ে চলা, শৈশবের ক্ষণস্থায়িত্ব এবং গ্রামীণ বাংলার হারানো অর্থনৈতিক বাস্তবতা। বড় হতে গিয়ে মানুষ কীভাবে পেছনে ফেলে আসে আপনজন ও প্রিয় গ্রাম — সেই বিষণ্ণ সত্য উপন্যাসটিকে চিরকালীন করে তুলেছে।",
+            en: "Running beside wonder is an unflinching sense of impermanence. Houses decay, elders vanish, sisters die, and boys must leave the only village they know. That tender acceptance of loss gives the book its quiet spiritual grandeur.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "বিভূতিভূষণের গদ্য অনাড়ম্বর, স্বচ্ছ ও গভীরভাবে চিত্রময়। কোনো জটিল অলঙ্কার বা নাটকীয় উচ্ছ্বাস ছাড়াই তিনি সাধারণ কলমিশাক, রোদের ছায়া কিংবা সন্ধ্যার আকাশের বর্ণনায় এমন মায়া সৃষ্টি করেন যা অন্য কোনো বাংলা লেখকের মধ্যে বিরল। গ্রামীণ কথ্য সংলাপের সঙ্গে তার শান্ত বর্ণনাত্মক গদ্য মিলেমিশে এক অনন্য সুর তৈরি করে।",
+            en: "Bibhutibhushan's prose is luminous precisely because it never strains for grandeur. Without stiff rhetoric or artificial plot tricks, he turns wild vines, afternoon shadows, and village speech into pure atmosphere. Simple rural dialogue blends naturally with a lyrical narrator's voice attentive to every scent and season.",
+          },
+          {
+            bn: "প্রথাগত উপন্যাসের টানটান প্লটের বদলে এখানে আছে জীবনের মতোই ছড়ানো-ছিটানো মুহূর্তের ধারাবাহিকতা — যেখানে ছোট্ট একটা ঘটনাও পুরো জীবনকে আলোকিত করে দেয়।",
+            en: "Rather than driving toward tidy dramatic twists, the structure drifts organically like remembered childhood itself — trusting small, vivid moments to carry immense emotional weight.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "বিশ শতকের বিশের দশকের শেষ দিকে, যখন বাংলা উপন্যাসে শহুরে আধুনিকতা ও রাজনৈতিক আলোচনার জোয়ার চলছে, তখন বিভূতিভূষণ সম্পূর্ণ বিপরীত পথে গিয়ে নিশ্চিন্দিপুরের অখ্যাত গ্রামবাংলাকে সাহিত্যের কেন্দ্রে নিয়ে আসেন। তার নিজের শৈশবের স্মৃতি ও গ্রামীণ দারিদ্র্যের প্রত্যক্ষ অভিজ্ঞতাই এই উপন্যাসের প্রাণ।",
+            en: "Published in 1929 during an era when Bengali fiction increasingly pivoted toward Calcutta modernity and sharp political debate, Pather Panchali turned boldly back toward forgotten rural Bengal. Steeped in Bibhutibhushan's own childhood memories, it gave dignity and epic stature to lives the city rarely noticed.",
+          },
+          {
+            bn: "১৯৫৫ সালে সত্যজিৎ রায় উপন্যাসটি অবলম্বনে তার প্রথম চলচ্চিত্র নির্মাণ করেন, যা আন্তর্জাতিক অঙ্গনে ভারতীয় ও বাংলা সিনেমাকে নতুন মর্যাদা এনে দেয়। বই ও সিনেমা — দুটিই আজ বিশ্বসংস্কৃতির অবিচ্ছেদ্য সম্পদ।",
+            en: "In 1955, Satyajit Ray adapted the novel for his debut feature film, lifting Bengali cinema onto the world stage and anchoring the story in global cultural memory.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
+        paras: [
+          {
+            bn: "প্রায় এক শতাব্দী পরেও ‘পথের পাঁচালী’ পাঠকের মন ভিজিয়ে দেয়, কারণ আজকের দ্রুতগতির ও পর্দানির্ভর জীবনে আমরা সেই শান্ত শৈশব ও প্রকৃতির স্পর্শ হারাতে বসেছি। অপু ও দুর্গার মতো খোলা আকাশের নিচে অবাক হয়ে তাকিয়ে থাকার অনুভূতি প্রতিটি মানুষের ভেতরেই কোথাও না কোথাও বেঁচে থাকে।",
+            en: "Nearly a century later, Pather Panchali feels almost medicinal inside a crowded, screen-bound world. Readers return to it for the rare sensation of slowing down enough to notice rain on a roof, silence in a field, and the fierce, brief brightness of being young.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "যারা ধীরে ধীরে উপভোগ করার মতো মায়াময়, প্রকৃতিঘনিষ্ঠ ও হৃদয়ছোঁয়া উপন্যাস ভালোবাসেন, তাদের জন্য ‘পথের পাঁচালী’ অবশ্যই পড়া উচিত। যারা সত্যজিৎ রায়ের সিনেমাটি দেখেছেন, তারা মূল উপন্যাস পড়লে আরও বহু স্তর ও চরিত্র আবিষ্কার করবেন। গল্পনীড়ে উপন্যাসটির প্রকাশিত অধ্যায়গুলো সম্পূর্ণ ফ্রি পড়তে পারেন, আর পরে বিভূতিভূষণের ‘অপরাজিত’ ও ‘আরণ্যক’ পড়লে তার সাহিত্যজগৎ পূর্ণতা পাবে।",
+            en: "Ideal for readers who treasure slow, atmospheric, deeply humane fiction — and essential even if you have already seen Satyajit Ray's film, since the novel carries far richer detail and secondary lives. Start reading the published chapters free on GolpoNeer, and follow it later with Aparajito to watch Apu grow into adulthood.",
+          },
+        ],
+      },
+    ],
+    quotes: [
+      {
+        text: {
+          bn: "মানুষের মনের পথের কোনো শেষ নেই; একটি পথ শেষ হলে আরেকটি অজানা পথের ডাক আসে।",
+          en: "The road of the human heart has no true end; when one path closes, another unknown road begins to call.",
+        },
+        note: { bn: "উপন্যাসের ‘পথের দেবতা’র ভাবনার সারকথা", en: "Paraphrased essence of the novel's spirit of the open road" },
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "পথের পাঁচালী উপন্যাসের লেখক কে ও কবে প্রকাশিত হয়?", en: "Who wrote Pather Panchali and when was it published?" },
+        a: {
+          bn: "পথের পাঁচালী বিভূতিভূষণ বন্দ্যোপাধ্যায়ের (১৮৯৪–১৯৫০) লেখা। এটি ১৯২৮–২৯ সালে ‘বিচিত্রা’ পত্রিকায় ধারাবাহিক প্রকাশের পর ১৯২৯ সালে গ্রন্থাকারে বের হয়।",
+          en: "Pather Panchali was written by Bibhutibhushan Bandyopadhyay (1894–1950). It was serialised in Bichitra during 1928–29 and released as a book in 1929.",
+        },
+      },
+      {
+        q: { bn: "পথের পাঁচালীর মূল কাহিনী কী নিয়ে?", en: "What is Pather Panchali about?" },
+        a: {
+          bn: "নিশ্চিন্দিপুর গ্রামের দরিদ্র ব্রাহ্মণ পরিবারে অপু ও দুর্গার শৈশব, প্রকৃতির সঙ্গে তাদের সম্পর্ক, ইন্দির ঠাকরুন ও দুর্গার অকাল মৃত্যু, কাশীতে গিয়ে হরিহরের মৃত্যু, সর্বজয়ার রাঁধুনির কাজ করে বেঁচে থাকা এবং শেষে মা-ছেলের কাশী ত্যাগের গল্প।",
+          en: "It traces the childhood of Apu and Durga in rural Nishchindipur, their closeness to nature, the deaths of Indir Thakrun and Durga, the move to Kashi where Harihar dies, Sarbajaya working as a cook, and her eventual departure from Kashi with Apu.",
+        },
+      },
+      {
+        q: { bn: "পথের পাঁচালী ও অপরাজিতের সম্পর্ক কী?", en: "How is Pather Panchali connected to Aparajito?" },
+        a: {
+          bn: "‘অপরাজিত’ হলো ‘পথের পাঁচালী’র পরবর্তী পর্ব, যেখানে অপুর কৈশোর, কলকাতায় পড়াশোনা এবং যৌবনের সংগ্রাম ও স্বপ্নকে তুলে ধরা হয়েছে।",
+          en: "Aparajito is the direct sequel to Pather Panchali, following Apu from boyhood in Kashi into student life in Calcutta and young adulthood.",
+        },
+      },
+      {
+        q: { bn: "পথের পাঁচালী উপন্যাস ও সত্যজিৎ রায়ের সিনেমার মধ্যে পার্থক্য কী?", en: "How does the novel differ from Satyajit Ray's 1955 film?" },
+        a: {
+          bn: "সিনেমাটি উপন্যাসের মূল আবহ ও আবেগকে অনবদ্যভাবে ধরলেও মূল বইটি অনেক বেশি বিস্তৃত — এতে অসংখ্য গ্রামীণ চরিত্র, লোকগল্প ও অপুর অন্তর্জগতের গভীর বর্ণনা রয়েছে।",
+          en: "While Ray's film faithfully captures the novel's soul, the book is far wider in scope — packed with village neighbours, seasonal detail, and intimate glimpses of Apu's inner imagination.",
+        },
+      },
+      {
+        q: { bn: "পথের পাঁচালী কি গল্পনীড়ে ফ্রি পড়া যায়?", en: "Can I read Pather Panchali free on GolpoNeer?" },
+        a: {
+          bn: "হ্যাঁ, গল্পনীড়ে পথের পাঁচালীর প্রকাশিত অধ্যায়গুলো অ্যাকাউন্ট ছাড়াই সম্পূর্ণ ফ্রি পড়া যায়।",
+          en: "Yes. The published chapters of Pather Panchali are completely free to read on GolpoNeer with no account required.",
+        },
+      },
+    ],
+    readCta: { to: "/stories/golponeer/pother-pachali", label: { bn: "গল্পনীড়ে পথের পাঁচালী পড়ুন", en: "Read Pather Panchali on GolpoNeer" } },
+    related: [
+      { to: "/books/srikanta", label: { bn: "শ্রীকান্ত — শরৎচন্দ্র চট্টোপাধ্যায়", en: "Srikanta by Sarat Chandra" } },
+      { to: "/books/kabuliwala", label: { bn: "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুর", en: "Kabuliwala by Tagore" } },
+      { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদ", en: "Opekkha by Humayun Ahmed" } },
+      { to: "/genres/contemporary", label: { bn: "গল্পনীড়ে আরও গল্প পড়ুন", en: "More stories on GolpoNeer" } },
+    ],
+  },
+  kapalkundala: {
+    slug: "kapalkundala",
+    title: { bn: "কপালকুণ্ডলা", en: "Kapalkundala" },
+    author: { bn: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়", en: "Bankimchandra Chattopadhyay" },
+    kind: { bn: "উপন্যাস", en: "Novel" },
+    year: "1866",
+    metaTitle: {
+      bn: "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ",
+      en: "Kapalkundala by Bankimchandra: Story, Characters and Analysis",
+    },
+    metaDescription: {
+      bn: "বঙ্কিমচন্দ্রের কপালকুণ্ডলা উপন্যাসের পূর্ণাঙ্গ কাহিনী, চরিত্র বিশ্লেষণ, ‘পথিক, তুমি পথ হারাইয়াছ?’ প্রেক্ষাপট ও থিম। পুরো উপন্যাসটি গল্পনীড়ে ফ্রি পড়ুন।",
+      en: "Bankimchandra Chattopadhyay's Kapalkundala: full story, character analysis, themes, prose style and famous line. Read the complete novel free on GolpoNeer.",
+    },
+    blurb: {
+      bn: "সমুদ্রতীরের অরণ্যকন্যা কপালকুণ্ডলা আর নবকুমারের রহস্যময় ও বিয়োগান্ত রোমান্স — পুরো উপন্যাস ফ্রি পড়ুন।",
+      en: "A wild forest maiden of the sea-shore and a traveller who loses his way — read the full classic free on GolpoNeer.",
+    },
+    hook: {
+      bn: "‘পথিক, তুমি পথ হারাইয়াছ?’ — বাংলার প্রথম মহৎ রোমান্স ফ্রি পড়ুন।",
+      en: "'Traveller, have you lost your way?' — read Bengal's pioneering romance free.",
+    },
+    intro: [
+      {
+        bn: "“পথিক, তুমি পথ হারাইয়াছ?” — বাংলা সাহিত্যের ইতিহাসে এত বিখ্যাত আর এত রহস্যময় একটি প্রথম বাক্য আর খুব কমই আছে। বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের ‘কপালকুণ্ডলা’ (১৮৬৬) কেবল তার দ্বিতীয় উপন্যাস নয়, বাংলা ভাষার প্রথম প্রকৃত রোমান্টিক ও কাব্যিক উপন্যাস হিসেবে আজও স্বীকৃত।",
+        en: "“Traveller, have you lost your way?” Few lines in all of Bengali literature linger with such hypnotic power. Bankimchandra Chattopadhyay's Kapalkundala (1866) is only his second novel, yet it remains one of the founding masterpieces of Bengali romantic fiction — eerie, tragic, and swept by the salt wind of the coast.",
+      },
+      {
+        bn: "সমুদ্রতীরের নির্জন বালিয়াড়িতে এক তান্ত্রিক কাপালিকের হাতে বেড়ে ওঠা প্রকৃতিকন্যা কপালকুণ্ডলাকে ঘিরে এই কাহিনী আবর্তিত। সে সংসারের নিয়ম জানে না, জানে কেবল সমুদ্র, আকাশ আর অরণ্যের স্বাধীনতা। যখন সেই মেয়েটিকে শহুরে গৃহস্থ নবকুমারের সংসারে নিয়ে আসা হয়, তখন শুরু হয় প্রকৃতি ও সমাজের এক অনিবার্য সংঘাত। পাবলিক ডোমেইনের পুরো উপন্যাসটি গল্পনীড়ে অধ্যায় ধরে ফ্রি পড়তে পারবেন।",
+        en: "Raised on desolate coastal dunes by a fearsome ascetic, the forest maiden Kapalkundala knows sea, sky, and solitude — never marriage or household etiquette. When the traveller Nabakumar rescues her and brings her into settled society, an unforgettable clash begins between untamed nature and rigid domestic life. The full public-domain novel is free to read chapter by chapter on GolpoNeer.",
+      },
+    ],
+    facts: [
+      { label: { bn: "লেখক", en: "Author" }, value: { bn: "বঙ্কিমচন্দ্র চট্টোপাধ্যায় (১৮৩৮–১৮৯৪)", en: "Bankimchandra Chattopadhyay (1838–1894)" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "রোমান্টিক ও বিয়োগান্ত উপন্যাস", en: "Romantic tragic novel" } },
+      { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "১৮৬৬", en: "1866" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "গঙ্গাসাগরের উপকূল, সপ্তগ্রাম ও আগ্রা", en: "Gangasagar coast, Saptagram and Agra" } },
+      { label: { bn: "প্রধান চরিত্র", en: "Main characters" }, value: { bn: "কপালকুণ্ডলা, নবকুমার, কাপালিক, মতিবিবি", en: "Kapalkundala, Nabakumar, Kapalik, Motibibi" } },
+      { label: { bn: "গল্পনীড়ে", en: "On GolpoNeer" }, value: { bn: "পুরো উপন্যাস ফ্রি পড়া যায়", en: "Full novel free to read" } },
+    ],
+    sections: [
+      {
+        h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের আলোচনায় উপন্যাসের পুরো কাহিনী ও বিয়োগান্ত পরিণতি রয়েছে। গঙ্গাসাগর থেকে নৌযাত্রায় ফেরার পথে সপ্তগ্রামের যুবক নবকুমার কুয়াশা ও ঝড়ের কবলে পড়ে নির্জন উপকূলে কাঠ সংগ্রহ করতে নেমে সঙ্গীদের থেকে বিচ্ছিন্ন হয়ে যান। চারদিকে তখন জনমানবহীন বালুচর, ঘন অরণ্য আর সমুদ্রের গর্জন — ফেরার কোনো উপায় নেই। জনহীন বালুচরে তার সাক্ষাৎ হয় এক ভয়ংকর তান্ত্রিক কাপালিকের সঙ্গে, যে তাকে দেবীর উদ্দেশ্যে বলি দেওয়ার জন্য বন্দী করে। ঠিক তখনই অন্ধকার অরণ্য থেকে আবির্ভাব হয় অপরূপ ও রহস্যময়ী এক তরুণীর — কপালকুণ্ডলা। তার মুখেই শোনা যায় সেই অবিস্মরণীয় প্রশ্ন: “পথিক, তুমি পথ হারাইয়াছ?”",
+            en: "Spoiler note: the summary below covers the entire plot, including its tragic ending. Returning by boat from Gangasagar, young Nabakumar of Saptagram steps ashore in dense fog to gather firewood and is accidentally abandoned by his companions. Trapped between silent jungle and roaring surf with no vessel in sight, he falls into the clutches of a terrifying tantric Kapalik who prepares to sacrifice him at night. Into that eerie peril steps an extraordinary young woman raised in the wild — Kapalkundala — uttering the famous line: 'Traveller, have you lost your way?'",
+          },
+          {
+            bn: "কপালকুণ্ডলা গোপনে নবকুমারকে মুক্ত করে দেয় এবং বিপদ এড়াতে দুজনে মিলে পালিয়ে যায়। পথিমধ্যে এক বৃদ্ধ ব্রাহ্মণ অধিকারীর পরামর্শে নবকুমার তাকে বিয়ে করে ‘মৃন্ময়ী’ নামে সপ্তগ্রামের সংসারে নিয়ে আসে। কিন্তু সংসারের চার দেয়াল, অলঙ্কার, পর্দা ও গৃহবধূর নিয়মকানুন কপালকুণ্ডলার আত্মাকে বাঁধতে পারে না; সে যেন এক মুক্ত পাখি, যাকে সোনার খাঁচায় রাখা হয়েছে। অন্যদিকে গল্পের সমান্তরাল ধারায় প্রবেশ করে মতিবিবি (যার আসল পরিচয় লুৎফউন্নিসা ও পদ্মাবতী) — নবকুমারের প্রথম, পরিত্যক্তা স্ত্রী, যে মুঘল দরবারের রাজনীতি ও উচ্চাকাঙ্ক্ষা ছেড়ে আবার নবকুমারের জীবন ও কপালকুণ্ডলার ভাগ্যে জড়িয়ে পড়ে।",
+            en: "Defying the Kapalik, Kapalkundala helps Nabakumar escape. Following the counsel of an elderly temple priest, Nabakumar marries her, names her Mrinmayi, and carries her back to his home in Saptagram. Yet domestic walls, jewels, seclusion, and wifely custom feel alien to a spirit shaped by wind and tide — like a sea-bird trapped inside a gilded cage. Simultaneously, the plot weaves in Motibibi (Padmavati / Lutfunnisa) — Nabakumar's dazzling, ambitious former wife from a very different world — whose secret arrival in Saptagram ignites dangerous jealousy and mistaken suspicion.",
+          },
+          {
+            bn: "শেষ অংশে প্রতিশোধপরায়ণ কাপালিক ও মতিবিবির চক্রান্ত একত্রে ভয়াবহ ভুল বোঝাবুঝির জন্ম দেয়। রাতের অন্ধকারে কপালকুণ্ডলাকে ছদ্মবেশে দেখে নবকুমার তাকে অসতী ভেবে বসেন এবং ক্রোধ, সন্দেহ ও শোকে ভেঙে পড়েন। সব সত্য জানার পরেও কপালকুণ্ডলা তার স্বভাবসিদ্ধ নির্ভীক শান্ততায় কোনো অভিযোগ করে না; বরং তীরভাঙা নদীর ধারে গিয়ে তার নিয়তি ও অরণ্য-মুক্তিকে গ্রহণ করে। জোয়ারের প্রবল স্রোতে কপালকুণ্ডলা ও নবকুমার দুজনেই গঙ্গার অতল জলে বিলীন হয়ে যায় — রেখে যায় বাংলা সাহিত্যের সবচেয়ে মর্মস্পর্শী বিয়োগান্ত দৃশ্য।",
+            en: "In the final act, the vengeful Kapalik returns from the coast, and a chain of disguises and misread encounters traps Nabakumar in devastating suspicion against his innocent wife. Even when the truth begins to pierce the darkness, Kapalkundala accepts her fate without bitterness, recognising she never truly belonged to settled human walls. At the crumbling edge of the river, swallowed by the surging tide, Kapalkundala vanishes into the waters — and Nabakumar plunges after her into the night, sealing one of the most haunting tragedies in Bengali fiction.",
+          },
+        ],
+      },
+      {
+        h: { bn: "প্রধান চরিত্র", en: "Main characters" },
+        paras: [
+          {
+            bn: "কপালকুণ্ডলা (মৃন্ময়ী) — বাংলা সাহিত্যের সবচেয়ে মৌলিক ও স্বতন্ত্র নারী চরিত্রদের একজন। সে লোভ, ভয়, সামাজিক ভণ্ডামি বা সংসারের হিসাবের ঊর্ধ্বে। তার ভালোবাসা করুণা ও সহমর্মিতার, আসক্তির নয়। অরণ্য থেকে সংসারে এসেও সে কখনো তার ভেতরের স্বাধীনতা হারায় না।",
+            en: "Kapalkundala (Mrinmayi) — one of the most original creations in Bengali fiction. Raised outside convention, she acts from pure compassion and fearless instinct rather than desire, vanity, or fear of gossip. Brought inside society, she remains fundamentally untamed — a soul belonging to the open sea.",
+          },
+          {
+            bn: "নবকুমার — ভদ্র, সংবেদনশীল কিন্তু সামাজিক সংস্কার ও সন্দেহপ্রবণতায় বাঁধা এক সাধারণ গৃহস্থ যুবক। সে কপালকুণ্ডলাকে গভীরভাবে ভালোবাসে, কিন্তু তার অতিলৌকিক স্বাধীনতাকে বুঝতে পারে না। ভুল বোঝাবুঝির ঝড়ে তার দুর্বলতাই বিয়োগান্ত পরিণতিকে অনিবার্য করে তোলে।",
+            en: "Nabakumar — decent, tender-hearted, yet painfully ordinary compared to the woman he loves. He genuinely treasures Kapalkundala, yet his conventional expectations and vulnerability to jealousy keep him from truly comprehending her freedom. That gap turns mystery into tragedy.",
+          },
+          {
+            bn: "কাপালিক — ভয়ংকর, একগুঁয়ে ও প্রতিহিংসাপরায়ণ তান্ত্রিক চরিত্র। প্রকৃতির রুদ্র ও অন্ধকার রূপের প্রতীক হিসেবে সে উপন্যাসে রহস্য ও ভীতির আবহ ধরে রাখে। শেষ পর্যন্ত তার প্রতিশোধই সব চরিত্রকে ধ্বংসের দিকে ঠেলে দেয়।",
+            en: "Kapalik — the brooding, relentless ascetic who haunts the novel like a storm off the bay. Half-human, half-elemental, he embodies the ruthless, occult face of nature and drives the tragic machinery of revenge.",
+          },
+          {
+            bn: "মতিবিবি (লুৎফউন্নিসা / পদ্মাবতী) — কপালকুণ্ডলার ঠিক বিপরীত মেরুর চরিত্র। তীক্ষ্ণ বুদ্ধি, রূপ, ঐশ্বর্য ও পার্থিব উচ্চাকাঙ্ক্ষায় ভরপুর এই নারী দেখায় কীভাবে ক্ষমতা ও আকাঙ্ক্ষা মানুষের হৃদয়কে জটিল ও অস্থির করে তোলে।",
+            en: "Motibibi (Padmavati / Lutfunnisa) — Kapalkundala's dazzling opposite. Where Kapalkundala desires nothing, Motibibi pulses with courtly ambition, pride, sharp intelligence, and aching regret over the simpler love she once lost.",
+          },
+          {
+            bn: "শ্যামাসুন্দরী — নবকুমারের বোন, যার স্নেহ, কৌতূহল ও ঘরোয়া রসিকতা সপ্তগ্রামের অংশটিকে প্রাণবন্ত ও মানবিক করে রাখে। কপালকুণ্ডলার নিঃসঙ্গতায় সে-ই ছিল সবচেয়ে কাছের বন্ধু।",
+            en: "Shyamasundari — Nabakumar's lively, affectionate sister, whose humour and sisterly warmth bring everyday human brightness to Saptagram and offer Kapalkundala her gentlest tether to domestic life.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "‘কপালকুণ্ডলা’র মূল দর্শন হলো প্রকৃতি বনাম সমাজ এবং স্বাধীনতা বনাম সংসার। বঙ্কিমচন্দ্র প্রশ্ন তোলেন — যে মানুষকে কখনো প্রথার খাঁচায় পোরা হয়নি, তাকে কি কেবল বিবাহের মাধ্যমে গৃহস্থ জীবনে বেঁধে রাখা সম্ভব? কপালকুণ্ডলার ট্র্যাজেডি কোনো খলনায়কের ষড়যন্ত্রের চেয়ে বেশি তার নিজস্ব স্বভাবের পরিণতি।",
+            en: "The novel's deep tension pits untamed nature against domestic civilisation. Bankimchandra asks whether a human spirit shaped solely by wilderness can ever breathe inside social cages designed for obedience. Kapalkundala's fate feels less like a mere melodramatic accident than the inevitable collision of two incompatible worlds.",
+          },
+          {
+            bn: "এর পাশাপাশি রয়েছে নিয়তির অপ্রতিরোধ্য শক্তি এবং দুই নারীর বৈপরীত্য — নিস্পৃহ অরণ্যকন্যা কপালকুণ্ডলা বনাম উচ্চাকাঙ্ক্ষী নাগরিক নারী মতিবিবি। এই বৈপরীত্য উপন্যাসটিকে দার্শনিক গভীরতা দিয়েছে।",
+            en: "Alongside fate runs the striking mirror between its two heroines: austere, desireless Kapalkundala set against worldly, ambitious Motibibi — two radically different visions of womanhood and freedom.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "বঙ্কিমচন্দ্রের সাধু গদ্য এখানে এক অনন্য উচ্চতায় পৌঁছেছে। সংস্কৃতবহুল হলেও তার বাক্যগুলোতে আছে সমুদ্রের গর্জন, অরণ্যের নিস্তব্ধতা আর গথিক রহস্যের টানটান গতি। বিশেষ করে প্রথম খণ্ডের উপকূলীয় বর্ণনা ও সংলাপ বাংলা সাহিত্যে আজও অতুলনীয় — প্রতিটি অনুচ্ছেদ যেন তেলরঙে আঁকা একটি অন্ধকার ও মহিমান্বিত ছবি।",
+            en: "Written in stately sadhu (formal literary) Bangla, Kapalkundala demonstrates how musical and propulsive classical prose can be. Its opening chapters — steeped in fog, surf, driftwood fires, and gothic dread — carry a cinematic urgency that surprises modern readers, painting vast shadows across every paragraph.",
+          },
+          {
+            bn: "ছোট ছোট পরিচ্ছেদ ও নাটকীয় দৃশ্যবিন্যাসের কারণে দেড় শতাব্দী আগের এই উপন্যাস আজও এক বসায় পড়ে ফেলার মতো আকর্ষণীয়। সংস্কৃত ও ইংরেজি সাহিত্যের প্রবাদ, শ্লোক আর নাটকের ছোঁয়া বঙ্কিমের বর্ণনাকে আরও রাজকীয় ও কাব্যিক করে তুলেছে।",
+            en: "Divided into crisp, tightly paced chapters, the novel moves swiftly despite its formal nineteenth-century vocabulary. Epigraphs drawn from Sanskrit drama and English poetry frame the chapters like curtains opening on a tragic stage.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "১৮৬৬ সালে প্রকাশিত ‘কপালকুণ্ডলা’ বাংলা উপন্যাসের সূচনালগ্নের এক মাইলফলক। এর ঠিক এক বছর আগে (১৮৬৫) বের হয়েছিল বঙ্কিমের ‘দুর্গেশনন্দিনী’। উনিশ শতকের বাংলার নবজাগরণের কালে, যখন বাংলা গদ্য কেবল নিজস্ব রূপ খুঁজছিল, তখনই বঙ্কিমচন্দ্র শেক্সপিয়রীয় নাটকীয়তা ও ভারতীয় ঐতিহ্যের মেলবন্ধন ঘটিয়ে এই অসামান্য রোমান্স রচনা করেন। উপন্যাসটি সমকালীন পাঠকসমাজে ব্যাপক আলোড়ন তোলে এবং পরবর্তী বাংলা কথাসাহিত্যের পথ তৈরি করে দেয়।",
+            en: "Published in 1866 — just one year after Bankimchandra's debut Durgeshnandini (1865) — Kapalkundala stands at the dawn of the modern Bengali novel. Composed during the height of the nineteenth-century Bengal Renaissance, it fused dramatic romanticism influenced by Shakespeare and European literature with distinctly Bengali landscapes and tantric lore, electrifying readers across Bengal.",
+          },
+          {
+            bn: "আকবর-জাহাঙ্গীরের যুগের ঐতিহাসিক আবহ এখানে ব্যবহার করা হলেও মূল জোর ইতিহাসের তথ্যে নয়, বরং মানুষের অদ্ভুত মনস্তত্ত্ব ও অপ্রতিরোধ্য আবেগে — যা একে ঐতিহাসিক উপন্যাসের সীমা ছাড়িয়ে চিরকালীন রোমান্সে পরিণত করেছে।",
+            en: "Though lightly framed in the late Mughal era, the novel treats history mainly as atmospheric canvas for timeless questions of desire, jealousy, and destiny — lifting it far beyond a mere period drama.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
+        paras: [
+          {
+            bn: "প্রায় ১৬০ বছর পরেও ‘কপালকুণ্ডলা’র রহস্যময় আবহ, কপালকুণ্ডলার অটল স্বাধীনতা ও তার প্রথম সংলাপ বাংলা পাঠকের স্মৃতিতে অমলিন। আধুনিক বাংলা রোমান্টিক ও গথিক সাহিত্যের যে ধারা আজও জনপ্রিয়, তার শিকড় খুঁজে পাওয়া যায় এই উপন্যাসেই। নারীস্বাধীনতার যে সূক্ষ্ম প্রশ্ন বঙ্কিমচন্দ্র এখানে তুলেছিলেন, তা আজও পাঠককে গভীরভাবে ভাবায়।",
+            en: "Nearly 160 years later, Kapalkundala still crackles with strange energy. Its fearless heroine, eerie coastal atmosphere, and brooding sense of doom laid the groundwork for generations of Bengali romantic, gothic, and psychological storytelling — while its subtle questioning of women's freedom continues to spark lively debate today.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "যারা রহস্য, ঐতিহাসিক আবহ, গথিক রোমান্স ও গভীর বিয়োগান্ত প্রেমের গল্প পছন্দ করেন, তাদের জন্য ‘কপালকুণ্ডলা’ অসাধারণ অভিজ্ঞতা। বঙ্কিমচন্দ্রের সাধু বাংলায় প্রথমবার অভ্যস্ত হতে একটু সময় লাগলেও শুরুর অরণ্যপর্বেই গল্প আপনাকে টেনে নেবে। গল্পনীড়ে পুরো ৩২ অধ্যায়ের উপন্যাসটি সম্পূর্ণ ফ্রি রয়েছে।",
+            en: "If you enjoy moody gothic romance, mysterious settings, and tragic grandeur, Kapalkundala is unmissable. Its formal sadhu Bangla takes only a few pages to tune into before the coastal suspense pulls you straight through. Read all 32 chapters free on GolpoNeer, then explore Bankimchandra's Anandamath on his author page.",
+          },
+        ],
+      },
+    ],
+    quotes: [
+      {
+        text: {
+          bn: "পথিক, তুমি পথ হারাইয়াছ?",
+          en: "Traveller, have you lost your way?",
+        },
+        note: { bn: "নবকুমারের প্রতি কপালকুণ্ডলার প্রথম কথা", en: "Kapalkundala's first words to Nabakumar" },
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "কপালকুণ্ডলা উপন্যাসের লেখক কে ও কবে প্রকাশিত হয়?", en: "Who wrote Kapalkundala and when was it published?" },
+        a: {
+          bn: "কপালকুণ্ডলা বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের (১৮৩৮–১৮৯৪) লেখা দ্বিতীয় উপন্যাস, যা প্রথম প্রকাশিত হয় ১৮৬৬ সালে।",
+          en: "Kapalkundala is the second novel by Bankimchandra Chattopadhyay (1838–1894), first published in 1866.",
+        },
+      },
+      {
+        q: { bn: "‘পথিক, তুমি পথ হারাইয়াছ?’ লাইনটি কে কাকে বলেছিল?", en: "Who says the famous line 'Traveller, have you lost your way?'" },
+        a: {
+          bn: "নির্জন সমুদ্রতীরে পথহারা নবকুমারকে প্রথম দেখে অরণ্যকন্যা কপালকুণ্ডলা এই বিখ্যাত প্রশ্নটি করেছিল।",
+          en: "Kapalkundala speaks it to Nabakumar when she first encounters the stranded traveller on the desolate coast.",
+        },
+      },
+      {
+        q: { bn: "কপালকুণ্ডলার আসল কাহিনী কী?", en: "What is Kapalkundala about?" },
+        a: {
+          bn: "তান্ত্রিক কাপালিকের হাত থেকে নবকুমারকে বাঁচানোর পর কপালকুণ্ডলা বিয়ে করে সংসারী হয়, কিন্তু অরণ্যের মুক্ত আত্মা ও সমাজের সন্দেহ-ষড়যন্ত্রের সংঘাতে শেষে ঘটে বিয়োগান্ত পরিণতি।",
+          en: "After rescuing Nabakumar from a terrifying ascetic, Kapalkundala marries him and enters settled life — but her untamed nature collides fatally with domestic expectations, revenge, and suspicion.",
+        },
+      },
+      {
+        q: { bn: "উপন্যাসে মতিবিবি কে?", en: "Who is Motibibi in the novel?" },
+        a: {
+          bn: "মতিবিবি (লুৎফউন্নিসা / পদ্মাবতী) নবকুমারের প্রথম, পরিত্যক্তা স্ত্রী, যে কপালকুণ্ডলার নিস্পৃহ চরিত্রের বিপরীতে পার্থিব উচ্চাকাঙ্ক্ষা ও জটিলতার প্রতীক।",
+          en: "Motibibi (also known as Lutfunnisa and Padmavati) is Nabakumar's ambitious former wife, serving as the dazzling, worldly foil to Kapalkundala's ascetic simplicity.",
+        },
+      },
+      {
+        q: { bn: "কপালকুণ্ডলা কি গল্পনীড়ে পুরোটা ফ্রি পড়া যায়?", en: "Can I read the full Kapalkundala novel free on GolpoNeer?" },
+        a: {
+          bn: "হ্যাঁ। এটি পাবলিক ডোমেইনের উপন্যাস এবং গল্পনীড়ে এর সবকটি অধ্যায়ই (৩২ অধ্যায়) সম্পূর্ণ ফ্রি পড়া যায়।",
+          en: "Yes. It is public domain, and all 32 chapters are free to read on GolpoNeer with no account required.",
+        },
+      },
+    ],
+    readCta: { to: "/stories/golponeer/kopalkundala", label: { bn: "পুরো উপন্যাসটি ফ্রি পড়ুন", en: "Read the full novel free" } },
+    related: [
+      { to: "/books/devdas", label: { bn: "দেবদাস — শরৎচন্দ্র চট্টোপাধ্যায়", en: "Devdas by Sarat Chandra" } },
+      { to: "/books/shesher-kobita", label: { bn: "শেষের কবিতা — রবীন্দ্রনাথ ঠাকুর", en: "Shesher Kobita by Tagore" } },
+      { to: "/authors/bankimchandra-chattopadhyay", label: { bn: "বঙ্কিমচন্দ্রের সব গল্প", en: "All Bankimchandra stories" } },
+      { to: "/genres/romance", label: { bn: "গল্পনীড়ে আরও রোমান্স পড়ুন", en: "More romance on GolpoNeer" } },
+    ],
+  },
+  kabuliwala: {
+    slug: "kabuliwala",
+    title: { bn: "কাবুলিওয়ালা", en: "Kabuliwala" },
+    author: { bn: "রবীন্দ্রনাথ ঠাকুর", en: "Rabindranath Tagore" },
+    kind: { bn: "ছোটগল্প", en: "Short story" },
+    year: "1892",
+    metaTitle: {
+      bn: "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুর: কাহিনী, চরিত্র ও বিশ্লেষণ",
+      en: "Kabuliwala by Rabindranath Tagore: Story, Characters and Analysis",
+    },
+    metaDescription: {
+      bn: "রবীন্দ্রনাথের কাবুলিওয়ালা ছোটগল্পের পূর্ণাঙ্গ কাহিনী, রহমত ও মিনির চরিত্র বিশ্লেষণ, থিম ও সাংস্কৃতিক পটভূমি। পুরো গল্পটি গল্পনীড়ে ফ্রি পড়ুন।",
+      en: "Tagore's Kabuliwala: full story summary, Rahmat and Mini character analysis, themes, prose style and context. Read the full story free on GolpoNeer.",
+    },
+    blurb: {
+      bn: "আফগান ফেরিওয়ালা রহমত আর ছোট্ট মিনির অবিস্মরণীয় স্নেহ — বাংলা সাহিত্যের সবচেয়ে হৃদয়ছোঁয়া ছোটগল্প।",
+      en: "An Afghan dry-fruit seller and a five-year-old girl in Calcutta — Bengali literature's most beloved short story.",
+    },
+    hook: {
+      bn: "রহমত আর ছোট্ট মিনির পিতৃস্নেহের অমর গল্প — গল্পনীড়ে ফ্রি পড়ুন।",
+      en: "Rahmat and little Mini's timeless tale of fatherly love — read free on GolpoNeer.",
+    },
+    intro: [
+      {
+        bn: "মাত্র কয়েক পৃষ্ঠার একটি ছোটগল্প কীভাবে একটি জাতির হৃদয়ে চিরস্থায়ী আসন পেতে পারে, তার সবচেয়ে উজ্জ্বল প্রমাণ রবীন্দ্রনাথ ঠাকুরের ‘কাবুলিওয়ালা’ (১৮৯২)। কলকাতার এক মধ্যবিত্ত বাড়ির ছোট্ট মেয়ে মিনি আর আফগানিস্তান থেকে পেস্তা-বাদাম বিক্রি করতে আসা দীর্ঘদেহী রহমতের নিষ্পাপ বন্ধুত্ব ভাষা, দেশ ও ধর্মের সব সীমারেখা মুহূর্তে মুছে দেয়।",
+        en: "No work better proves how just a few pages can live forever in a culture's heart than Rabindranath Tagore's Kabuliwala (1892). Across the gulf of language, homeland, and religion, the tender friendship between five-year-old Mini of Calcutta and Rahmat, a towering dry-fruit seller from Kabul, strips away every border to reveal a single universal truth: a father's love.",
+      },
+      {
+        bn: "‘সাধনা’ পত্রিকায় প্রথম প্রকাশিত এই গল্পটি আজও স্কুল-কলেজের পাঠ্যসূচি থেকে শুরু করে সাধারণ পাঠকের কাছে সমান প্রিয়। তপন সিংহের বাংলা চলচ্চিত্র (১৯৫৭) ও বলরাজ সাহনির হিন্দি সংস্করণ (১৯৬১) গল্পটিকে আরও অমর করে তুলেছে। পাবলিক ডোমেইনের পুরো গল্পটি গল্পনীড়ে এক বসায় সম্পূর্ণ ফ্রি পড়তে পারবেন।",
+        en: "First published in Sadhana magazine and collected in Galpaguchchha, Kabuliwala remains a cornerstone of Bengali and Indian storytelling, memorably adapted into Tapan Sinha's 1957 Bengali film and the acclaimed 1961 Hindi classic. You can read the complete story free in one sitting on GolpoNeer.",
+      },
+    ],
+    facts: [
+      { label: { bn: "লেখক", en: "Author" }, value: { bn: "রবীন্দ্রনাথ ঠাকুর (১৮৬১–১৯৪১)", en: "Rabindranath Tagore (1861–1941)" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "ছোটগল্প (গল্পগুচ্ছ)", en: "Short story (Galpaguchchha)" } },
+      { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "১৮৯২ (সাধনা পত্রিকা)", en: "1892 (Sadhana magazine)" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "উনিশ শতকের শেষভাগের কলকাতা", en: "Late nineteenth-century Calcutta" } },
+      { label: { bn: "চলচ্চিত্র", en: "Film adaptations" }, value: { bn: "তপন সিংহ (১৯৫৭), হিন্দি (১৯৬১)", en: "Tapan Sinha (1957), Hindi (1961)" } },
+      { label: { bn: "গল্পনীড়ে", en: "On GolpoNeer" }, value: { bn: "পুরো গল্পটি ফ্রি পড়া যায়", en: "Full story free to read" } },
+    ],
+    sections: [
+      {
+        h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের সারসংক্ষেপে গল্পের চমৎকার ও আবেগঘন সমাপ্তি রয়েছে। গল্পের কথক মিনির বাবা — কলকাতার একজন লেখক, যার পাঁচ বছরের মেয়ে মিনি এক মুহূর্তও চুপ থাকতে পারে না। একদিন জানালা দিয়ে রাস্তায় ঝোলা কাঁধে আফগান ফেরিওয়ালা রহমতকে দেখে মিনি প্রথমে ভয়ে পালিয়ে যায় — তার ধারণা ছিল ওই বড় ঝোলার ভেতরে ছোট বাচ্চাদের ধরে রাখা হয়! কিন্তু বাবার সামনে বসে রহমতের হাসি আর উপহারের কিশমিশ-বাদামে সেই ভয় দ্রুতই কেটে যায়।",
+            en: "Spoiler note: the summary below includes the moving ending. The story is narrated by Mini's father, a Calcutta writer whose five-year-old daughter chattered endlessly from morning till night. When Mini first spots Rahmat striding down the street with a huge sack over his shoulder, she bolts in terror — convinced he hides stolen children inside. But under her father's calm gaze, Rahmat's gentle grin and handfuls of nuts and raisins quickly melt her fear.",
+          },
+          {
+            bn: "দেখতে দেখতে দুজনের মধ্যে জমে ওঠে এক অদ্ভুত সখ্য। প্রতিদিন সকালে এসে রহমত ও মিনি নিজেদের চেনা রসিকতায় মেতে ওঠে — “খোঁকি, শ্বশুরবাড়ি যাবে না?” মিনি ছোট হলেও উল্টো প্রশ্ন করে হাসায়। কথক ধীরে ধীরে বুঝতে পারেন, রহমতের মনে মিনির প্রতি এই মমতার পেছনে লুকিয়ে আছে সুদূর আফগানিস্তানে রেখে আসা তার নিজের ছোট্ট মেয়ের স্মৃতি। কিন্তু একদিন এক খরিদ্দারের সঙ্গে বচসা ও ছুরিকাঘাতের ঘটনায় রহমতকে গ্রেপ্তার করা হয় এবং তার কয়েক বছরের জেল হয়ে যায়।",
+            en: "Soon an effortless friendship blooms between the tall stranger and the tiny girl, anchored by their private joke about the day she will go to her 'father-in-law's house' (shoshurbari) — marriage. Watching them laugh, Mini's father senses the deep tenderness underneath Rahmat's visits: Mini reminds him of his own little daughter left far away in the Afghan hills. Then tragedy strikes abruptly. In a quarrel over an unpaid debt, Rahmat stabs a customer and is sentenced to years in prison.",
+          },
+          {
+            bn: "বহু বছর পেরিয়ে যায়। একদিন মিনির বিয়ের সানাই বাজছে, বাড়ি উৎসবমুখর। ঠিক সেই সকালে জেল থেকে মুক্তি পেয়ে আঙুর আর কিশমিশের একটি ছোট্ট ঠোঙা নিয়ে হাজির হয় বুড়িয়ে যাওয়া রহমত। মিনির বাবা প্রথমে বিরক্ত হলেও রহমতের কোর্তার ভেতর থেকে বের করা একটি ময়লা কাগজ দেখে স্তব্ধ হয়ে যান — তাতে ছিল তার নিজের ছোট্ট মেয়ের ভুসা মাখানো ছোট হাতের চিহ্ন। তখন কথক উপলব্ধি করেন, কাবুলিওয়ালার হৃদয়ও একজন বাবারই হৃদয়। তিনি বিয়ের উৎসবের খরচ কিছুটা কমিয়ে রহমতকে দেশে তার মেয়ের কাছে ফেরার টাকা হাতে তুলে দেন।",
+            en: "Years slip away until the morning of Mini's wedding, bright with shehnai music and bustle. Freshly released from prison, an older, gaunt Rahmat arrives at the gate clutching a small packet of grapes and raisins. At first uneasy, Mini's father invites him in — and is stunned when Rahmat draws a smudged scrap of paper from his chest: the tiny soot-smudged handprint of his own daughter. Instantly, every difference between Calcutta gentleman and Afghan pedlar dissolves. Seeing a grown-up bride where he expected a five-year-old, Rahmat weeps softly; Mini's father trims the wedding lights and gives him the money to sail home to his own child.",
+          },
+        ],
+      },
+      {
+        h: { bn: "প্রধান চরিত্র", en: "Main characters" },
+        paras: [
+          {
+            bn: "রহমত (কাবুলিওয়ালা) — গল্পের প্রাণ ও মানবিক সৌন্দর্যের প্রতীক। বাইরে তার বিশাল দেহ, পাগড়ি আর বিদেশি গাম্ভীর্য থাকলেও ভেতরে সে একান্ত স্নেহময় এক পিতা। জেলের নির্জনতায় তার ছোট্ট মেয়ের হাতের ছাপ বুকে আগলে রাখার দৃশ্য বিশ্বসাহিত্যের অন্যতম শ্রেষ্ঠ আবেগঘন মুহূর্ত।",
+            en: "Rahmat (the Kabuliwala) — the beating heart of the story. Imposing in his loose clothes and turban, yet overflowing with patient affection, he embodies the universal ache of a parent separated from home. His treasured paper bearing a child's soot-smudged handprint remains one of the most piercing images in short fiction.",
+          },
+          {
+            bn: "মিনি — উচ্ছ্বল, কৌতূহলী ও প্রাণবন্ত এক বাঙালি শিশু। তার অকপট প্রশ্ন ও নিষ্পাপ হাসিই রহমতের কঠিন প্রবাসজীবনে আলোর ঝলকানি এনে দেয়। বিয়ের সকালে তার বড় হয়ে ওঠা পাঠকের মনে সময়ের দ্রুত চলে যাওয়ার বেদনা জাগায়।",
+            en: "Mini — sparkling, talkative, and wonderfully unguarded. Her fearless curiosity turns a feared street vendor into a beloved friend, and her sudden transformation into a shy bride on the final page captures the bittersweet speed of growing up.",
+          },
+          {
+            bn: "মিনির বাবা (কথক) — সংবেদনশীল ও চিন্তাশীল এক মধ্যবিত্ত মানুষ। গল্পের শুরুতে তার মধ্যে কিছুটা নাগরিক সতর্কতা থাকলেও শেষ দৃশ্যে রহমতের হাতের ছাপ দেখে তার মানবিক বোধ পূর্ণতায় পৌঁছায়। তিনিই পাঠকের দৃষ্টিভঙ্গিকে কুসংস্কার থেকে সহমর্মিতায় নিয়ে যান।",
+            en: "Mini's father (the narrator) — perceptive, literary, and quietly compassionate. Though never free of mild bourgeois hesitation, his heart opens fully the moment he recognises his own fatherhood reflected inside Rahmat's grief.",
+          },
+          {
+            bn: "মিনির মা — সাধারণ, সতর্ক ও কুসংস্কারাচ্ছন্ন শহুরে মায়ের প্রতিনিধি। সন্তানের নিরাপত্তা নিয়ে তার উদ্বেগ বাস্তবসম্মত হলেও রহমতের প্রতি তার অবিশ্বাস দেখায় কীভাবে মানুষ অজানাকে ভয় পায়।",
+            en: "Mini's mother — cautious, protective, and steeped in conventional anxieties about outsiders. Her suspicion of Rahmat acts as a realistic foil to the effortless trust between the child and the pedlar.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "‘কাবুলিওয়ালা’র কেন্দ্রীয় থিম হলো পিতৃস্নেহের সার্বজনীনতা। কথকের ভাষায়, ধর্ম, ভাষা বা জন্মস্থান যতই আলাদা হোক — পৃথিবীর সব পিতার হৃদয় একই ব্যথায় কাঁদে। রবীন্দ্রনাথ দেখান, মানুষের আসল পরিচয় তার পাসপোর্ট বা পেশায় নয়, তার ভালোবাসার ক্ষমতায়।",
+            en: "Above all, Kabuliwala celebrates the universality of parental love. Borderlines of nation, class, tongue, and faith fade completely beside the shared tenderness two fathers hold for their daughters. Human kinship, Tagore insists, runs deeper than geography or prejudice.",
+          },
+          {
+            bn: "এর পাশাপাশি রয়েছে সময়ের অমোঘ প্রবাহ ও স্মৃতির স্থিরতা। রহমত জেলের ভেতরে সময়কে আটকে রেখেছিল তার মেয়ের ছোট হাতের ছাপে, কিন্তু বাইরে মিনি ও তার নিজের মেয়ে — দুজনেই বড় হয়ে গেছে। এই নির্মম অথচ মধুর উপলব্ধি গল্পটিকে কালোত্তীর্ণ করেছে।",
+            en: "Alongside love sits the gentle ache of time. Inside prison, Rahmat preserved his daughter as a five-year-old frozen in soot; outside, both Mini and his own child kept growing. That gap between memory and real years gives the story its unforgettable poignancy.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "রবীন্দ্রনাথের গল্পগুচ্ছের এই গল্পটি সংযম ও নাটকীয় ভারসাম্যের এক নিখুঁত শিল্পকর্ম। শুরুতে মিনির কথাবার্তায় যেমন হালকা হাস্যরস রয়েছে, মাঝখানে রহমতের গ্রেপ্তারে তেমনই নেমে আসে আকস্মিক নীরবতা, আর শেষের বিয়ের সকালে সব আবেগ গিয়ে জমে একটিমাত্র ছোট কাগজের টুকরোয়। সাধু ভাষার মার্জিত গাম্ভীর্যের ভেতরেও কথকের কণ্ঠস্বর অত্যন্ত উষ্ণ, ঘরোয়া ও প্রাণবন্ত।",
+            en: "Kabuliwala is a masterclass in narrative restraint and emotional architecture. It opens in warm domestic humour, pivots sharply through Rahmat's arrest and prison gap, and saves its shattering payoff for a single quiet object pulled from a worn pocket. Even inside its classic literary Bangla register, the narrator's voice sounds intimate, gentle, and unmistakably alive.",
+          },
+          {
+            bn: "সংক্ষিপ্ত পরিসরে কোনো উপদেশ বা দীর্ঘ বক্তৃতা না দিয়ে একটি দৃশ্য দিয়েই বিশাল মানবিক সত্য প্রকাশ করার এই কৌশল রবীন্দ্রনাথকে বিশ্বসেরা ছোটগল্পকারদের কাতারে বসিয়েছে। প্রতিটি সংলাপ ও নীরবতা যেন নিখুঁত ছন্দে গাঁথা।",
+            en: "Without a single line of preaching, Tagore trusts one concrete image — a child's small handprint — to carry the entire moral weight of the tale. Every joke and every silence locks into place with musical economy.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "উনিশ শতকের শেষভাগে ব্রিটিশ ভারতের কলকাতা শহরে আফগানিস্তান (কাবুল) থেকে আসা শুকনো ফলের ফেরিওয়ালা ও ব্যবসায়ীরা ছিলেন এক চেনা দৃশ্য। সাধারণ মানুষ প্রায়ই তাদের নিয়ে নানা ভয় ও কুসংস্কার পুষে রাখত। ১৮৯২ সালে লেখা এই গল্প সেই অচেনা প্রবাসীদের প্রতি গভীর মানবিক মর্যাদা ও ভালোবাসা ফিরিয়ে দেয় — দেখিয়ে দেয়, দূর দেশ থেকে আসা শ্রমজীবী মানুষের বুকেও একই ভালোবাসার ঘর থাকে।",
+            en: "In late nineteenth-century Calcutta, Afghan traders and dry-fruit vendors from Kabul were familiar yet often misunderstood figures, surrounded by urban rumours and wary distance. Writing in 1892, Tagore transformed that stereotypical outsider into a deeply sympathetic father, gently challenging everyday prejudice in colonial Bengal and reminding readers that migrant labourers carry whole homes inside their memory.",
+          },
+          {
+            bn: "পরবর্তীকালে উপমহাদেশের বহু ভাষায় অনূদিত হয়ে ‘কাবুলিওয়ালা’ আজও অভিবাসন, বিচ্ছেদ ও মানবিক সংহতির এক কালজয়ী প্রতীক হিসেবে পঠিত হয়।",
+            en: "Translated around the world and beloved in schools across South Asia, it endures as one of the finest literary portraits of migration and common humanity.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
+        paras: [
+          {
+            bn: "আজকের পৃথিবীতে যখন সীমানা, পরিচয় ও অচেনা মানুষের প্রতি সন্দেহ বাড়ছে, তখন ১৩০ বছরের বেশি পুরনো ‘কাবুলিওয়ালা’ যেন আরও বেশি প্রাসঙ্গিক। মাত্র দশ-পনেরো মিনিটের পাঠে এই গল্প মানুষকে মনে করিয়ে দেয় — প্রতিটি অচেনা মুখের পেছনেও রয়েছে আমাদের মতোই এক ভালোবাসার সংসার, আর মানুষের আসল পরিচয় তার মমতায়।",
+            en: "In a modern world still divided by borders and suspicion toward strangers, a story over 130 years old feels astonishingly urgent. In less than fifteen minutes of reading, it reminds us that every unfamiliar face carries a home, a longing, and someone waiting for them — making empathy the highest human language.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "যে কোনো বয়সের পাঠক — বিশেষ করে যারা রবীন্দ্রনাথ ঠাকুরের ছোটগল্প প্রথমবার পড়তে চান — তাদের জন্য ‘কাবুলিওয়ালা’ নিখুঁত শুরু। গল্পনীড়ে পুরো গল্পটি সম্পূর্ণ ফ্রি রয়েছে। এটি পড়া শেষ হলে রবীন্দ্রনাথের ‘পোস্টমাস্টার’, ‘ছুটি’ ও ‘হৈমন্তী’ পড়লে তার গল্পগুচ্ছের বৈচিত্র্য আরও সুন্দরভাবে ধরা দেবে।",
+            en: "Kabuliwala is the ideal starting point for readers of any age discovering Rabindranath Tagore for the first time. Read the complete story free in one sitting on GolpoNeer, then continue immediately to Postmaster, Chhuti, and Haimanti on Tagore's author page.",
+          },
+        ],
+      },
+    ],
+    quotes: [
+      {
+        text: {
+          bn: "তিনিও পিতা, আমিও পিতা — এই এক সত্য আমাদের দুজনকে এক করে দিয়েছিল।",
+          en: "He too was a father, and I was a father — that single truth dissolved all distance between us.",
+        },
+        note: { bn: "মিনির বাবার উপলব্ধির সারকথা", en: "Paraphrased essence of Mini's father's realisation" },
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "কাবুলিওয়ালা গল্পের লেখক কে ও কবে প্রকাশিত হয়?", en: "Who wrote Kabuliwala and when was it published?" },
+        a: {
+          bn: "কাবুলিওয়ালা রবীন্দ্রনাথ ঠাকুরের (১৮৬১–১৯৪১) লেখা বিখ্যাত ছোটগল্প, যা ১৮৯২ সালে ‘সাধনা’ পত্রিকায় প্রথম প্রকাশিত হয়।",
+          en: "Kabuliwala is a short story by Rabindranath Tagore (1861–1941), first published in Sadhana magazine in 1892 and later included in Galpaguchchha.",
+        },
+      },
+      {
+        q: { bn: "কাবুলিওয়ালা গল্পের মূল বিষয় কী?", en: "What is the central theme of Kabuliwala?" },
+        a: {
+          bn: "পিতৃস্নেহের সার্বজনীনতা — দেশ, ভাষা ও ধর্মের সব বাধা ছাড়িয়ে একজন আফগান ফেরিওয়ালা ও কলকাতার এক বাবার হৃদয় একই অনুভূতিতে মিলে যাওয়ার গল্প।",
+          en: "The universality of a father's love — proving that human affection transcends borders, language, class, and religion.",
+        },
+      },
+      {
+        q: { bn: "রহমত কেন জেলে গিয়েছিল?", en: "Why was Rahmat sent to prison?" },
+        a: {
+          bn: "একজন খরিদ্দারের সঙ্গে পাওনা টাকা নিয়ে তীব্র বচসার এক পর্যায়ে ছুরিকাঘাত করার অভিযোগে রহমতের কয়েক বছরের কারাদণ্ড হয়েছিল।",
+          en: "During a bitter dispute with a customer over an unpaid debt, Rahmat lost his temper and stabbed the man, leading to a multi-year prison sentence.",
+        },
+      },
+      {
+        q: { bn: "রহমতের কোর্তার পকেটে কী ছিল?", en: "What did Rahmat keep inside his coat pocket?" },
+        a: {
+          bn: "একটি ময়লা কাগজে ভুসা মাখানো তার নিজের ছোট্ট মেয়ের হাতের ছাপ, যা সে জেলের বছরগুলোতে প্রতিদিন বুকের কাছে আগলে রাখত।",
+          en: "A worn piece of paper bearing the small soot-smudged handprint of his own young daughter left back home in Afghanistan — his dearest keepsake throughout prison.",
+        },
+      },
+      {
+        q: { bn: "কাবুলিওয়ালা কি গল্পনীড়ে ফ্রি পড়া যায়?", en: "Can I read Kabuliwala free on GolpoNeer?" },
+        a: {
+          bn: "হ্যাঁ। এটি পাবলিক ডোমেইনের সৃষ্টি এবং গল্পনীড়ে পুরো গল্পটি অ্যাকাউন্ট ছাড়াই সম্পূর্ণ ফ্রি পড়া যায়।",
+          en: "Yes. Kabuliwala is in the public domain, and the complete story is free to read on GolpoNeer with no account required.",
+        },
+      },
+    ],
+    readCta: { to: "/stories/golponeer/কাবুলিওয়ালা", label: { bn: "পুরো গল্পটি ফ্রি পড়ুন", en: "Read the full story free" } },
+    related: [
+      { to: "/books/shesher-kobita", label: { bn: "শেষের কবিতা — রবীন্দ্রনাথ ঠাকুর", en: "Shesher Kobita by Tagore" } },
+      { to: "/books/pather-panchali", label: { bn: "পথের পাঁচালী — বিভূতিভূষণ", en: "Pather Panchali by Bibhutibhushan" } },
+      { to: "/authors/rabindranath-tagore", label: { bn: "রবীন্দ্রনাথ ঠাকুরের সব গল্প", en: "All Tagore stories on GolpoNeer" } },
+      { to: "/genres/short-story", label: { bn: "গল্পনীড়ে আরও ছোটগল্প পড়ুন", en: "More short stories on GolpoNeer" } },
+    ],
+  },
+  srikanta: {
+    slug: "srikanta",
+    title: { bn: "শ্রীকান্ত", en: "Srikanta" },
+    author: { bn: "শরৎচন্দ্র চট্টোপাধ্যায়", en: "Sarat Chandra Chattopadhyay" },
+    kind: { bn: "উপন্যাস", en: "Novel" },
+    year: "1917",
+    metaTitle: {
+      bn: "শ্রীকান্ত — শরৎচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ",
+      en: "Srikanta by Sarat Chandra: Story, Characters and Analysis",
+    },
+    metaDescription: {
+      bn: "শরৎচন্দ্রের আত্মজৈবনিক উপন্যাস শ্রীকান্তের কাহিনী, ইন্দ্রনাথ-রাজলক্ষ্মী-অন্নদাদিদি-অভয়ার চরিত্র বিশ্লেষণ ও থিম। প্রথম পর্ব গল্পনীড়ে ফ্রি পড়ুন।",
+      en: "Sarat Chandra Chattopadhyay's Srikanta: story across four parts, Indranath, Rajlakshmi, Annadadidi and Abhaya analysis, themes and style. Read Part 1 free.",
+    },
+    blurb: {
+      bn: "ভবঘুরে শ্রীকান্তের চোখ দিয়ে বাংলা, বিহার আর বার্মার মানুষ ও সমাজ — শরৎচন্দ্রের সবচেয়ে মহৎ উপন্যাস।",
+      en: "Through the wandering eyes of Srikanta, an unforgettable panorama of Bengal, Bihar and Burma — Sarat Chandra's masterwork.",
+    },
+    hook: {
+      bn: "ইন্দ্রনাথ, অন্নদাদিদি ও রাজলক্ষ্মী — ভবঘুরে শ্রীকান্তের প্রথম পর্ব ফ্রি পড়ুন।",
+      en: "Indranath, Annadadidi and Rajlakshmi — read Srikanta (Part 1) free on GolpoNeer.",
+    },
+    intro: [
+      {
+        bn: "শরৎচন্দ্র চট্টোপাধ্যায়ের ‘শ্রীকান্ত’ (১৯১৭–১৯৩৩) বাংলা সাহিত্যের সবচেয়ে বিশাল, প্রাণবন্ত ও মানবিক আত্মজৈবনিক উপন্যাসগুলোর একটি। চার পর্বে বিস্তৃত এই আখ্যান কোনো একটিমাত্র প্রেমের গল্প নয়; বরং ভবঘুরে এক সংবেদনশীল মানুষের চোখ দিয়ে দেখা অখণ্ড বাংলা, বিহার ও বার্মার অসংখ্য অবিস্মরণীয় চরিত্রের মিছিল।",
+        en: "Sarat Chandra Chattopadhyay's Srikanta (1917–1933) is widely regarded as his grandest, most humane achievement. Unfolding across four parts, this semi-autobiographical masterpiece refuses to stay inside one narrow plot; instead, it travels across rural Bengal, Bihar, and Burma through the observant eyes of an affectionate wanderer.",
+      },
+      {
+        bn: "রাতের অন্ধকারে ইন্দ্রনাথের সঙ্গে ভয়ংকর নদীতে মাছ ধরা, অন্নদাদিদির নীরব আত্মত্যাগ, রাজলক্ষ্মীর সঙ্গে গভীর ও জটিল ভালোবাসা এবং অভয়ার বিদ্রোহী সাহস — প্রতিটি পর্ব পাঠককে জীবনের নতুন স্তরের মুখোমুখি করে। গল্পনীড়ে উপন্যাসটির সবচেয়ে বিখ্যাত ‘শ্রীকান্ত (প্রথম পর্ব)’ অধ্যায় ধরে সম্পূর্ণ ফ্রি পড়তে পারবেন।",
+        en: "From midnight boat adventures with the fearless boy Indranath and the quiet tragedy of Annadadidi, to the lifelong bond with Rajlakshmi and the fierce courage of Abhaya, Srikanta introduces some of the most vivid figures ever written in Bangla. Part 1 — widely loved as the jewel of the sequence — is free to read chapter by chapter on GolpoNeer.",
+      },
+    ],
+    facts: [
+      { label: { bn: "লেখক", en: "Author" }, value: { bn: "শরৎচন্দ্র চট্টোপাধ্যায় (১৮৭৬–১৯৩৮)", en: "Sarat Chandra Chattopadhyay (1876–1938)" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "আত্মজৈবনিক উপন্যাস (৪ পর্ব)", en: "Autobiographical novel (4 parts)" } },
+      { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "১৯১৭–১৯৩৩ (ভারতবর্ষে ধারাবাহিক শুরু ১৯১৬ / মাঘ ১৩২২; প্রথম পর্ব গ্রন্থাকারে ১৯১৭)", en: "1917–1933 (serialised in Bharatbarsha from 1916 / Magh 1322 BS; Part 1 book 1917)" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "বাংলা, বিহার ও বার্মা", en: "Bengal, Bihar and Burma" } },
+      { label: { bn: "প্রধান চরিত্র", en: "Main characters" }, value: { bn: "শ্রীকান্ত, ইন্দ্রনাথ, রাজলক্ষ্মী, অন্নদাদিদি, অভয়া", en: "Srikanta, Indranath, Rajlakshmi, Annadadidi, Abhaya" } },
+      { label: { bn: "গল্পনীড়ে", en: "On GolpoNeer" }, value: { bn: "প্রথম পর্ব (১২ অধ্যায়) ফ্রি পড়া যায়", en: "Part 1 (12 chapters) free to read" } },
+    ],
+    sections: [
+      {
+        h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের সারসংক্ষেপে প্রথম পর্বের মূল ঘটনা ও পরবর্তী পর্বগুলোর সাধারণ গতিপথ উল্লেখ করা হয়েছে। প্রথম পর্বের শুরুতে কিশোর শ্রীকান্তের পরিচয় ঘটে তার বাল্যবন্ধু ইন্দ্রনাথের সঙ্গে — বাংলা সাহিত্যের সবচেয়ে নির্ভীক, উদার ও বিস্ময়কর কিশোর চরিত্র। ইন্দ্রনাথের সাহচর্য শ্রীকান্তকে ঘরকুনো ভয় থেকে বের করে নিয়ে আসে রাতের গঙ্গা, ঝড়-বৃষ্টি ও রহস্যময় শ্মশানের জগতে। এই পর্বেই তাদের সঙ্গে দেখা হয় অন্নদাদিদির — এক শান্ত, সহনশীল গৃহবধূ, যে নির্মম স্বামীর অপরাধ ঢেকে রেখে নীরবে সমস্ত অপমান সয়ে যায়। অন্নদাদিদির করুণ পরিণতি ও ইন্দ্রনাথের অন্তর্ধান শ্রীকান্তের মনে গভীর ছাপ রেখে যায়।",
+            en: "Spoiler note: the summary below covers Part 1 in detail and outlines the broad arc of Parts 2–4. Part 1 opens with young Srikanta drawn out of sheltered timidity by his extraordinary boyhood friend Indranath — fearless, generous, and entirely unmoved by ghost stories or danger. Their nocturnal river crossings introduce them to Annadadidi, a quiet woman living in shadow beneath a cruel husband's crimes, enduring humiliation with astonishing dignity. Her sorrow and Indranath's sudden disappearance leave permanent marks on Srikanta's conscience.",
+          },
+          {
+            bn: "বড় হয়ে ভবঘুরে শ্রীকান্ত পাড়ি জমায় পাটনা ও আশপাশের অঞ্চলে। সেখানে কুমার সাহেবের শিকারের আসরে তার সঙ্গে দেখা হয় এক রূপসী ও প্রতিভাময়ী বাঈজি পিয়ারীর — যে আসলে শ্রীকান্তের শৈশবের হারানো বান্ধবী রাজলক্ষ্মী! দুজনের পুরোনো মমতা আবার জেগে ওঠে। অসুস্থ শ্রীকান্তকে সেবা করে বাঁচিয়ে তোলে রাজলক্ষ্মী; কিন্তু সমাজের নিন্দা, বাঈজি জীবনের কলঙ্ক আর নিজের মনের সংকোচে দুজনের সম্পর্ক এক অমীমাংসিত টানাপোড়েনে আটকে থাকে।",
+            en: "Growing into an aimless, warm-hearted wanderer, Srikanta travels into Bihar, where a wealthy patron's hunting camp brings him face to face with Piari Bai, a captivating courtesan — who turns out to be Rajlakshmi, the childhood playmate he had forgotten. When Srikanta falls desperately ill, Rajlakshmi nurses him back to health, rekindling a deep, complicated love trapped between social stigma, wounded pride, and lifelong devotion.",
+          },
+          {
+            bn: "দ্বিতীয় ও তৃতীয় পর্বে শ্রীকান্তের যাত্রা বিস্তৃত হয় বার্মায় (মায়ানমার)। সেখানে জাহাজের যাত্রীদের দুঃখ-দুর্দশা, প্রবাসী বাঙালি জীবনের সংকট ও মহামারীর ভয়াবহতার পাশাপাশি তার পরিচয় হয় অভয়ার সঙ্গে — স্বামী পরিত্যক্তা অথচ প্রচণ্ড সাহসী ও স্পষ্টভাষী এক নারী, যে সমাজের মিথ্যা অনুশাসনকে চ্যালেঞ্জ করে রোহিণী বাবুর সঙ্গে নতুন জীবন গড়ার অধিকার দাবি করে। চতুর্থ পর্বে এসে যুক্ত হয় কমললতার মতো ভক্তিময়ী অথচ বেদনাময় চরিত্র। কোনো প্রথাগত সরল সমাপ্তির বদলে পুরো উপন্যাসটি শেষ হয় শ্রীকান্তের অনির্দিষ্ট, মুক্ত যাত্রার মতোই — ভালোবাসা, সহানুভূতি ও অসংখ্য মানুষের স্মৃতি বুকে নিয়ে।",
+            en: "In Parts 2 and 3, Srikanta's journeys carry him to Burma, where scenes of plague, quarantine, and migrant vulnerability frame his encounter with Abhaya — an abandoned yet fiercely lucid woman who defies hypocritical convention to claim love and dignity with Rohini. Part 4 deepens the spiritual melancholy further through Kamalalata. Rather than wrapping everything in a neat finale, the four-part saga closes like life itself: wandering onward, carrying the tenderness and unresolved ache of everyone met along the way.",
+          },
+        ],
+      },
+      {
+        h: { bn: "প্রধান চরিত্র", en: "Main characters" },
+        paras: [
+          {
+            bn: "শ্রীকান্ত — উপন্যাসের কথক ও হৃদয়। সে নিজে বড় কোনো বীর নয়; বরং একজন ভবঘুরে, সংবেদনশীল ও সহানুভূতিশীল দর্শক। অন্যের কষ্টে তার মন আর্দ্র হয়, কিন্তু নিজেকে স্থির কোনো লক্ষ্যে বাঁধতে পারে না। তার অকপট দৃষ্টিই সব প্রান্তিক মানুষকে পাঠকের সামনে মহৎ করে তোলে।",
+            en: "Srikanta — the wandering narrator and beating conscience of the book. Never a forceful hero, he acts instead as a gentle, non-judgemental observer whose quiet empathy illuminates everyone he meets — from wealthy patrons to forgotten outcasts.",
+          },
+          {
+            bn: "ইন্দ্রনাথ — প্রথম পর্বের সবচেয়ে উজ্জ্বল সৃষ্টি। নির্ভীক, দক্ষ, পরোপকারী ও কুসংস্কারমুক্ত এই কিশোরের চরিত্র যেন বাংলার চিরন্তন তারুণ্যের প্রতীক। রাতের নদীতে ঝড়ের মুখে তার সাহস, নিঃশব্দ উদারতা ও সরল যুক্তিবোধ পাঠককে মুগ্ধ করে।",
+            en: "Indranath — the dazzling soul of Part 1. Brave without boasting, loyal without asking reward, and free of petty caste prejudice, he stands among the most magnetic teenage characters in world literature — steering boats through dark storms with effortless calm.",
+          },
+          {
+            bn: "রাজলক্ষ্মী (পিয়ারী বাঈজি) — পুরো উপন্যাসের সবচেয়ে জটিল ও গভীর নারী চরিত্র। সমাজের চোখে বাঈজি হলেও তার ভেতরে রয়েছে এক শুদ্ধ, আত্মমর্যাদাসম্পন্ন ও তীব্র ভালোবাসাময়ী নারী। শ্রীকান্তকে সে ভালোবাসে, সেবা করে, আবার সামাজিক বাস্তবতা ভেবে তাকে মুক্ত করে দিতেও দ্বিধা করে না।",
+            en: "Rajlakshmi (Piari Bai) — the complex emotional heart spanning the sequence. Caught between the stigma of her courtesan identity and the purity of her devotion, she loves Srikanta fiercely yet wrestles endlessly with guilt, pride, and the threat of social ruin.",
+          },
+          {
+            bn: "অন্নদাদিদি — নীরব সহনশীলতা ও আত্মত্যাগের এক করুণ প্রতিমূর্তি। সমাজের নিষ্ঠুরতায় ভেঙে পড়লেও তার মমতা, মর্যাদা ও নৈতিক উচ্চতা ইন্দ্রনাথ ও শ্রীকান্তকে আজীবন প্রভাবিত করে। প্রথম পর্বে তার ছোট্ট উপস্থিতিও দীর্ঘ ছায়া ফেলে।",
+            en: "Annadadidi — the haunting figure of silent endurance in Part 1. Wronged by a cruel husband and abandoned by custom, she preserves an astonishing inner grace that haunts Srikanta across the entire saga — unforgettable despite her brief pages.",
+          },
+          {
+            bn: "অভয়া — শরৎচন্দ্রের সবচেয়ে আধুনিক ও বিদ্রোহী নারী চরিত্রগুলোর একটি। সে অন্নদাদিদির বিপরীত: অবিচারকে নীরবে মেনে না নিয়ে সরাসরি প্রশ্ন করে — যে সমাজ নারীকে রক্ষা করে না, সেই সমাজের নিয়ম মানার কী যুক্তি?",
+            en: "Abhaya — the electrifying rebel of the middle books. Where Annadadidi endures in silence, Abhaya argues back with fearless clarity, challenging society's double standards over marriage, abandonment, and a woman's basic right to happiness.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "‘শ্রীকান্ত’র মূল সুর হলো সামাজিক প্রথার বিরুদ্ধে মানবিক সহানুভূতির জয়। শরৎচন্দ্র এখানে অসংখ্য নারীকে দেখিয়েছেন — অন্নদাদিদি, রাজলক্ষ্মী, অভয়া, কমললতা — যারা সমাজের কঠোর বিচারে কলঙ্কিত বা অসহায়, অথচ নৈতিক মহত্ত্বে তথাকথিত ভদ্রসমাজের চেয়ে অনেক উঁচু।",
+            en: "Srikanta stands as a passionate defence of human compassion over rigid social rules. Through Annadadidi, Rajlakshmi, Abhaya, and Kamalalata, Sarat Chandra repeatedly measures goodness not by caste or respectable appearance, but by honesty, generosity, and courage.",
+          },
+          {
+            bn: "পাশাপাশি উঠে এসেছে ভ্রমণ, বন্ধুত্ব ও আত্মঅনুসন্ধানের থিম। শ্রীকান্তের জীবন কোনো নির্দিষ্ট ছকে চলে না; প্রতিটি যাত্রাই তাকে মানুষ ও নিজেকে নতুন করে চিনতে শেখায়।",
+            en: "Equally vital is the spirit of the open journey. Moving restlessly from village rivers to colonial ports, Srikanta discovers that identity is shaped less by wealth or status than by loyalty and kindness.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "উত্তম পুরুষে লেখা শরৎচন্দ্রের স্বচ্ছন্দ, ঘরোয়া ও আবেগঘন ভাষা ‘শ্রীকান্ত’কে পাঠকের একান্ত কাছের করে তোলে। যেন কোনো পুরোনো বন্ধু সন্ধ্যার আড্ডায় বসে তার জীবনের বিচিত্র অভিজ্ঞতার গল্প শোনাচ্ছে — কোনো কৃত্রিম ভান বা পাণ্ডিত্যের ভার ছাড়াই।",
+            en: "Written in effortless first-person prose, Srikanta feels less like a formal monument and more like an intimate conversation with an old friend recalling a crowded, surprising life — entirely free of stiff ornament or lecturing.",
+          },
+          {
+            bn: "প্রথম পর্বে ইন্দ্রনাথের রাতের অভিযানে যেমন রোমাঞ্চ ও ভীতির সূক্ষ্ম মিশ্রণ আছে, তেমনই অন্নদাদিদি ও রাজলক্ষ্মীর সংলাপে রয়েছে অনন্য বেদনা ও সংযম। প্রকৃতি, নদী, শ্মশান আর গ্রামীণ আড্ডার ছবিগুলো পাঠকের চোখে জীবন্ত হয়ে ওঠে।",
+            en: "The prose shifts effortlessly between boyhood river-thrills, razor-sharp social irony, and quiet domestic heartbreak. Dark rivers, cremation grounds, village courtyards, and coastal ships emerge with vivid sensory clarity.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "১৯১৬ সালে (মাঘ ১৩২২ বঙ্গাব্দ) ‘ভারতবর্ষ’ পত্রিকায় ‘শ্রীকান্ত’ প্রথম ধারাবাহিকভাবে প্রকাশিত হতে শুরু করে এবং ১৯১৭ সালে প্রথম পর্ব গ্রন্থাকারে বেরিয়ে অচিরেই অভূতপূর্ব জনপ্রিয়তা পায়। ঊনবিংশ ও বিংশ শতাব্দীর সন্ধিক্ষণে বাংলা, বিহার ও বার্মার (ব্রিটিশ ভারতের অংশ) প্রবাসী বাঙালি জীবন, প্লেগের ভয়াবহতা ও গ্রামীণ সমাজের রূঢ় বাস্তবতা শরৎচন্দ্র তার নিজের জীবনের অভিজ্ঞতা থেকেই তুলে ধরেছিলেন। আজকের পাঠকের কাছেও এটি এক শতাব্দী আগের সমাজজীবনের অমূল্য দলিল।",
+            en: "When Srikanta began serialising in Bharatbarsha in 1916 (Magh 1322 BS), followed by the Part 1 book edition in 1917, it became an immediate sensation. Drawing directly on Sarat Chandra's own bohemian years across Bihar and Burma (then part of British India), it captured colonial migration, plague-time dread, and women's restricted lives with rare lived authenticity — making it an invaluable social portrait of Bengal a century ago.",
+          },
+          {
+            bn: "সেই যুগে বাঈজি চরিত্রকে নায়িকা হিসেবে ও অভয়ার মতো বিদ্রোহী নারীকে সহানুভূতির সঙ্গে উপস্থাপন করা ছিল অত্যন্ত সাহসী সাহিত্যিক পদক্ষেপ। বাংলা উপন্যাসের গণমানুষমুখী ধারার সূচনায় ‘শ্রীকান্ত’র ভূমিকা অবিস্মরণীয়।",
+            en: "Placing a courtesan like Rajlakshmi and an outspoken rebel like Abhaya squarely inside sympathetic moral focus challenged the conservative orthodoxy of early twentieth-century Bengal and forever widened who deserved to stand at the centre of literature.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
+        paras: [
+          {
+            bn: "এক শতাব্দী পরেও ‘শ্রীকান্ত’র চরিত্রগুলো — বিশেষ করে ইন্দ্রনাথ ও রাজলক্ষ্মী — বাংলা সাহিত্যে অতুলনীয় হয়ে আছে। সমাজের ভণ্ডামি, নারীর অধিকার ও নিঃস্বার্থ বন্ধুত্ব নিয়ে শরৎচন্দ্রের প্রশ্নগুলো আজও সমানভাবে প্রাসঙ্গিক ও নাড়া দেওয়ার মতো।",
+            en: "More than a century later, few Bengali novels boast a cast as vibrant as Indranath, Rajlakshmi, Annadadidi, and Abhaya. Its sharp questions about women's dignity, social hypocrisy, and unlikely friendships still strike a contemporary nerve.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কোথা থেকে শুরু করবেন", en: "Who should read it and where to start" },
+        paras: [
+          {
+            bn: "যারা দীর্ঘ, চরিত্রসমৃদ্ধ, ভ্রমণ ও আবেগে ভরা ক্লাসিক উপন্যাস ভালোবাসেন, তাদের জন্য ‘শ্রীকান্ত’ অবশ্যই পড়া উচিত। শুরু করুন গল্পনীড়ে থাকা ‘শ্রীকান্ত (প্রথম পর্ব)’ দিয়ে — ১২টি অধ্যায়ে ইন্দ্রনাথ, অন্নদাদিদি ও রাজলক্ষ্মীর সঙ্গে পরিচয় সম্পূর্ণ ফ্রি। এরপর চাইলে শরৎচন্দ্রের ‘দেবদাস’ ও ‘মহেশ’ পড়তে পারেন।",
+            en: "Ideal for readers who love expansive, character-driven classics filled with adventure, tenderness, and moral courage. Begin right away with Srikanta (Part 1) — all 12 chapters are free on GolpoNeer — and pair it with Sarat Chandra's Devdas and Mahesh on his author page.",
+          },
+        ],
+      },
+    ],
+    quotes: [
+      {
+        text: {
+          bn: "মানুষের ভালোবাসার চেয়ে বড় সত্য আর মানুষের মনের চেয়ে গভীর রহস্য পৃথিবীতে নেই।",
+          en: "No truth runs deeper than human affection, and no mystery runs wider than the human heart.",
+        },
+        note: { bn: "‘শ্রীকান্ত’ উপন্যাসের মানবিক চেতনার সারকথা", en: "Paraphrased essence of Srikanta's humanist vision" },
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "শ্রীকান্ত উপন্যাসের লেখক কে ও এতে কয়টি পর্ব আছে?", en: "Who wrote Srikanta and how many parts does it have?" },
+        a: {
+          bn: "শ্রীকান্ত শরৎচন্দ্র চট্টোপাধ্যায়ের (১৮৭৬–১৯৩৮) লেখা আত্মজৈবনিক উপন্যাস, যা চারটি পর্বে (১৯১৭–১৯৩৩) প্রকাশিত হয়েছিল।",
+          en: "Srikanta is a semi-autobiographical novel by Sarat Chandra Chattopadhyay (1876–1938), published in four parts between 1917 and 1933.",
+        },
+      },
+      {
+        q: { bn: "শ্রীকান্ত কি শরৎচন্দ্রের নিজের জীবনের গল্প?", en: "Is Srikanta based on Sarat Chandra's own life?" },
+        a: {
+          bn: "হ্যাঁ, এটি সরাসরি আত্মজীবনী না হলেও লেখকের শৈশব, ভবঘুরে জীবন এবং বিহার ও বার্মায় কাটানো অভিজ্ঞতার ওপর গভীরভাবে ভিত্তি করে রচিত।",
+          en: "While it is fiction rather than literal autobiography, it draws deeply on Sarat Chandra's boyhood, bohemian wandering, and years spent in Bihar and Burma.",
+        },
+      },
+      {
+        q: { bn: "প্রথম পর্বে কোন কোন বিখ্যাত চরিত্র আছে?", en: "Which major characters appear in Part 1 of Srikanta?" },
+        a: {
+          bn: "প্রথম পর্বে রয়েছে নির্ভীক বাল্যবন্ধু ইন্দ্রনাথ, করুণ অন্নদাদিদি, রাজলক্ষ্মী (পিয়ারী বাঈজি) এবং কথক শ্রীকান্ত।",
+          en: "Part 1 introduces the fearless boyhood friend Indranath, the haunting Annadadidi, Rajlakshmi (Piari Bai), and Srikanta himself.",
+        },
+      },
+      {
+        q: { bn: "শ্রীকান্ত উপন্যাসে ইন্দ্রনাথ কে?", en: "Who is Indranath in Srikanta?" },
+        a: {
+          bn: "ইন্দ্রনাথ শ্রীকান্তের বাল্যবন্ধু — বাংলা সাহিত্যের সবচেয়ে নির্ভীক, উদার ও কুসংস্কারমুক্ত কিশোর চরিত্রগুলোর একটি।",
+          en: "Indranath is Srikanta's boyhood companion — celebrated as one of the most fearless, generous, and unforgettable teenage characters in Bengali literature.",
+        },
+      },
+      {
+        q: { bn: "গল্পনীড়ে শ্রীকান্তের কোন অংশ পড়া যায়?", en: "Which part of Srikanta can I read free on GolpoNeer?" },
+        a: {
+          bn: "গল্পনীড়ে ‘শ্রীকান্ত (প্রথম পর্ব)’-এর সবকটি অধ্যায় (১২ অধ্যায়) সম্পূর্ণ ফ্রি পড়া যায় — কোনো অ্যাকাউন্ট ছাড়াই।",
+          en: "All 12 chapters of Srikanta (Part 1) are free to read on GolpoNeer with no account required.",
+        },
+      },
+    ],
+    readCta: { to: "/stories/golponeer/শ্রীকান্ত-প্রথম-পর্ব", label: { bn: "শ্রীকান্ত (প্রথম পর্ব) ফ্রি পড়ুন", en: "Read Srikanta (Part 1) free" } },
+    related: [
+      { to: "/books/devdas", label: { bn: "দেবদাস — শরৎচন্দ্র চট্টোপাধ্যায়", en: "Devdas by Sarat Chandra" } },
+      { to: "/books/pather-panchali", label: { bn: "পথের পাঁচালী — বিভূতিভূষণ", en: "Pather Panchali by Bibhutibhushan" } },
+      { to: "/authors/sharat-chandra-chattopadhyay", label: { bn: "শরৎচন্দ্রের সব গল্প", en: "All Sarat Chandra stories" } },
+      { to: "/genres/contemporary", label: { bn: "গল্পনীড়ে আরও গল্প পড়ুন", en: "More stories on GolpoNeer" } },
     ],
   },
 };
@@ -639,8 +1726,8 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       en: "Himu Character by Humayun Ahmed: Introduction and Traits",
     },
     metaDescription: {
-      bn: "হিমু চরিত্রের পরিচিতি — হলুদ পাঞ্জাবি, খালি পা আর যুক্তির বিপরীতে চলা হুমায়ূন আহমেদের কিংবদন্তি চরিত্রের বৈশিষ্ট্য ও প্রথম আবির্ভাব।",
-      en: "Meet Himu: the yellow panjabi, bare feet and anti-logic philosophy of Humayun Ahmed's legendary character, and his first appearance.",
+      bn: "হিমু চরিত্রের বিস্তারিত পরিচিতি — হলুদ পাঞ্জাবি, খালি পা, বই থেকে বইয়ে বিবর্তন, রূপা-বাদল সম্পর্ক, দর্শন ও পড়ার ক্রম। প্রথম আবির্ভাব ময়ূরাক্ষী (১৯৯০)।",
+      en: "Deep guide to Humayun Ahmed's Himu: philosophy, arc across books, relationships with Rupa and Badal, themes, writing style and reading order.",
     },
     blurb: {
       bn: "হলুদ পাঞ্জাবি পরে খালি পায়ে হেঁটে বেড়ানো হিমু — যুক্তির বিপরীতে চলাই যার জীবনদর্শন।",
@@ -652,12 +1739,12 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
     },
     intro: [
       {
-        bn: "হিমু বাংলা সাহিত্যের সবচেয়ে চেনা চরিত্রদের একজন। পুরো নাম হিমালয়, ডাকনাম হিমু। হলুদ পাঞ্জাবি পরে, খালি পায়ে, পকেটহীন পাঞ্জাবিতে সে হেঁটে বেড়ায় ঢাকার রাস্তায় — চাকরি নেই, ঠিকানা নেই, টাকার প্রতি কোনো টান নেই।",
-        en: "Himu is one of Bengali literature's most recognisable characters. His full name is Himalay. In a pocketless yellow panjabi, barefoot, he walks the streets of Dhaka — no job, no address, no attachment to money.",
+        bn: "হিমু বাংলা সাহিত্যের এমন এক চরিত্র, যে বইয়ের পাতা ছাড়িয়ে মানুষের যাপনে মিশে গেছে। পুরো নাম হিমালয়, ডাকনাম হিমু। পকেটহীন হলুদ পাঞ্জাবি পরে, খালি পায়ে সে হেঁটে বেড়ায় ঢাকার রোদ-পোড়া রাস্তায় — কোনো চাকরি নেই, স্থায়ী ঠিকানা নেই, টাকার প্রতি নেই কোনো আসক্তি।",
+        en: "Himu is one of the rare literary creations who stepped cleanly off the page and into public life. His full name is Himalay. Barefoot and dressed in a pocketless yellow panjabi, he wanders Dhaka's sunlit streets with no job, no permanent address, and no appetite for wealth or status.",
       },
       {
-        bn: "হুমায়ূন আহমেদের এই চরিত্রের প্রথম আবির্ভাব ১৯৯০ সালের ‘ময়ূরাক্ষী’ উপন্যাসে। তারপর কুড়িটির বেশি উপন্যাসে হিমু পাঠকের মন জয় করেছে তার অদ্ভুত যুক্তি, নির্ভীক সত্যবাদিতা আর মহাপুরুষ হওয়ার সাধনা দিয়ে।",
-        en: "Humayun Ahmed introduced him in the 1990 novel Moyurakkhi. Across more than twenty novels since, Himu has won readers with his strange logic, fearless honesty and his quest to become a mahapurush — a great soul.",
+        bn: "হুমায়ূন আহমেদ তাকে প্রথম পাঠকের সামনে নিয়ে আসেন ১৯৯০ সালের ‘ময়ূরাক্ষী’ উপন্যাসে। পরবর্তী দুই দশকে কুড়িটির বেশি উপন্যাসে হিমু কখনো হাসিয়েছে, কখনো স্তব্ধ করেছে, কখনো মধ্যবিত্তের নৈতিক ভণ্ডামিকে চোখে আঙুল দিয়ে দেখিয়েছে — এক অদ্ভুত মহাপুরুষ-সাধনার পথে হাঁটতে হাঁটতে।",
+        en: "Humayun Ahmed introduced him in the 1990 novel Moyurakkhi. Over more than twenty novels across two decades, Himu amused, disarmed, and quietly unsettled readers — exposing middle-class hypocrisy while chasing his eccentric father's impossible dream: becoming a mahapurush, a great soul.",
       },
     ],
     facts: [
@@ -666,45 +1753,110 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       { label: { bn: "প্রথম আবির্ভাব", en: "First appearance" }, value: { bn: "ময়ূরাক্ষী (১৯৯০)", en: "Moyurakkhi (1990)" } },
       { label: { bn: "পোশাক", en: "Signature look" }, value: { bn: "হলুদ পাঞ্জাবি, খালি পা", en: "Yellow panjabi, bare feet" } },
       { label: { bn: "উপন্যাস", en: "Novels" }, value: { bn: "কুড়িটির বেশি", en: "More than twenty" } },
+      { label: { bn: "বৈশিষ্ট্য", en: "Core creed" }, value: { bn: "সত্যবাদিতা ও যুক্তিহীন জীবন", en: "Radical honesty and anti-logic" } },
     ],
     sections: [
       {
-        h: { bn: "চরিত্রের বৈশিষ্ট্য", en: "Character traits" },
+        h: { bn: "চরিত্রের বৈশিষ্ট্য ও দর্শন", en: "Character traits and philosophy" },
         paras: [
           {
-            bn: "হিমু কখনো মিথ্যা বলে না, কখনো পরিকল্পনা করে না, আর যুক্তির ঠিক বিপরীত পথে হাঁটে। তার বাবা তাকে মহাপুরুষ বানাতে চেয়েছিলেন — সেই সাধনাই হিমুর জীবনের একমাত্র লক্ষ্য। টাকা, চাকরি, সামাজিক মর্যাদা — এসবের প্রতি তার সম্পূর্ণ উদাসীনতা মধ্যবিত্ত পাঠকের কাছে এক ধরনের মুক্তির স্বাদ এনে দেয়।",
-            en: "Himu never lies, never plans, and walks exactly against logic. His father wanted to raise him into a mahapurush, a great soul — that quest is his life's only aim. His complete indifference to money, jobs and social status tastes like freedom to middle-class readers.",
+            bn: "হিমু কখনো মিথ্যা বলে না, ভবিষ্যতের জন্য কোনো পরিকল্পনা করে না এবং প্রচলিত যুক্তির ঠিক উল্টো পথে হাঁটে। তার বাবার রেখে যাওয়া অদ্ভুত ডায়েরি ও শিক্ষার মূল লক্ষ্য ছিল ছেলেকে সাধারণ মানুষ থেকে আলাদা করে একজন নির্ভীক ‘মহাপুরুষ’ হিসেবে গড়ে তোলা। তাই ভয়, লোভ, আর সামাজিক স্বীকৃতির বাইরে থাকাই হিমুর প্রতিদিনের অনুশীলন।",
+            en: "Himu follows three unsettling habits: he never lies, he refuses to plan ahead, and he walks straight against conventional logic. Raised by a father obsessed with forging a mahapurush through psychological endurance, he trains himself daily to live outside fear, greed, and social flattery.",
           },
           {
-            bn: "অথচ হিমু উদাসীন নয় মানুষের প্রতি। রাস্তায় হাঁটতে হাঁটতে সে জড়িয়ে পড়ে অপরিচিত মানুষের সংকটে, আর নিজের অদ্ভুত পদ্ধতিতে তাদের সাহায্য করে। তার অন্তর্দৃষ্টি প্রায় অতিপ্রাকৃত — মানুষের মনের কথা সে যেন আগেই জেনে যায়।",
-            en: "Yet Himu is not indifferent to people. Wandering the streets, he drifts into strangers' crises and helps them in his own strange way. His intuition is almost supernatural — he seems to know what is in people's hearts before they say it.",
-          },
-        ],
-      },
-      {
-        h: { bn: "হিমুর জগতের মানুষ", en: "People in Himu's world" },
-        paras: [
-          {
-            bn: "রূপা — হিমুর প্রতি গভীর টান থাকা তরুণী, যার ভালোবাসা হিমু বুঝেও ধরা দেয় না। বাদল — হিমুর খালাতো ভাই ও শিষ্য, হিমুর পথে হাঁটতে চায়। মজিদ — হিমুর বন্ধু। আর খালু-খালা — যাদের বাসায় হিমুর যাওয়া-আসা, আর যাদের সংসারী হিসাবের বিপরীতে হিমুর জীবনদর্শন আরও স্পষ্ট হয়ে ওঠে।",
-            en: "Rupa — the young woman deeply drawn to Himu, whose love he understands but never quite returns. Badal — his cousin and disciple, eager to walk Himu's path. Majid — his friend. And his uncle and aunt, in whose household Himu comes and goes, his philosophy thrown into relief against their domestic calculations.",
+            bn: "কিন্তু হিমু মোটেও হৃদয়হীন বা নিঃসঙ্গ সন্ন্যাসী নয়। রাস্তায় হাঁটতে হাঁটতে সে অপরিচিত মানুষের দুঃখ, ভয় ও অসহায়ত্বের ভেতর জড়িয়ে পড়ে। মানুষের মনের গোপন কথা সে প্রায় অতিপ্রাকৃত তীক্ষ্ণতায় ধরে ফেলে — আর অদ্ভুত, কখনো হাস্যকর উপায়ে তাদের ভেতরে একটু সাহস বা আলো পৌঁছে দেয়।",
+            en: "Yet Himu is never a cold hermit retreating into a cave. His detachment exists squarely inside noisy Dhaka crowds. Drifting into strangers' grief, deceit, and quiet desperation, he reads unspoken motives with uncanny intuition and nudges troubled lives gently back toward courage.",
           },
         ],
       },
       {
-        h: { bn: "কোন বই দিয়ে শুরু করবেন", en: "Which Himu book to start with" },
+        h: { bn: "বই থেকে বইয়ে চরিত্রের বিবর্তন", en: "Character arc across the books" },
         paras: [
           {
-            bn: "নতুন পাঠকের জন্য সেরা শুরু ‘ময়ূরাক্ষী’ (১৯৯০) — সিরিজের প্রথম বই, যেখানে হিমু, রূপা আর মহাপুরুষ-সাধনার শুরু। এরপর ‘দরজার ওপাশে’ (১৯৯২) হিমুর মানবিক দিকটা আরও গভীর করে। আর হিমুর কাব্যিক, কোমল রূপ দেখতে পড়ুন ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ (১৯৯৬)। প্রতিটি উপন্যাস আলাদাভাবে পড়া যায়, তাই ক্রম না মেনেও শুরু করা যায়।",
-            en: "The best start is Moyurakkhi (1990), the first book, where Himu, Rupa and the mahapurush quest begin. Next, Dorjar Opashe (1992) deepens Himu's humane side. For his poetic, tender side, read Himur Hate Koyekti Nilpoddo (1996). Each novel stands alone, so you can start anywhere.",
+            bn: "সতর্কতা: নিচের আলোচনায় হিমু সিরিজের কয়েকটি উল্লেখযোগ্য বইয়ের ঘটনা ও রূপান্তরের ইঙ্গিত রয়েছে। প্রথম দিকের বইগুলোতে — ‘ময়ূরাক্ষী’ (১৯৯০) ও ‘দরজার ওপাশে’ (১৯৯২) — হিমু তুলনামূলক তরুণ, কৌতূহলী ও কিছুটা কোমল। এখানে তার বাবার প্রশিক্ষণ, রূপার সঙ্গে নীরব ভালোবাসা এবং ঢাকার মধ্যবিত্ত পরিবারগুলোর সঙ্গে তার প্রথম সংঘাত স্পষ্ট হয়ে ওঠে।",
+            en: "Spoiler note: this section mentions broad character developments across early and later Himu novels. In the earliest books — Moyurakkhi (1990) and Dorjar Opashe (1992) — Himu feels younger, more tender, and newly alert to the world around him. His father's legacy, the first pulse of Rupa's love, and his playful clashes with domestic Dhaka set the series' foundation.",
+          },
+          {
+            bn: "মাঝের পর্বে — ‘হিমু’ (১৯৯৩), ‘পারাপার’ (১৯৯৪), ‘এবং হিমু’ (১৯৯৫) ও ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ (১৯৯৬) — হিমুর অন্তর্দৃষ্টি আরও ধারালো ও দার্শনিক হয়। ‘হিমুর দ্বিতীয় প্রহর’-এ যুক্তিবাদী মিসির আলির সঙ্গে তার সাক্ষাৎ সিরিজের অন্যতম স্মরণীয় মুহূর্ত তৈরি করে।",
+            en: "Through the mid-1990s classics — Himu (1993), Parapar (1994), Ebong Himu (1995), and Himur Hate Koyekti Nilpoddo (1996) — his persona sharpens into myth. He becomes cooler, stranger, and deeper in melancholy. His landmark meeting with the rationalist Misir Ali in Himur Ditiyo Prohor pits Humayun Ahmed's two opposite poles directly against each other.",
+          },
+          {
+            bn: "পরবর্তী উপন্যাসগুলোতে — যেমন ‘হিমু রিমান্ডে’, ‘হিমু মামা’, ‘হিমুর মধ্যদুপুর’ ও ‘হিমুর বাবার কথামালা’ — হিমুর চারপাশের সমাজ আরও জটিল ও দুর্নীতিগ্রস্ত হয়ে ওঠে, আর হিমু হয়ে ওঠে সেই অস্থির সময়ের ব্যঙ্গাত্মক সাক্ষী। তবু কখনোই সে থিতু হয় না; প্রতিটি বইয়ের শেষে সেই চিরচেনা হলুদ পাঞ্জাবি নিয়েই সে আবার অজানা পথে হারিয়ে যায়।",
+            en: "In later books — such as Himu Remande, Himu Mama, Himur Moddhudupur, and Himur Babar Kothamala — the Dhaka around him grows harsher, louder, and more cynical. Himu stays outwardly unbothered, wielding wry satire against power and pretension while quietly carrying a heavier solitude. True to himself, he never settles into marriage, comfort, or compromise.",
           },
         ],
       },
       {
-        h: { bn: "কেন হিমু এত প্রিয়", en: "Why Himu is so loved" },
+        h: { bn: "হিমুর জগতের মানুষ ও সম্পর্ক", en: "People in Himu's world" },
         paras: [
           {
-            bn: "হিমু পাঠকের সেই গোপন ইচ্ছার প্রতীক — হিসাব-নিকাশ ছেড়ে একদিন খালি পায়ে বেরিয়ে পড়া। হুমায়ূন আহমেদের সহজ, হাস্যরসে ভরা ভাষা হিমুকে করেছে সব বয়সের পাঠকের বন্ধু। হলুদ পাঞ্জাবি আজও বাংলাদেশের তরুণদের কাছে হিমুর পরিচয় বহন করে।",
-            en: "Himu embodies a secret wish: to leave all calculations behind one day and walk out barefoot. Humayun Ahmed's simple, humorous prose made him a friend to readers of every age. The yellow panjabi still signals Himu to young Bangladeshis today.",
+            bn: "রূপা — হিমুর জীবনের সবচেয়ে নীরব ও তীব্র আবেগিক টান। নীল শাড়ি পরে ছাদে কিংবা জানালার পাশে তার প্রতীক্ষা পাঠকের কাছে ভালোবাসার প্রতীক হয়ে গেছে। হিমু রূপার অনুভূতি বোঝে, মাঝে মাঝে তার প্রতি গভীর মমতাও দেখায়, কিন্তু মহাপুরুষ হওয়ার শপথ তাকে কখনো রূপার হাতে ধরা দিতে দেয় না।",
+            en: "Rupa — the quietest, most aching constant in Himu's life. Waiting patiently on sunlit balconies and behind half-open curtains, she loves him without demanding that he shrink into a conventional husband. Himu feels her pull more deeply than he admits, yet his vow of detachment keeps their bond suspended forever between longing and farewell.",
+          },
+          {
+            bn: "বাদল — হিমুর খালাতো ভাই ও সবচেয়ে নিষ্ঠাবান শিষ্য। সে হিমুর সব কথা অক্ষরে অক্ষরে মানে, হলুদ পাঞ্জাবি পরে খালি পায়ে হাঁটতে চায় এবং হিমুর নির্লিপ্ততাকে অনুকরণ করে। বাদলের সরল বিশ্বাস ও হাস্যকর আন্তরিকতা হিমুর নিঃসঙ্গ জগতে উষ্ণ প্রাণবন্ততা নিয়ে আসে।",
+            en: "Badal — Himu's younger cousin and fiercest disciple. Earnest, loyal, and slightly hapless, he treats every cryptic remark from Himu as sacred wisdom and eagerly mimics his barefoot walks. Badal brings bright comedic warmth into a world that could otherwise turn lonely.",
+          },
+          {
+            bn: "হিমুর বাবা — পুরো সিরিজে মৃত বা অনুপস্থিত থেকেও তিনিই হিমুর চরিত্রের স্থপতি। তার কঠোর ও অদ্ভুত প্রশিক্ষণ, চিঠিপত্র এবং ‘মহাপুরুষ’ বানানোর পাগলামিই হিমুর পুরো জীবনদর্শন তৈরি করে দিয়েছে। হিমুর মুক্তির ভেতরেও লুকিয়ে থাকে বাবার ছায়া।",
+            en: "Himu's father — dead long before the series begins, yet the invisible architect of every step Himu takes. Through eccentric letters, discipline tests, and relentless anti-logic training, he shaped his son into an experiment in greatness — leaving Himu simultaneously free of society and forever haunted by his father's shadow.",
+          },
+          {
+            bn: "খালা ও খালু — হিমুর পরিচিত সংসারী জগতের দুই মেরু। খালু হিমুকে বেকার ও পাগল মনে করে বিরক্ত হন, আবার কখনো তার কথাতেই চমকে যান। অন্যদিকে খালা গোপনে হিমুর জন্য খাবার রাখেন ও দুশ্চিন্তা করেন। এই পরিবারই হিমুকে সাধারণ মধ্যবিত্ত জীবনের সঙ্গে বেঁধে রাখে।",
+            en: "Khala and Khalu — the domestic household anchoring Himu to ordinary Dhaka. His uncle grumbles loudly at Himu's joblessness and unannounced visits yet secretly depends on his odd clarity, while his aunt frets affectionately and feeds him whenever he appears.",
+          },
+          {
+            bn: "মজিদ ও ওসি হারুন — হিমুর বাস্তববাদী বন্ধু ও প্রতিপক্ষের প্রতিনিধি। মজিদের মতো সাধারণ বন্ধু আর ওসি হারুনের মতো সন্দেহপ্রবণ পুলিশ কর্মকর্তাদের সংস্পর্শে এসে হিমুর অদ্ভুত যুক্তি আরও উজ্জ্বল হয়ে ওঠে।",
+            en: "Majid and OC Harun — the pragmatic sounding boards around Himu. Whether sparring with wry friends like Majid or disarming skeptical police officers like OC Harun, Himu's strange serenity shines brightest when pressed against blunt institutional logic.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "হিমু চরিত্রের সবচেয়ে বড় থিম হলো নির্ভীক স্বাধীনতা ও মধ্যবিত্ত হিসাব-নিকাশের বিরুদ্ধে নীরব বিদ্রোহ। সে প্রমাণ করে, কোনো মানুষ যদি লোভ আর ভয় ত্যাগ করতে পারে, তবে ক্ষমতাবানরাও তাকে সহজে নিয়ন্ত্রণ করতে পারে না।",
+            en: "At heart, Himu embodies quiet rebellion against middle-class anxiety and petty ambition. Without wealth or violence, he proves that a person who genuinely discards fear and greed becomes almost impossible to intimidate or buy.",
+          },
+          {
+            bn: "এর উল্টো পিঠে রয়েছে গভীর একাকীত্ব। মহাপুরুষ হতে চাওয়ার সাধনায় হিমু কখনো কাউকে পূর্ণভাবে আপন করতে পারে না — ভালোবাসা, সংসার ও স্বাভাবিক আরাম থেকে তার চিরকালীন দূরত্বই চরিত্রটিকে হাস্যরসের চেয়েও অনেক বেশি করুণ ও মানবিক করে তোলে।",
+            en: "On the flip side rests an unmistakable solitude. Pursuing detachment forbids him ordinary comfort, reciprocal love, or a place to belong — lending the jokes a quiet, lingering sadness that stays with readers long after closing the book.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "হুমায়ূন আহমেদের সংক্ষিপ্ত, স্বচ্ছ চলিত গদ্য ও উত্তম পুরুষের নির্লিপ্ত কথনশৈলী হিমুকে প্রাণ দিয়েছে। হিমুর মুখের শুষ্ক রসিকতা ও হঠাৎ করে বলা গভীর বাক্যগুলো পাঠকের মনে অচিরেই গেঁথে যায়।",
+            en: "Humayun Ahmed's crisp first-person colloquial Bangla gives Himu an effortless, deadpan charm. Serious philosophical questions slip out casually between tea-stall banter and dry jokes, making complex feelings feel weightless and immediate.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "নব্বইয়ের দশকের ঢাকা ও বাংলাদেশের তরুণ সমাজের আশা-হতাশা থেকে হিমুর জন্ম। দ্রুত বাড়তে থাকা নগরায়ন, অস্থির রাজনীতি ও মধ্যবিত্ত জীবনের নিরাপত্তাহীনতার ভেতরে হলুদ পাঞ্জাবি পরা এই অবিচল যুবক হয়ে উঠেছিল এক সাংস্কৃতিক প্রতীক — যে শুধু বইয়ে নয়, তরুণদের পোশাকে, আড্ডায় ও স্বপ্নে জায়গা করে নিয়েছিল।",
+            en: "Born in 1990s Dhaka amidst rapid urbanisation, political turbulence, and youth uncertainty, Himu swiftly transcended fiction to become a living cultural symbol — inspiring yellow panjabis at book fairs, campus jokes, and affectionate nostalgia across generations.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও এত প্রিয়", en: "Why the character is still loved" },
+        paras: [
+          {
+            bn: "প্রত্যেক মানুষের ভেতরেই কখনো না কখনো ইচ্ছে জাগে — সব হিসাব, চাপ ও বাধ্যবাধকতা পেছনে ফেলে একদিন খালি পায়ে খোলা রাস্তায় বেরিয়ে পড়তে। হিমু আমাদের সেই গোপন স্বাধীনতার স্বপ্নটি প্রতিদিন বাঁচিয়ে রাখে।",
+            en: "Almost every reader secretly imagines walking out past deadlines, gossip, and financial worry into an open, sunlit afternoon. Himu lives that dream gracefully on our behalf — kind without preaching, brave without shouting.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও পড়ার ক্রম", en: "Who should read and reading order" },
+        paras: [
+          {
+            bn: "যারা হাস্যরসের ভেতর দিয়ে মানবিক গভীরতা ও ঢাকার চেনা আবহ উপভোগ করতে চান, তাদের জন্য হিমু অবশ্যপাঠ্য। সেরা পড়ার ক্রম: শুরু করুন ১) ‘ময়ূরাক্ষী’ (১৯৯০) — হিমু ও রূপার সূচনা; ২) ‘দরজার ওপাশে’ (১৯৯২) — হিমুর মানবিক ও গভীর দিক; ৩) ‘হিমু’ (১৯৯৩) ও ‘পারাপার’ (১৯৯৪); ৪) ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ (১৯৯৬) — সবচেয়ে কাব্যিক পর্বগুলোর একটি; এবং ৫) ‘হিমুর দ্বিতীয় প্রহর’ — মিসির আলির সঙ্গে স্মরণীয় সাক্ষাৎ। যেকোনো বই স্বতন্ত্রভাবেও পড়া যায়।",
+            en: "Himu suits anyone who enjoys wry humour blended with quiet emotional depth and unmistakable Dhaka atmosphere. Recommended reading order: 1) Moyurakkhi (1990) for Himu's debut and introduction to Rupa; 2) Dorjar Opashe (1992) to see his tender side; 3) Himu (1993) and Parapar (1994) as the myth matures; 4) Himur Hate Koyekti Nilpoddo (1996) for his most poetic mood; and 5) Himur Ditiyo Prohor for his unforgettable meeting with Misir Ali. Each novel also works on its own.",
           },
         ],
       },
@@ -722,22 +1874,43 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       {
         q: { bn: "হিমু চরিত্রের স্রষ্টা কে?", en: "Who created Himu?" },
         a: {
-          bn: "হিমু বাংলাদেশের কথাসাহিত্যিক হুমায়ূন আহমেদের (১৯৪৮–২০১২) সৃষ্টি।",
-          en: "Himu was created by Bangladeshi novelist Humayun Ahmed (1948–2012).",
+          bn: "হিমু বাংলাদেশের প্রখ্যাত কথাসাহিত্যিক হুমায়ূন আহমেদের (১৯৪৮–২০১২) সৃষ্টি।",
+          en: "Himu was created by renowned Bangladeshi novelist Humayun Ahmed (1948–2012).",
         },
       },
       {
-        q: { bn: "হিমুর প্রথম বই কোনটি?", en: "What is Himu's first book?" },
+        q: { bn: "হিমুর প্রথম আবির্ভাব কোন বইয়ে?", en: "Which book did Himu first appear in?" },
         a: {
-          bn: "হিমুর প্রথম আবির্ভাব ১৯৯০ সালে প্রকাশিত ‘ময়ূরাক্ষী’ উপন্যাসে।",
-          en: "Himu first appeared in Moyurakkhi, published in 1990.",
+          bn: "১৯৯০ সালে প্রকাশিত ‘ময়ূরাক্ষী’ উপন্যাসে হিমু চরিত্রের প্রথম আবির্ভাব ঘটে।",
+          en: "Himu made his debut in the 1990 novel Moyurakkhi.",
         },
       },
       {
-        q: { bn: "হিমুর আসল নাম কী?", en: "What is Himu's full name?" },
+        q: { bn: "হিমুর পুরো নাম কী এবং সে কী পরে?", en: "What is Himu's real name and signature look?" },
         a: {
-          bn: "হিমুর পুরো নাম হিমালয়, ডাকনাম হিমু। সে হলুদ পাঞ্জাবি পরে খালি পায়ে হেঁটে বেড়ায়।",
-          en: "His full name is Himalay; Himu is his nickname. He walks barefoot in a yellow panjabi.",
+          bn: "হিমুর পুরো নাম হিমালয়, ডাকনাম হিমু। সে পকেটহীন হলুদ পাঞ্জাবি পরে এবং খালি পায়ে হাঁটে।",
+          en: "His full name is Himalay. He is instantly recognisable by his pocketless yellow panjabi and bare feet.",
+        },
+      },
+      {
+        q: { bn: "হিমু ও রূপার সম্পর্কটা কেমন?", en: "What is Himu's relationship with Rupa?" },
+        a: {
+          bn: "রূপা হিমুকে গভীর ও নিঃশব্দভাবে ভালোবাসে এবং তার অপেক্ষায় থাকে। হিমুও তার প্রতি দুর্বল, কিন্তু মহাপুরুষ হওয়ার সাধনার কারণে কখনো তাকে জীবনসঙ্গী হিসেবে গ্রহণ করে না।",
+          en: "Rupa loves Himu patiently and quietly waits for him. Himu feels deeply drawn to her, yet his vow of detachment keeps him from ever claiming her love or settling down.",
+        },
+      },
+      {
+        q: { bn: "হিমু ও মিসির আলির মধ্যে মূল পার্থক্য কী?", en: "How is Himu different from Misir Ali?" },
+        a: {
+          bn: "হিমু যুক্তির বিপরীতে হাঁটে এবং অনুভূতি ও অন্তর্দৃষ্টিতে বিশ্বাসী; অন্যদিকে মিসির আলি প্রচণ্ড যুক্তিবাদী মনোবিজ্ঞানের শিক্ষক, যিনি সব রহস্যের বৈজ্ঞানিক ব্যাখ্যা খোঁজেন।",
+          en: "Himu walks deliberately against logic, trusting intuition and paradox; Misir Ali is a fiercely rational psychology lecturer who dismantles mysteries using reason and human psychology.",
+        },
+      },
+      {
+        q: { bn: "কোন হিমু বই দিয়ে পড়া শুরু করা সবচেয়ে ভালো?", en: "Which Himu book is best to start with?" },
+        a: {
+          bn: "নতুন পাঠকের জন্য ‘ময়ূরাক্ষী’ দিয়ে শুরু করাই সবচেয়ে ভালো, তারপর ‘দরজার ওপাশে’ ও ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ পড়া যায়।",
+          en: "Start with Moyurakkhi (1990), then read Dorjar Opashe (1992) and Himur Hate Koyekti Nilpoddo (1996).",
         },
       },
     ],
@@ -746,6 +1919,7 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       { to: "/books/himu", label: { bn: "হিমু সিরিজের বইয়ের তালিকা", en: "The Himu series book list" } },
       { to: "/characters/misir-ali", label: { bn: "মিসির আলি — যুক্তির মানুষ", en: "Misir Ali — the man of logic" } },
       { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস", en: "Opekkha by Humayun Ahmed" } },
+      { to: "/discover", label: { bn: "গল্পনীড়ে গল্প খুঁজুন", en: "Discover stories on GolpoNeer" } },
     ],
   },
   "misir-ali": {
@@ -757,8 +1931,8 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       en: "Misir Ali Character: Humayun Ahmed's Rationalist Detective",
     },
     metaDescription: {
-      bn: "মিসির আলি চরিত্রের পরিচিতি — ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞানের শিক্ষক, যিনি যুক্তি দিয়ে অতিপ্রাকৃত রহস্যের সমাধান করেন। প্রথম আবির্ভাব দেবী (১৯৮৫)।",
-      en: "Meet Misir Ali, the Dhaka University psychology lecturer who dismantles supernatural mysteries with logic. First appeared in Debi (1985).",
+      bn: "মিসির আলি চরিত্রের বিস্তারিত পরিচিতি — ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞানের শিক্ষক, বই থেকে বইয়ে বিবর্তন, রানু-নীলু-হিমুর সম্পর্ক, দর্শন ও পড়ার ক্রম।",
+      en: "In-depth guide to Misir Ali: Humayun Ahmed's rationalist psychology lecturer, arc across books, relationships, themes, writing style and reading order.",
     },
     blurb: {
       bn: "যুক্তি দিয়ে অতিপ্রাকৃত রহস্যের জট খোলেন মিসির আলি — হুমায়ূন আহমেদের যুক্তিবাদী গোয়েন্দা।",
@@ -770,12 +1944,12 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
     },
     intro: [
       {
-        bn: "মিসির আলি হুমায়ূন আহমেদের সৃষ্টি সবচেয়ে যুক্তিবাদী চরিত্র। ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞান বিভাগের খণ্ডকালীন শিক্ষক এই মানুষটির কাছে আসে অদ্ভুত সব রহস্য — ভূত, অতীন্দ্রিয় ক্ষমতা, অলৌকিক ঘটনা। আর তিনি প্রতিবারই যুক্তি আর মনোবিজ্ঞান দিয়ে তার ব্যাখ্যা খুঁজে বের করেন।",
-        en: "Misir Ali is Humayun Ahmed's most rational creation. A part-time lecturer in psychology at Dhaka University, he is brought the strangest mysteries — ghosts, extrasensory powers, supernatural events — and every time, he dismantles them with logic and psychology.",
+        bn: "রোগা শরীর, চোখে চশমা, হাতে জমে থাকা সিগারেটের ছাই আর অটল এক বিশ্বাস — পৃথিবীতে অলৌকিক বলে কিছু নেই, আছে কেবল ব্যাখ্যা না পাওয়া ঘটনা। ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞান বিভাগের খণ্ডকালীন শিক্ষক মিসির আলি বাংলা সাহিত্যের সবচেয়ে প্রিয় যুক্তিবাদী রহস্য-সন্ধানী।",
+        en: "Frail, bespectacled, chain-smoking, and calmly sceptical, Misir Ali moves through life anchored by a single conviction: nothing in this world is truly supernatural — there are only events waiting to be explained. As a part-time psychology lecturer at Dhaka University, he stands as one of Bengali fiction's sharpest and most humane investigators.",
       },
       {
-        bn: "চরিত্রটির প্রথম আবির্ভাব ১৯৮৫ সালের ‘দেবী’ উপন্যাসে। এরপর কুড়িটির বেশি বইয়ে মিসির আলি পাঠককে শিখিয়েছেন — রহস্য যতই অলৌকিক মনে হোক, তার পেছনে থাকে মানুষের মন।",
-        en: "He first appeared in the 1985 novel Debi. Across more than twenty books since, Misir Ali has taught readers that however supernatural a mystery seems, behind it stands the human mind.",
+        bn: "হুমায়ূন আহমেদ তাকে প্রথম পরিচয় করিয়ে দেন ১৯৮৫ সালের জুনে প্রকাশিত ‘দেবী’ উপন্যাসে। এরপর কুড়িটির বেশি উপন্যাস ও গল্পসংকলনে মিসির আলি ভৌতিক, অতীন্দ্রিয় ও গা-ছমছমে সব ঘটনার ভেতর থেকে মানুষের মনের জটিল সত্যকে টেনে বের করে এনেছেন।",
+        en: "Humayun Ahmed introduced him in Debi (June 1985). Across more than twenty novels and story collections since, Misir Ali has taken haunting visions, uncanny coincidences, and whispered curses — and quietly traced them back into the labyrinth of the human mind.",
       },
     ],
     facts: [
@@ -784,45 +1958,110 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       { label: { bn: "প্রথম আবির্ভাব", en: "First appearance" }, value: { bn: "দেবী (জুন ১৯৮৫)", en: "Debi (June 1985)" } },
       { label: { bn: "বইয়ের সংখ্যা", en: "Books" }, value: { bn: "কুড়িটির বেশি (উপন্যাস ও গল্পসংকলন)", en: "More than twenty (novels and story collections)" } },
       { label: { bn: "চলচ্চিত্র", en: "Film" }, value: { bn: "দেবী (২০১৮)", en: "Debi (2018)" } },
+      { label: { bn: "মূল অস্ত্র", en: "Key method" }, value: { bn: "মনোবিজ্ঞান ও যুক্তিবাদ", en: "Psychology and rational inquiry" } },
     ],
     sections: [
       {
-        h: { bn: "চরিত্রের বৈশিষ্ট্য", en: "Character traits" },
+        h: { bn: "চরিত্রের বৈশিষ্ট্য ও দর্শন", en: "Character traits and philosophy" },
         paras: [
           {
-            bn: "মিসির আলি রোগা, চেইন-স্মোকার, আর প্রচণ্ড যুক্তিবাদী। অতিপ্রাকৃত ঘটনার কথা শুনলে তিনি উত্তেজিত হন না; ঠান্ডা মাথায় তথ্য সাজান, মানুষের মনের গভীরে ঢুকে কারণ খোঁজেন। তার বিশ্বাস — পৃথিবীতে অলৌকিক বলে কিছু নেই, আছে শুধু ব্যাখ্যা না পাওয়া ঘটনা।",
-            en: "Misir Ali is frail, chain-smoking and fiercely rational. Tales of the supernatural never excite him; coolly, he arranges the facts and digs into the human mind for causes. His creed: there is no supernatural, only the unexplained.",
+            bn: "মিসির আলি প্রথাগত গোয়েন্দা নন — তার হাতে কোনো রিভলভার নেই, তিনি চোর-ডাকাত ধরার পেছনেও দৌড়ান না। তার রহস্যগুলো জন্ম নেয় মানুষের অবচেতন মন, শৈশবের আঘাত, একাকীত্ব আর কুসংস্কারের অন্ধকার কোণে। তিনি নোটবুক নিয়ে শান্ত হয়ে শোনেন, প্রশ্ন করেন এবং যুক্তির সুতা টেনে জট খোলেন।",
+            en: "Misir Ali is no action detective chasing villains down alleys. His cases begin inside fragile minds — buried childhood trauma, obsession, sleepwalking, grief, and inherited superstition. Armed only with a calm voice, curiosity, and psychological insight, he pieces together truths others dread to confront.",
           },
           {
-            bn: "হিমু যদি হয় যুক্তির বিপরীত মেরু, মিসির আলি তবে যুক্তিরই প্রতীক। হুমায়ূন আহমেদের এই দুই চরিত্র যেন একই মনের দুই দিক — একদিকে মুক্তি, অন্যদিকে বিশ্লেষণ। দুজনের দেখা হয়েছে ‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে।",
-            en: "If Himu is the pole opposite logic, Misir Ali is logic itself. Humayun Ahmed's two creations are like two sides of one mind — freedom on one side, analysis on the other. The two meet in the novel Himur Ditiyo Prohor.",
-          },
-        ],
-      },
-      {
-        h: { bn: "প্রধান বই", en: "Main books" },
-        paras: [
-          {
-            bn: "মিসির আলির যাত্রা শুরু ‘দেবী’ (১৯৮৫) দিয়ে — অতীন্দ্রিয় ক্ষমতাসম্পন্ন তরুণী রানুর রহস্য নিয়ে। এরপর এসেছে নিশীথিনী, অন্যভুবন, নিষাদ, বৃহন্নলা, ভয়, বিপদ, অনীশ, তন্দ্রাবিলাসসহ অনেক উপন্যাস। ২০১৮ সালে ‘দেবী’ উপন্যাস অবলম্বনে চলচ্চিত্রও তৈরি হয়েছে।",
-            en: "Misir Ali's journey begins with Debi (1985), the mystery of Ranu, a young woman with extrasensory perception. Then came Nishithini, Onnobhubon, Nishad, Brihonnola, Bhoy, Bipod, Onish, Tandra Bilash and many more. Debi was also made into a film in 2018.",
+            bn: "তবু মিসির আলি কোনো উদ্ধত বিজ্ঞানী নন। নিজের যুক্তিবাদের সীমাবদ্ধতাকেও তিনি স্বীকার করতে জানেন। বহু গল্পের শেষে দেখা যায়, বেশির ভাগ রহস্য সমাধান হলেও কোনো এক ক্ষুদ্র অংশ ইচ্ছাকৃতভাবে অমীমাংসিত রেখে দিয়েছেন লেখক — যেন পাঠকের মনে বিস্ময় ও ভাবনার জায়গা বেঁচে থাকে।",
+            en: "Crucially, he is never arrogant or cold. He respects human fear even while dismantling superstition, and he accepts the edges of what reason can prove. Many cases end with an uncanny crack left slightly open — inviting readers to keep thinking long after the lamp goes out.",
           },
         ],
       },
       {
-        h: { bn: "কোন বই দিয়ে শুরু করবেন", en: "Which Misir Ali book to start with" },
+        h: { bn: "বই থেকে বইয়ে চরিত্রের বিবর্তন", en: "Character arc across the books" },
         paras: [
           {
-            bn: "শুরু করুন ‘দেবী’ (১৯৮৫) দিয়ে — মিসির আলির প্রথম আবির্ভাব, যেখানে রানুর অদ্ভুত ক্ষমতার রহস্য যুক্তি দিয়ে খুলতে চান তিনি। এরপর ‘নিশীথিনী’ (১৯৮৮) সিরিজের অন্যতম সেরা রহস্য। ছোট আকারে স্বাদ নিতে ‘ভয়’ (১৯৯১) — ‘চোখ’, ‘জিন-কফিল’ ও ‘সঙ্গিনী’ তিনটি গল্পের সংকলন। প্রতিটি বই আলাদাভাবে পড়া যায়।",
-            en: "Start with Debi (1985), Misir Ali's debut, where he tries to explain Ranu's strange powers with logic. Next, Nishithini (1988) is among the series' finest mysteries. For a shorter taste, Bhoy (1991) collects three stories: Chokh, Jin-Kofil and Songini. Each book stands alone.",
+            bn: "সতর্কতা: নিচের আলোচনায় মিসির আলি সিরিজের কয়েকটি প্রধান উপন্যাসের ঘটনাপ্রবাহ ও মেজাজের ইঙ্গিত রয়েছে। ‘দেবী’ (১৯৮৫) উপন্যাসে তিনি প্রথম মুখোমুখি হন রানুর অতীন্দ্রিয় ক্ষমতার মতো মনে হওয়া এক রহস্যের। শুরু থেকেই তার নির্মোহ দৃষ্টি, অদম্য কৌতূহল ও সহমর্মী স্বভাব পাঠককে মুগ্ধ করে। এরপর ‘নিশীথিনী’ (১৯৮৮) ও ‘অন্যভুবন’-এ রহস্যের পরিসর আরও গাঢ়, জটিল ও মনস্তাত্ত্বিক হয়ে ওঠে — সেখানে ভৌতিক ছায়ার আড়ালে বেরিয়ে আসে মানুষের শোক ও অবদমিত ভয়।",
+            en: "Spoiler note: this overview references the premise and shifting tone of key Misir Ali books. In Debi (1985), he faces Ranu's apparently psychic abilities and unsettling childhood trauma — establishing the blend of eerie suspense and humane psychology that defines the series. Nishithini (1988) and Onnobhubon widen that eerie canvas into darker psychological shadows, uncovering buried grief and fear beneath uncanny appearances.",
+          },
+          {
+            bn: "মাঝের পর্বগুলোতে — যেমন ‘নিষাদ’, ‘বৃহন্নলা’ ও ‘ভয়’ (১৯৯১)-এর ছোটগল্পগুলোতে — দেখা যায় মিসির আলি মানুষের অদ্ভুত ভয়, স্বপ্ন ও ভ্রমের ভেতর দিয়ে এগিয়ে যাচ্ছেন। ‘ভয়’-এর ‘চোখ’, ‘জিন-কফিল’ ও ‘সঙ্গিনী’ গল্পগুলোতে ছোট পরিসরেই তার যুক্তিবাদী প্রতিভার চূড়ান্ত প্রকাশ ঘটে। শারীরিকভাবে তিনি ধীরে ধীরে আরও দুর্বল ও একাকী হয়ে পড়েন, কিন্তু তার মস্তিষ্কের ধার কমেনি একবিন্দুও। ‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে তার দেখা হয় হুমায়ূন আহমেদের আরেক কিংবদন্তি চরিত্র হিমুর সঙ্গে।",
+            en: "Through mid-series landmarks like Nishad, Brihonnola, and the acclaimed short-story trio in Bhoy (1991) — Chokh, Jin-Kofil, and Songini — Misir Ali steadily encounters stranger corners of memory, grief, and deception. Physically he grows thinner, more solitary, and worn by chain-smoking, yet his mental clarity never dulls. In Himur Ditiyo Prohor, his famous encounter with Himu turns into a sparkling duel between reason and paradox.",
+          },
+          {
+            bn: "পরবর্তী বইগুলোতে — যেমন ‘বিপদ’, ‘অনীশ’ ও ‘তন্দ্রাবিলাস’ — তার ভেতরের নিঃসঙ্গতা ও দার্শনিক কৌতূহল আরও স্পষ্ট হয়। পুরো সিরিজ জুড়ে মিসির আলি কখনোই সম্পূর্ণ বদলে যান না; বরং বয়স, অসুস্থতা ও দারিদ্র্যের মাঝেও যুক্তি ও মানবিকতার প্রতীক হয়ে অবিচল থাকেন। তার ঘরে জমে থাকা পুরোনো বই ও সিগারেটের ধোঁয়া পাঠকের কাছে যেন এক শান্ত আশ্রয়স্থল।",
+            en: "In later titles like Bipod, Onish, and Tandra Bilash, his quiet loneliness deepens alongside his fascination with how tightly reality and illusion entwine. Across decades, he remains an anchor of decency, curiosity, and calm intellect — his cramped room of old books and curling smoke turning into a reassuring refuge for generations of readers.",
           },
         ],
       },
       {
-        h: { bn: "কেন মিসির আলি এত প্রিয়", en: "Why Misir Ali is so loved" },
+        h: { bn: "মিসির আলির জগতের মানুষ ও সম্পর্ক", en: "People in Misir Ali's world" },
         paras: [
           {
-            bn: "ভূতের গল্পের উত্তেজনা আর গোয়েন্দা গল্পের যুক্তি — মিসির আলি দুটোই একসঙ্গে দেন। পাঠক ভয়ও পায়, আবার শেষে যুক্তির জয়ে স্বস্তিও পায়। বাংলাদেশের পাঠকের কাছে মিসির আলি তাই শুধু চরিত্র নন, কুসংস্কারের বিরুদ্ধে যুক্তির প্রতীক।",
-            en: "The thrill of a ghost story and the logic of a detective tale — Misir Ali delivers both. Readers feel the fear, then the relief of reason winning. For Bangladeshi readers he is more than a character: a symbol of logic against superstition.",
+            bn: "রানু ও আনিস — ‘দেবী’ ও ‘নিশীথিনী’র মাধ্যমে মিসির আলির সবচেয়ে স্মরণীয় পরিচিতি। রানুর অদ্ভুত অভিজ্ঞতা ও ভয়ের ভেতরেই মিসির আলির যুক্তিবাদ প্রথম বড় পরীক্ষার মুখোমুখি হয়। আনিসের ভালোবাসা, অস্থিরতা ও রানুর প্রতি মিসির আলির কোমল সহানুভূতি তার মানবিক দিকটিকে উজ্জ্বল করে তোলে।",
+            en: "Ranu and Anis — the memorable couple at the heart of Debi and Nishithini. Ranu's uncanny visions and hidden wounds pose Misir Ali's most iconic early puzzle, while Anis's anxious devotion brings out the lecturer's quiet kindness beneath his analytical calm.",
+          },
+          {
+            bn: "নীলু ও ফিরোজ — ‘দেবী’ উপন্যাসের গুরুত্বপূর্ণ সহচর চরিত্র, যাদের পারিবারিক সম্পর্ক, ছোট ছোট অভিমান ও দৈনন্দিন দুশ্চিন্তার ভেতর দিয়ে মিসির আলির রহস্য তদন্ত সাধারণ ঢাকার মধ্যবিত্ত জীবনে নেমে আসে।",
+            en: "Nilu and Firoz — supporting figures from Debi who ground the eerie central mystery inside ordinary Dhaka family tensions, quiet hurt feelings, and everyday vulnerability.",
+          },
+          {
+            bn: "হিমু — মিসির আলির ঠিক বিপরীত মেরু। ‘হিমুর দ্বিতীয় প্রহর’-এ দুজনের সাক্ষাৎ যেন একই লেখকের মনের দুই দিকের সংলাপ: একজন বিশ্লেষণের মাধ্যমে সত্য খোঁজেন, অন্যজন যুক্তি ভেঙে দিয়ে অনুভব করেন। তবু দুজনের মধ্যেই রয়েছে গভীর মানবিক শ্রদ্ধা ও নিঃশব্দ কৌতূহল।",
+            en: "Himu — Misir Ali's perfect philosophical foil. When the two meet in Himur Ditiyo Prohor, it plays like a dialogue between two halves of Humayun Ahmed's own mind: patient scientific inquiry facing fearless, unmapped intuition, bound together by mutual respect.",
+          },
+          {
+            bn: "ছাত্র ও রহস্য নিয়ে আসা মানুষজন — মিসির আলির কোনো স্থায়ী দল বা সহকারী নেই। প্রতিটি বইয়ে নতুন নতুন ছাত্র, অপরিচিত পরিবার বা ভয় পাওয়া মানুষ তার দরজায় কড়া নাড়ে — আর তিনি প্রতিবার নিঃস্বার্থভাবে তাদের গল্প শোনেন, কোনো উপহাস বা তাড়াহুড়ো ছাড়াই।",
+            en: "Students and anxious visitors — unlike classic detectives with a permanent Watson, Misir Ali largely works alone. Every book brings a fresh circle of students, bewildered relatives, and frightened strangers knocking on his modest door, trusting him to listen patiently without ridicule.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "মিসির আলি সিরিজের কেন্দ্রীয় থিম হলো কুসংস্কার ও ভয়ের বিরুদ্ধে যুক্তির লড়াই। হুমায়ূন আহমেদ দেখান, মানুষ যখন কোনো ঘটনা বুঝতে পারে না, তখন তাকে ভূত, জিন বা অভিশাপ বলে চালিয়ে দিতে ভালোবাসে — কিন্তু গভীরে তাকালে দেখা যায় আসল রহস্য লুকিয়ে আছে মানুষের নিজের মনের ভেতরেই।",
+            en: "The series champions rational clarity against superstition and easy fear. When events feel inexplicable, human beings rush toward ghosts, curses, or fate; Misir Ali patiently peels those layers back to reveal trauma, desire, guilt, and coincidence.",
+          },
+          {
+            bn: "পাশাপাশি আছে যুক্তির সীমা নিয়ে বিনয়ী কৌতূহল। মিসির আলি সবকিছুর উত্তর জানেন না, কিন্তু সত্য খোঁজার সাহস কখনো ছাড়েন না — এই বিনয়ই তাকে এত বিশ্বাসযোগ্য ও আপন করে তোলে।",
+            en: "Yet the stories never preach smug certainty. Misir Ali knows logic has boundaries, and his humble refusal to fake easy answers makes his intelligence deeply trustworthy.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "অতিপ্রাকৃত আবহ ও ধীর, ঠান্ডা যুক্তিবিন্যাসের অসাধারণ সমন্বয় এই সিরিজের মূল শক্তি। হুমায়ূন আহমেদ প্রথমে কয়েকটি সাধারণ বাক্যে গা-ছমছমে পরিবেশ তৈরি করেন, তারপর মিসির আলির শান্ত প্রশ্নোত্তরের মধ্য দিয়ে উত্তেজনা বাড়িয়ে নিয়ে যান। সহজ চলিত বাংলা ও মৃদু রসবোধের কারণে গভীর মনোবৈজ্ঞানিক বিশ্লেষণও কখনো কঠিন বা নিরস মনে হয় না।",
+            en: "The writing marries effortless spooky atmosphere with crisp, conversational logic. A handful of quiet details raise a chill along the spine before Misir Ali's gentle, surgical questions slowly bring the room back into focus. Lucid colloquial Bangla and quiet wit ensure even dense psychological ideas stay warmly readable.",
+          },
+          {
+            bn: "অনেক সময় একটি সাধারণ ঘরের আলো-ছায়া বা নিঃশব্দ টেলিফোন কলই এখানে বড় আতঙ্ক তৈরি করে।",
+            en: "Often, nothing louder than a flickering bulb or a silent telephone call is needed to build unmistakable dread.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "১৯৮৫ সালে ‘দেবী’ প্রকাশের মধ্য দিয়ে বাংলা রহস্য-সাহিত্যে এক নতুন ধারার জন্ম হয়। শার্লক হোমস বা ফেলুদার প্রথাগত অপরাধ-তদন্তের বাইরে মিসির আলি নিয়ে এলেন মনোবিজ্ঞাননির্ভর অলৌকিক রহস্য। আশির ও নব্বইয়ের দশকে বাংলাদেশের পাঠকের কাছে তিনি দ্রুতই যুক্তিবাদী চিন্তার প্রতীকে পরিণত হন। ২০১৮ সালে ‘দেবী’ চলচ্চিত্রটি নতুন প্রজন্মের কাছেও চরিত্রটিকে ব্যাপকভাবে জনপ্রিয় করে তোলে।",
+            en: "When Debi appeared in 1985, it carved a fresh lane in Bengali mystery fiction beyond classic crime-solving sleuths like Feluda or Sherlock Holmes — placing everyday psychology squarely at the heart of ghost-story suspense. Throughout the 1980s and 1990s he became an emblem of rational thinking in Bangladesh, and the successful 2018 film adaptation of Debi renewed that fascination for a younger audience.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও এত প্রিয়", en: "Why the character is still loved" },
+        paras: [
+          {
+            bn: "ভয়ের গল্পের শিহরণ আর বুদ্ধিদীপ্ত রহস্যের তৃপ্তি — মিসির আলি একসঙ্গে দুটিই দেন। আজকের যুগে গুজব ও কুসংস্কারের বিপরীতে মিসির আলির শান্ত, প্রশ্নশীল মন আমাদের সবচেয়ে প্রয়োজনীয় এক সাহিত্যিক সঙ্গী।",
+            en: "Misir Ali delivers two timeless pleasures at once: the electric tingle of an eerie tale and the comforting grip of a sharp mind sorting fact from fear. In an era crowded with rumours, his calm habit of asking 'why?' feels more valuable than ever.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও পড়ার ক্রম", en: "Who should read and reading order" },
+        paras: [
+          {
+            bn: "যারা মনস্তাত্ত্বিক রহস্য, ভৌতিক আবহ ও বুদ্ধিদীপ্ত বিশ্লেষণ ভালোবাসেন, তাদের জন্য মিসির আলি দারুণ পছন্দ। সেরা পড়ার ক্রম: শুরু করুন ১) ‘দেবী’ (১৯৮৫) — মিসির আলি ও রানুর প্রথম রহস্য; ২) ‘নিশীথিনী’ (১৯৮৮) — সরাসরি পরবর্তী অসাধারণ পর্ব; ৩) ‘ভয়’ (১৯৯১) — ‘চোখ’, ‘জিন-কফিল’ ও ‘সঙ্গিনী’ নিয়ে ছোটগল্পের অসামান্য সংকলন; ৪) ‘অন্যভুবন’ ও ‘নিষাদ’; এবং ৫) ‘হিমুর দ্বিতীয় প্রহর’ — হিমুর সঙ্গে মিসির আলির দেখা।",
+            en: "Ideal for readers who love eerie psychological puzzles over graphic crime thrillers. Best reading order: 1) Debi (1985) for Misir Ali's unforgettable debut; 2) Nishithini (1988), its acclaimed follow-up; 3) Bhoy (1991), collecting three taut stories (Chokh, Jin-Kofil, Songini); 4) Onnobhubon and Nishad to go deeper; and 5) Himur Ditiyo Prohor for the crossover with Himu.",
           },
         ],
       },
@@ -840,22 +2079,43 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       {
         q: { bn: "মিসির আলি চরিত্রের স্রষ্টা কে?", en: "Who created Misir Ali?" },
         a: {
-          bn: "মিসির আলি হুমায়ূন আহমেদের (১৯৪৮–২০১২) সৃষ্টি।",
-          en: "Misir Ali was created by Humayun Ahmed (1948–2012).",
+          bn: "মিসির আলি বাংলাদেশের কথাসাহিত্যিক হুমায়ূন আহমেদের (১৯৪৮–২০১২) সৃষ্টি।",
+          en: "Misir Ali was created by Bangladeshi writer Humayun Ahmed (1948–2012).",
         },
       },
       {
-        q: { bn: "মিসির আলির প্রথম বই কোনটি?", en: "What is Misir Ali's first book?" },
+        q: { bn: "মিসির আলির প্রথম বই কোনটি ও কবে প্রকাশিত হয়?", en: "What is Misir Ali's first book?" },
         a: {
           bn: "মিসির আলির প্রথম আবির্ভাব ১৯৮৫ সালের জুনে প্রকাশিত ‘দেবী’ উপন্যাসে।",
-          en: "Misir Ali first appeared in Debi, published in June 1985.",
+          en: "He debuted in the novel Debi, first published in June 1985.",
         },
       },
       {
-        q: { bn: "মিসির আলি পেশায় কী করেন?", en: "What does Misir Ali do?" },
+        q: { bn: "মিসির আলি পেশায় কী করেন?", en: "What is Misir Ali's profession?" },
         a: {
-          bn: "মিসির আলি ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞান বিভাগের খণ্ডকালীন শিক্ষক। তিনি যুক্তি ও মনোবিজ্ঞান দিয়ে অতিপ্রাকৃত রহস্যের সমাধান করেন।",
-          en: "He is a part-time lecturer in psychology at Dhaka University who solves supernatural mysteries with logic and psychology.",
+          bn: "তিনি ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞান বিভাগের খণ্ডকালীন শিক্ষক। যুক্তি ও মনোবিজ্ঞান দিয়ে তিনি আপাত-অলৌকিক রহস্যের সমাধান করেন।",
+          en: "He is a part-time lecturer in psychology at Dhaka University, using logic and psychological insight to unravel apparently supernatural events.",
+        },
+      },
+      {
+        q: { bn: "‘দেবী’র পর কোন মিসির আলি বই পড়া ভালো?", en: "Which Misir Ali book should I read after Debi?" },
+        a: {
+          bn: "‘দেবী’র পর সরাসরি ‘নিশীথিনী’ (১৯৮৮) পড়া সবচেয়ে ভালো — এতে রানু ও মিসির আলির কাহিনী আরও গভীরে এগিয়েছে। ছোট পরিসরে পড়তে চাইলে ‘ভয়’ (১৯৯১) নিতে পারেন।",
+          en: "Nishithini (1988) is the natural next read, deepening the mystery around Ranu. For shorter, crisp mysteries, pick up Bhoy (1991).",
+        },
+      },
+      {
+        q: { bn: "মিসির আলি নিয়ে কোনো চলচ্চিত্র তৈরি হয়েছে কি?", en: "Has Misir Ali been adapted into film?" },
+        a: {
+          bn: "হ্যাঁ, ২০১৮ সালে ‘দেবী’ উপন্যাস অবলম্বনে নির্মিত চলচ্চিত্রটি ব্যাপক দর্শকপ্রিয়তা পায়।",
+          en: "Yes. The 2018 film adaptation of Debi brought Misir Ali and Ranu vividly to the big screen for a new generation.",
+        },
+      },
+      {
+        q: { bn: "মিসির আলির বইগুলো কি গল্পনীড়ে আছে?", en: "Are the Misir Ali books available to read on GolpoNeer?" },
+        a: {
+          bn: "না। হুমায়ূন আহমেদের লেখা কপিরাইটভুক্ত থাকায় গল্পনীড়ে কেবল এই চরিত্র-গাইড ও পড়ার ক্রম রয়েছে। একই মেজাজের মৌলিক রহস্য গল্প পড়তে আমাদের রহস্য বিভাগে ঘুরে দেখতে পারেন।",
+          en: "No — Humayun Ahmed's works remain in copyright, so GolpoNeer offers this guide and reading order. For similar suspense, browse GolpoNeer's free mystery stories.",
         },
       },
     ],
@@ -869,7 +2129,16 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
   },
 };
 
-export const BOOK_ORDER = ["opekkha", "shesher-kobita", "devdas", "himu"];
+export const BOOK_ORDER = [
+  "opekkha",
+  "shesher-kobita",
+  "devdas",
+  "himu",
+  "pather-panchali",
+  "kapalkundala",
+  "kabuliwala",
+  "srikanta",
+];
 export const CHARACTER_ORDER = ["himu", "misir-ali"];
 
 export const BOOKS_INDEX: GuidePage = {
@@ -880,8 +2149,8 @@ export const BOOKS_INDEX: GuidePage = {
     en: "Book Guides — Stories and Characters of Famous Bangla Books",
   },
   metaDescription: {
-    bn: "অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু সিরিজ — বিখ্যাত বাংলা বইয়ের কাহিনী, চরিত্র ও পাঠ-পর্যালোচনা গল্পনীড়ে।",
-    en: "Opekkha, Shesher Kobita, Devdas, the Himu series — stories, characters and reviews of famous Bangla books on GolpoNeer.",
+    bn: "অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু সিরিজ, পথের পাঁচালী, কপালকুণ্ডলা, কাবুলিওয়ালা ও শ্রীকান্ত — বাংলা বইয়ের বিস্তারিত কাহিনী ও চরিত্র বিশ্লেষণ।",
+    en: "Opekkha, Shesher Kobita, Devdas, Himu, Pather Panchali, Kapalkundala, Kabuliwala and Srikanta — detailed bilingual guides to classic Bangla books.",
   },
   intro: [
     {
@@ -1017,8 +2286,8 @@ export const GUIDES_HUB: GuidesHub = {
     en: "Guides — Know the Book Before You Read: Bangla Book & Character Guides",
   },
   metaDescription: {
-    bn: "অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলি — বইটা কেমন, চরিত্রটা কে, কোথা থেকে শুরু করবেন জানুন গল্পনীড়ের গাইডে।",
-    en: "Opekkha, Shesher Kobita, Devdas, Himu and Misir Ali — clear Bangla and English book and character guides on GolpoNeer.",
+    bn: "অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলিসহ ১০টি বাংলা বই ও চরিত্র — বইটা কেমন, চরিত্রটা কে, কোথা থেকে শুরু করবেন জানুন গল্পনীড়ের গাইডে।",
+    en: "Ten detailed bilingual guides: Opekkha, Shesher Kobita, Devdas, Himu, Misir Ali, Pather Panchali, Kapalkundala, Kabuliwala and Srikanta.",
   },
   popular: [
     { kind: "book", slug: "opekkha" },
@@ -1030,7 +2299,10 @@ export const GUIDES_HUB: GuidesHub = {
       id: "rabindranath-tagore",
       name: { bn: "রবীন্দ্রনাথ ঠাকুর", en: "Rabindranath Tagore" },
       authorPage: "/authors/rabindranath-tagore",
-      guides: [{ kind: "book", slug: "shesher-kobita" }],
+      guides: [
+        { kind: "book", slug: "shesher-kobita" },
+        { kind: "book", slug: "kabuliwala" },
+      ],
     },
     {
       id: "humayun-ahmed",
@@ -1046,29 +2318,43 @@ export const GUIDES_HUB: GuidesHub = {
       id: "sharat-chandra-chattopadhyay",
       name: { bn: "শরৎচন্দ্র চট্টোপাধ্যায়", en: "Sarat Chandra Chattopadhyay" },
       authorPage: "/authors/sharat-chandra-chattopadhyay",
-      guides: [{ kind: "book", slug: "devdas" }],
+      guides: [
+        { kind: "book", slug: "devdas" },
+        { kind: "book", slug: "srikanta" },
+      ],
+    },
+    {
+      id: "bibhutibhushan-bandyopadhyay",
+      name: { bn: "বিভূতিভূষণ বন্দ্যোপাধ্যায়", en: "Bibhutibhushan Bandyopadhyay" },
+      guides: [{ kind: "book", slug: "pather-panchali" }],
+    },
+    {
+      id: "bankimchandra-chattopadhyay",
+      name: { bn: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়", en: "Bankimchandra Chattopadhyay" },
+      authorPage: "/authors/bankimchandra-chattopadhyay",
+      guides: [{ kind: "book", slug: "kapalkundala" }],
     },
   ],
   faq: [
     {
       q: { bn: "গাইড কী?", en: "What are guides?" },
       a: {
-        bn: "গল্পনীড়ের গাইডগুলো হলো বই ও চরিত্র নিয়ে লেখা সহজ, মৌলিক বাংলা ও ইংরেজি পরিচিতি। বইটা কেমন, প্রধান চরিত্র কে আর কোথা থেকে পড়া শুরু করবেন — সব এক জায়গায় পাবেন।",
-        en: "GolpoNeer guides are short, original bilingual introductions to famous books and characters — covering what the book is like, who matters in it, and where to begin.",
+        bn: "গল্পনীড়ের গাইডগুলো হলো বিখ্যাত বাংলা বই ও চরিত্র নিয়ে লেখা বিস্তারিত, মৌলিক বাংলা ও ইংরেজি পরিচিতি। পূর্ণাঙ্গ কাহিনী, প্রধান চরিত্র, থিম, ভাষাশৈলী ও কোথা থেকে শুরু করবেন — সব এক জায়গায় পাবেন।",
+        en: "GolpoNeer guides are detailed, original bilingual introductions to famous Bangla books and characters — covering full plot, character depth, themes, writing style, historical context, and where to begin.",
       },
     },
     {
       q: { bn: "বই পড়া কি ফ্রি?", en: "Is reading free?" },
       a: {
-        bn: "হ্যাঁ, গল্পনীড়ে সব গাইড ও প্রকাশিত গল্প পড়া সম্পূর্ণ ফ্রি — কোনো অ্যাকাউন্ট ছাড়াই। পাবলিক ডোমেইনের উপন্যাস যেমন দেবদাস পুরোটা এখানে ফ্রি পড়া যায়।",
-        en: "Yes, every guide and published story on GolpoNeer is completely free to read, with no account required — including full public-domain classics like Devdas.",
+        bn: "হ্যাঁ, গল্পনীড়ে সব গাইড ও প্রকাশিত গল্প পড়া সম্পূর্ণ ফ্রি — কোনো অ্যাকাউন্ট ছাড়াই। দেবদাস, কপালকুণ্ডলা, কাবুলিওয়ালা, পথের পাঁচালী ও শ্রীকান্ত (প্রথম পর্ব)-সহ পাবলিক ডোমেইনের বহু ক্লাসিক এখানে ফ্রি পড়া যায়।",
+        en: "Yes, every guide and published story on GolpoNeer is completely free to read, with no account required — including public-domain classics like Devdas, Kapalkundala, Kabuliwala, Pather Panchali, and Srikanta (Part 1).",
       },
     },
     {
       q: { bn: "কোথা থেকে শুরু করব?", en: "Where should I start?" },
       a: {
-        bn: "উপরের জনপ্রিয় গাইড সারি থেকে অপেক্ষা, হিমু বা শেষের কবিতা দিয়ে শুরু করতে পারেন। হুমায়ূন আহমেদের রহস্য পছন্দ হলে মিসির আলি, আর পুরো উপন্যাস ফ্রি পড়তে চাইলে দেবদাস বেছে নিন।",
-        en: "Start with Opekkha, Himu or Shesher Kobita in the popular row above. Pick Misir Ali if you enjoy logical mysteries, or Devdas to step straight into a full classic novel for free.",
+        bn: "উপরের জনপ্রিয় গাইড সারি থেকে অপেক্ষা, হিমু বা শেষের কবিতা দিয়ে শুরু করতে পারেন। পুরো ক্লাসিক গল্প বা উপন্যাস ফ্রি পড়তে চাইলে কাবুলিওয়ালা, দেবদাস, কপালকুণ্ডলা, পথের পাঁচালী বা শ্রীকান্ত বেছে নিন।",
+        en: "Start with Opekkha, Himu, or Shesher Kobita in the popular row above. To step straight into a full classic work for free, pick Kabuliwala, Devdas, Kapalkundala, Pather Panchali, or Srikanta.",
       },
     },
     {
@@ -1103,6 +2389,10 @@ export const GUIDES_HUB: GuidesHub = {
  */
 export const STORY_TO_GUIDE: Record<string, GuidesHubRef> = {
   "golponeer/দেবদাস": { kind: "book", slug: "devdas" },
+  "golponeer/pother-pachali": { kind: "book", slug: "pather-panchali" },
+  "golponeer/kopalkundala": { kind: "book", slug: "kapalkundala" },
+  "golponeer/কাবুলিওয়ালা": { kind: "book", slug: "kabuliwala" },
+  "golponeer/শ্রীকান্ত-প্রথম-পর্ব": { kind: "book", slug: "srikanta" },
 };
 
 export interface ResolvedGuideRef {
