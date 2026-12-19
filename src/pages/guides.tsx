@@ -117,6 +117,15 @@ function GlobeIcon() {
   );
 }
 
+function AuthorIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
 function ChevronDownIcon({ className = "" }: { className?: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
@@ -324,12 +333,14 @@ function GuideCoverPanel({
   author,
   kindLabel,
   variant,
+  size = "hero",
   className = "",
 }: {
   title: string;
   author: string;
   kindLabel: string;
   variant: CoverVariant;
+  size?: "hero" | "card" | "thumb";
   className?: string;
 }) {
   const styles: Record<
@@ -358,26 +369,75 @@ function GuideCoverPanel({
       author: "text-paper/85",
     },
   };
+  const sizes: Record<
+    "hero" | "card" | "thumb",
+    {
+      frame: string;
+      body: string;
+      top: string;
+      ornament: string;
+      eyebrow: string;
+      titleWrap: string;
+      title: string;
+      rule: string;
+      author: string;
+    }
+  > = {
+    hero: {
+      frame: "inset-2.5 rounded-lg",
+      body: "p-5",
+      top: "space-y-1.5",
+      ornament: "text-lg",
+      eyebrow: "text-[11px]",
+      titleWrap: "my-auto py-2",
+      title: "text-lg sm:text-xl",
+      rule: "mt-3 w-8",
+      author: "text-xs",
+    },
+    card: {
+      frame: "inset-2 rounded-lg",
+      body: "p-3.5",
+      top: "space-y-1",
+      ornament: "text-sm",
+      eyebrow: "text-[10px] leading-tight",
+      titleWrap: "my-auto py-1",
+      title: "text-sm sm:text-base",
+      rule: "mt-2 w-6",
+      author: "text-[10px]",
+    },
+    thumb: {
+      frame: "inset-1.5 rounded-md",
+      body: "p-2 sm:p-2.5",
+      top: "space-y-0.5",
+      ornament: "text-xs",
+      eyebrow: "text-[9px] leading-tight",
+      titleWrap: "my-auto py-0.5",
+      title: "text-[11px] sm:text-[13px]",
+      rule: "mt-1.5 w-5",
+      author: "text-[9px] leading-tight",
+    },
+  };
   const s = styles[variant];
+  const sz = sizes[size];
   return (
     <div
       className={`relative aspect-[3/4] overflow-hidden rounded-xl ${s.surface} ${className}`}
       aria-hidden="true"
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/20 via-white/10 to-transparent" />
-      <div className={`pointer-events-none absolute inset-2.5 rounded-lg border ${s.frame}`} />
-      <div className="relative flex h-full flex-col justify-between p-5 text-center">
-        <div className="space-y-1.5">
-          <div className={`font-serif text-lg leading-none ${s.ornament}`}>❦</div>
-          <p className={`text-[11px] font-medium ${s.eyebrow}`}>{kindLabel}</p>
+      <div className={`pointer-events-none absolute border ${sz.frame} ${s.frame}`} />
+      <div className={`relative flex h-full flex-col justify-between text-center ${sz.body}`}>
+        <div className={sz.top}>
+          <div className={`font-serif leading-none ${sz.ornament} ${s.ornament}`}>❦</div>
+          <p className={`break-words font-medium ${sz.eyebrow} ${s.eyebrow}`}>{kindLabel}</p>
         </div>
-        <div className="my-auto py-2">
-          <p className="break-words font-serif text-lg font-bold leading-snug sm:text-xl">
+        <div className={sz.titleWrap}>
+          <p className={`break-words font-serif font-bold leading-snug ${sz.title}`}>
             {title}
           </p>
-          <div className="mx-auto mt-3 h-px w-8 bg-gold" />
+          <div className={`mx-auto h-px bg-gold ${sz.rule}`} />
         </div>
-        <p className={`break-words text-xs font-medium leading-snug ${s.author}`}>
+        <p className={`break-words font-medium leading-snug ${sz.author} ${s.author}`}>
           {author}
         </p>
       </div>
@@ -1163,67 +1223,138 @@ export function CharactersIndexPage() {
 }
 
 interface HubCardData {
+  kind: "book" | "character";
+  slug: string;
   to: string;
   title: Localized;
   author: Localized;
   hook: Localized;
   badge: Localized;
+  kindLabel: Localized;
+  variant: CoverVariant;
 }
 
 function resolveGuideCard(ref: GuidesHubRef): HubCardData | null {
   if (ref.kind === "book" && Object.hasOwn(BOOK_GUIDES, ref.slug)) {
     const g = BOOK_GUIDES[ref.slug];
     return {
+      kind: "book",
+      slug: g.slug,
       to: `/books/${g.slug}`,
       title: g.title,
       author: g.author,
       hook: g.hook,
       badge: { bn: "বই", en: "Book" },
+      kindLabel: g.kind,
+      variant: COVER_VARIANTS[`book:${g.slug}`] ?? "river",
     };
   }
   if (ref.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, ref.slug)) {
     const g = CHARACTER_GUIDES[ref.slug];
     return {
+      kind: "character",
+      slug: g.slug,
       to: `/characters/${g.slug}`,
       title: g.name,
       author: g.creator,
       hook: g.hook,
       badge: { bn: "চরিত্র", en: "Character" },
+      kindLabel: { bn: "চরিত্র", en: "Character" },
+      variant: COVER_VARIANTS[`character:${g.slug}`] ?? "river",
     };
   }
   return null;
 }
 
-function GuideCard({
+function PopularGuideCard({
   card,
   locale,
-  showBadge = false,
 }: {
   card: HubCardData;
   locale: "bn" | "en";
-  showBadge?: boolean;
 }) {
   return (
     <Link
       to={card.to}
-      className="block min-w-0 rounded-2xl border border-ink/5 bg-white p-5 shadow-card transition-all hover:border-river/25 hover:shadow-lift"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-ink/5 bg-white shadow-card transition-all hover:border-river/25 hover:shadow-lift"
     >
-      {showBadge && (
-        <div className="mb-2">
-          <Badge tone={card.badge.en === "Book" ? "river" : "gold"}>
+      <div className="bg-gradient-to-b from-sage/75 via-paper/50 to-white px-5 pb-4 pt-5">
+        <GuideCoverPanel
+          title={card.title[locale]}
+          author={card.author[locale]}
+          kindLabel={card.kindLabel[locale]}
+          variant={card.variant}
+          size="card"
+          className="mx-auto w-32 shadow-lift transition-transform duration-300 group-hover:-translate-y-0.5 sm:w-36"
+        />
+      </div>
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-1">
+        <div>
+          <Badge tone={card.kind === "book" ? "river" : "gold"}>
             {card.badge[locale]}
           </Badge>
         </div>
-      )}
-      <h3 className="break-words font-serif text-xl font-bold text-ink">{card.title[locale]}</h3>
-      <p className="mt-1 text-sm text-ink-faint">{card.author[locale]}</p>
-      <p className="mt-2 text-sm leading-relaxed text-ink-soft">{card.hook[locale]}</p>
+        <h3 className="mt-2.5 break-words font-serif text-xl font-bold leading-snug text-ink group-hover:text-river-dark">
+          {card.title[locale]}
+        </h3>
+        <p className="mt-1 break-words text-sm font-medium text-ink-faint">
+          {card.author[locale]}
+        </p>
+        <p className="mt-2 break-words text-sm leading-relaxed text-ink-soft">
+          {card.hook[locale]}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+function GuideRowCard({
+  card,
+  locale,
+}: {
+  card: HubCardData;
+  locale: "bn" | "en";
+}) {
+  return (
+    <Link
+      to={card.to}
+      className="group flex h-full min-w-0 items-start gap-3.5 rounded-2xl border border-ink/5 bg-white p-3.5 shadow-card transition-all hover:border-river/25 hover:shadow-lift sm:gap-4 sm:p-5"
+    >
+      <GuideCoverPanel
+        title={card.title[locale]}
+        author={card.author[locale]}
+        kindLabel={card.kindLabel[locale]}
+        variant={card.variant}
+        size="thumb"
+        className="w-[76px] shrink-0 shadow-card transition-transform duration-300 group-hover:-translate-y-0.5 sm:w-[96px]"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {card.kind === "book" ? (
+            <>
+              <Badge tone="river">{card.badge[locale]}</Badge>
+              <Badge tone="sage">{card.kindLabel[locale]}</Badge>
+            </>
+          ) : (
+            <Badge tone="gold">{card.badge[locale]}</Badge>
+          )}
+        </div>
+        <h3 className="mt-2 break-words font-serif text-lg font-bold leading-snug text-ink group-hover:text-river-dark sm:text-xl">
+          {card.title[locale]}
+        </h3>
+        <p className="mt-0.5 break-words text-xs font-medium text-ink-faint sm:text-sm">
+          {card.author[locale]}
+        </p>
+        <p className="mt-2 break-words text-xs leading-relaxed text-ink-soft sm:text-sm">
+          {card.hook[locale]}
+        </p>
+      </div>
     </Link>
   );
 }
 
 export function GuidesHubPage() {
-  const { locale } = useApp();
+  const { locale, t } = useApp();
   const hub = GUIDES_HUB;
   const popularCards = hub.popular
     .map(resolveGuideCard)
@@ -1269,117 +1400,204 @@ export function GuidesHubPage() {
 
   return (
     <Layout>
-      <div className="mx-auto mt-6 max-w-4xl">
-        <header>
-          <h1 className="font-serif text-3xl font-bold text-ink">{hub.title[locale]}</h1>
-          <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
-          <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">{hub.intro[locale]}</p>
-        </header>
+      <nav
+        aria-label="Breadcrumb"
+        className="mt-4 flex min-w-0 items-center gap-1.5 text-sm text-ink-faint sm:mt-6"
+      >
+        <Link to="/" className="shrink-0 hover:text-river hover:underline">
+          {t("nav", "home")}
+        </Link>
+        <span aria-hidden className="shrink-0 text-ink-faint/70">
+          ›
+        </span>
+        <span className="min-w-0 truncate font-semibold text-ink" aria-current="page">
+          {t("nav", "guides")}
+        </span>
+      </nav>
 
-        <section className="mt-8" aria-labelledby="guides-popular">
-          <h2 id="guides-popular" className="font-serif text-2xl font-bold text-ink">
-            {locale === "bn" ? "জনপ্রিয় গাইড" : "Popular guides"}
-          </h2>
-          <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {popularCards.map((c) => (
-              <GuideCard key={c.to} card={c} locale={locale} showBadge />
-            ))}
-          </div>
-        </section>
+      <header className="mt-3 rounded-2xl bg-white p-5 shadow-card sm:mt-4 sm:p-8">
+        <h1 className="text-pretty break-words font-serif text-[26px] font-bold leading-tight text-ink sm:text-4xl lg:text-[42px]">
+          {hub.title[locale]}
+        </h1>
+        <div className="mt-3 h-0.5 w-12 bg-gold" aria-hidden />
+        <p className="mt-3.5 max-w-3xl break-words text-[15px] leading-relaxed text-ink-soft sm:text-base">
+          {hub.intro[locale]}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-ink/10 pt-4 text-sm font-medium text-ink">
+          <span className="flex min-w-0 items-start gap-1.5">
+            <span className="mt-0.5 shrink-0 text-river">
+              <BookIcon />
+            </span>
+            <span className="min-w-0 break-words">
+              {localizeDigits(String(allCards.length), locale)}{" "}
+              {locale === "bn" ? "টি গাইড" : allCards.length === 1 ? "guide" : "guides"}
+            </span>
+          </span>
+          <span className="flex min-w-0 items-start gap-1.5">
+            <span className="mt-0.5 shrink-0 text-river">
+              <PagesIcon />
+            </span>
+            <span className="min-w-0 break-words">
+              {localizeDigits(String(bookCards.length), locale)}{" "}
+              {locale === "bn" ? "টি বই" : bookCards.length === 1 ? "book" : "books"} ·{" "}
+              {localizeDigits(String(characterCards.length), locale)}{" "}
+              {locale === "bn"
+                ? "টি চরিত্র"
+                : characterCards.length === 1
+                  ? "character"
+                  : "characters"}
+            </span>
+          </span>
+          <span className="flex min-w-0 items-start gap-1.5">
+            <span className="mt-0.5 shrink-0 text-river">
+              <AuthorIcon />
+            </span>
+            <span className="min-w-0 break-words">
+              {localizeDigits(String(hub.authors.length), locale)}{" "}
+              {locale === "bn" ? "জন লেখক" : hub.authors.length === 1 ? "author" : "authors"}
+            </span>
+          </span>
+        </div>
+      </header>
 
-        <section className="mt-10" aria-labelledby="guides-books">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 id="guides-books" className="font-serif text-2xl font-bold text-ink">
-                {locale === "bn" ? "বই পরিচিতি" : "Book guides"}
-              </h2>
-              <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
-            </div>
-            <Link to="/books" className="text-sm font-medium text-river hover:underline">
-              {locale === "bn" ? "সব বই পরিচিতি →" : "All book guides →"}
-            </Link>
-          </div>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {bookCards.map((c) => (
-              <GuideCard key={c.to} card={c} locale={locale} />
-            ))}
-          </div>
-        </section>
+      <section className="mt-10" aria-labelledby="guides-popular">
+        <h2 id="guides-popular" className="font-serif text-2xl font-bold text-ink">
+          {locale === "bn" ? "জনপ্রিয় গাইড" : "Popular guides"}
+        </h2>
+        <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {popularCards.map((c) => (
+            <PopularGuideCard key={c.to} card={c} locale={locale} />
+          ))}
+        </div>
+      </section>
 
-        <section className="mt-10" aria-labelledby="guides-characters">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 id="guides-characters" className="font-serif text-2xl font-bold text-ink">
-                {locale === "bn" ? "চরিত্র পরিচিতি" : "Character guides"}
-              </h2>
-              <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
-            </div>
-            <Link to="/characters" className="text-sm font-medium text-river hover:underline">
-              {locale === "bn" ? "সব চরিত্র →" : "All characters →"}
-            </Link>
+      <section className="mt-10" aria-labelledby="guides-books">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 id="guides-books" className="font-serif text-2xl font-bold text-ink">
+              {locale === "bn" ? "বই পরিচিতি" : "Book guides"}
+            </h2>
+            <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {characterCards.map((c) => (
-              <GuideCard key={c.to} card={c} locale={locale} />
-            ))}
-          </div>
-        </section>
+          <Link to="/books" className="text-sm font-medium text-river hover:underline">
+            {locale === "bn" ? "সব বই পরিচিতি →" : "All book guides →"}
+          </Link>
+        </div>
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {bookCards.map((c) => (
+            <GuideRowCard key={c.to} card={c} locale={locale} />
+          ))}
+        </div>
+      </section>
 
-        <section className="mt-10" aria-labelledby="guides-authors">
-          <h2 id="guides-authors" className="font-serif text-2xl font-bold text-ink">
-            {locale === "bn" ? "লেখক অনুযায়ী" : "By author"}
-          </h2>
-          <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {hub.authors.map((author) => {
-              const authorGuides = author.guides
-                .map(resolveGuideCard)
-                .filter((c): c is HubCardData => c !== null);
-              return (
-                <div key={author.id} className="min-w-0 rounded-xl bg-white p-5 shadow-card">
-                  <h3 className="font-serif text-lg font-bold text-ink">{author.name[locale]}</h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {authorGuides.map((g) => (
-                      <Link
-                        key={g.to}
-                        to={g.to}
-                        className="rounded-full bg-sage px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-sage-dark"
-                      >
-                        {g.title[locale]}
-                      </Link>
-                    ))}
-                    {author.authorPage && (
+      <section className="mt-10" aria-labelledby="guides-characters">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 id="guides-characters" className="font-serif text-2xl font-bold text-ink">
+              {locale === "bn" ? "চরিত্র পরিচিতি" : "Character guides"}
+            </h2>
+            <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+          </div>
+          <Link to="/characters" className="text-sm font-medium text-river hover:underline">
+            {locale === "bn" ? "সব চরিত্র →" : "All characters →"}
+          </Link>
+        </div>
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {characterCards.map((c) => (
+            <GuideRowCard key={c.to} card={c} locale={locale} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10" aria-labelledby="guides-authors">
+        <h2 id="guides-authors" className="font-serif text-2xl font-bold text-ink">
+          {locale === "bn" ? "লেখক অনুযায়ী" : "By author"}
+        </h2>
+        <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {hub.authors.map((author) => {
+            const authorGuides = author.guides
+              .map(resolveGuideCard)
+              .filter((c): c is HubCardData => c !== null);
+            return (
+              <div
+                key={author.id}
+                className="flex min-w-0 flex-col rounded-2xl border border-ink/5 bg-white p-5 shadow-card"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-river-soft font-serif text-base font-bold text-river-dark"
+                    aria-hidden
+                  >
+                    {monogramFor(author.name[locale])}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="break-words font-serif text-lg font-bold leading-snug text-ink">
+                      {author.name[locale]}
+                    </h3>
+                    <p className="text-xs font-medium text-ink-faint">
+                      {localizeDigits(String(authorGuides.length), locale)}{" "}
+                      {locale === "bn"
+                        ? "টি গাইড"
+                        : authorGuides.length === 1
+                          ? "guide"
+                          : "guides"}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {authorGuides.map((g) => (
+                    <Link
+                      key={g.to}
+                      to={g.to}
+                      className="break-words rounded-full bg-sage px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-sage-dark"
+                    >
+                      {g.title[locale]}
+                    </Link>
+                  ))}
+                </div>
+                {author.authorPage && (
+                  <div className="mt-auto pt-4">
+                    <div className="border-t border-ink/10 pt-3">
                       <Link
                         to={author.authorPage}
-                        className="rounded-full bg-river-soft px-3 py-1 text-xs font-medium text-river-dark transition-colors hover:bg-river hover:text-white"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-river transition-colors hover:text-river-dark hover:underline"
                       >
                         {locale === "bn" ? "লেখকের সব গল্প →" : "All stories →"}
                       </Link>
-                    )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <div className="mt-10 rounded-xl bg-white p-6 shadow-card sm:p-8">
-          <Faq faq={hub.faq} locale={locale} className="" />
+                )}
+              </div>
+            );
+          })}
         </div>
+      </section>
 
-        <section className="mt-8 rounded-xl bg-paper-dark/60 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-7">
-          <div className="min-w-0">
-            <h2 className="font-serif text-xl font-bold text-ink">{hub.writeCta.heading[locale]}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{hub.writeCta.body[locale]}</p>
-          </div>
-          <div className="mt-4 shrink-0 sm:mt-0">
-            <ButtonLink to={hub.writeCta.cta.to} size="lg">
-              {hub.writeCta.cta.label[locale]}
-            </ButtonLink>
-          </div>
-        </section>
+      <div className="mt-10 rounded-2xl bg-white p-5 shadow-card sm:p-8">
+        <Faq faq={hub.faq} locale={locale} className="" />
       </div>
+
+      <section className="mt-8 rounded-2xl border border-gold/30 bg-paper-dark/60 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+        <div className="min-w-0">
+          <h2 className="break-words font-serif text-xl font-bold text-ink">
+            {hub.writeCta.heading[locale]}
+          </h2>
+          <p className="mt-1.5 break-words text-sm leading-relaxed text-ink-soft">
+            {hub.writeCta.body[locale]}
+          </p>
+        </div>
+        <div className="mt-4 shrink-0 sm:mt-0">
+          <ButtonLink
+            to={hub.writeCta.cta.to}
+            size="lg"
+            className="w-full px-4 py-2.5 text-center text-sm leading-snug sm:w-auto sm:px-6 sm:py-3 sm:text-base"
+          >
+            {hub.writeCta.cta.label[locale]}
+          </ButtonLink>
+        </div>
+      </section>
     </Layout>
   );
 }
