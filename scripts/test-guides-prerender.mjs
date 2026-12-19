@@ -6,6 +6,8 @@
  * bake tags) so the stripping is actually exercised.
  */
 import handler from "../api/prerender.js";
+import ogStoryHandler from "../api/og-story.js";
+import ogPageHandler from "../api/og-page.js";
 
 const GB = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
@@ -194,6 +196,136 @@ for (const slug of ["toString", "constructor", "hasOwnProperty", "__proto__"]) {
   check(`book slug "${slug}": 404`, r.statusCode === 404);
   const c = await call({ kind: "character", slug }, GB);
   check(`character slug "${slug}": 404`, c.statusCode === 404);
+}
+
+// 9. Story & classic-author guide backlinks (offline mocked fetch — zero network / .env).
+{
+  const prevUrl = process.env.VITE_SUPABASE_URL;
+  const prevKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const prevFetch = globalThis.fetch;
+  const mockStories = [
+    {
+      id: "st-devdas",
+      title: "দেবদাস",
+      slug: "দেবদাস",
+      summary: "শরৎচন্দ্রের বিয়োগান্ত প্রেমের উপন্যাস।",
+      status: "complete",
+      cover_path: null,
+      language: "bn",
+      genre: "রোমান্স",
+      tags: ["ক্লাসিক"],
+      subcategories: [],
+      published_at: "2026-10-01T00:00:00Z",
+      updated_at: "2026-10-01T00:00:00Z",
+      origin_type: "classic",
+      original_author: "শরৎচন্দ্র চট্টোপাধ্যায়",
+      original_title: "দেবদাস",
+      translator_name: null,
+      adapter_name: null,
+      edition_source: null,
+      author_id: "u-gp",
+    },
+    {
+      id: "st-kwaidan",
+      title: "Kwaidan",
+      slug: "kwaidan",
+      summary: "Japanese ghost stories.",
+      status: "complete",
+      cover_path: null,
+      language: "en",
+      genre: "হরর",
+      tags: ["Classic"],
+      subcategories: [],
+      published_at: "2026-10-02T00:00:00Z",
+      updated_at: "2026-10-02T00:00:00Z",
+      origin_type: "classic",
+      original_author: "Lafcadio Hearn",
+      original_title: "Kwaidan",
+      translator_name: null,
+      adapter_name: null,
+      edition_source: null,
+      author_id: "u-gp",
+    },
+  ];
+  const mockResp = (data) =>
+    Promise.resolve({ ok: true, status: 200, json: async () => data });
+  try {
+    process.env.VITE_SUPABASE_URL = "https://mock.supabase.invalid";
+    process.env.VITE_SUPABASE_ANON_KEY = "mock-anon-key";
+    globalThis.fetch = async (url) => {
+      const s = String(url);
+      if (s.includes("/username_redirects?")) return mockResp([]);
+      if (s.includes("/profiles?username=eq.golponeer")) {
+        return mockResp([{ id: "u-gp", username: "golponeer", display_name: "GolpoNeer", avatar_path: null }]);
+      }
+      if (s.includes("/profiles?username=eq.")) return mockResp([]);
+      if (s.includes("/profiles?id=in.")) {
+        return mockResp([{ id: "u-gp", username: "golponeer", display_name: "GolpoNeer" }]);
+      }
+      if (s.includes("/stories?author_id=eq.u-gp&slug=eq.")) {
+        const m = s.match(/slug=eq\.([^&]+)/);
+        const slug = m ? decodeURIComponent(m[1]) : "";
+        return mockResp(mockStories.filter((x) => x.slug === slug));
+      }
+      if (s.includes("/stories?original_author=eq.")) {
+        const m = s.match(/original_author=eq\.([^&]+)/);
+        const oa = m ? decodeURIComponent(m[1]) : "";
+        return mockResp(mockStories.filter((x) => x.original_author === oa));
+      }
+      if (s.includes("/chapters?")) {
+        return mockResp([{ id: "ch-1", title: "প্রথম পরিচ্ছেদ", slug: "ch-1", position: 0, word_count: 200, body_json: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "গল্প শুরু হলো।" }] }] } }]);
+      }
+      return mockResp([]);
+    };
+
+    const callHandler = async (fn, query) => {
+      const r = mockRes();
+      await fn(mockReq(query, GB), r);
+      return r;
+    };
+
+    const devdasStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "দেবদাস" });
+    check("og-story devdas: 200", devdasStory.statusCode === 200);
+    check(
+      "og-story devdas: links /books/devdas guide",
+      devdasStory.body.includes('href="https://golponeer.com/books/devdas"') &&
+        devdasStory.body.includes("বই পরিচিতি পড়ুন: দেবদাস"),
+    );
+
+    const unmappedStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "kwaidan" });
+    check("og-story kwaidan: 200", unmappedStory.statusCode === 200);
+    check(
+      "og-story kwaidan: NO guide backlink",
+      !unmappedStory.body.includes("/books/") && !unmappedStory.body.includes("/characters/"),
+    );
+
+    const tagore = await callHandler(ogPageHandler, { kind: "author", username: "rabindranath-tagore" });
+    check("og-page tagore: 200", tagore.statusCode === 200);
+    check(
+      "og-page tagore: links /books/shesher-kobita",
+      tagore.body.includes('href="https://golponeer.com/books/shesher-kobita"'),
+    );
+
+    const sharat = await callHandler(ogPageHandler, { kind: "author", username: "sharat-chandra-chattopadhyay" });
+    check("og-page sharat: 200", sharat.statusCode === 200);
+    check(
+      "og-page sharat: links /books/devdas",
+      sharat.body.includes('href="https://golponeer.com/books/devdas"'),
+    );
+
+    const nazrul = await callHandler(ogPageHandler, { kind: "author", username: "kazi-nazrul-islam" });
+    check("og-page nazrul: 200", nazrul.statusCode === 200);
+    check(
+      "og-page nazrul: NO guide chip",
+      !nazrul.body.includes("/books/") && !nazrul.body.includes("/characters/"),
+    );
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;
+    else process.env.VITE_SUPABASE_URL = prevUrl;
+    if (prevKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY;
+    else process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

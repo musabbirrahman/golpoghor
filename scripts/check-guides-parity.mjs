@@ -24,6 +24,7 @@ import {
   CHARACTER_GUIDES as SRC_CHARACTERS,
   CHARACTER_ORDER as SRC_CHARACTER_ORDER,
   GUIDES_HUB as SRC_HUB,
+  STORY_TO_GUIDE as SRC_STORY_TO_GUIDE,
 } from "../src/lib/guides.ts";
 import {
   APP_PAGE as API_APP,
@@ -34,6 +35,7 @@ import {
   CHARACTER_GUIDES as API_CHARACTERS,
   CHARACTER_ORDER as API_CHARACTER_ORDER,
   GUIDES_HUB as API_HUB,
+  STORY_TO_GUIDE as API_STORY_TO_GUIDE,
 } from "../api/guides-data.js";
 
 const failures = [];
@@ -56,6 +58,7 @@ compare("BOOKS_INDEX", SRC_BOOKS_INDEX, API_BOOKS_INDEX);
 compare("CHARACTERS_INDEX", SRC_CHARACTERS_INDEX, API_CHARACTERS_INDEX);
 compare("APP_PAGE", SRC_APP, API_APP);
 compare("GUIDES_HUB", SRC_HUB, API_HUB);
+compare("STORY_TO_GUIDE", SRC_STORY_TO_GUIDE, API_STORY_TO_GUIDE);
 
 // Validate every guide reference inside GUIDES_HUB (prototype-safe).
 function checkHubRef(ref, where) {
@@ -67,6 +70,22 @@ function checkHubRef(ref, where) {
 for (const ref of SRC_HUB.popular) checkHubRef(ref, "popular");
 for (const author of SRC_HUB.authors) {
   for (const ref of author.guides) checkHubRef(ref, `authors[${author.id}].guides`);
+}
+
+// Validate every story -> guide mapping (canonical key + target exists).
+for (const [key, ref] of Object.entries(SRC_STORY_TO_GUIDE)) {
+  const parts = key.split("/");
+  const [user, slug] = parts;
+  if (
+    parts.length !== 2 ||
+    !user ||
+    !slug ||
+    user !== user.toLowerCase() ||
+    /%[0-9a-f]{2}/i.test(key)
+  ) {
+    fail(`STORY_TO_GUIDE key "${key}" must be "lowercase_username/raw_utf8_slug"`);
+  }
+  checkHubRef(ref, `STORY_TO_GUIDE["${key}"]`);
 }
 
 // Every guide must carry non-empty bilingual hooks for /guides hub cards.

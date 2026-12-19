@@ -53,6 +53,24 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { BOOK_GUIDES, CHARACTER_GUIDES, STORY_TO_GUIDE } from "./guides-data.js";
+
+function guideForStory(username, slug) {
+  const user = String(username ?? "").trim().toLowerCase();
+  if (!user || !slug) return null;
+  const key = `${user}/${slug}`;
+  if (!Object.hasOwn(STORY_TO_GUIDE, key)) return null;
+  const ref = STORY_TO_GUIDE[key];
+  if (ref.kind === "book" && Object.hasOwn(BOOK_GUIDES, ref.slug)) {
+    const g = BOOK_GUIDES[ref.slug];
+    return { kind: "book", path: `/books/${g.slug}`, title: g.title.bn, hook: g.hook.bn };
+  }
+  if (ref.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, ref.slug)) {
+    const g = CHARACTER_GUIDES[ref.slug];
+    return { kind: "character", path: `/characters/${g.slug}`, title: g.name.bn, hook: g.hook.bn };
+  }
+  return null;
+}
 
 // Search indexers only — full prerendered body HTML goes to these UAs.
 // Social bots keep the lightweight OG head-only response (they only parse
@@ -473,6 +491,13 @@ export default async function handler(req, res) {
     if (minutes > 0) stats.push(`~${minutes} মিনিট`);
     if (publishedDate) stats.push(`প্রকাশিত ${publishedDate}`);
     parts.push(`<p>${stats.map((s) => esc(s)).join(" · ")}</p>`);
+    const guide = guideForStory(canonicalUser, story.slug);
+    if (guide) {
+      const label = guide.kind === "book" ? "বই পরিচিতি পড়ুন" : "চরিত্র পরিচিতি";
+      parts.push(
+        `<aside><p><a href="https://golponeer.com${guide.path}">${esc(label)}: ${esc(guide.title)}</a></p><p>${esc(guide.hook)}</p></aside>`
+      );
+    }
     if (excerpt && list.length > 0) {
       parts.push(
         `<h2>ভেতরে এক ঝলক</h2>` +

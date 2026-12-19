@@ -19,6 +19,7 @@ import {
   classicAuthorTitle,
   classicAuthorDescription,
 } from "../lib/classic-authors";
+import { guideRefForStory, guidesForClassicAuthor } from "../lib/guides";
 import type { TiptapNode } from "../lib/types";
 
 // Long chapter lists collapse: only the first page shows until the
@@ -707,6 +708,7 @@ export function StoryPage() {
     story.publication_details
   );
   const moreByAuthor = moreByAuthorQuery.data ?? [];
+  const storyGuide = guideRefForStory(story.author?.username ?? username, story.slug);
 
   return (
     <Layout>
@@ -984,6 +986,45 @@ export function StoryPage() {
         </div>
         </div>
       </section>
+
+      {storyGuide && (
+        <Link
+          to={storyGuide.to}
+          className="group mt-6 flex items-center justify-between gap-4 rounded-2xl border border-gold/30 bg-paper-dark/55 px-4 py-3.5 shadow-sm transition-all hover:border-river/35 hover:bg-white hover:shadow-card sm:px-5 sm:py-4"
+        >
+          <div className="flex min-w-0 items-start gap-3">
+            <span
+              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-river-soft text-river"
+              aria-hidden
+            >
+              <BookIcon />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-river">
+                {storyGuide.kind === "book"
+                  ? locale === "bn"
+                    ? "বই পরিচিতি পড়ুন"
+                    : "Read the book guide"
+                  : locale === "bn"
+                    ? "চরিত্র পরিচিতি"
+                    : "Character guide"}
+              </p>
+              <p className="mt-0.5 break-words font-serif text-base font-bold leading-snug text-ink group-hover:text-river-dark sm:text-lg">
+                {storyGuide.title[locale]}
+              </p>
+              <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-soft sm:text-sm">
+                {storyGuide.hook[locale]}
+              </p>
+            </div>
+          </div>
+          <span
+            aria-hidden
+            className="shrink-0 text-lg font-medium text-river transition-transform group-hover:translate-x-0.5"
+          >
+            →
+          </span>
+        </Link>
+      )}
 
       <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0 space-y-10">
@@ -1443,6 +1484,7 @@ export function AuthorPage() {
     if (classic) {
       // Classic-author page (no account): heading + their public
       // stories, same card grid as a profile author page.
+      const classicGuides = guidesForClassicAuthor(classic.slug);
       return (
         <Layout>
           <div className="-mx-4 bg-gradient-to-b from-sage-dark via-sage to-paper" aria-hidden>
@@ -1455,6 +1497,33 @@ export function AuthorPage() {
             <div className="min-w-0 flex-1 sm:pb-2">
               <h1 className="font-serif text-3xl font-bold sm:text-4xl">{classic.bn} · {classic.en}</h1>
               <p className="mt-2 max-w-2xl text-ink-soft">{classicDescription}</p>
+              {classicGuides.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  {classicGuides.map((g) => (
+                    <Link
+                      key={g.to}
+                      to={g.to}
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-gold/40 bg-white px-3.5 py-1.5 text-xs font-semibold text-river-dark shadow-sm transition-colors hover:border-river/40 hover:bg-river-soft sm:text-sm"
+                    >
+                      <span className="shrink-0 text-river" aria-hidden>
+                        <BookIcon />
+                      </span>
+                      <span className="min-w-0 break-words">
+                        {g.kind === "book"
+                          ? locale === "bn"
+                            ? `বই পরিচিতি: ${g.title.bn}`
+                            : `Book guide: ${g.title.en}`
+                          : locale === "bn"
+                            ? `চরিত্র পরিচিতি: ${g.title.bn}`
+                            : `Character guide: ${g.title.en}`}
+                      </span>
+                      <span aria-hidden className="shrink-0 text-river">
+                        →
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           {classicStoriesQuery.isLoading ? (

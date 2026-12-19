@@ -1728,3 +1728,9 @@ export const GUIDES_HUB = {
     }
   }
 };
+export const STORY_TO_GUIDE = {
+  "golponeer/দেবদাস": {
+    "kind": "book",
+    "slug": "devdas"
+  }
+};

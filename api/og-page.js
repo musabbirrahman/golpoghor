@@ -41,6 +41,27 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { BOOK_GUIDES, CHARACTER_GUIDES, GUIDES_HUB } from "./guides-data.js";
+
+function guidesForClassicAuthor(classicSlug) {
+  const norm = String(classicSlug ?? "").trim().toLowerCase();
+  if (!norm) return [];
+  const author = GUIDES_HUB.authors.find((a) => a.authorPage === `/authors/${norm}`);
+  if (!author) return [];
+  return author.guides
+    .map((ref) => {
+      if (ref.kind === "book" && Object.hasOwn(BOOK_GUIDES, ref.slug)) {
+        const g = BOOK_GUIDES[ref.slug];
+        return { kind: "book", path: `/books/${g.slug}`, title: g.title.bn };
+      }
+      if (ref.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, ref.slug)) {
+        const g = CHARACTER_GUIDES[ref.slug];
+        return { kind: "character", path: `/characters/${g.slug}`, title: g.name.bn };
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
 
 // Search indexers only — full prerendered body HTML goes to these UAs.
 // Social bots keep the lightweight OG head-only response (they only parse
@@ -831,6 +852,17 @@ export default async function handler(req, res) {
       const { classic } = pageData;
       parts.push(`<h1>${esc(classic.bn)} · ${esc(classic.en)}</h1>`);
       parts.push(`<p>${esc(desc)}</p>`);
+      const authorGuides = guidesForClassicAuthor(classic.slug);
+      if (authorGuides.length > 0) {
+        parts.push(
+          `<nav>${authorGuides
+            .map((g) => {
+              const label = g.kind === "book" ? "বই পরিচিতি" : "চরিত্র পরিচিতি";
+              return `<a href="https://golponeer.com${g.path}">${esc(label)}: ${esc(g.title)}</a>`;
+            })
+            .join(" · ")}</nav>`
+        );
+      }
       parts.push(await renderStoryList(pageStories, false));
     } else if (pageData.kind === "genre") {
       const { def, subtitle } = pageData;

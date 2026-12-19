@@ -1094,3 +1094,73 @@ export const GUIDES_HUB: GuidesHub = {
     },
   },
 };
+
+/**
+ * Explicit live-verified map from canonical story key (`username/slug`,
+ * lowercase username, raw UTF-8 slug) to an exact matching book or
+ * character guide. Only stories verified live on golponeer.com belong
+ * here; unmapped stories render no guide banner.
+ */
+export const STORY_TO_GUIDE: Record<string, GuidesHubRef> = {
+  "golponeer/দেবদাস": { kind: "book", slug: "devdas" },
+};
+
+export interface ResolvedGuideRef {
+  kind: "book" | "character";
+  slug: string;
+  to: string;
+  title: Localized;
+  hook: Localized;
+}
+
+/** Prototype-safe lookup turning a guide reference into display metadata. */
+export function resolveGuideRef(ref: GuidesHubRef): ResolvedGuideRef | null {
+  if (ref.kind === "book" && Object.hasOwn(BOOK_GUIDES, ref.slug)) {
+    const g = BOOK_GUIDES[ref.slug];
+    return {
+      kind: "book",
+      slug: g.slug,
+      to: `/books/${g.slug}`,
+      title: g.title,
+      hook: g.hook,
+    };
+  }
+  if (ref.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, ref.slug)) {
+    const g = CHARACTER_GUIDES[ref.slug];
+    return {
+      kind: "character",
+      slug: g.slug,
+      to: `/characters/${g.slug}`,
+      title: g.name,
+      hook: g.hook,
+    };
+  }
+  return null;
+}
+
+/** Prototype-safe lookup for a story's exact matching guide, if any. */
+export function guideRefForStory(
+  username: string | undefined,
+  slug: string | undefined,
+): ResolvedGuideRef | null {
+  const user = username?.trim().toLowerCase();
+  if (!user || !slug) return null;
+  const key = `${user}/${slug}`;
+  if (!Object.hasOwn(STORY_TO_GUIDE, key)) return null;
+  return resolveGuideRef(STORY_TO_GUIDE[key]);
+}
+
+/** Guides linked to a classic-author page (/authors/<slug>), if any. */
+export function guidesForClassicAuthor(
+  authorSlug: string | undefined,
+): ResolvedGuideRef[] {
+  const norm = authorSlug?.trim().toLowerCase();
+  if (!norm) return [];
+  const author = GUIDES_HUB.authors.find(
+    (a) => a.authorPage === `/authors/${norm}`,
+  );
+  if (!author) return [];
+  return author.guides
+    .map(resolveGuideRef)
+    .filter((g): g is ResolvedGuideRef => g !== null);
+}
