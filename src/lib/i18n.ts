@@ -70,6 +70,8 @@ const dict = {
     recentBn: { bn: "সাম্প্রতিক বাংলা গল্প", en: "Recent in Bangla" },
     recentEn: { bn: "সাম্প্রতিক ইংরেজি গল্প", en: "Recent in English" },
     moreStories: { bn: "আরও গল্প পড়ুন", en: "More stories to read" },
+    bookGuides: { bn: "বই পরিচিতি", en: "Book guides" },
+    allGuides: { bn: "সব গাইড দেখুন →", en: "All guides →" },
     viewAll: { bn: "সব দেখুন", en: "View all" },
   },
   story: {

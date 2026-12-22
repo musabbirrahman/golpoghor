@@ -12,6 +12,9 @@ import { Button, ButtonLink, EmptyState } from "../components/ui";
 import { KeepsakeStripSkeleton, PanelSkeleton, ShelfHeadSkeleton, StoryCardSkeleton, StoryRowSkeleton } from "../components/skeleton";
 import { Cover, StoryCard, StoryRow, storyPath } from "../components/story-card";
 import { ShelfHead, ShelfIcon, ShelfRow, VerticalShelfList, shelfAccentHex } from "../components/shelf-blocks";
+import { PopularGuideCard } from "../components/guide-cards";
+import { resolveGuideCard, type HubCardData } from "../lib/guide-cards";
+import type { GuidesHubRef } from "../lib/guides";
 import { CARD_TEMPLATES } from "../lib/keepsake-card";
 import type { Story, StoryLanguage } from "../lib/types";
 
@@ -166,6 +169,47 @@ function LoadMore({ hasNextPage, isFetching, onClick, label }: { hasNextPage?: b
   );
 }
 
+const HOME_GUIDE_REFS: readonly GuidesHubRef[] = [
+  { kind: "book", slug: "opekkha" },
+  { kind: "character", slug: "himu" },
+  { kind: "book", slug: "shesher-kobita" },
+  { kind: "book", slug: "pather-panchali" },
+];
+
+const HOME_GUIDE_CARDS: HubCardData[] = HOME_GUIDE_REFS
+  .map(resolveGuideCard)
+  .filter((c): c is HubCardData => c !== null);
+
+function HomeGuidesStrip() {
+  const { t, locale } = useApp();
+  if (!HOME_GUIDE_CARDS.length) return null;
+  return (
+    <section className="mt-10" aria-labelledby="home-book-guides">
+      <div className="mb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 id="home-book-guides" className="font-serif text-2xl font-bold text-ink">
+            {t("home", "bookGuides")}
+          </h2>
+          <Link
+            to="/guides"
+            className="shrink-0 text-sm font-medium text-river hover:underline"
+          >
+            {t("home", "allGuides")}
+          </Link>
+        </div>
+        <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+      </div>
+      <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4 lg:gap-5">
+        {HOME_GUIDE_CARDS.map((card) => (
+          <div key={card.to} className="flex w-56 shrink-0 sm:w-auto">
+            <PopularGuideCard card={card} locale={locale} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Shelf({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="mt-10">
@@ -288,6 +332,8 @@ export function HomePage() {
       {!more.isLoading && startHereStories.length > 0 && (
         <StartHere stories={startHereStories} />
       )}
+
+      <HomeGuidesStrip />
 
       {/* Public keepsakes strip — hidden entirely once loaded with
           nothing public, so it never shows an empty box on the home
