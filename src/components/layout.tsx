@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { useApp } from "../lib/app-context";
 import { NotificationBell } from "./notifications";
 import { SearchSuggestions } from "./search-suggestions";
+import { Avatar } from "./ui";
 
 /**
  * New-page navigations start at the top (e.g. tapping a footer link deep at
@@ -180,12 +181,16 @@ function AccountMenu() {
     <div className="relative shrink-0" ref={wrapRef}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-river font-serif font-semibold text-paper"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("nav", "profile")}
       >
-        {(profile?.display_name ?? "?").charAt(0).toUpperCase()}
+        <Avatar
+          name={profile?.display_name ?? "?"}
+          src={dp.avatarUrl(profile?.avatar_path ?? null)}
+          size="header"
+        />
       </button>
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-xl bg-white py-1 shadow-lift" role="menu">

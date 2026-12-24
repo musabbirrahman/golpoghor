@@ -156,6 +156,7 @@ const files = [
   "supabase/migrations/20261103140000_story_ranking_guards.sql",
   "supabase/migrations/20261105170000_rename_history_genre.sql",
   "supabase/migrations/20261112090000_cover_thumbs_xs.sql",
+  "supabase/migrations/20261224120000_sent_messages.sql",
   "supabase/seed.sql",
 ];
 
@@ -228,6 +229,14 @@ for (const f of files) {
       errors.push(`${f}: story_is_public must require a published chapter`);
     if (!/stories_publish_gate/.test(sql))
       errors.push(`${f}: missing stories_publish_gate trigger`);
+  }
+
+  // sent messages: sender_read policy must scope to admin_message + auth.uid() = sender_id
+  if (f.includes("24120000_sent_messages")) {
+    if (!/notifications_sender_read/.test(sql) || !/auth\.uid\(\) = sender_id/.test(sql) || !/type = 'admin_message'/.test(sql))
+      errors.push(`${f}: notifications_sender_read must scope to type = 'admin_message' and auth.uid() = sender_id`);
+    if (!/security definer/.test(sql))
+      errors.push(`${f}: notify_user must remain SECURITY DEFINER`);
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

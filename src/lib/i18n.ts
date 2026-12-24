@@ -589,6 +589,19 @@ const dict = {
     messageLinkHint: { bn: "ঐচ্ছিক, / দিয়ে শুরু হতে হবে।", en: "Optional, must start with /." },
     messageSend: { bn: "পাঠান", en: "Send message" },
     messageSent: { bn: "বার্তা পাঠানো হয়েছে।", en: "Message sent." },
+    messageSentTo: { bn: "বার্তা পাঠানো হয়েছে:", en: "Message sent to" },
+    recipientLookingUp: { bn: "খোঁজা হচ্ছে…", en: "Looking up…" },
+    recipientFound: { bn: "প্রাপক নিশ্চিত", en: "Recipient found" },
+    recipientNotFound: { bn: "এই ইউজারনেমে কোনো ব্যবহারকারী পাওয়া যায়নি।", en: "No user found with that username." },
+    sentMessages: { bn: "প্রেরিত বার্তা", en: "Sent messages" },
+    sentTab: { bn: "প্রেরিত", en: "Sent" },
+    receivedTab: { bn: "প্রাপ্ত", en: "Received" },
+    sentEmpty: { bn: "এখনো কোনো বার্তা পাঠানো হয়নি।", en: "No sent messages yet." },
+    sentEmptyHint: { bn: "আপনি কাউকে বার্তা পাঠালে এখানে পুনরায় দেখতে পাবেন।", en: "Messages you send will appear here so you can reopen them." },
+    sentTo: { bn: "প্রাপক", en: "To" },
+    openLink: { bn: "লিংক খুলুন", en: "Open link" },
+    viewMessage: { bn: "বিস্তারিত দেখুন", en: "View message" },
+    hideMessage: { bn: "লুকান", en: "Hide" },
   },
   appeals: {
     title: { bn: "আপিল", en: "Appeals" },
@@ -890,10 +903,15 @@ type Entry = { bn: string; en: string };
 type Section = Entry | Record<string, Entry>;
 
 export function t(locale: Locale, section: DictKey, key: string): string {
+  if (!Object.hasOwn(dict, section)) return key;
   const s = (dict as Record<string, Section>)[section] as Record<string, Entry> | Entry | undefined;
   if (!s) return key;
   // Some sections (brand) are a single entry; most are keyed groups.
-  const entry = (s as Entry).bn !== undefined ? (s as Entry) : (s as Record<string, Entry>)[key];
+  const entry = (s as Entry).bn !== undefined
+    ? (s as Entry)
+    : Object.hasOwn(s, key)
+      ? (s as Record<string, Entry>)[key]
+      : undefined;
   if (!entry) return key;
   return entry[locale] ?? entry.en ?? key;
 }

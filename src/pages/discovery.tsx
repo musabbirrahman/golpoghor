@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { usePageMeta } from "../lib/page-meta";
-import { GENRES, genreLabel, normalizeGenre } from "../lib/genres";
+import { GENRES, genreLabel } from "../lib/genres";
 import { SUBCATEGORIES, subLabel } from "../lib/subcategories";
 import { readingMinutes, timeAgo } from "../lib/utils";
 import { Layout } from "../components/layout";
@@ -916,28 +916,43 @@ export function DiscoverPage() {
     setParams(next);
   };
 
-  // Discover shelves v1: rule shelves from fields that already exist.
-  // One base fetch (newest first, limit 50) feeds every derived shelf
-  // client-side, so no provider or migration change is needed. Every
-  // shelf hides when empty — no shelf ever shows an empty box.
-  const featuredQuery = useQuery({ queryKey: ["stories", { featured: true, limit: 8 }], queryFn: () => dp.listFeaturedStories(8) });
-  const shelfBaseQuery = useQuery({ queryKey: ["stories", { shelfBase: true, limit: 50 }], queryFn: () => dp.listStories({ limit: 50 }) });
-  const curatedQuery = useQuery({ queryKey: ["curated-shelves"], queryFn: () => dp.listCuratedShelves() });
-  const shelfBase = shelfBaseQuery.data?.stories ?? [];
+  // Discover shelves: each shelf queries its own matching pool directly
+  // from the provider/DB so older matching stories never fall off a
+  // newest-50 all-stories fetch. Every shelf preserves its display cap of 8
+  // and hides when empty.
+  const shelvesEnabled = !hasActiveFilter && sort !== "featured";
+  const featuredQuery = useQuery({ queryKey: ["stories", { featured: true, limit: 8 }], queryFn: () => dp.listFeaturedStories(8), enabled: shelvesEnabled });
+  const newestQuery = useQuery({ queryKey: ["stories", { shelf: "newest", limit: 8 }], queryFn: () => dp.listStories({ limit: 8 }), enabled: shelvesEnabled });
+  const completeQuery = useQuery({ queryKey: ["stories", { shelf: "complete", status: "complete", limit: 8 }], queryFn: () => dp.listStories({ status: "complete", limit: 8 }), enabled: shelvesEnabled });
+  const ongoingQuery = useQuery({ queryKey: ["stories", { shelf: "ongoing", status: "ongoing", limit: 8 }], queryFn: () => dp.listStories({ status: "ongoing", limit: 8 }), enabled: shelvesEnabled });
+  const quickQuery = useQuery({ queryKey: ["stories", { shelf: "quick", time: "under15", limit: 8 }], queryFn: () => dp.listStories({ time: "under15", limit: 8 }), enabled: shelvesEnabled });
+  const classicsQuery = useQuery({ queryKey: ["stories", { shelf: "classics", language: "bn", pdVerified: true, limit: 8 }], queryFn: () => dp.listStories({ language: "bn", pdVerified: true, limit: 8 }), enabled: shelvesEnabled });
+  const horrorQuery = useQuery({ queryKey: ["stories", { shelf: "horror", genre: "হরর", limit: 8 }], queryFn: () => dp.listStories({ genre: "হরর", limit: 8 }), enabled: shelvesEnabled });
+  const mysteryQuery = useQuery({ queryKey: ["stories", { shelf: "mystery", genre: "রহস্য", limit: 8 }], queryFn: () => dp.listStories({ genre: "রহস্য", limit: 8 }), enabled: shelvesEnabled });
+  const fantasyQuery = useQuery({ queryKey: ["stories", { shelf: "fantasy", genre: "ফ্যান্টাসি", limit: 8 }], queryFn: () => dp.listStories({ genre: "ফ্যান্টাসি", limit: 8 }), enabled: shelvesEnabled });
+  const curatedQuery = useQuery({ queryKey: ["curated-shelves"], queryFn: () => dp.listCuratedShelves(), enabled: shelvesEnabled });
+
   const featured = featuredQuery.data ?? [];
   const curated = curatedQuery.data ?? [];
-  const newest = shelfBase.slice(0, 8);
-  const complete = shelfBase.filter((s) => s.status === "complete").slice(0, 8);
-  const ongoing = shelfBase.filter((s) => s.status === "ongoing").slice(0, 8);
-  const quick = shelfBase.filter((s) => {
-    const m = readingMinutes(s.word_count ?? 0, s.language);
-    return m > 0 && m <= 15;
-  }).slice(0, 8);
-  const classics = shelfBase.filter((s) => s.language === "bn" && s.pd_verified).slice(0, 8);
-  const horror = shelfBase.filter((s) => normalizeGenre(s.genre) === "হরর").slice(0, 8);
-  const mystery = shelfBase.filter((s) => normalizeGenre(s.genre) === "রহস্য").slice(0, 8);
-  const fantasy = shelfBase.filter((s) => normalizeGenre(s.genre) === "ফ্যান্টাসি").slice(0, 8);
-  const shelvesLoading = featuredQuery.isLoading || shelfBaseQuery.isLoading || curatedQuery.isLoading;
+  const newest = newestQuery.data?.stories ?? [];
+  const complete = completeQuery.data?.stories ?? [];
+  const ongoing = ongoingQuery.data?.stories ?? [];
+  const quick = quickQuery.data?.stories ?? [];
+  const classics = classicsQuery.data?.stories ?? [];
+  const horror = horrorQuery.data?.stories ?? [];
+  const mystery = mysteryQuery.data?.stories ?? [];
+  const fantasy = fantasyQuery.data?.stories ?? [];
+  const shelvesLoading =
+    featuredQuery.isLoading ||
+    newestQuery.isLoading ||
+    completeQuery.isLoading ||
+    ongoingQuery.isLoading ||
+    quickQuery.isLoading ||
+    classicsQuery.isLoading ||
+    horrorQuery.isLoading ||
+    mysteryQuery.isLoading ||
+    fantasyQuery.isLoading ||
+    curatedQuery.isLoading;
 
   return (
     <Layout>

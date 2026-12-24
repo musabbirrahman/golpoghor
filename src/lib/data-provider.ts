@@ -27,6 +27,7 @@ import type {
   Report,
   ReportStatus,
   ReportTarget,
+  SentMessage,
   Session,
   ShelfLayout,
   Story,
@@ -45,6 +46,8 @@ export interface StoryFilters {
   status?: "ongoing" | "complete";
   /** Phase 2: reading-time band from word count (see utils). */
   time?: "under15" | "15to45" | "over45";
+  /** Filter to verified public-domain stories (Discover Classics shelf). */
+  pdVerified?: boolean;
   /** Phase 2 v4: published within 30 days — the same window as the
    *  panel's "+N new" count. Powers the New arrivals View-all link. */
   newOnly?: boolean;
@@ -347,6 +350,8 @@ export interface DataProvider {
   markAllNotificationsRead(): Promise<void>;
   /** Moderator/admin only: send a free-text in-app message to one user by username. */
   sendAdminMessage(username: string, title: string, body: string, link?: string | null): Promise<void>;
+  /** Sender's own sent admin messages (newest first). */
+  listSentMessages(opts?: { limit?: number }): Promise<SentMessage[]>;
 
   // ----------------------------------------------------------- storage
   uploadCover(file: File): Promise<string>;

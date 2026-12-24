@@ -27,6 +27,7 @@ import type {
   Report,
   ReportStatus,
   ReportTarget,
+  SentMessage,
   Session,
   ShelfLayout,
   Story,
@@ -435,6 +436,7 @@ export class SupabaseProvider implements DataProvider {
       if (ids.length) q = q.overlaps("subcategories", ids);
     }
     if (f.status) q = q.eq("status", f.status);
+    if (f.pdVerified) q = q.eq("pd_verified", true);
     if (f.newOnly) {
       const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
       q = q.gte("published_at", since);
@@ -508,7 +510,7 @@ export class SupabaseProvider implements DataProvider {
     if (f.time) {
       const kept = stories.filter((s) => {
         const m = readingMinutes(s.word_count ?? 0, s.language);
-        return f.time === "under15" ? m < 15 : f.time === "15to45" ? m >= 15 && m <= 45 : m > 45;
+        return f.time === "under15" ? m > 0 && m < 15 : f.time === "15to45" ? m >= 15 && m <= 45 : m > 45;
       });
       return { stories: kept.slice(offset, offset + limit), total: kept.length };
     }
@@ -1765,7 +1767,8 @@ export class SupabaseProvider implements DataProvider {
   }
 
   async sendAdminMessage(username: string, title: string, body: string, link?: string | null): Promise<void> {
-    const profile = await this.getProfileByUsername(username.trim().toLowerCase());
+    const clean = username.trim().replace(/^@+/, "").toLowerCase();
+    const profile = await this.getProfileByUsername(clean);
     if (!profile) throw new AppError("notFound", "User not found");
     await this.pushNotification(
       profile.id,
@@ -1773,6 +1776,28 @@ export class SupabaseProvider implements DataProvider {
       { title: title.trim(), body: body.trim() },
       link?.trim() ? link.trim() : null
     );
+  }
+
+  async listSentMessages(opts?: { limit?: number }): Promise<SentMessage[]> {
+    const me = await this.uid();
+    const { data, error } = await this.sb
+      .from("notifications")
+      .select("id, user_id, sender_id, data, link, created_at, recipient:profiles!notifications_user_id_fkey(id, username, display_name, avatar_path)")
+      .eq("sender_id", me)
+      .eq("type", "admin_message")
+      .order("created_at", { ascending: false })
+      .limit(opts?.limit ?? 50);
+    if (error) throw toAppError(error);
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      recipient_id: row.user_id,
+      sender_id: row.sender_id,
+      title: row.data?.title ?? "",
+      body: row.data?.body ?? "",
+      link: row.link ?? null,
+      created_at: row.created_at,
+      recipient: row.recipient ?? undefined,
+    }));
   }
 
   // ----------------------------------------------------------- reports

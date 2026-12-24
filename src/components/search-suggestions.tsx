@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { genreLabel, genreSlugFor, normalizeGenre } from "../lib/genres";
 import { Cover, storyPath } from "./story-card";
+import { Avatar } from "./ui";
 
 /** Live suggestions under the header search bar. Stories come from the same
  *  `q` search as the full results page (title, summary, author, tags,
@@ -89,9 +90,7 @@ export function SearchSuggestions({ query, onPick }: { query: string; onPick: ()
           <p className={sectionLabel}>{t("discover", "suggestionsAuthors")}</p>
           {authors.map((a) => (
             <Link key={a.id} to={`/authors/${a.username}`} onClick={onPick} data-suggest-row onKeyDown={onRowKeyDown} className="flex items-center gap-3 px-4 py-2 hover:bg-sage focus:bg-sage focus:outline-none">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-river text-sm font-semibold text-paper">
-                {(a.display_name ?? "?").charAt(0).toUpperCase()}
-              </span>
+              <Avatar name={a.display_name} src={dp.avatarUrl(a.avatar_path)} size="header" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{a.display_name}</span>
                 <span className="block truncate text-xs text-ink-soft">@{a.username}</span>

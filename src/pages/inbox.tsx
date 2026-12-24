@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { usePageMeta } from "../lib/page-meta";
 import { Layout } from "../components/layout";
 import { Badge, Button, ButtonLink, Card, EmptyState, Spinner } from "../components/ui";
+import { SentMessagesList } from "../components/sent-messages";
 import { NotificationListSkeleton } from "../components/skeleton";
 import { notificationText } from "../lib/notifications";
 import { timeAgo } from "../lib/utils";
@@ -40,6 +42,7 @@ function NotificationRow({ n }: { n: AppNotification }) {
   const { locale, dp } = useApp();
   const queryClient = useQueryClient();
   const { title, body } = notificationText(locale, n);
+  const tone = Object.hasOwn(TYPE_TONE, n.type) ? TYPE_TONE[n.type] : "sage";
 
   const markRead = async () => {
     if (n.is_read) return;
@@ -60,7 +63,7 @@ function NotificationRow({ n }: { n: AppNotification }) {
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={TYPE_TONE[n.type]}>{title}</Badge>
+          <Badge tone={tone}>{title}</Badge>
           <span className="ml-auto text-xs text-ink-faint">{timeAgo(n.created_at, locale)}</span>
         </div>
         <p className="mt-1 text-sm text-ink-soft">{body}</p>
@@ -79,15 +82,27 @@ function NotificationRow({ n }: { n: AppNotification }) {
 
 export function InboxPage() {
   usePageMeta({ robots: "noindex" });
-  const { t, dp } = useApp();
+  const { t, dp, session, isModerator } = useApp();
   const queryClient = useQueryClient();
+  const [tab, setTab] = useState<"received" | "sent">("received");
 
   const listQuery = useQuery({
     queryKey: ["notifications"],
     queryFn: () => dp.listNotifications({ limit: 50 }),
+    enabled: !!session,
   });
+  const sentQuery = useQuery({
+    queryKey: ["sent-messages"],
+    queryFn: () => dp.listSentMessages({ limit: 50 }),
+    enabled: !!session,
+    retry: 0,
+  });
+
   const items = listQuery.data ?? [];
   const unread = items.filter((n) => !n.is_read).length;
+  const sentItems = sentQuery.isError ? [] : (sentQuery.data ?? []);
+  const showTabs = isModerator || sentItems.length > 0;
+  const activeTab = showTabs ? tab : "received";
 
   async function markAll() {
     await dp.markAllNotificationsRead();
@@ -97,9 +112,9 @@ export function InboxPage() {
   return (
     <RequireAuth>
       <Layout>
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-serif text-3xl font-bold">{t("notifications", "inbox")}</h1>
-          {unread > 0 && (
+          {activeTab === "received" && unread > 0 && (
             <Button size="sm" variant="secondary" onClick={markAll}>
               {t("notifications", "markAllRead")}
             </Button>
@@ -107,8 +122,33 @@ export function InboxPage() {
         </div>
         <div className="mt-2 h-0.5 w-10 bg-gold" />
 
+        {showTabs && (
+          <div className="mt-5 flex gap-2" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "received"}
+              onClick={() => setTab("received")}
+              className={`rounded-lg px-4 py-2 text-sm font-medium ${activeTab === "received" ? "bg-river text-white" : "bg-sage text-ink hover:bg-sage-dark"}`}
+            >
+              {t("moderation", "receivedTab")}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "sent"}
+              onClick={() => setTab("sent")}
+              className={`rounded-lg px-4 py-2 text-sm font-medium ${activeTab === "sent" ? "bg-river text-white" : "bg-sage text-ink hover:bg-sage-dark"}`}
+            >
+              {t("moderation", "sentTab")}
+            </button>
+          </div>
+        )}
+
         <div className="mt-6">
-          {listQuery.isLoading ? (
+          {activeTab === "sent" ? (
+            <SentMessagesList />
+          ) : listQuery.isLoading ? (
             <NotificationListSkeleton />
           ) : items.length ? (
             <Card className="divide-y divide-ink/10 overflow-hidden">

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { usePageMeta } from "../lib/page-meta";
 import { Layout } from "../components/layout";
-import { Badge, Button, ButtonLink, Card, Dropdown, EmptyState, Input, Label, Modal, Spinner, Textarea } from "../components/ui";
+import { Avatar, Badge, Button, ButtonLink, Card, Dropdown, EmptyState, Input, Label, Modal, Spinner, Textarea } from "../components/ui";
+import { SentMessagesList } from "../components/sent-messages";
 import { AuditListSkeleton, FeaturedListSkeleton, MetricCardSkeleton, ReportCardSkeleton, ShelfEditorSkeleton } from "../components/skeleton";
 import { AppError, formatDate, timeAgo } from "../lib/utils";
 import type { Appeal, CuratedShelf, Report, ReportTarget, ShelfLayout, Story } from "../lib/types";
@@ -708,61 +709,180 @@ function ShelvesTab() {
 
 function MessageTab() {
   const { t, dp } = useApp();
+  const queryClient = useQueryClient();
   const [username, setUsername] = useState("");
+  const [debouncedUsername, setDebouncedUsername] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [toast, setToast] = useState<{ username: string; displayName: string } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const cleanUsername = username.trim().replace(/^@+/, "").toLowerCase();
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedUsername(cleanUsername), 250);
+    return () => window.clearTimeout(id);
+  }, [cleanUsername]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const lookupQuery = useQuery({
+    queryKey: ["profile-lookup", debouncedUsername],
+    queryFn: () => dp.getProfileByUsername(debouncedUsername),
+    enabled: debouncedUsername.length > 0,
+    retry: 0,
+  });
+
+  const isLookingUp =
+    cleanUsername.length > 0 &&
+    (cleanUsername !== debouncedUsername || lookupQuery.isFetching);
+  const recipient =
+    cleanUsername.length > 0 &&
+    cleanUsername === debouncedUsername &&
+    !lookupQuery.isFetching
+      ? (lookupQuery.data ?? null)
+      : null;
+  const notFound =
+    cleanUsername.length > 0 &&
+    cleanUsername === debouncedUsername &&
+    lookupQuery.isFetched &&
+    !lookupQuery.isFetching &&
+    !lookupQuery.isError &&
+    !recipient;
 
   async function send() {
+    if (!recipient) return;
     setBusy(true);
     setError(null);
-    setSent(false);
+    setToast(null);
     try {
-      await dp.sendAdminMessage(username, title, body, link || null);
-      setSent(true);
+      await dp.sendAdminMessage(recipient.username, title, body, link || null);
+      const sentInfo = { username: recipient.username, displayName: recipient.display_name };
+      setToast(sentInfo);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 5000);
       setUsername("");
+      setDebouncedUsername("");
       setTitle("");
       setBody("");
       setLink("");
-    } catch (e: any) {
-      setError(e?.code ?? "generic");
+      queryClient.invalidateQueries({ queryKey: ["sent-messages"] });
+    } catch (e: unknown) {
+      const code =
+        typeof e === "object" && e !== null && "code" in e && typeof (e as { code?: unknown }).code === "string"
+          ? (e as { code: string }).code
+          : "generic";
+      const translated = t("errors", code);
+      setError(translated === code ? t("errors", "generic") : translated);
     } finally {
       setBusy(false);
     }
   }
 
-  const valid = username.trim() !== "" && title.trim() !== "" && body.trim() !== "";
+  const valid = !!recipient && !isLookingUp && title.trim() !== "" && body.trim() !== "";
 
   return (
-    <Card className="max-w-xl p-5">
-      <div className="flex flex-col gap-4">
-        <div>
-          <Label htmlFor="msg-username">{t("moderation", "messageUsername")}</Label>
-          <Input id="msg-username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder={t("moderation", "messageUsernamePlaceholder")} />
+    <div className="flex flex-col gap-8">
+      <Card className="max-w-xl p-5">
+        <div className="flex flex-col gap-4">
+          <div>
+            <Label htmlFor="msg-username">{t("moderation", "messageUsername")}</Label>
+            <Input
+              id="msg-username"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setError(null);
+              }}
+              placeholder={t("moderation", "messageUsernamePlaceholder")}
+              autoComplete="off"
+            />
+            {isLookingUp && (
+              <p className="mt-2 text-xs text-ink-faint" role="status">
+                {t("moderation", "recipientLookingUp")}
+              </p>
+            )}
+            {recipient && (
+              <div
+                className="mt-2 flex items-center gap-3 rounded-lg border border-river/25 bg-river-soft/40 px-3 py-2"
+                role="status"
+                aria-label={t("moderation", "recipientFound")}
+              >
+                <Avatar
+                  name={recipient.display_name}
+                  src={dp.avatarUrl(recipient.avatar_path)}
+                  size="sm"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-ink">{recipient.display_name}</p>
+                  <p className="truncate text-xs text-ink-soft">@{recipient.username}</p>
+                </div>
+              </div>
+            )}
+            {notFound && (
+              <p className="mt-2 rounded-lg bg-clay-soft px-3 py-2 text-sm text-clay-dark" role="alert">
+                {t("moderation", "recipientNotFound")}
+              </p>
+            )}
+            {lookupQuery.isError && cleanUsername === debouncedUsername && (
+              <p className="mt-2 rounded-lg bg-clay-soft px-3 py-2 text-sm text-clay-dark" role="alert">
+                {t("errors", "generic")}
+              </p>
+            )}
+          </div>
+          <div>
+            <Label htmlFor="msg-title">{t("moderation", "messageTitle")}</Label>
+            <Input id="msg-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={t("moderation", "messageTitlePlaceholder")} />
+          </div>
+          <div>
+            <Label htmlFor="msg-body">{t("moderation", "messageBody")}</Label>
+            <Textarea id="msg-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} rows={5} placeholder={t("moderation", "messageBodyPlaceholder")} />
+          </div>
+          <div>
+            <Label htmlFor="msg-link">{t("moderation", "messageLink")}</Label>
+            <Input id="msg-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder={t("moderation", "messageLinkPlaceholder")} />
+            <p className="mt-1 text-xs text-ink-faint">{t("moderation", "messageLinkHint")}</p>
+          </div>
+          {error ? <p className="text-sm text-clay" role="alert">{error}</p> : null}
+          <div>
+            <Button onClick={send} disabled={!valid || busy}>{t("moderation", "messageSend")}</Button>
+          </div>
         </div>
-        <div>
-          <Label htmlFor="msg-title">{t("moderation", "messageTitle")}</Label>
-          <Input id="msg-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={t("moderation", "messageTitlePlaceholder")} />
+      </Card>
+
+      <section className="max-w-2xl">
+        <h2 className="font-serif text-xl font-bold">{t("moderation", "sentMessages")}</h2>
+        <div className="mb-4 mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+        <SentMessagesList />
+      </section>
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl bg-river px-4 py-3 text-sm font-medium text-paper shadow-lift md:bottom-6"
+        >
+          <span>
+            {t("moderation", "messageSentTo")} {toast.displayName} (@{toast.username})
+          </span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label={t("common", "close")}
+            className="shrink-0 rounded px-1 text-paper/80 hover:text-paper"
+          >
+            ✕
+          </button>
         </div>
-        <div>
-          <Label htmlFor="msg-body">{t("moderation", "messageBody")}</Label>
-          <Textarea id="msg-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} rows={5} placeholder={t("moderation", "messageBodyPlaceholder")} />
-        </div>
-        <div>
-          <Label htmlFor="msg-link">{t("moderation", "messageLink")}</Label>
-          <Input id="msg-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder={t("moderation", "messageLinkPlaceholder")} />
-          <p className="mt-1 text-xs text-ink-faint">{t("moderation", "messageLinkHint")}</p>
-        </div>
-        {error ? <p className="text-sm text-clay">{t("errors", error)}</p> : null}
-        {sent ? <p className="text-sm text-river-dark">{t("moderation", "messageSent")}</p> : null}
-        <div>
-          <Button onClick={send} disabled={!valid || busy}>{t("moderation", "messageSend")}</Button>
-        </div>
-      </div>
-    </Card>
+      )}
+    </div>
   );
 }
 

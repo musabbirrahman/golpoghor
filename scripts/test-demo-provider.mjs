@@ -1594,6 +1594,271 @@ let appealId;
   await dp.signOut();
 }
 
+// ------------------------------------------------ Pack A1: editor normalize
+{
+  const { normalizeChapterDoc } = await import("../src/lib/editor-normalize.ts");
+  const p = (text) => ({ type: "paragraph", content: text ? [{ type: "text", text }] : undefined });
+  const emptyP = () => ({ type: "paragraph" });
+  const wsP = () => ({ type: "paragraph", content: [{ type: "text", text: " \u00A0\u200B " }] });
+  const brP = () => ({ type: "paragraph", content: [{ type: "hardBreak" }] });
+
+  // Double-spaced pasted text (systematic spacing: 4/4 gaps empty) collapses to none
+  const doubleSpaced = {
+    type: "doc",
+    content: [p("One"), emptyP(), p("Two"), wsP(), p("Three"), brP(), p("Four"), emptyP(), p("Five")],
+  };
+  const collapsed = normalizeChapterDoc(doubleSpaced);
+  check("editor: double-spaced paste collapses all empty paragraphs",
+    collapsed.content.length === 5 &&
+    collapsed.content.every((n) => n.type === "paragraph" && n.content?.[0]?.text));
+
+  // Chapter with one deliberate blank between scenes keeps that blank
+  const sceneBreak = {
+    type: "doc",
+    content: [p("Scene 1 line 1"), p("Scene 1 line 2"), emptyP(), p("Scene 2 line 1"), p("Scene 2 line 2")],
+  };
+  const kept = normalizeChapterDoc(sceneBreak);
+  check("editor: single intentional blank between scenes is preserved byte-equivalently",
+    kept === sceneBreak && JSON.stringify(kept) === JSON.stringify(sceneBreak));
+
+  // 2-paragraph doc with 1 deliberate blank stays preserved (filledGaps = 1 < 2)
+  const twoPara = { type: "doc", content: [p("Alpha"), emptyP(), p("Beta")] };
+  check("editor: 2-paragraph doc with 1 intentional blank preserved",
+    normalizeChapterDoc(twoPara) === twoPara);
+
+  // 3 consecutive empty paragraphs at one scene break caps to 1
+  const tripleGap = {
+    type: "doc",
+    content: [p("A"), p("B"), emptyP(), emptyP(), emptyP(), p("C"), p("D")],
+  };
+  const capped = normalizeChapterDoc(tripleGap);
+  check("editor: triple empty gap at single scene break caps to 1",
+    capped.content.length === 5 && capped.content[2].type === "paragraph" && !capped.content[2].content);
+
+  // Non-empty blocks preserved verbatim in order (headings, lists, quotes, hr, marks, scene-break line)
+  const rich = {
+    type: "doc",
+    content: [
+      { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Title" }] },
+      emptyP(),
+      { type: "blockquote", content: [p("Quote")] },
+      emptyP(),
+      { type: "bulletList", content: [{ type: "listItem", content: [p("Item 1")] }] },
+      emptyP(),
+      { type: "orderedList", content: [{ type: "listItem", content: [p("First")] }] },
+      emptyP(),
+      { type: "horizontalRule" },
+      emptyP(),
+      p("* * *"),
+      emptyP(),
+      { type: "paragraph", content: [{ type: "text", text: "Bold", marks: [{ type: "bold" }] }] },
+    ],
+  };
+  const richNorm = normalizeChapterDoc(rich);
+  check("editor: rich blocks and scene-break line preserved verbatim in order",
+    richNorm.content.length === 7 &&
+    richNorm.content[0].type === "heading" &&
+    richNorm.content[1].type === "blockquote" &&
+    richNorm.content[2].type === "bulletList" &&
+    richNorm.content[3].type === "orderedList" &&
+    richNorm.content[4].type === "horizontalRule" &&
+    richNorm.content[5].content?.[0]?.text === "* * *" &&
+    richNorm.content[6].content?.[0]?.marks?.[0]?.type === "bold");
+
+  // Clean chapter saved again is byte-equivalent
+  const clean = { type: "doc", content: [p("First paragraph."), p("Second paragraph."), p("Third paragraph.")] };
+  check("editor: clean chapter stays byte-equivalent",
+    normalizeChapterDoc(clean) === clean && JSON.stringify(normalizeChapterDoc(clean)) === JSON.stringify(clean));
+}
+
+// ------------------------------------------------ Pack A1: messaging & privacy
+{
+  // Create dedicated recipient + third account
+  await dp.signOut();
+  await dp.signUp({ email: "msg_recipient@example.com", password: "secret12", username: "msg_recipient", displayName: "Msg Recipient" });
+  await dp.signOut();
+  await dp.signUp({ email: "msg_third@example.com", password: "secret12", username: "msg_third", displayName: "Msg Third" });
+  await dp.signOut();
+
+  // Valid vs invalid username lookup
+  const found = await dp.getProfileByUsername("msg_recipient");
+  check("msg: valid username lookup returns profile preview fields",
+    !!found && found.username === "msg_recipient" && found.display_name === "Msg Recipient" && "avatar_path" in found);
+  const missing = await dp.getProfileByUsername("no_such_user_xyz");
+  check("msg: invalid username lookup returns null", missing === null);
+
+  // Non-moderator cannot send
+  await dp.signIn("msg_third@example.com", "secret12");
+  let blocked = false;
+  try { await dp.sendAdminMessage("msg_recipient", "Nope", "Should fail"); } catch (e) { blocked = e?.code === "notModerator"; }
+  check("msg: non-moderator refused", blocked);
+  await dp.signOut();
+
+  // Moderator sends with leading @ pasted, checks invalid link refused
+  await dp.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  let badLink = false;
+  try { await dp.sendAdminMessage("@msg_recipient", "Bad", "Link", "https://evil.example"); } catch (e) { badLink = e?.code === "invalidInput"; }
+  check("msg: external link refused", badLink);
+  await dp.sendAdminMessage("@msg_recipient", "A1 Test Title", "Line one\nLine two", "/discover");
+  const senderSent = await dp.listSentMessages();
+  const sentRow = senderSent.find((m) => m.title === "A1 Test Title");
+  check("msg: sender sees sent message with recipient, title, body, link, and time",
+    !!sentRow &&
+    sentRow.recipient?.username === "msg_recipient" &&
+    sentRow.body === "Line one\nLine two" &&
+    sentRow.link === "/discover" &&
+    !!sentRow.created_at);
+  await dp.signOut();
+
+  // Recipient sees received message, NOT in sent
+  await dp.signIn("msg_recipient@example.com", "secret12");
+  const recInbox = await dp.listNotifications();
+  const recSent = await dp.listSentMessages();
+  check("msg: recipient receives message in inbox",
+    recInbox.some((n) => n.type === "admin_message" && n.data.title === "A1 Test Title"));
+  check("msg: recipient does not see message in sent list",
+    recSent.every((m) => m.title !== "A1 Test Title"));
+  await dp.signOut();
+
+  // Third user sees neither
+  await dp.signIn("msg_third@example.com", "secret12");
+  const thirdInbox = await dp.listNotifications();
+  const thirdSent = await dp.listSentMessages();
+  check("msg: third user sees neither received nor sent",
+    thirdInbox.every((n) => n.data?.title !== "A1 Test Title") &&
+    thirdSent.every((m) => m.title !== "A1 Test Title"));
+  await dp.signOut();
+}
+
+// ------------------------------------------------ Pack A1: Discover shelves (>50 pool)
+{
+  // Use a fresh isolated DB so earlier test stories don't exceed the shelf display cap of 8
+  globalThis.localStorage.removeItem("golpoghor-demo-v1");
+  new DemoProvider();
+  const raw = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+  const risadId = "00000000-0000-4000-8000-000000009999";
+  raw.profiles.push({
+    id: risadId,
+    username: "risad",
+    display_name: "Risad",
+    bio: "",
+    avatar_path: null,
+    locale: "bn",
+    role: "reader",
+    notification_prefs: {},
+    created_at: new Date(Date.now() - 200 * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - 200 * 86400000).toISOString(),
+  });
+  const addPubStory = ({ title, slug, status, language, genre, pd_verified = false, daysOld, words = 10000 }) => {
+    const sid = `a1-story-${slug}`;
+    const iso = new Date(Date.now() - daysOld * 86400000).toISOString();
+    raw.stories.push({
+      id: sid,
+      author_id: risadId,
+      title,
+      slug,
+      summary: title,
+      language,
+      genre,
+      tags: [],
+      status,
+      content_notice: "",
+      cover_path: null,
+      view_count: 0,
+      popularity_score: 0,
+      pd_verified,
+      created_at: iso,
+      updated_at: iso,
+      published_at: iso,
+    });
+    raw.chapters.push({
+      id: `a1-ch-${slug}`,
+      story_id: sid,
+      title: "Ch 1",
+      slug: "ch-1",
+      body_json: paragraphsToDoc(["word"]),
+      body_text: "word",
+      position: 0,
+      status: "published",
+      word_count: words,
+      published_at: iso,
+      created_at: iso,
+      updated_at: iso,
+    });
+  };
+
+  // Clear seed ongoing/short stories status so this test isolates the exact 3 ongoing scenario
+  for (const s of raw.stories) {
+    s.status = "complete";
+    s.genre = "general";
+    s.pd_verified = false;
+  }
+  for (const c of raw.chapters) {
+    c.word_count = 10000;
+  }
+
+  // Oldest stories beyond newest-50 ceiling
+  addPubStory({ title: "প্রভালয়", slug: "probaloy", status: "ongoing", language: "bn", genre: "সমকালীন", daysOld: 180 });
+  addPubStory({ title: "Old Horror", slug: "old-horror", status: "complete", language: "bn", genre: "horror", daysOld: 179 });
+  addPubStory({ title: "Old Mystery", slug: "old-mystery", status: "complete", language: "bn", genre: "mystery", daysOld: 178 });
+  addPubStory({ title: "Old Fantasy", slug: "old-fantasy", status: "complete", language: "bn", genre: "ফ্যান্টাসি", daysOld: 177 });
+  addPubStory({ title: "Old Classic", slug: "old-classic", status: "complete", language: "bn", genre: "ছোটগল্প", pd_verified: true, daysOld: 176 });
+  addPubStory({ title: "Old Quick", slug: "old-quick", status: "complete", language: "en", genre: "ছোটগল্প", daysOld: 175, words: 400 });
+  // 2 newer ongoing stories
+  addPubStory({ title: "New Ongoing 1", slug: "new-ongoing-1", status: "ongoing", language: "bn", genre: "সমকালীন", daysOld: 2 });
+  addPubStory({ title: "New Ongoing 2", slug: "new-ongoing-2", status: "ongoing", language: "bn", genre: "সমকালীন", daysOld: 1 });
+  // 55 newer complete long non-genre stories to push old ones outside top 50
+  for (let i = 1; i <= 55; i++) {
+    addPubStory({
+      title: `Filler Complete ${i}`,
+      slug: `filler-complete-${i}`,
+      status: "complete",
+      language: "en",
+      genre: "general",
+      daysOld: 10 + i * 0.1,
+      words: 10000,
+    });
+  }
+  globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(raw));
+
+  const dpBig = new DemoProvider();
+  const allPub = await dpBig.listStories({ limit: 100 });
+  check("shelves: >50 public stories present", allPub.total > 58);
+
+  const ongoingShelf = await dpBig.listStories({ status: "ongoing", limit: 8 });
+  check("shelves: Ongoing includes প্রভালয় beyond newest-50 and no complete stories",
+    ongoingShelf.stories.length === 3 &&
+    ongoingShelf.stories.some((s) => s.title === "প্রভালয়") &&
+    ongoingShelf.stories.some((s) => s.title === "New Ongoing 1") &&
+    ongoingShelf.stories.some((s) => s.title === "New Ongoing 2") &&
+    ongoingShelf.stories.every((s) => s.status === "ongoing"));
+
+  const horrorShelf = await dpBig.listStories({ genre: "হরর", limit: 8 });
+  check("shelves: Horror finds older legacy-alias story beyond newest-50",
+    horrorShelf.stories.some((s) => s.title === "Old Horror"));
+
+  const mysteryShelf = await dpBig.listStories({ genre: "রহস্য", limit: 8 });
+  check("shelves: Mystery finds older legacy-alias story beyond newest-50",
+    mysteryShelf.stories.some((s) => s.title === "Old Mystery"));
+
+  const fantasyShelf = await dpBig.listStories({ genre: "ফ্যান্টাসি", limit: 8 });
+  check("shelves: Fantasy finds older story beyond newest-50",
+    fantasyShelf.stories.some((s) => s.title === "Old Fantasy"));
+
+  const classicsShelf = await dpBig.listStories({ language: "bn", pdVerified: true, limit: 8 });
+  check("shelves: Classics finds older pd_verified Bangla story beyond newest-50",
+    classicsShelf.stories.some((s) => s.title === "Old Classic"));
+
+  const quickShelf = await dpBig.listStories({ time: "under15", limit: 8 });
+  check("shelves: Quick reads finds older <15m story beyond newest-50",
+    quickShelf.stories.some((s) => s.title === "Old Quick"));
+
+  const completeShelf = await dpBig.listStories({ status: "complete", limit: 8 });
+  check("shelves: Complete caps at 8 and contains only complete stories",
+    completeShelf.stories.length === 8 &&
+    completeShelf.stories.every((s) => s.status === "complete"));
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;

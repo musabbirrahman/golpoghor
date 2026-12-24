@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEditor, EditorContent } from "@tiptap/react";
+import { Fragment, Slice, type Node as ProseMirrorNode } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { useApp } from "../lib/app-context";
@@ -9,8 +10,26 @@ import { usePageMeta } from "../lib/page-meta";
 import { Layout } from "../components/layout";
 import { Button, ButtonLink, EmptyState, Modal, Spinner, StatusBadge } from "../components/ui";
 import { ChapterBody } from "./reader";
+import { normalizeBlockSequence, normalizeChapterDoc } from "../lib/editor-normalize";
 import { AppError, countWords, docToText, emptyDoc, isPlaceholderChapterSlug, slugify, timeAgo } from "../lib/utils";
 import type { Chapter, Story, TiptapDoc } from "../lib/types";
+
+const INVISIBLE_OR_WS = /[\s\u00A0\u200B\uFEFF]+/g;
+
+function isEmptyPmParagraph(node: ProseMirrorNode): boolean {
+  if (node.type.name !== "paragraph") return false;
+  if (node.content.childCount === 0) return true;
+  for (let i = 0; i < node.content.childCount; i++) {
+    const child = node.content.child(i);
+    if (child.type.name === "hardBreak") continue;
+    if (child.isText) {
+      if ((child.text ?? "").replace(INVISIBLE_OR_WS, "") !== "") return false;
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -149,6 +168,18 @@ export function ChapterEditorPage() {
     content: emptyDoc(),
     editorProps: {
       attributes: { class: "tiptap richtext min-h-[320px] px-5 py-4 text-[19px] leading-[1.85] focus:outline-none" },
+      transformPasted(slice) {
+        if (slice.content.childCount <= 1) return slice;
+        const nodes: ProseMirrorNode[] = [];
+        for (let i = 0; i < slice.content.childCount; i++) {
+          nodes.push(slice.content.child(i));
+        }
+        const res = normalizeBlockSequence(nodes, isEmptyPmParagraph, { trimEdges: true });
+        if (!res.changed) return slice;
+        const openStart = res.firstRemoved ? 0 : slice.openStart;
+        const openEnd = res.lastRemoved ? 0 : slice.openEnd;
+        return new Slice(Fragment.fromArray(res.blocks), openStart, openEnd);
+      },
     },
     onUpdate: ({ editor }) => {
       setLiveWords(countWords(docToText(editor.getJSON() as TiptapDoc)));
@@ -179,7 +210,7 @@ export function ChapterEditorPage() {
     setSaveState("saving");
     setError(null);
     try {
-      const doc = editor.getJSON() as TiptapDoc;
+      const doc = normalizeChapterDoc(editor.getJSON() as TiptapDoc);
       const chTitle = titleRef.current.trim() || (locale === "bn" ? "শিরোনামহীন অধ্যায়" : "Untitled chapter");
       if (!chapterRef.current) {
         const created = await dp.createChapter(story.id, { title: chTitle, body: doc });
@@ -432,7 +463,7 @@ export function ChapterEditorPage() {
               {t("write", "preview")} — {t("write", "draft")}
             </p>
             <h2 className="mb-6 text-center font-serif text-3xl font-bold">{title || "…"}</h2>
-            <ChapterBody doc={(editor?.getJSON() as TiptapDoc) ?? emptyDoc()} />
+            <ChapterBody doc={normalizeChapterDoc((editor?.getJSON() as TiptapDoc) ?? emptyDoc())} />
           </div>
         ) : (
           <div className="mt-4 rounded-xl border border-ink/15 bg-white shadow-card focus-within:border-river">

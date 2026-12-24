@@ -340,11 +340,23 @@ export interface Appeal {
 export interface AppNotification {
   id: string;
   user_id: string;
+  sender_id?: string | null;
   type: NotificationType;
   data: Record<string, string>;
   link: string | null;
   is_read: boolean;
   created_at: string;
+}
+
+export interface SentMessage {
+  id: string;
+  recipient_id: string;
+  sender_id: string;
+  title: string;
+  body: string;
+  link: string | null;
+  created_at: string;
+  recipient?: Pick<Profile, "id" | "username" | "display_name" | "avatar_path">;
 }
 
 export interface AuthUser {

@@ -31,6 +31,7 @@ import type {
   Report,
   ReportStatus,
   ReportTarget,
+  SentMessage,
   Session,
   ShelfLayout,
   Story,
@@ -493,7 +494,9 @@ export class DemoProvider implements DataProvider {
       (r) => r.reporter_id !== uid && !myTargetIds.has(r.target_id)
     );
     this.db.appeals = this.db.appeals.filter((a) => a.author_id !== uid);
-    this.db.notifications = this.db.notifications.filter((n) => n.user_id !== uid);
+    this.db.notifications = this.db.notifications
+      .filter((n) => n.user_id !== uid)
+      .map((n) => (n.sender_id === uid ? { ...n, sender_id: null } : n));
     this.db.usernameRedirects = this.db.usernameRedirects.filter((r) => r.user_id !== uid);
     this.db.storySlugRedirects = this.db.storySlugRedirects.filter((r) => r.author_id !== uid);
     this.db.profiles = this.db.profiles.filter((p) => p.id !== uid);
@@ -650,6 +653,7 @@ export class DemoProvider implements DataProvider {
       rows = rows.filter((s) => ids.some((id) => (s.subcategories ?? []).includes(id)));
     }
     if (f.status) rows = rows.filter((s) => s.status === f.status);
+    if (f.pdVerified) rows = rows.filter((s) => !!s.pd_verified);
     if (f.newOnly) {
       const since = Date.now() - 30 * 24 * 60 * 60 * 1000;
       rows = rows.filter((s) => {
@@ -663,7 +667,7 @@ export class DemoProvider implements DataProvider {
       this.attachCounts(rows, { publishedOnly: !f.includeDrafts });
       rows = rows.filter((s) => {
         const m = readingMinutes(s.word_count ?? 0, s.language);
-        return f.time === "under15" ? m < 15 : f.time === "15to45" ? m >= 15 && m <= 45 : m > 45;
+        return f.time === "under15" ? m > 0 && m < 15 : f.time === "15to45" ? m >= 15 && m <= 45 : m > 45;
       });
     }
     {
@@ -1974,12 +1978,14 @@ export class DemoProvider implements DataProvider {
     userId: string,
     type: NotificationType,
     data: Record<string, string>,
-    link: string | null
+    link: string | null,
+    senderId: string | null = null
   ): void {
     if (!this.db.profiles.some((p) => p.id === userId)) return;
     this.db.notifications.push({
       id: uuid(),
       user_id: userId,
+      sender_id: senderId,
       type,
       data,
       link,
@@ -2433,13 +2439,46 @@ export class DemoProvider implements DataProvider {
     const me = await this.requireUid();
     const actor = this.db.profiles.find((p) => p.id === me);
     if (actor?.role !== "moderator" && actor?.role !== "admin") throw new AppError("notModerator", "Moderator only");
-    const target = this.db.profiles.find((p) => p.username === username.trim().toLowerCase());
+    const cleanUsername = username.trim().replace(/^@+/, "").toLowerCase();
+    const target = this.db.profiles.find((p) => p.username === cleanUsername);
     if (!target) throw new AppError("notFound", "User not found");
     const t = title.trim();
     const b = body.trim();
     if (!t || t.length > 200 || !b || b.length > 2000) throw new AppError("generic", "Invalid message");
-    this.pushNotification(target.id, "admin_message", { title: t, body: b }, link?.trim() ? link.trim() : null);
+    const cleanLink = link?.trim() ? link.trim() : null;
+    if (cleanLink && (!cleanLink.startsWith("/") || cleanLink.startsWith("//"))) {
+      throw new AppError("invalidInput", "Notification links must be internal.");
+    }
+    this.pushNotification(target.id, "admin_message", { title: t, body: b }, cleanLink, me);
     this.persist();
+  }
+
+  async listSentMessages(opts?: { limit?: number }): Promise<SentMessage[]> {
+    const me = await this.requireUid();
+    return this.db.notifications
+      .filter((n) => n.type === "admin_message" && n.sender_id === me)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, opts?.limit ?? 50)
+      .map((n) => {
+        const rec = this.db.profiles.find((p) => p.id === n.user_id);
+        return {
+          id: n.id,
+          recipient_id: n.user_id,
+          sender_id: me,
+          title: n.data.title ?? "",
+          body: n.data.body ?? "",
+          link: n.link ?? null,
+          created_at: n.created_at,
+          recipient: rec
+            ? {
+                id: rec.id,
+                username: rec.username,
+                display_name: rec.display_name,
+                avatar_path: rec.avatar_path,
+              }
+            : undefined,
+        };
+      });
   }
 
   /** The status content had before it was hidden (from the audit trail). */
