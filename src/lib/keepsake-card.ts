@@ -11,7 +11,7 @@
  *   translucent tonal veil; otherwise render a subtle linear gradient.
  * - Never draw on canvas before the used fonts are loaded.
  */
-import type { KeepsakeTemplate } from "./types";
+import type { KeepsakeBgStyle, KeepsakeTemplate } from "./types";
 import { KEEPSAKE_EXCERPT_MAX } from "./data-provider";
 
 export const CARD_W = 1080;
@@ -109,7 +109,250 @@ export const CARD_TEMPLATES: Record<KeepsakeTemplate, Palette> = {
     rule: "rgba(244,238,225,0.22)",
     isDark: true,
   },
+  // Pack C2 procedural art templates (no external images/CORS).
+  "ink-wash": {
+    bg: "#f6f4ef",
+    bgEnd: "#e4e6e5",
+    overlayTop: "rgba(246,244,239,0.86)",
+    overlayBottom: "rgba(228,230,229,0.93)",
+    frame: "rgba(49,64,74,0.24)",
+    ink: "#1f272c",
+    faint: "rgba(31,39,44,0.66)",
+    accent: "#476070",
+    rule: "rgba(31,39,44,0.20)",
+    isDark: false,
+  },
+  "botanical-deep": {
+    bg: "#1f3d32",
+    bgEnd: "#13261f",
+    overlayTop: "rgba(24,48,39,0.74)",
+    overlayBottom: "rgba(14,31,25,0.90)",
+    frame: "rgba(198,169,108,0.34)",
+    ink: "#f3efe4",
+    faint: "rgba(243,239,228,0.68)",
+    accent: "#c9aa6e",
+    rule: "rgba(243,239,228,0.22)",
+    isDark: true,
+  },
+  "maroon-atelier": {
+    bg: "#4a2227",
+    bgEnd: "#2c1317",
+    overlayTop: "rgba(62,27,32,0.75)",
+    overlayBottom: "rgba(36,15,19,0.90)",
+    frame: "rgba(218,176,104,0.36)",
+    ink: "#f6eee2",
+    faint: "rgba(246,238,226,0.68)",
+    accent: "#dab068",
+    rule: "rgba(246,238,226,0.22)",
+    isDark: true,
+  },
+  "starlit-night": {
+    bg: "#1b2438",
+    bgEnd: "#0f1523",
+    overlayTop: "rgba(22,30,48,0.74)",
+    overlayBottom: "rgba(12,18,30,0.90)",
+    frame: "rgba(226,195,126,0.30)",
+    ink: "#f2efe6",
+    faint: "rgba(242,239,230,0.66)",
+    accent: "#e2c37e",
+    rule: "rgba(242,239,230,0.20)",
+    isDark: true,
+  },
 };
+
+export const TEMPLATE_I18N: Record<KeepsakeTemplate, string> = {
+  "classic-paper": "templateClassicPaper",
+  midnight: "templateMidnight",
+  "quiet-garden": "templateQuietGarden",
+  "old-letters": "templateOldLetters",
+  "modern-ink": "templateModernInk",
+  neer: "templateNeer",
+  "ink-wash": "templateInkWash",
+  "botanical-deep": "templateBotanicalDeep",
+  "maroon-atelier": "templateMaroonAtelier",
+  "starlit-night": "templateStarlitNight",
+};
+
+export function keepsakeTemplateLabelKey(template: string): string {
+  return Object.hasOwn(TEMPLATE_I18N, template)
+    ? TEMPLATE_I18N[template as KeepsakeTemplate]
+    : TEMPLATE_I18N["classic-paper"];
+}
+
+/** Deterministic star coordinates in 1080×1350 card space (shared DOM SVG + Canvas). */
+export const STARLIT_STARS: readonly { x: number; y: number; r: number; a: number }[] = [
+  { x: 142, y: 120, r: 2.2, a: 0.72 },
+  { x: 248, y: 86, r: 1.4, a: 0.45 },
+  { x: 376, y: 148, r: 1.8, a: 0.52 },
+  { x: 520, y: 92, r: 1.6, a: 0.40 },
+  { x: 644, y: 164, r: 2.0, a: 0.65 },
+  { x: 788, y: 108, r: 2.6, a: 0.80 },
+  { x: 912, y: 174, r: 1.5, a: 0.48 },
+  { x: 964, y: 112, r: 2.0, a: 0.62 },
+  { x: 118, y: 290, r: 1.5, a: 0.36 },
+  { x: 958, y: 312, r: 1.8, a: 0.44 },
+  { x: 86, y: 468, r: 1.6, a: 0.30 },
+  { x: 992, y: 510, r: 1.4, a: 0.34 },
+  { x: 126, y: 740, r: 1.5, a: 0.32 },
+  { x: 962, y: 792, r: 1.9, a: 0.42 },
+  { x: 168, y: 938, r: 1.6, a: 0.38 },
+  { x: 882, y: 948, r: 2.2, a: 0.58 },
+  { x: 320, y: 970, r: 1.3, a: 0.30 },
+  { x: 734, y: 976, r: 1.4, a: 0.34 },
+];
+
+export const STARLIT_SPARKLES: readonly { x: number; y: number; s: number; a: number }[] = [
+  { x: 864, y: 184, s: 18, a: 0.72 },
+  { x: 938, y: 264, s: 10, a: 0.52 },
+  { x: 164, y: 896, s: 12, a: 0.48 },
+];
+
+/** Draw procedural template art on 1080×1350 canvas (zero external assets). */
+export function drawTemplateArt(ctx: CanvasRenderingContext2D, template: string): void {
+  if (template === "ink-wash") {
+    ctx.save();
+    const w1 = ctx.createRadialGradient(860, 210, 20, 860, 210, 420);
+    w1.addColorStop(0, "rgba(56,76,90,0.16)");
+    w1.addColorStop(0.55, "rgba(76,94,106,0.08)");
+    w1.addColorStop(1, "rgba(76,94,106,0)");
+    ctx.fillStyle = w1;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    const w2 = ctx.createRadialGradient(180, 920, 30, 180, 920, 440);
+    w2.addColorStop(0, "rgba(44,58,68,0.15)");
+    w2.addColorStop(0.6, "rgba(68,82,92,0.07)");
+    w2.addColorStop(1, "rgba(68,82,92,0)");
+    ctx.fillStyle = w2;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    ctx.strokeStyle = "rgba(49,64,74,0.13)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(920, 180, 230, Math.PI * 0.65, Math.PI * 1.15);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(140, 1020, 260, -Math.PI * 0.35, Math.PI * 0.08);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  if (template === "botanical-deep") {
+    ctx.save();
+    const glow = ctx.createRadialGradient(540, 520, 40, 540, 520, 620);
+    glow.addColorStop(0, "rgba(74,122,96,0.22)");
+    glow.addColorStop(1, "rgba(19,38,31,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    ctx.strokeStyle = "rgba(201,170,110,0.26)";
+    ctx.fillStyle = "rgba(201,170,110,0.10)";
+    ctx.lineWidth = 2.2;
+    // Upper-right botanical stem + leaves
+    ctx.beginPath();
+    ctx.moveTo(1040, 40);
+    ctx.quadraticCurveTo(910, 160, 815, 295);
+    ctx.stroke();
+    const drawLeaf = (cx: number, cy: number, rx: number, ry: number, angle: number) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawLeaf(948, 128, 38, 13, -0.55);
+    drawLeaf(882, 162, 34, 12, -1.15);
+    drawLeaf(874, 232, 36, 12, -0.35);
+    drawLeaf(822, 260, 28, 10, -1.3);
+    // Lower-left botanical stem + leaves
+    ctx.beginPath();
+    ctx.moveTo(40, 1040);
+    ctx.quadraticCurveTo(150, 945, 240, 845);
+    ctx.stroke();
+    drawLeaf(110, 980, 34, 12, -0.45);
+    drawLeaf(170, 942, 30, 11, -1.2);
+    drawLeaf(198, 882, 28, 10, -0.3);
+    ctx.restore();
+    return;
+  }
+
+  if (template === "maroon-atelier") {
+    ctx.save();
+    const glow = ctx.createRadialGradient(540, 460, 20, 540, 460, 620);
+    glow.addColorStop(0, "rgba(148,72,78,0.22)");
+    glow.addColorStop(1, "rgba(44,19,23,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    ctx.strokeStyle = "rgba(218,176,104,0.28)";
+    ctx.lineWidth = 1.8;
+    const cornerDiamond = (x: number, y: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + r, y);
+      ctx.lineTo(x, y + r);
+      ctx.lineTo(x - r, y);
+      ctx.closePath();
+      ctx.stroke();
+    };
+    // Subtle heritage diamond medallions in outer corners
+    cornerDiamond(974, 106, 30);
+    cornerDiamond(974, 106, 14);
+    cornerDiamond(106, 980, 26);
+    cornerDiamond(106, 980, 12);
+    // Faint arch crown above quote zone
+    ctx.strokeStyle = "rgba(218,176,104,0.18)";
+    ctx.beginPath();
+    ctx.moveTo(390, 96);
+    ctx.lineTo(516, 96);
+    ctx.moveTo(564, 96);
+    ctx.lineTo(690, 96);
+    ctx.stroke();
+    cornerDiamond(540, 96, 9);
+    ctx.restore();
+    return;
+  }
+
+  if (template === "starlit-night") {
+    ctx.save();
+    const n1 = ctx.createRadialGradient(840, 200, 20, 840, 200, 460);
+    n1.addColorStop(0, "rgba(74,98,148,0.30)");
+    n1.addColorStop(1, "rgba(15,21,35,0)");
+    ctx.fillStyle = n1;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    const n2 = ctx.createRadialGradient(200, 860, 20, 200, 860, 420);
+    n2.addColorStop(0, "rgba(226,195,126,0.10)");
+    n2.addColorStop(1, "rgba(15,21,35,0)");
+    ctx.fillStyle = n2;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    for (const st of STARLIT_STARS) {
+      ctx.fillStyle = `rgba(244,234,202,${st.a})`;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const sp of STARLIT_SPARKLES) {
+      ctx.fillStyle = `rgba(226,195,126,${sp.a})`;
+      ctx.beginPath();
+      ctx.moveTo(sp.x, sp.y - sp.s);
+      ctx.lineTo(sp.x + sp.s * 0.24, sp.y - sp.s * 0.24);
+      ctx.lineTo(sp.x + sp.s, sp.y);
+      ctx.lineTo(sp.x + sp.s * 0.24, sp.y + sp.s * 0.24);
+      ctx.lineTo(sp.x, sp.y + sp.s);
+      ctx.lineTo(sp.x - sp.s * 0.24, sp.y + sp.s * 0.24);
+      ctx.lineTo(sp.x - sp.s, sp.y);
+      ctx.lineTo(sp.x - sp.s * 0.24, sp.y - sp.s * 0.24);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
 
 export function getKeepsakePalette(template: string): Palette {
   return Object.hasOwn(CARD_TEMPLATES, template)
@@ -306,6 +549,8 @@ export async function renderKeepsakeCard(
     template: KeepsakeTemplate;
     /** Optional blurred cover image behind the template veil. */
     coverUrl?: string | null;
+    /** Background choice: "cover" (blurred cover when present) or "template" (pure art). */
+    bgStyle?: KeepsakeBgStyle;
     /** Optional UI locale for corner brand mark wording. */
     locale?: "bn" | "en";
     /** Keeper credit (public cards only): drawn on a quiet bottom line inside footer. */
@@ -323,12 +568,13 @@ export async function renderKeepsakeCard(
   const tier = keepsakeFontTier(input.excerpt, !!echoText);
   const brand = input.locale === "bn" ? "গল্পনীড়" : "GolpoNeer";
 
+  const useCover = (input.bgStyle ?? "cover") === "cover" && !!input.coverUrl;
   const [_, coverImg] = await Promise.all([
     ensureFonts(input.excerpt + input.title + input.author + (echoText ?? "") + brand + "Echo · প্রতিধ্বনি"),
-    loadCoverImage(input.coverUrl),
+    useCover ? loadCoverImage(input.coverUrl) : Promise.resolve(null),
   ]);
 
-  // Background: softly blurred cover + translucent template overlay, or gradient fallback.
+  // Background: softly blurred cover + translucent template overlay, or gradient + procedural art.
   if (coverImg) {
     const iw = coverImg.naturalWidth;
     const ih = coverImg.naturalHeight;
@@ -355,6 +601,7 @@ export async function renderKeepsakeCard(
     grad.addColorStop(1, tpl.bgEnd);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, CARD_W, CARD_H);
+    drawTemplateArt(ctx, input.template);
   }
 
   // Subtle inner hairline frame for refined literary card finish.

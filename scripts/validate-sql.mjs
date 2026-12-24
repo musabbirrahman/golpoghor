@@ -160,6 +160,7 @@ const files = [
   "supabase/migrations/20261224180000_badges_and_featured_notif.sql",
   "supabase/migrations/20261224200000_comments_upgrade.sql",
   "supabase/migrations/20261224220000_follow_and_publish_notifs.sql",
+  "supabase/migrations/20261224230000_keepsake_art_and_likes.sql",
   "supabase/seed.sql",
 ];
 
@@ -304,6 +305,32 @@ for (const f of files) {
       errors.push(`${f}: both chapter and story triggers must respect notification_prefs.new_chapter`);
     if (!/f\.follower_id <> v_story\.author_id/i.test(sql) || !/f\.follower_id <> new\.author_id/i.test(sql))
       errors.push(`${f}: triggers must exclude self-notifications`);
+  }
+
+  // keepsake art templates, bg_style, and likes (Pack C2)
+  if (f.includes("24230000_keepsake_art_and_likes")) {
+    for (const tpl of ["ink-wash", "botanical-deep", "maroon-atelier", "starlit-night"]) {
+      if (!sql.includes(`'${tpl}'`))
+        errors.push(`${f}: missing template '${tpl}'`);
+    }
+    if (!/keepsakes_bg_style_check/.test(sql))
+      errors.push(`${f}: missing keepsakes_bg_style_check`);
+    const guardFn = sql.match(/create or replace function public\.keepsakes_guard_columns[\s\S]*?\$\$;/);
+    if (!guardFn || !/'bg_style'/.test(guardFn[0]))
+      errors.push(`${f}: keepsakes_guard_columns must allow 'bg_style'`);
+    else if (/security definer/i.test(guardFn[0]))
+      errors.push(`${f}: keepsakes_guard_columns must remain SECURITY INVOKER (never SECURITY DEFINER)`);
+    if (!/create table if not exists public\.keepsake_likes/.test(sql))
+      errors.push(`${f}: missing keepsake_likes table`);
+    if (!/alter table public\.keepsake_likes enable row level security/.test(sql))
+      errors.push(`${f}: keepsake_likes must ENABLE ROW LEVEL SECURITY`);
+    if ((sql.match(/keepsake_is_public\(keepsake_id\)/g) || []).length < 2)
+      errors.push(`${f}: keepsake_likes read and insert policies must require keepsake_is_public`);
+    if (!/'keepsake_liked'/.test(sql))
+      errors.push(`${f}: missing notification type 'keepsake_liked'`);
+    const notifFn = sql.match(/create or replace function public\.keepsake_likes_notify_keeper[\s\S]*?\$\$;/);
+    if (!notifFn || !/security definer/i.test(notifFn[0]))
+      errors.push(`${f}: keepsake_likes_notify_keeper must be SECURITY DEFINER`);
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

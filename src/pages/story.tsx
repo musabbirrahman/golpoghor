@@ -12,7 +12,7 @@ import { ProfileAchievements, StoryTranslatedBadge } from "../components/badge";
 import { AuthorHeroSkeleton, AuthorStoryCardSkeleton, ChapterRowSkeleton, KeepsakeCardSkeleton, MoreByAuthorSkeleton, StoryHeroSkeleton } from "../components/skeleton";
 import { Cover } from "../components/story-card";
 import { keepsakeAttribution } from "../lib/keepsake-card";
-import { KeepsakeCard } from "../components/keepsake-card";
+import { KeepsakeCard, useKeepsakeLike } from "../components/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
 import { CommentSection } from "../components/comments";
 import { AppError, formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
@@ -378,6 +378,10 @@ export function StoryPage() {
 
   const [followSignInPrompt, setFollowSignInPrompt] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
+  const [keepsakeSignInPrompt, setKeepsakeSignInPrompt] = useState(false);
+  const { toggle: toggleStoryKeepsakeLike } = useKeepsakeLike(() =>
+    setKeepsakeSignInPrompt(true)
+  );
 
   const storyKeepsakesQuery = useQuery({
     queryKey: ["story-keepsakes", story?.author?.username, story?.slug],
@@ -1221,6 +1225,17 @@ export function StoryPage() {
                 </Link>
               </div>
               <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+              {!session && keepsakeSignInPrompt && (
+                <p className="mt-3 rounded-lg bg-sage px-3 py-2 text-xs text-ink-soft">
+                  {t("keepsakes", "signInToLike")}{" "}
+                  <Link
+                    to={`/login?next=${encodeURIComponent(location.pathname)}`}
+                    className="font-semibold text-river underline"
+                  >
+                    {t("nav", "signIn")}
+                  </Link>
+                </p>
+              )}
               <div className="shelf-scroll mt-4 flex gap-4 overflow-x-auto pb-2 sm:gap-5">
                 {(storyKeepsakesQuery.data ?? []).map((k) => {
                   const attr = keepsakeAttribution(
@@ -1242,12 +1257,17 @@ export function StoryPage() {
                       <KeepsakeCard
                         excerpt={k.excerpt}
                         template={k.template}
+                        bgStyle={k.bg_style ?? "cover"}
                         title={attr.title}
                         author={attr.author}
                         echo={k.echo}
                         coverPath={k.source_cover_path ?? story.cover_path}
                         keeperName={k.keeper_name}
                         keeperLabel={t("keepsakes", "keptBy")}
+                        likeCount={k.like_count}
+                        likedByMe={k.liked_by_me}
+                        likeLabel={k.liked_by_me ? t("keepsakes", "unlike") : t("keepsakes", "like")}
+                        onToggleLike={() => toggleStoryKeepsakeLike(k.id)}
                         locale={locale}
                       />
                     </Link>
@@ -1605,6 +1625,10 @@ export function AuthorPage() {
 
   const [followSignInPrompt, setFollowSignInPrompt] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
+  const [keepsakeSignInPrompt, setKeepsakeSignInPrompt] = useState(false);
+  const { toggle: toggleAuthorKeepsakeLike } = useKeepsakeLike(() =>
+    setKeepsakeSignInPrompt(true)
+  );
 
   const followQuery = useQuery({
     queryKey: ["follow", profile?.id],
@@ -1846,6 +1870,18 @@ export function AuthorPage() {
             {[0, 1, 2].map((i) => <KeepsakeCardSkeleton key={i} />)}
           </div>
         ) : (keepsakesQuery.data ?? []).length ? (
+          <>
+          {!session && keepsakeSignInPrompt && (
+            <p className="mt-4 rounded-lg bg-sage px-3 py-2 text-xs text-ink-soft">
+              {t("keepsakes", "signInToLike")}{" "}
+              <Link
+                to={`/login?next=${encodeURIComponent(window.location.pathname)}`}
+                className="font-semibold text-river underline"
+              >
+                {t("nav", "signIn")}
+              </Link>
+            </p>
+          )}
           <div className="mt-6 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {(keepsakesQuery.data ?? []).map((k) => {
               const attr = keepsakeAttribution(
@@ -1863,18 +1899,24 @@ export function AuthorPage() {
                   <KeepsakeCard
                     excerpt={k.excerpt}
                     template={k.template}
+                    bgStyle={k.bg_style ?? "cover"}
                     title={attr.title}
                     author={attr.author}
                     echo={k.echo}
                     coverPath={k.source_cover_path}
                     keeperName={k.keeper_name}
                     keeperLabel={t("keepsakes", "keptBy")}
+                    likeCount={k.like_count}
+                    likedByMe={k.liked_by_me}
+                    likeLabel={k.liked_by_me ? t("keepsakes", "unlike") : t("keepsakes", "like")}
+                    onToggleLike={() => toggleAuthorKeepsakeLike(k.id)}
                     locale={locale}
                   />
                 </Link>
               );
             })}
           </div>
+          </>
         ) : (
           <div className="mt-6">
             <EmptyState title={t("story", "keepsakesEmpty")} />

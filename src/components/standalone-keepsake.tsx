@@ -8,18 +8,10 @@ import type { KeepsakeTemplate } from "../lib/types";
 import {
   CARD_TEMPLATES,
   downloadKeepsakePNG,
+  keepsakeTemplateLabelKey,
   normalizeExcerpt,
   renderKeepsakeCard,
 } from "../lib/keepsake-card";
-
-const TEMPLATE_I18N: Record<KeepsakeTemplate, string> = {
-  "classic-paper": "templateClassicPaper",
-  midnight: "templateMidnight",
-  "quiet-garden": "templateQuietGarden",
-  "old-letters": "templateOldLetters",
-  "modern-ink": "templateModernInk",
-  neer: "templateNeer",
-};
 
 /**
  * Standalone keepsake maker, opened from the public shelf. No story,
@@ -71,6 +63,7 @@ export function StandaloneKeepsake({
       title: title.trim(),
       author: profile?.display_name ?? "",
       template,
+      bgStyle: "template",
       locale,
     })
       .then((r) => {
@@ -155,7 +148,7 @@ export function StandaloneKeepsake({
                   style={{ background: pal.accent }}
                   aria-hidden
                 />
-                {t("keepsakes", TEMPLATE_I18N[tpl])}
+                {t("keepsakes", keepsakeTemplateLabelKey(tpl))}
               </button>
             );
           })}

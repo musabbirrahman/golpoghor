@@ -24,7 +24,8 @@ export type NotificationType =
   | "comment_reply"
   | "comment_loved"
   | "new_follower"
-  | "new_story";
+  | "new_story"
+  | "keepsake_liked";
 
 export type UserBadgeId =
   | "founder"
@@ -258,13 +259,19 @@ export interface AdminMetrics {
 
 /** V4-27a: a reader's private copy of a passage, with a creation-time
  * attribution snapshot (never rewritten by later story edits). */
+export type KeepsakeBgStyle = "cover" | "template";
+
 export type KeepsakeTemplate =
   | "classic-paper"
   | "midnight"
   | "quiet-garden"
   | "old-letters"
   | "modern-ink"
-  | "neer";
+  | "neer"
+  | "ink-wash"
+  | "botanical-deep"
+  | "maroon-atelier"
+  | "starlit-night";
 
 export interface Keepsake {
   id: string;
@@ -288,6 +295,9 @@ export interface Keepsake {
   source_adapter_name: string | null;
   source_edition: string | null;
   source_cover_path?: string | null;
+  bg_style?: KeepsakeBgStyle;
+  like_count?: number;
+  liked_by_me?: boolean;
   published_at: string | null;
   eligibility_basis: "own-story" | "licence" | "public-domain" | null;
   created_at: string;
@@ -312,6 +322,9 @@ export interface PublicKeepsake {
   source_slug: string;
   source_author_username: string;
   source_cover_path?: string | null;
+  bg_style?: KeepsakeBgStyle;
+  like_count?: number;
+  liked_by_me?: boolean;
   /** Display name of the keeper (owner) — public cards only, by design. */
   keeper_name: string;
   /** Id of the keeper — public cards only; lets author pages filter by keeper. */

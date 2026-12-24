@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { usePageMeta } from "../lib/page-meta";
 import { keepsakeAttribution } from "../lib/keepsake-card";
-import { KeepsakeCard } from "../components/keepsake-card";
+import { KeepsakeCard, useKeepsakeLike } from "../components/keepsake-card";
 import { Button, EmptyState } from "../components/ui";
 import { KeepsakeCardSkeleton } from "../components/skeleton";
 import { Layout } from "../components/layout";
@@ -21,9 +21,11 @@ export function KeepsakesShelfPage() {
       "Quote cards kept by GolpoNeer readers — passages from Bangla and English stories, made to keep and share.",
     path: "/keepsakes",
   });
-  const { t, dp, locale } = useApp();
+  const { t, dp, locale, session } = useApp();
   const navigate = useNavigate();
   const [makerOpen, setMakerOpen] = useState(false);
+  const [signInPrompt, setSignInPrompt] = useState(false);
+  const { toggle: toggleLike } = useKeepsakeLike(() => setSignInPrompt(true));
   const { data, isLoading } = useQuery({
     queryKey: ["public-keepsakes"],
     queryFn: () => dp.listPublicKeepsakes(),
@@ -46,6 +48,14 @@ export function KeepsakesShelfPage() {
             {t("keepsakes", "makeOwn")}
           </Button>
         </div>
+        {!session && signInPrompt && (
+          <p className="mt-4 rounded-lg bg-sage px-3.5 py-2.5 text-sm text-ink-soft">
+            {t("keepsakes", "signInToLike")}{" "}
+            <Link to="/login?next=/keepsakes" className="font-semibold text-river underline">
+              {t("nav", "signIn")}
+            </Link>
+          </p>
+        )}
         {isLoading ? (
           <div className="mt-6 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -74,12 +84,17 @@ export function KeepsakesShelfPage() {
                   key={k.id}
                   excerpt={k.excerpt}
                   template={k.template}
+                  bgStyle={k.bg_style ?? "cover"}
                   title={attr.title}
                   author={attr.author}
                   echo={k.echo}
                   coverPath={k.source_cover_path}
                   keeperName={k.keeper_name}
                   keeperLabel={t("keepsakes", "keptBy")}
+                  likeCount={k.like_count}
+                  likedByMe={k.liked_by_me}
+                  likeLabel={k.liked_by_me ? t("keepsakes", "unlike") : t("keepsakes", "like")}
+                  onToggleLike={() => toggleLike(k.id)}
                   locale={locale}
                   onClick={() => navigate(`/k/${k.slug}`)}
                   onKeyDown={(e) => {

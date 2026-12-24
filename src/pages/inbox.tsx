@@ -42,6 +42,7 @@ const TYPE_TONE: Record<AppNotification["type"], "gold" | "clay" | "sage" | "riv
   comment_loved: "gold",
   new_follower: "river",
   new_story: "sage",
+  keepsake_liked: "gold",
 };
 
 function NotificationRow({ n }: { n: AppNotification }) {

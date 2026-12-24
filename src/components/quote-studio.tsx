@@ -5,11 +5,12 @@ import { useApp } from "../lib/app-context";
 import { Button, FieldError, Modal, Textarea } from "./ui";
 import { AppError, slugify } from "../lib/utils";
 import { KEEPSAKE_TEMPLATES } from "../lib/data-provider";
-import type { KeepsakeTemplate, Story } from "../lib/types";
+import type { KeepsakeBgStyle, KeepsakeTemplate, Story } from "../lib/types";
 import {
   CARD_TEMPLATES,
   downloadKeepsakePNG,
   keepsakeAttribution,
+  keepsakeTemplateLabelKey,
   normalizeExcerpt,
   renderKeepsakeCard,
 } from "../lib/keepsake-card";
@@ -23,18 +24,10 @@ export interface PendingKeepsake {
   chapterId: string | null;
   excerpt: string;
   template: KeepsakeTemplate;
+  bgStyle?: KeepsakeBgStyle;
   echo: string;
   returnTo: string;
 }
-
-const TEMPLATE_I18N: Record<KeepsakeTemplate, string> = {
-  "classic-paper": "templateClassicPaper",
-  midnight: "templateMidnight",
-  "quiet-garden": "templateQuietGarden",
-  "old-letters": "templateOldLetters",
-  "modern-ink": "templateModernInk",
-  neer: "templateNeer",
-};
 
 export function QuoteStudio({
   open,
@@ -62,18 +55,16 @@ export function QuoteStudio({
   const { t, dp, session, locale } = useApp();
   const navigate = useNavigate();
   const queryClient = useQueryClient();  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hasCover = !!story.cover_path;
   const [excerpt, setExcerpt] = useState(() => normalizeExcerpt(initialExcerpt));
   const [template, setTemplate] = useState<KeepsakeTemplate>(initialTemplate ?? "classic-paper");
+  const [bgStyle, setBgStyle] = useState<KeepsakeBgStyle>(hasCover ? "cover" : "template");
   const [echo, setEcho] = useState(initialEcho ?? "");
   const [savedId, setSavedId] = useState<string | null>(null);
-  // Snapshot of the last saved values. The Save button used to read
-  // "Saved" after the first save even when the template/echo/excerpt
-  // had since changed — edits after that point looked saved but were
-  // not, until Save was clicked again. Tracking the snapshot lets the
-  // button flip back to "Save privately" while edits are unsaved.
   const [savedSnapshot, setSavedSnapshot] = useState<{
     excerpt: string;
     template: KeepsakeTemplate;
+    bgStyle: KeepsakeBgStyle;
     echo: string;
   } | null>(null);
   const [published, setPublished] = useState(false);
@@ -91,6 +82,7 @@ export function QuoteStudio({
     window.getSelection()?.removeAllRanges();
     setExcerpt(normalizeExcerpt(initialExcerpt));
     setTemplate(initialTemplate ?? "classic-paper");
+    setBgStyle(hasCover ? "cover" : "template");
     setEcho(initialEcho ?? "");
     setSavedId(null);
     setSavedSnapshot(null);
@@ -110,7 +102,8 @@ export function QuoteStudio({
       title: attr.title,
       author: attr.author,
       template,
-      coverUrl,
+      bgStyle: hasCover ? bgStyle : "template",
+      coverUrl: hasCover && bgStyle === "cover" ? coverUrl : null,
       locale,
     })
       .then((r) => {
@@ -120,7 +113,7 @@ export function QuoteStudio({
     return () => {
       cancelled = true;
     };
-  }, [open, excerpt, template, story, locale, coverUrl]);
+  }, [open, excerpt, template, bgStyle, hasCover, story, locale, coverUrl]);
 
   const filename = `golponeer-keepsake-${slugify(filenameBase).slice(0, 40) || "story"}.png`;
 
@@ -130,6 +123,7 @@ export function QuoteStudio({
       chapterId,
       excerpt,
       template,
+      bgStyle,
       echo,
       returnTo,
     };
@@ -144,22 +138,22 @@ export function QuoteStudio({
   const save = async (): Promise<string> => {
     // Edits after "Save privately" used to be silently dropped (the
     // short-circuit returned the old id without writing anything).
+    const effectiveBg: KeepsakeBgStyle = hasCover ? bgStyle : "template";
     if (savedId) {
       const echoValue = echo.trim() ? echo.trim() : null;
       await dp.updateKeepsake(savedId, {
         excerpt,
         template,
+        bg_style: effectiveBg,
         echo: echoValue,
-        // Clearing the echo also clears its public flag (same rule as
-        // the viewer's echo editor), so a later echo can't go public
-        // on its own.
         ...(echoValue ? {} : { echo_public: false }),
       });
-      setSavedSnapshot({ excerpt, template, echo: echo.trim() });
+      setSavedSnapshot({ excerpt, template, bgStyle: effectiveBg, echo: echo.trim() });
       setNotice(t("keepsakes", "saved"));
       queryClient.invalidateQueries({ queryKey: ["keepsakes"] });
       queryClient.invalidateQueries({ queryKey: ["public-keepsakes"] });
       queryClient.invalidateQueries({ queryKey: ["public-keepsake"] });
+      queryClient.invalidateQueries({ queryKey: ["story-keepsakes"] });
       return savedId;
     }
     const k = await dp.createKeepsake({
@@ -167,10 +161,11 @@ export function QuoteStudio({
       chapterId,
       excerpt,
       template,
+      bgStyle: effectiveBg,
       echo: echo.trim() ? echo : null,
     });
     setSavedId(k.id);
-    setSavedSnapshot({ excerpt, template, echo: echo.trim() });
+    setSavedSnapshot({ excerpt, template, bgStyle: effectiveBg, echo: echo.trim() });
     setNotice(t("keepsakes", "saved"));
     queryClient.invalidateQueries({ queryKey: ["keepsakes"] });
     return k.id;
@@ -220,6 +215,7 @@ export function QuoteStudio({
     savedSnapshot !== null &&
     (excerpt !== savedSnapshot.excerpt ||
       template !== savedSnapshot.template ||
+      bgStyle !== savedSnapshot.bgStyle ||
       echo.trim() !== savedSnapshot.echo);
 
   return (
@@ -237,6 +233,34 @@ export function QuoteStudio({
         />
         {trimmed && <p className="mt-1 text-xs text-ink-faint">{t("keepsakes", "trimmedNote")}</p>}
 
+        {hasCover && (
+          <div className="mt-4">
+            <p className="text-sm font-medium">{t("keepsakes", "bgStyleLabel")}</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {(["cover", "template"] as const).map((mode) => {
+                const active = bgStyle === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setBgStyle(mode)}
+                    className={`rounded-xl border-2 px-3 py-2 text-center text-xs font-medium transition-colors focus-visible:rounded-xl ${
+                      active
+                        ? "border-river bg-river-soft text-river-dark"
+                        : "border-ink/10 bg-white text-ink-soft hover:border-ink/25"
+                    }`}
+                  >
+                    {mode === "cover"
+                      ? t("keepsakes", "bgStyleCover")
+                      : t("keepsakes", "bgStyleTemplate")}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <p className="mt-4 text-sm font-medium">{t("keepsakes", "templateLabel")}</p>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {KEEPSAKE_TEMPLATES.map((tpl) => {
@@ -245,9 +269,10 @@ export function QuoteStudio({
             return (
               <button
                 key={tpl}
+                type="button"
                 onClick={() => setTemplate(tpl)}
                 aria-pressed={active}
-                className={`rounded-xl border-2 px-2 py-2 text-left text-xs font-medium ${
+                className={`rounded-xl border-2 px-2 py-2 text-left text-xs font-medium focus-visible:rounded-xl ${
                   active ? "border-river" : "border-ink/10"
                 }`}
                 style={{ background: pal.bg, color: pal.ink }}
@@ -257,7 +282,7 @@ export function QuoteStudio({
                   style={{ background: pal.accent }}
                   aria-hidden
                 />
-                {t("keepsakes", TEMPLATE_I18N[tpl])}
+                {t("keepsakes", keepsakeTemplateLabelKey(tpl))}
               </button>
             );
           })}

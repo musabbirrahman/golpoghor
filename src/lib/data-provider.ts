@@ -15,6 +15,7 @@ import type {
   Comment,
   CuratedShelf,
   Keepsake,
+  KeepsakeBgStyle,
   KeepsakeLicence,
   KeepsakeTemplate,
   ModerationEvent,
@@ -104,6 +105,10 @@ export const KEEPSAKE_TEMPLATES: KeepsakeTemplate[] = [
   "old-letters",
   "modern-ink",
   "neer",
+  "ink-wash",
+  "botanical-deep",
+  "maroon-atelier",
+  "starlit-night",
 ];
 
 export interface DataProvider {
@@ -291,6 +296,7 @@ export interface DataProvider {
     chapterId?: string | null;
     excerpt: string;
     template?: KeepsakeTemplate;
+    bgStyle?: KeepsakeBgStyle;
     echo?: string | null;
     /** Maker title for a story-less save; blank stores empty (no title shown). */
     makerTitle?: string | null;
@@ -299,7 +305,7 @@ export interface DataProvider {
   getKeepsake(id: string): Promise<Keepsake | null>;
   updateKeepsake(
     id: string,
-    patch: Partial<Pick<Keepsake, "excerpt" | "template" | "echo" | "echo_public">>
+    patch: Partial<Pick<Keepsake, "excerpt" | "template" | "bg_style" | "echo" | "echo_public">>
   ): Promise<Keepsake>;
   deleteKeepsake(id: string): Promise<void>;
   /** Server-side publish (K2 matrix); throws keepsakeNotEligible etc. */
@@ -311,6 +317,8 @@ export interface DataProvider {
   listPublicKeepsakes(limit?: number): Promise<PublicKeepsake[]>;
   listPublicKeepsakesByKeeper(keeperId: string, limit?: number): Promise<PublicKeepsake[]>;
   listPublicKeepsakesByStory(authorUsername: string, storySlug: string, limit?: number): Promise<PublicKeepsake[]>;
+  /** Pack C2: toggle current user's like on a public keepsake (own allowed; private refused). */
+  toggleKeepsakeLike(keepsakeId: string): Promise<{ liked: boolean; count: number }>;
   /** Per-story Sharing Licence (originals only, author-only actions). */
   getKeepsakeLicence(storyId: string): Promise<KeepsakeLicence>;
   acceptKeepsakeLicence(storyId: string): Promise<KeepsakeLicence>;

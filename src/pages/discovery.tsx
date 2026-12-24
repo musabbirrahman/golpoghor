@@ -17,7 +17,7 @@ import { PopularGuideCard } from "../components/guide-cards";
 import { resolveGuideCard, type HubCardData } from "../lib/guide-cards";
 import type { GuidesHubRef } from "../lib/guides";
 import { keepsakeAttribution } from "../lib/keepsake-card";
-import { KeepsakeCard } from "../components/keepsake-card";
+import { KeepsakeCard, useKeepsakeLike } from "../components/keepsake-card";
 import type { Story, StoryLanguage } from "../lib/types";
 
 const PAGE_SIZE = 24;
@@ -360,6 +360,10 @@ function FeaturedCarousel({ stories }: { stories: Story[] }) {
 
 export function HomePage() {
   const { t, locale, dp, session } = useApp();
+  const [keepsakeSignInPrompt, setKeepsakeSignInPrompt] = useState(false);
+  const { toggle: toggleKeepsakeLike } = useKeepsakeLike(() =>
+    setKeepsakeSignInPrompt(true)
+  );
   const inProgress = useQuery({
     queryKey: ["inProgress"],
     queryFn: () => dp.getInProgressStories(),
@@ -497,6 +501,14 @@ export function HomePage() {
         </Shelf>
       ) : !!keepsakes.data?.length && (
         <Shelf title={t("keepsakes", "shelfTitle")} action={<Link to="/keepsakes" className="text-sm font-medium text-river hover:underline">{t("home", "viewAll")}</Link>}>
+          {!session && keepsakeSignInPrompt && (
+            <p className="mb-3 rounded-lg bg-sage px-3 py-2 text-xs text-ink-soft">
+              {t("keepsakes", "signInToLike")}{" "}
+              <Link to="/login?next=/" className="font-semibold text-river underline">
+                {t("nav", "signIn")}
+              </Link>
+            </p>
+          )}
           <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:gap-5">
             {keepsakes.data.slice(0, 8).map((k) => {
               const attr = keepsakeAttribution(
@@ -518,12 +530,17 @@ export function HomePage() {
                   <KeepsakeCard
                     excerpt={k.excerpt}
                     template={k.template}
+                    bgStyle={k.bg_style ?? "cover"}
                     title={attr.title}
                     author={attr.author}
                     echo={k.echo}
                     coverPath={k.source_cover_path}
                     keeperName={k.keeper_name}
                     keeperLabel={t("keepsakes", "keptBy")}
+                    likeCount={k.like_count}
+                    likedByMe={k.liked_by_me}
+                    likeLabel={k.liked_by_me ? t("keepsakes", "unlike") : t("keepsakes", "like")}
+                    onToggleLike={() => toggleKeepsakeLike(k.id)}
                     locale={locale}
                   />
                 </Link>

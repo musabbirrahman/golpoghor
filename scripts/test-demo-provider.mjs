@@ -1032,9 +1032,9 @@ let appealId;
       const out = normalizeExcerpt("word ".repeat(300));
       return out.length <= 1000 && !out.endsWith(" ") && out.split(" ").every((w) => w === "word");
     })());
-  check("studio: six templates with distinct palettes",
-    Object.keys(CARD_TEMPLATES).length === 6 &&
-    new Set(Object.values(CARD_TEMPLATES).map((p) => p.bg)).size === 6);
+  check("studio: ten templates with distinct palettes",
+    Object.keys(CARD_TEMPLATES).length === 10 &&
+    new Set(Object.values(CARD_TEMPLATES).map((p) => p.bg)).size === 10);
   check("studio: attribution from story metadata, absent author is empty",
     keepsakeAttribution({ title: "T", author: { display_name: "A" } }).author === "A" &&
     keepsakeAttribution({ title: "T", author: null }).author === "");
@@ -2538,6 +2538,118 @@ let appealId;
   await dpC1.deleteKeepsake(kPrivate.id);
   await dpC1.deleteKeepsake(kLong.id);
   await dpC1.signOut();
+}
+
+// ---------------------------------------------------------------- Pack C2: keepsake art templates + keepsake likes
+{
+  const code = async (fn) => {
+    try { await fn(); return null; } catch (e) { return e?.code ?? "err"; }
+  };
+  const { CARD_TEMPLATES, keepsakeTemplateLabelKey, keepsakeFontTier } = card;
+  const newTemplates = ["ink-wash", "botanical-deep", "maroon-atelier", "starlit-night"];
+  check("c2: all 4 new art templates defined in CARD_TEMPLATES",
+    newTemplates.every((tpl) => Object.hasOwn(CARD_TEMPLATES, tpl)));
+  check("c2: keepsakeTemplateLabelKey guards prototype keys safely",
+    keepsakeTemplateLabelKey("__proto__") === "templateClassicPaper" &&
+    keepsakeTemplateLabelKey("ink-wash") === "templateInkWash" &&
+    keepsakeTemplateLabelKey("starlit-night") === "templateStarlitNight");
+  // Font tiers intentionally unchanged from Pack C1
+  check("c2: font tiers unchanged (54 -> 44 -> 36 -> 30 -> 24)",
+    keepsakeFontTier("Short line.").canvasPx === 54 &&
+    keepsakeFontTier("a ".repeat(40)).canvasPx === 44 &&
+    keepsakeFontTier("a ".repeat(100)).canvasPx === 36 &&
+    keepsakeFontTier("a ".repeat(200)).canvasPx === 30 &&
+    keepsakeFontTier("a ".repeat(320)).canvasPx === 24);
+
+  const dpC2 = new DemoProvider();
+  await dpC2.signOut();
+  await dpC2.signUp({ email: "c2_keeper@example.com", password: "secret12", username: "c2_keeper", displayName: "C2 Keeper" });
+  const c2KeeperId = (await dpC2.getSession()).user.id;
+  const c2Story = await dpC2.createStory({
+    title: "C2 Art Story",
+    slug: "c2-art-story",
+    summary: "test story for Pack C2",
+    language: "en",
+    genre: "general",
+    tags: [],
+    content_notice: "",
+  });
+  const c2Ch = await dpC2.createChapter(c2Story.id, {
+    title: "Chapter 1",
+    body: paragraphsToDoc(["Quiet ink on warm paper."]),
+  });
+  await dpC2.updateChapter(c2Ch.id, { status: "published" });
+  await dpC2.updateStory(c2Story.id, { status: "ongoing", cover_path: `demo:C2:en` });
+
+  // bg_style defaults to "cover" and honors "template"
+  const kCover = await dpC2.createKeepsake({ storyId: c2Story.id, excerpt: "Cover background quote.", template: "classic-paper" });
+  const kArt = await dpC2.createKeepsake({ storyId: c2Story.id, excerpt: "Template art quote.", template: "starlit-night", bgStyle: "template" });
+  const kPriv = await dpC2.createKeepsake({ storyId: c2Story.id, excerpt: "Private secret quote.", template: "ink-wash", bgStyle: "template" });
+  check("c2: bg_style defaults to cover and stores template choice",
+    kCover.bg_style === "cover" && kArt.bg_style === "template" && kPriv.bg_style === "template");
+
+  await dpC2.publishKeepsake(kCover.id);
+  await dpC2.publishKeepsake(kArt.id);
+
+  // Edit bg_style later
+  const kCoverFlipped = await dpC2.updateKeepsake(kCover.id, { bg_style: "template" });
+  check("c2: bg_style can be updated later", kCoverFlipped.bg_style === "template");
+  await dpC2.updateKeepsake(kCover.id, { bg_style: "cover" });
+
+  // Verify public projection reflects bg_style
+  const pubArt = await dpC2.getPublicKeepsake((await dpC2.getKeepsake(kArt.id)).slug);
+  const pubCov = await dpC2.getPublicKeepsake((await dpC2.getKeepsake(kCover.id)).slug);
+  check("c2: public keepsake preserves bg_style",
+    pubArt?.bg_style === "template" && pubCov?.bg_style === "cover");
+
+  // Private keepsake cannot be liked (even by owner)
+  check("c2: private keepsake is not likeable",
+    (await code(() => dpC2.toggleKeepsakeLike(kPriv.id))) === "notFound");
+
+  // Own-like allowed on public keepsake, NO self-notification
+  const ownLike = await dpC2.toggleKeepsakeLike(kArt.id);
+  check("c2: owner can like own public keepsake", ownLike.liked === true && ownLike.count === 1);
+  check("c2: self-like sends no keepsake_liked notification",
+    (await dpC2.listNotifications()).every((n) => n.type !== "keepsake_liked"));
+  await dpC2.signOut();
+
+  // Signed-out cannot like
+  check("c2: signed-out keepsake like refused",
+    (await code(() => dpC2.toggleKeepsakeLike(kArt.id))) !== null);
+
+  // Second user likes -> count 2, persists; unlike + relike sends NO duplicate
+  await dpC2.signUp({ email: "c2_reader@example.com", password: "secret12", username: "c2_reader", displayName: "C2 Reader" });
+  const rLike1 = await dpC2.toggleKeepsakeLike(kArt.id);
+  check("c2: second user like increments count to 2", rLike1.liked === true && rLike1.count === 2);
+  const dpC2Reload = new DemoProvider();
+  const reloadPub = await dpC2Reload.getPublicKeepsake(pubArt.slug);
+  check("c2: keepsake likes persist across reload",
+    reloadPub?.like_count === 2 && reloadPub?.liked_by_me === true);
+  // Private keepsake also refused to second user (no existence leak)
+  check("c2: second user cannot like private keepsake",
+    (await code(() => dpC2.toggleKeepsakeLike(kPriv.id))) === "notFound");
+  // Unlike & relike: owner's like untouched (count 2 -> 1 -> 2)
+  const rUnlike = await dpC2.toggleKeepsakeLike(kArt.id);
+  const rRelike = await dpC2.toggleKeepsakeLike(kArt.id);
+  check("c2: second user cannot remove first user's like",
+    rUnlike.count === 1 && rRelike.count === 2);
+  await dpC2.signOut();
+
+  // Third user cannot see keeper's notification
+  await dpC2.signUp({ email: "c2_third@example.com", password: "secret12", username: "c2_third", displayName: "C2 Third" });
+  check("c2: third user cannot see keeper's keepsake_liked notification",
+    (await dpC2.listNotifications()).every((n) => n.type !== "keepsake_liked"));
+  await dpC2.signOut();
+
+  // Keeper receives exactly ONE keepsake_liked notification linking to /k/<slug>
+  await dpC2.signIn("c2_keeper@example.com", "secret12");
+  const kNotifs = (await dpC2.listNotifications()).filter(
+    (n) => n.type === "keepsake_liked" && n.data?.keepsakeId === kArt.id
+  );
+  check("c2: keeper receives exactly one keepsake_liked notification on relike",
+    kNotifs.length === 1 && kNotifs[0].link === `/k/${pubArt.slug}`);
+  await dpC2.signOut();
+  void c2KeeperId;
 }
 
 console.log("");

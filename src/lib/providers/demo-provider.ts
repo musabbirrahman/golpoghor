@@ -85,6 +85,7 @@ interface DemoDB {
   likes: { user_id: string; story_id: string; created_at: string }[];
   comments: Comment[];
   commentLikes: { comment_id: string; user_id: string; created_at: string }[];
+  keepsakeLikes: { keepsake_id: string; user_id: string; created_at: string }[];
   reports: Report[];
   events: ModerationEvent[];
   appeals: Appeal[];
@@ -204,6 +205,7 @@ function seed(): DemoDB {
     likes: [],
     comments: [],
     commentLikes: [],
+    keepsakeLikes: [],
     reports: [],
     events: [],
     appeals: [],
@@ -280,6 +282,8 @@ export class DemoProvider implements DataProvider {
           db.usernameRedirects ??= [];
           db.storySlugRedirects ??= [];
           db.keepsakes ??= [];
+          db.keepsakeLikes ??= [];
+          for (const k of db.keepsakes) k.bg_style ??= "cover";
           db.licences ??= [];
           db.shelves ??= [];
           db.shelf_items ??= [];
@@ -518,7 +522,15 @@ export class DemoProvider implements DataProvider {
     this.db.profiles = this.db.profiles.filter((p) => p.id !== uid);
     // Mirror the Postgres cascades: the deleted user's keepsakes (own
     // cards + cards from their stories) and licences go with the account.
-    this.db.keepsakes = this.db.keepsakes.filter((k) => k.owner_id !== uid && !(k.story_id !== null && myStoryIds.has(k.story_id)));
+    const deletedKeepsakeIds = new Set(
+      this.db.keepsakes
+        .filter((k) => k.owner_id === uid || (k.story_id !== null && myStoryIds.has(k.story_id)))
+        .map((k) => k.id)
+    );
+    this.db.keepsakes = this.db.keepsakes.filter((k) => !deletedKeepsakeIds.has(k.id));
+    this.db.keepsakeLikes = this.db.keepsakeLikes.filter(
+      (l) => l.user_id !== uid && !deletedKeepsakeIds.has(l.keepsake_id)
+    );
     this.db.licences = this.db.licences.filter((l) => l.author_id !== uid && !myStoryIds.has(l.story_id));
     this.db.users = this.db.users.filter((u) => u.id !== uid);
     // Phase 1A: demo thumbnails are keyed by original cover path, so
@@ -1887,6 +1899,7 @@ export class DemoProvider implements DataProvider {
     chapterId?: string | null;
     excerpt: string;
     template?: KeepsakeTemplate;
+    bgStyle?: Keepsake["bg_style"];
     echo?: string | null;
     makerTitle?: string | null;
   }): Promise<Keepsake> {
@@ -1917,6 +1930,7 @@ export class DemoProvider implements DataProvider {
       chapter_id: input.chapterId ?? null,
       excerpt,
       template,
+      bg_style: input.bgStyle === "template" || !story ? "template" : "cover",
       echo: input.echo?.trim() ? input.echo.trim().slice(0, 2000) : null,
       echo_public: false,
       visibility: "private",
@@ -1945,7 +1959,16 @@ export class DemoProvider implements DataProvider {
 
   private withKeepsakeCover(k: Keepsake): Keepsake {
     const story = k.story_id ? this.db.stories.find((s) => s.id === k.story_id) : null;
-    return { ...k, source_cover_path: story?.cover_path ?? null };
+    const isPub = k.visibility === "public" && k.status === "active";
+    const likes = isPub ? this.db.keepsakeLikes.filter((l) => l.keepsake_id === k.id) : [];
+    const me = this.sessionSync()?.user.id ?? null;
+    return {
+      ...k,
+      bg_style: k.bg_style === "template" ? "template" : "cover",
+      source_cover_path: story?.cover_path ?? null,
+      like_count: likes.length,
+      liked_by_me: isPub && !!me && likes.some((l) => l.user_id === me),
+    };
   }
 
   async listMyKeepsakes(): Promise<Keepsake[]> {
@@ -1965,7 +1988,7 @@ export class DemoProvider implements DataProvider {
 
   async updateKeepsake(
     id: string,
-    patch: Partial<Pick<Keepsake, "excerpt" | "template" | "echo" | "echo_public">>
+    patch: Partial<Pick<Keepsake, "excerpt" | "template" | "bg_style" | "echo" | "echo_public">>
   ): Promise<Keepsake> {
     const me = await this.requireUid();
     const k = this.db.keepsakes.find((x) => x.id === id);
@@ -1982,12 +2005,17 @@ export class DemoProvider implements DataProvider {
         throw new AppError("invalidInput", "Unknown keepsake template");
       k.template = patch.template;
     }
+    if (patch.bg_style !== undefined) {
+      if (patch.bg_style !== "cover" && patch.bg_style !== "template")
+        throw new AppError("invalidInput", "Unknown background style");
+      k.bg_style = patch.bg_style;
+    }
     if (patch.echo !== undefined)
       k.echo = patch.echo?.trim() ? patch.echo.trim().slice(0, 2000) : null;
     if (patch.echo_public !== undefined) k.echo_public = patch.echo_public;
     k.updated_at = new Date().toISOString();
     this.persist();
-    return { ...k };
+    return this.withKeepsakeCover(k);
   }
 
   async deleteKeepsake(id: string): Promise<void> {
@@ -1997,6 +2025,7 @@ export class DemoProvider implements DataProvider {
     if (this.db.keepsakes[i].owner_id !== me)
       throw new AppError("notAuthor", "You can only delete your own keepsake");
     this.db.keepsakes.splice(i, 1);
+    this.db.keepsakeLikes = this.db.keepsakeLikes.filter((l) => l.keepsake_id !== id);
     this.persist();
   }
 
@@ -2110,6 +2139,8 @@ export class DemoProvider implements DataProvider {
     if (!ok) return null;
     const author = this.db.profiles.find((p) => p.id === story.author_id);
     const keeper = this.db.profiles.find((p) => p.id === k.owner_id);
+    const me = this.sessionSync()?.user.id ?? null;
+    const likes = this.db.keepsakeLikes.filter((l) => l.keepsake_id === k.id);
     return {
       id: k.id,
       slug: k.slug ?? `k-${k.id.slice(0, 8)}`,
@@ -2126,6 +2157,9 @@ export class DemoProvider implements DataProvider {
       source_slug: story.slug,
       source_author_username: author?.username ?? "",
       source_cover_path: story.cover_path ?? null,
+      bg_style: k.bg_style === "template" ? "template" : "cover",
+      like_count: likes.length,
+      liked_by_me: !!me && likes.some((l) => l.user_id === me),
       keeper_name: keeper?.display_name ?? "",
       keeper_id: k.owner_id,
       published_at: k.published_at,
@@ -2178,6 +2212,59 @@ export class DemoProvider implements DataProvider {
           k.source_slug === storySlug
       );
     return limit !== undefined ? rows.slice(0, limit) : rows;
+  }
+
+  async toggleKeepsakeLike(keepsakeId: string): Promise<{ liked: boolean; count: number }> {
+    const me = await this.requireUid();
+    const k = this.db.keepsakes.find(
+      (x) => x.id === keepsakeId && x.visibility === "public" && x.status === "active"
+    );
+    if (!k || !this.toPublicKeepsake(k)) {
+      throw new AppError("notFound", "Keepsake not found");
+    }
+    const idx = this.db.keepsakeLikes.findIndex(
+      (l) => l.keepsake_id === keepsakeId && l.user_id === me
+    );
+    let liked: boolean;
+    if (idx >= 0) {
+      this.db.keepsakeLikes.splice(idx, 1);
+      liked = false;
+    } else {
+      this.db.keepsakeLikes.push({
+        keepsake_id: keepsakeId,
+        user_id: me,
+        created_at: new Date().toISOString(),
+      });
+      liked = true;
+      // Notify keeper once per (keepsake, liker) pair; never self-notify.
+      if (k.owner_id !== me) {
+        const alreadyNotified = this.db.notifications.some(
+          (n) =>
+            n.user_id === k.owner_id &&
+            n.type === "keepsake_liked" &&
+            n.data?.keepsakeId === k.id &&
+            n.data?.actorId === me
+        );
+        if (!alreadyNotified) {
+          const actor = this.db.profiles.find((p) => p.id === me);
+          this.pushNotification(
+            k.owner_id,
+            "keepsake_liked",
+            {
+              keepsakeId: k.id,
+              actorId: me,
+              actorName: actor?.display_name || actor?.username || "",
+              storyTitle: k.source_title,
+              snippet: k.excerpt.slice(0, 100),
+            },
+            k.slug ? `/k/${k.slug}` : null
+          );
+        }
+      }
+    }
+    this.persist();
+    const count = this.db.keepsakeLikes.filter((l) => l.keepsake_id === keepsakeId).length;
+    return { liked, count };
   }
 
   // ----------------------------------------------------------- reports

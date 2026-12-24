@@ -95,6 +95,11 @@ export function notificationText(
         title: tr("notifications", "newStoryTitle"),
         body: fill(tr("notifications", "newStoryBody"), d),
       };
+    case "keepsake_liked":
+      return {
+        title: tr("notifications", "keepsakeLikedTitle"),
+        body: fill(tr("notifications", "keepsakeLikedBody"), d),
+      };
   }
 }
 

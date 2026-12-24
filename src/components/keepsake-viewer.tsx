@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../lib/app-context";
-import type { Keepsake } from "../lib/types";
+import type { Keepsake, KeepsakeBgStyle } from "../lib/types";
 import { CARD_TEMPLATES, keepsakeAttribution, renderKeepsakeCard } from "../lib/keepsake-card";
-import { useKeepsakeCoverUrl } from "./keepsake-card";
+import { KeepsakeHeartIcon, useKeepsakeCoverUrl, useKeepsakeLike } from "./keepsake-card";
+import { toBnDigits } from "../lib/utils";
 import { Button, ButtonLink, Modal } from "./ui";
 
 /**
@@ -23,6 +24,7 @@ export function KeepsakeViewer({
   onDelete,
   onSaveEcho,
   onToggleEchoPublic,
+  onChangeBgStyle,
 }: {
   keepsake: Keepsake;
   busy: boolean;
@@ -34,6 +36,7 @@ export function KeepsakeViewer({
   onDelete: (k: Keepsake) => void;
   onSaveEcho: (k: Keepsake, draft: string) => Promise<void>;
   onToggleEchoPublic: (k: Keepsake, value: boolean) => Promise<void>;
+  onChangeBgStyle: (k: Keepsake, next: KeepsakeBgStyle) => Promise<void>;
 }) {
   const { t, locale } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -44,7 +47,10 @@ export function KeepsakeViewer({
   // private note, so it must never land on a shared image by accident.
   const [includeEcho, setIncludeEcho] = useState(false);
   const [trimmed, setTrimmed] = useState(false);
-  const coverUrl = useKeepsakeCoverUrl(keepsake.source_cover_path);
+  const bgStyle: KeepsakeBgStyle = keepsake.bg_style === "template" ? "template" : "cover";
+  const hasCover = !!keepsake.source_cover_path;
+  const coverUrl = useKeepsakeCoverUrl(hasCover && bgStyle === "cover" ? keepsake.source_cover_path : null);
+  const { toggle: toggleLike, isPending: likePending } = useKeepsakeLike();
   const tpl = CARD_TEMPLATES[keepsake.template];
   const attr = keepsakeAttribution(
     {
@@ -65,7 +71,8 @@ export function KeepsakeViewer({
       title: attr.title,
       author: attr.author,
       template: keepsake.template,
-      coverUrl,
+      bgStyle: hasCover ? bgStyle : "template",
+      coverUrl: hasCover && bgStyle === "cover" ? coverUrl : null,
       locale,
       echo: includeEcho ? keepsake.echo : undefined,
     })
@@ -77,7 +84,7 @@ export function KeepsakeViewer({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keepsake, includeEcho, locale, coverUrl]);
+  }, [keepsake, includeEcho, locale, coverUrl, bgStyle, hasCover]);
 
   return (
     <Modal open onClose={onClose} title={t("keepsakes", "title")}>
@@ -178,10 +185,54 @@ export function KeepsakeViewer({
         {/* Actions, grouped so the row doesn't wrap loosely on phones:
             download (+ its echo opt-in), then sharing, then delete
             apart behind a rule — same buttons, same variants, same order. */}
+        {hasCover && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-ink-faint">{t("keepsakes", "bgStyleLabel")}:</span>
+            {(["cover", "template"] as const).map((mode) => {
+              const active = bgStyle === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  disabled={busy || active}
+                  aria-pressed={active}
+                  onClick={() => onChangeBgStyle(keepsake, mode)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:rounded-full ${
+                    active
+                      ? "border-river bg-river-soft text-river-dark"
+                      : "border-ink/15 bg-white text-ink-soft hover:border-ink/30"
+                  }`}
+                >
+                  {mode === "cover"
+                    ? t("keepsakes", "bgStyleCover")
+                    : t("keepsakes", "bgStyleTemplate")}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => onDownload(keepsake, includeEcho)}>
             {t("keepsakes", "downloadAgain")}
           </Button>
+          {keepsake.visibility === "public" && (
+            <Button
+              size="sm"
+              variant={keepsake.liked_by_me ? "gold" : "outline"}
+              disabled={likePending}
+              aria-pressed={!!keepsake.liked_by_me}
+              onClick={() => toggleLike(keepsake.id)}
+            >
+              <KeepsakeHeartIcon filled={!!keepsake.liked_by_me} className="h-3.5 w-3.5" />
+              <span>
+                {(keepsake.like_count ?? 0) > 0
+                  ? locale === "bn"
+                    ? toBnDigits(keepsake.like_count ?? 0)
+                    : String(keepsake.like_count ?? 0)
+                  : t("keepsakes", "like")}
+              </span>
+            </Button>
+          )}
           {keepsake.echo && (
             <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input

@@ -240,6 +240,19 @@ const dict = {
     templateOldLetters: { bn: "ওল্ড লেটারস", en: "Old Letters" },
     templateModernInk: { bn: "মডার্ন ইঙ্ক", en: "Modern Ink" },
     templateNeer: { bn: "নীড়", en: "Neer" },
+    templateInkWash: { bn: "কালির ছোঁয়া", en: "Ink Wash" },
+    templateBotanicalDeep: { bn: "সবুজ পাতা", en: "Deep Botanical" },
+    templateMaroonAtelier: { bn: "লালচে কারুকাজ", en: "Maroon Geometric" },
+    templateStarlitNight: { bn: "তারার রাত", en: "Midnight Stars" },
+    bgStyleLabel: { bn: "পটভূমি", en: "Background" },
+    bgStyleCover: { bn: "কভার আর্ট", en: "Cover art" },
+    bgStyleTemplate: { bn: "টেমপ্লেট আর্ট", en: "Template art" },
+    like: { bn: "পছন্দ", en: "Like" },
+    unlike: { bn: "পছন্দ সরান", en: "Unlike" },
+    signInToLike: {
+      bn: "কিপসেক পছন্দ করতে সাইন ইন করুন।",
+      en: "Sign in to like keepsakes.",
+    },
     echoLabel: { bn: "প্রতিধ্বনি (ঐচ্ছিক, ব্যক্তিগত)", en: "Echo (optional, private)" },
     echoPlaceholder: {
       bn: "এই লাইনটি আপনার কাছে কী মানে রাখে?",
@@ -776,6 +789,11 @@ const dict = {
     newStoryBody: {
       bn: "{authorName} নতুন গল্প প্রকাশ করেছেন: «{storyTitle}»",
       en: "{authorName} published a new story: “{storyTitle}”",
+    },
+    keepsakeLikedTitle: { bn: "কিপসেক পছন্দ করেছেন", en: "Keepsake liked" },
+    keepsakeLikedBody: {
+      bn: "{actorName} আপনার কিপসেকটি পছন্দ করেছেন: «{snippet}»",
+      en: "{actorName} liked your keepsake: “{snippet}”",
     },
   },
   badges: {

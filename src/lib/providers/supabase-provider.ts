@@ -62,7 +62,12 @@ function mapAppeal(row: any): Appeal {
 }
 
 function mapKeepsake(row: any): Keepsake {
-  return { ...row } as Keepsake;
+  return {
+    ...row,
+    bg_style: row?.bg_style === "template" ? "template" : "cover",
+    like_count: 0,
+    liked_by_me: false,
+  } as Keepsake;
 }
 
 function mapPublicKeepsake(r: any): PublicKeepsake {
@@ -83,6 +88,9 @@ function mapPublicKeepsake(r: any): PublicKeepsake {
     source_author_username: r.source_author_username,
     keeper_name: r.keeper_name,
     keeper_id: r.keeper_id,
+    bg_style: r.bg_style === "template" ? "template" : "cover",
+    like_count: 0,
+    liked_by_me: false,
     published_at: r.published_at,
     created_at: r.created_at,
   };
@@ -1557,6 +1565,7 @@ export class SupabaseProvider implements DataProvider {
     chapterId?: string | null;
     excerpt: string;
     template?: KeepsakeTemplate;
+    bgStyle?: Keepsake["bg_style"];
     echo?: string | null;
     makerTitle?: string | null;
   }): Promise<Keepsake> {
@@ -1591,6 +1600,7 @@ export class SupabaseProvider implements DataProvider {
             source_edition: null,
           }
         : await this.snapshotFor(input.storyId);
+    const bgStyle = input.bgStyle === "template" || input.storyId === null ? "template" : "cover";
     const { data, error } = await this.sb
       .from("keepsakes")
       .insert({
@@ -1599,6 +1609,7 @@ export class SupabaseProvider implements DataProvider {
         chapter_id: input.chapterId ?? null,
         excerpt,
         template,
+        bg_style: bgStyle,
         echo: input.echo?.trim() ? input.echo.trim().slice(0, 2000) : null,
         ...snap,
       })
@@ -1651,6 +1662,36 @@ export class SupabaseProvider implements DataProvider {
     }
   }
 
+  private async hydrateKeepsakeLikes<T extends { id: string; like_count?: number; liked_by_me?: boolean }>(
+    rows: T[]
+  ): Promise<T[]> {
+    if (!rows.length) return rows;
+    try {
+      const ids = rows.map((r) => r.id);
+      const session = await this.getSession();
+      const me = session?.user.id ?? null;
+      const { data, error } = await this.sb
+        .from("keepsake_likes")
+        .select("keepsake_id, user_id")
+        .in("keepsake_id", ids);
+      if (error) return rows;
+      const counts = new Map<string, number>();
+      const mine = new Set<string>();
+      for (const row of data ?? []) {
+        const kid = row.keepsake_id as string;
+        counts.set(kid, (counts.get(kid) ?? 0) + 1);
+        if (me && row.user_id === me) mine.add(kid);
+      }
+      return rows.map((r) => ({
+        ...r,
+        like_count: counts.get(r.id) ?? 0,
+        liked_by_me: mine.has(r.id),
+      }));
+    } catch {
+      return rows;
+    }
+  }
+
   async listMyKeepsakes(): Promise<Keepsake[]> {
     const me = await this.uid();
     const { data, error } = await this.sb
@@ -1659,7 +1700,12 @@ export class SupabaseProvider implements DataProvider {
       .eq("owner_id", me)
       .order("created_at", { ascending: false });
     if (error) throw toAppError(error);
-    return this.attachKeepsakeCovers((data ?? []).map(mapKeepsake));
+    const withCovers = await this.attachKeepsakeCovers((data ?? []).map(mapKeepsake));
+    const pub = withCovers.filter((k) => k.visibility === "public" && k.status === "active");
+    if (!pub.length) return withCovers;
+    const likedPub = await this.hydrateKeepsakeLikes(pub);
+    const byId = new Map(likedPub.map((k) => [k.id, k]));
+    return withCovers.map((k) => byId.get(k.id) ?? k);
   }
 
   async getKeepsake(id: string): Promise<Keepsake | null> {
@@ -1671,12 +1717,16 @@ export class SupabaseProvider implements DataProvider {
     if (error) throw toAppError(error);
     if (!data) return null;
     const [hydrated] = await this.attachKeepsakeCovers([mapKeepsake(data)]);
+    if (hydrated.visibility === "public" && hydrated.status === "active") {
+      const [liked] = await this.hydrateKeepsakeLikes([hydrated]);
+      return liked;
+    }
     return hydrated;
   }
 
   async updateKeepsake(
     id: string,
-    patch: Partial<Pick<Keepsake, "excerpt" | "template" | "echo" | "echo_public">>
+    patch: Partial<Pick<Keepsake, "excerpt" | "template" | "bg_style" | "echo" | "echo_public">>
   ): Promise<Keepsake> {
     const body: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (patch.excerpt !== undefined) {
@@ -1689,6 +1739,11 @@ export class SupabaseProvider implements DataProvider {
       if (!KEEPSAKE_TEMPLATES.includes(patch.template))
         throw new AppError("invalidInput", "Unknown keepsake template");
       body.template = patch.template;
+    }
+    if (patch.bg_style !== undefined) {
+      if (patch.bg_style !== "cover" && patch.bg_style !== "template")
+        throw new AppError("invalidInput", "Unknown background style");
+      body.bg_style = patch.bg_style;
     }
     if (patch.echo !== undefined)
       body.echo = patch.echo?.trim() ? patch.echo.trim().slice(0, 2000) : null;
@@ -1749,7 +1804,8 @@ export class SupabaseProvider implements DataProvider {
     if (error) throw toAppError(error);
     if (!data) return null;
     const [hydrated] = await this.attachPublicKeepsakeCovers([mapPublicKeepsake(data)]);
-    return hydrated;
+    const [liked] = await this.hydrateKeepsakeLikes([hydrated]);
+    return liked;
   }
 
   async getKeepsakeLicence(storyId: string): Promise<KeepsakeLicence> {
@@ -1819,7 +1875,8 @@ export class SupabaseProvider implements DataProvider {
     if (limit !== undefined) q = q.limit(limit);
     const { data, error } = await q;
     if (error) throw toAppError(error);
-    return this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
+    const withCovers = await this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
+    return this.hydrateKeepsakeLikes(withCovers);
   }
 
   /** Author Keepsakes tab: the keeper's own public cards, newest first.
@@ -1830,7 +1887,8 @@ export class SupabaseProvider implements DataProvider {
     if (limit !== undefined) q = q.limit(limit);
     const { data, error } = await q;
     if (error) throw toAppError(error);
-    return this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
+    const withCovers = await this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
+    return this.hydrateKeepsakeLikes(withCovers);
   }
 
   /** Story-page keepsakes: public cards sourced from one specific story, newest first. */
@@ -1847,7 +1905,43 @@ export class SupabaseProvider implements DataProvider {
     if (limit !== undefined) q = q.limit(limit);
     const { data, error } = await q;
     if (error) throw toAppError(error);
-    return this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
+    const withCovers = await this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
+    return this.hydrateKeepsakeLikes(withCovers);
+  }
+
+  async toggleKeepsakeLike(keepsakeId: string): Promise<{ liked: boolean; count: number }> {
+    const me = await this.uid();
+    const { data: existing, error: selErr } = await this.sb
+      .from("keepsake_likes")
+      .select("keepsake_id")
+      .eq("keepsake_id", keepsakeId)
+      .eq("user_id", me)
+      .maybeSingle();
+    if (selErr) throw toAppError(selErr);
+
+    let liked: boolean;
+    if (existing) {
+      const { error } = await this.sb
+        .from("keepsake_likes")
+        .delete()
+        .eq("keepsake_id", keepsakeId)
+        .eq("user_id", me);
+      if (error) throw toAppError(error);
+      liked = false;
+    } else {
+      const { error } = await this.sb
+        .from("keepsake_likes")
+        .insert({ keepsake_id: keepsakeId, user_id: me });
+      if (error) throw toAppError(error);
+      liked = true;
+    }
+
+    const { count, error: cntErr } = await this.sb
+      .from("keepsake_likes")
+      .select("*", { count: "exact", head: true })
+      .eq("keepsake_id", keepsakeId);
+    if (cntErr) throw toAppError(cntErr);
+    return { liked, count: count ?? 0 };
   }
 
   // ------------------------------------------- notification helpers

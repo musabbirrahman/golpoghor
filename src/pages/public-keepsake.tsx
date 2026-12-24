@@ -3,7 +3,8 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { renderKeepsakeCard, keepsakeAttribution, downloadKeepsakePNG } from "../lib/keepsake-card";
-import { useKeepsakeCoverUrl } from "../components/keepsake-card";
+import { KeepsakeHeartIcon, useKeepsakeCoverUrl, useKeepsakeLike } from "../components/keepsake-card";
+import { toBnDigits } from "../lib/utils";
 import { Card, Button } from "../components/ui";
 import { PublicKeepsakeSkeleton } from "../components/skeleton";
 import { ReportDialog } from "../components/report-dialog";
@@ -23,13 +24,18 @@ export function PublicKeepsakePage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [trimmed, setTrimmed] = useState(false);
+  const [signInPrompt, setSignInPrompt] = useState(false);
+  const { toggle: toggleLike, isPending: likePending } = useKeepsakeLike(() =>
+    setSignInPrompt(true)
+  );
 
   const { data: k, isLoading } = useQuery({
     queryKey: ["public-keepsake", slug],
     queryFn: () => dp.getPublicKeepsake(slug ?? ""),
     enabled: !!slug,
   });
-  const coverUrl = useKeepsakeCoverUrl(k?.source_cover_path);
+  const bgStyle = k?.bg_style === "template" ? "template" : "cover";
+  const coverUrl = useKeepsakeCoverUrl(bgStyle === "cover" ? k?.source_cover_path : null);
 
   usePageMeta({
     title: k
@@ -57,7 +63,8 @@ export function PublicKeepsakePage() {
       title: attr.title,
       author: attr.author,
       template: k.template,
-      coverUrl,
+      bgStyle: k.source_cover_path ? bgStyle : "template",
+      coverUrl: bgStyle === "cover" ? coverUrl : null,
       locale,
       keeper: k.keeper_name,
       keeperLabel: t("keepsakes", "keptBy"),
@@ -69,7 +76,7 @@ export function PublicKeepsakePage() {
     return () => {
       cancelled = true;
     };
-  }, [k, locale, coverUrl]);
+  }, [k, locale, coverUrl, bgStyle]);
 
   if (isLoading) return <Layout><PublicKeepsakeSkeleton /></Layout>;
   if (!k) {
@@ -129,6 +136,23 @@ export function PublicKeepsakePage() {
         </Card>
       )}
       <div className="mt-4 flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant={k.liked_by_me ? "gold" : "outline"}
+          disabled={likePending}
+          aria-pressed={!!k.liked_by_me}
+          aria-label={k.liked_by_me ? t("keepsakes", "unlike") : t("keepsakes", "like")}
+          onClick={() => toggleLike(k.id)}
+        >
+          <KeepsakeHeartIcon filled={!!k.liked_by_me} className="h-4 w-4" />
+          <span>
+            {(k.like_count ?? 0) > 0
+              ? locale === "bn"
+                ? toBnDigits(k.like_count ?? 0)
+                : String(k.like_count ?? 0)
+              : t("keepsakes", "like")}
+          </span>
+        </Button>
         <Button size="sm" variant="secondary" onClick={download}>
           {t("keepsakes", "download")}
         </Button>
@@ -143,6 +167,17 @@ export function PublicKeepsakePage() {
           </Button>
         )}
       </div>
+      {!session && signInPrompt && (
+        <p className="mt-3 rounded-lg bg-sage px-3.5 py-2.5 text-sm text-ink-soft">
+          {t("keepsakes", "signInToLike")}{" "}
+          <Link
+            to={`/login?next=${encodeURIComponent(`/k/${k.slug}`)}`}
+            className="font-semibold text-river underline"
+          >
+            {t("nav", "signIn")}
+          </Link>
+        </p>
+      )}
       {k.echo && (
         <Card className="mt-4 border-l-4 border-l-gold p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">

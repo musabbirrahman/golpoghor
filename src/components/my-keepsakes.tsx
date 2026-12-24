@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { AppError } from "../lib/utils";
-import type { Keepsake } from "../lib/types";
-import { downloadKeepsakePNG, keepsakeAttribution, renderKeepsakeCard } from "../lib/keepsake-card";
+import type { Keepsake, KeepsakeBgStyle } from "../lib/types";
+import { downloadKeepsakePNG, keepsakeAttribution, keepsakeTemplateLabelKey, renderKeepsakeCard } from "../lib/keepsake-card";
 import { KeepsakeCard } from "./keepsake-card";
 import { ButtonLink, EmptyState } from "./ui";
 import { KeepsakeCardSkeleton } from "./skeleton";
@@ -46,15 +46,18 @@ export function MyKeepsakesSection({ limit }: { limit?: number }) {
       },
       locale
     );
-    const coverUrl = k.source_cover_path
-      ? dp.coverThumbSmallPublicUrl(k.source_cover_path) ??
-        (await dp.coverUrl(k.source_cover_path).catch(() => null))
-      : null;
+    const bgStyle: KeepsakeBgStyle = k.bg_style === "template" ? "template" : "cover";
+    const coverUrl =
+      bgStyle === "cover" && k.source_cover_path
+        ? dp.coverThumbSmallPublicUrl(k.source_cover_path) ??
+          (await dp.coverUrl(k.source_cover_path).catch(() => null))
+        : null;
     await renderKeepsakeCard(canvas, {
       excerpt: k.excerpt,
       title: attr.title,
       author: attr.author,
       template: k.template,
+      bgStyle: k.source_cover_path ? bgStyle : "template",
       coverUrl,
       locale,
       echo: withEcho ? k.echo : undefined,
@@ -144,8 +147,24 @@ export function MyKeepsakesSection({ limit }: { limit?: number }) {
     }
   };
 
+  const changeBgStyle = async (k: Keepsake, next: KeepsakeBgStyle) => {
+    setKeepsakeBusy(true);
+    setKeepsakeError(null);
+    try {
+      await dp.updateKeepsake(k.id, { bg_style: next });
+      queryClient.invalidateQueries({ queryKey: ["keepsakes"] });
+      queryClient.invalidateQueries({ queryKey: ["public-keepsakes"] });
+      queryClient.invalidateQueries({ queryKey: ["public-keepsake"] });
+      queryClient.invalidateQueries({ queryKey: ["story-keepsakes"] });
+    } catch (e) {
+      setKeepsakeError({ id: k.id, message: e instanceof AppError ? t("errors", e.code) : t("errors", "generic") });
+    } finally {
+      setKeepsakeBusy(false);
+    }
+  };
+
   const templateLabel = (k: Keepsake) =>
-    t("keepsakes", `template${k.template.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("")}`);
+    t("keepsakes", keepsakeTemplateLabelKey(k.template));
   const visibilityLabel = (k: Keepsake) =>
     k.visibility === "public" ? t("keepsakes", "publicBadge") : t("keepsakes", "privateBadge");
 
@@ -164,6 +183,7 @@ export function MyKeepsakesSection({ limit }: { limit?: number }) {
       <KeepsakeCard
         excerpt={k.excerpt}
         template={k.template}
+        bgStyle={k.bg_style ?? "cover"}
         title={attr.title}
         author={attr.author}
         echo={k.echo}
@@ -260,6 +280,7 @@ export function MyKeepsakesSection({ limit }: { limit?: number }) {
           onDelete={deleteKeepsake}
           onSaveEcho={saveEcho}
           onToggleEchoPublic={toggleEchoPublic}
+          onChangeBgStyle={changeBgStyle}
         />
       )}
     </section>
