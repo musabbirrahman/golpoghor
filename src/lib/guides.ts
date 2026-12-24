@@ -93,6 +93,12 @@ export interface CharacterGuide {
 }
 
 /** A simple content page (the /app page and the two index pages). */
+export interface TopicGuide extends GuidePage {
+  slug: string;
+  badge: Localized;
+  hook: Localized;
+  cta?: GuideLink;
+}
 export interface GuidePage {
   path: string;
   title: Localized;
@@ -2427,6 +2433,233 @@ export function resolveGuideRef(ref: GuidesHubRef): ResolvedGuideRef | null {
   }
   return null;
 }
+
+export const TOPIC_GUIDES: Record<string, TopicGuide> = {
+  "how-to-publish": {
+    slug: "how-to-publish",
+    path: "/guides/how-to-publish",
+    badge: { bn: "লেখক গাইড", en: "Writer guide" },
+    title: {
+      bn: "গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন",
+      en: "How to Write and Publish on GolpoNeer",
+    },
+    metaTitle: {
+      bn: "গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন — ধাপে ধাপে গাইড",
+      en: "How to Write and Publish on GolpoNeer — Step-by-Step Guide",
+    },
+    metaDescription: {
+      bn: "অ্যাকাউন্ট খোলা থেকে প্রথম অধ্যায় প্রকাশ, প্রচ্ছদ যোগ করা, ধারাবাহিক বা সমাপ্ত বাছাই ও পাঠক পাওয়ার টিপস — গল্পনীড়ে লেখার সম্পূর্ণ বাংলা ও ইংরেজি গাইড।",
+      en: "From creating a free account to publishing chapters, adding a cover, choosing ongoing vs complete, and reaching your first readers on GolpoNeer.",
+    },
+    hook: {
+      bn: "অ্যাকাউন্ট খোলা থেকে প্রথম গল্প প্রকাশ — সহজ ৯টি ধাপে সম্পূর্ণ গাইড।",
+      en: "From creating an account to publishing your first story — a clear 9-step guide.",
+    },
+    intro: [
+      {
+        bn: "গল্পনীড়ে গল্প লেখা ও প্রকাশ করা সম্পূর্ণ ফ্রি এবং সহজ। আপনি বাংলা বা ইংরেজিতে — কিংবা দুই ভাষাতেই আলাদা আলাদা গল্প — অধ্যায় অনুযায়ী প্রকাশ করতে পারবেন। কোনো অধ্যায় লক থাকে না, কোনো জটিল সেটআপও নেই।",
+        en: "Writing and publishing on GolpoNeer is free and straightforward. You can publish stories in Bangla or English chapter by chapter — with no locked chapters and no complicated setup.",
+      },
+      {
+        bn: "নিচের ধাপগুলো অনুসরণ করে কয়েক মিনিটের মধ্যেই আপনার প্রথম গল্পটি পাঠকদের সামনে নিয়ে আসতে পারবেন।",
+        en: "Follow the steps below to go from a blank page to your first published story in minutes.",
+      },
+    ],
+    sections: [
+      {
+        h: { bn: "১. ফ্রি অ্যাকাউন্ট খুলুন", en: "1. Create a free account" },
+        paras: [
+          {
+            bn: "গল্প পড়তে অ্যাকাউন্ট লাগে না, তবে লিখতে ও প্রকাশ করতে একটি ফ্রি অ্যাকাউন্ট দরকার। সাইন আপ পেজে গিয়ে ইমেইল, পাসওয়ার্ড, প্রদর্শিত নাম এবং একটি ইউজারনেম বেছে নিন। ইউজারনেমে শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও আন্ডারস্কোর (_) ব্যবহার করা যাবে।",
+            en: "Reading requires no account, but publishing does. Open the Sign up page, enter your email, password, display name, and choose a username (lowercase letters, numbers, and underscores only). Your author page will live at golponeer.com/authors/your-username.",
+          },
+          {
+            bn: "ইমেইল নিশ্চিতকরণ চালু থাকলে ইনবক্সের (প্রয়োজনে স্প্যাম ফোল্ডারের) লিংকে ক্লিক করে অ্যাকাউন্ট সক্রিয় করুন। এরপর প্রোফাইলে ছোট একটি পরিচিতি ও ছবি যোগ করলে পাঠকরা আপনাকে সহজে চিনতে পারবেন।",
+            en: "If email confirmation is enabled, verify your email from the link in your inbox (check spam if needed). Adding a short bio and profile picture helps readers recognize you across comments and story pages.",
+          },
+        ],
+      },
+      {
+        h: { bn: "২. নতুন গল্প শুরু করুন", en: "2. Start a new story" },
+        paras: [
+          {
+            bn: "সাইন ইন করার পর উপরের মেনু থেকে ‘লিখুন’ (/write) পেজে যান। সেখানে ‘+ নতুন গল্প’ বোতামে ক্লিক করলে নতুন গল্পের ফর্ম খুলবে। শুরুতে গল্পটি ‘খসড়া’ (Draft) হিসেবে সংরক্ষিত থাকে, তাই তাড়াহুড়ো ছাড়াই সব তথ্য গুছিয়ে নিতে পারবেন।",
+            en: "After signing in, open Write (/write) from the top navigation and click ‘+ New story’. Every new story starts as a private Draft, so you can prepare your details calmly before anyone sees it.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৩. শিরোনাম, সারসংক্ষেপ, ট্যাগ ও প্রচ্ছদ দিন", en: "3. Add title, summary, tags, and cover" },
+        paras: [
+          {
+            bn: "গল্পের জন্য পরিষ্কার একটি শিরোনাম ও আকর্ষণীয় সারসংক্ষেপ লিখুন। সারসংক্ষেপে মূল কাহিনির আভাস দিন — কে, কী চায় বা কী অদ্ভুত ঘটনা ঘটতে চলেছে — তবে পুরো গল্প বলে দেবেন না।",
+            en: "Pick a clear title and write a focused summary that hints at the mood, characters, or central question — without giving away the ending.",
+          },
+          {
+            bn: "সঠিক ভাষা (বাংলা বা English), ধারা (Genre), প্রাসঙ্গিক উপশ্রেণি (সর্বোচ্চ ৪টি) এবং কমা দিয়ে আলাদা করে কিছু ট্যাগ যোগ করুন। এতে ঘুরে দেখুন (Discover) ও সার্চে পাঠকরা সহজেই আপনার গল্প খুঁজে পাবেন।",
+            en: "Choose the right language (Bangla or English), genre, up to 4 sub-categories, and a few comma-separated tags so readers can find your story on Discover and Search.",
+          },
+          {
+            bn: "চাইলে একটি প্রচ্ছদ ছবি (Cover image) আপলোড করতে পারেন। গল্পনীড়ের কার্ডগুলো ৩:৪ (লম্বাটে) অনুপাতে দেখানো হয়, তাই খাড়া ছবি সবচেয়ে সুন্দর দেখায়। ছবি না থাকলেও গল্পনীড় পরিচ্ছন্ন ডিফল্ট কভার দেখায়, তবে নিজস্ব কভার থাকলে গল্পটি আরও চোখে পড়ে।",
+            en: "You can also upload a cover image. Story cards use a 3:4 portrait ratio, so vertical artwork fits best. A cover is optional — a clean typographic cover appears until you upload one — though custom art helps your story stand out.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৪. অধ্যায় লিখুন ও যোগ করুন", en: "4. Add your chapters" },
+        paras: [
+          {
+            bn: "গল্প তৈরি করার পর ‘অধ্যায়সমূহ’ অংশ থেকে ‘+ নতুন অধ্যায়’ নির্বাচন করুন। প্রতিটি অধ্যায়ের আলাদা শিরোনাম থাকবে। এডিটরে সাধারণ অনুচ্ছেদ, শিরোনাম, উদ্ধৃতি, তালিকা কিংবা দৃশ্য-পরিবর্তনের বিরতি ব্যবহার করে আরামদায়কভাবে লিখতে পারবেন।",
+            en: "Once your story is saved, click ‘+ New chapter’ under Chapters. Give each chapter a title and write inside the editor using normal paragraphs, headings, quotes, lists, or scene breaks.",
+          },
+          {
+            bn: "বাহির থেকে লেখা পেস্ট করলে অতিরিক্ত ফাঁকা লাইন গল্পনীড়ের এডিটর স্বয়ংক্রিয়ভাবে পরিষ্কার করে দেয়, তবে দৃশ্য পরিবর্তনের ইচ্ছাকৃত ফাঁকা লাইনটি সংরক্ষিত থাকে। খসড়া অবস্থায় অধ্যায় সংরক্ষণ করে পরে আবার কাজ করতে পারবেন।",
+            en: "When you paste text from another editor, GolpoNeer automatically collapses systematic double-spaced blank lines while preserving intentional single scene breaks. Save drafts anytime and come back to polish them later.",
+          },
+          {
+            bn: "গুরুত্বপূর্ণ নিয়ম: একটি গল্প প্রকাশ করার আগে অন্তত একটি অধ্যায় ‘প্রকাশিত’ (Published) থাকতে হবে। তাই প্রথম অধ্যায়টি লিখে প্রথমে অধ্যায়টি প্রকাশ করুন, তারপর গল্পটি প্রকাশ করুন।",
+            en: "Important gate: a story must have at least one published chapter before the story itself can go public. Write and publish your first chapter first, then publish the story.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৫. চলমান (Ongoing) নাকি সমাপ্ত (Complete)?", en: "5. Ongoing vs Complete" },
+        paras: [
+          {
+            bn: "আপনি যদি ধারাবাহিকভাবে নতুন অধ্যায় যোগ করতে থাকেন, তাহলে গল্পটির অবস্থা ‘চলমান’ (Ongoing) রাখুন। পাঠকরা আপনাকে অনুসরণ (Follow) করলে নতুন প্রতিটি অধ্যায় প্রকাশের সঙ্গে সঙ্গেই তারা ইনবক্স ও বেলে বিজ্ঞপ্তি পাবেন।",
+            en: "Keep the status as ‘Ongoing’ while you are still releasing chapters. Readers who follow you receive an inbox/bell notification automatically whenever you publish a new chapter.",
+          },
+          {
+            bn: "একপর্বের ছোটগল্প কিংবা সব অধ্যায় লেখা শেষ হয়ে যাওয়া উপন্যাসের জন্য ‘সমাপ্ত’ (Complete) বেছে নিন। সমাপ্ত গল্পগুলো ঘুরে দেখুন পেজের ‘এক বসায় শেষ’ শেলফেও দেখানো হয়।",
+            en: "Choose ‘Complete’ for standalone short stories or finished novels. Complete stories also qualify for the ‘Complete in one go’ shelf on Discover.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৬. গল্প প্রকাশ করুন", en: "6. Publish your story" },
+        paras: [
+          {
+            bn: "অন্তত একটি অধ্যায় প্রকাশ করা হয়ে গেলে গল্পের সম্পাদনা পেজে ফিরে আসুন এবং ‘গল্প প্রকাশ করুন’ বোতামে চাপ দিন। প্রকাশের পরপরই আপনার গল্পটি হোমপেজ, ঘুরে দেখুন, সার্চ এবং আপনার লেখক প্রোফাইলে পাঠকদের জন্য দৃশ্যমান হবে।",
+            en: "With at least one chapter published, return to your story form and click ‘Publish story’. Your story immediately goes live on Discover, Search, your author profile, and — for your debut story — the New Writers shelf.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৭. পরে সম্পাদনা ও হালনাগাদ করা", en: "7. Edit and update later" },
+        paras: [
+          {
+            bn: "প্রকাশের পরও যেকোনো সময় ‘লিখুন’ (/write) পেজে গিয়ে গল্পের শিরোনাম, সারসংক্ষেপ, কভার, ধারা, ট্যাগ বা অবস্থা (চলমান/সমাপ্ত) বদলাতে পারবেন। পুরোনো অধ্যায় সম্পাদনা করা বা নতুন অধ্যায় যোগ করে তার ক্রম উপর-নিচে সাজানোও সহজ।",
+            en: "After publishing, open Write (/write) anytime to update your title, summary, cover, genre, tags, or status (ongoing/complete). You can also edit existing chapters, add new ones, or reorder chapters up and down.",
+          },
+          {
+            bn: "খেয়াল রাখুন: কোনো গল্পের শেষ প্রকাশিত অধ্যায়টি অপ্রকাশিত (Unpublish) করলে গল্পটি ঘুরে দেখুন ও সার্চ থেকে লুকিয়ে যাবে, যতক্ষণ না আবার কোনো অধ্যায় প্রকাশ করছেন।",
+            en: "Keep in mind: if you unpublish the only published chapter of a story, the story is automatically hidden from Discover and Search until at least one chapter is published again.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৮. কমিউনিটি নিয়মাবলি", en: "8. Community rules" },
+        paras: [
+          {
+            bn: "গল্পনীড়ে শুধু নিজের মৌলিক লেখা প্রকাশ করুন। অন্য কারও কপিরাইটভুক্ত গল্প, বই বা ব্লগ থেকে কপি করা লেখা প্রকাশ করা যাবে না — এমন লেখা রিপোর্ট ও অপসারণ করা হবে।",
+            en: "Publish only your own original writing. Never copy or re-upload copyrighted books, stories, or blog posts written by someone else; plagiarized content will be reported and removed.",
+          },
+          {
+            bn: "আপনি যদি পাবলিক ডোমেইনের কোনো ক্লাসিক লেখা, অনুবাদ বা রূপান্তর প্রকাশ করেন, তবে গল্পের ধরন সঠিকভাবে নির্বাচন করে মূল লেখক, অনুবাদক ও উৎসের তথ্য সৎভাবে উল্লেখ করুন। সংবেদনশীল বিষয়বস্তু থাকলে ‘বিষয়বস্তু সতর্কতা’ ঘরে পাঠকদের আগেই জানিয়ে রাখুন।",
+            en: "If you share a verified public-domain classic, translation, or adaptation, pick the matching story origin and credit the original author, translator, and source edition honestly. Use the Content notice field whenever a story includes mature or sensitive themes.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৯. প্রথম পাঠক পাওয়ার কিছু সহজ টিপস", en: "9. Tips for reaching your first readers" },
+        paras: [
+          {
+            bn: "প্রথম অধ্যায়ের শুরুতেই পাঠকের কৌতূহল তৈরি করুন এবং ছোট, আরামদায়ক অনুচ্ছেদে লিখুন। ধারাবাহিক গল্পের ক্ষেত্রে নির্দিষ্ট বিরতিতে (যেমন সপ্তাহে একবার) অধ্যায় প্রকাশ করলে পাঠকরা ফিরে আসার অভ্যাস গড়ে তোলেন।",
+            en: "Open chapter one with a vivid hook and keep paragraphs comfortable to read on phones. For serial stories, a steady rhythm (for example once a week) helps readers build the habit of returning.",
+          },
+          {
+            bn: "পাঠকদের মন্তব্যে আন্তরিক উত্তর দিন — গল্পনীড়ে মন্তব্যে লেখকের ভালোবাসা (heart) ও উত্তর দেওয়ার সুবিধা আছে। নিজের গল্পের লিংক বা প্রিয় একটি লাইনের কিপসেক কার্ড বন্ধুদের সাথে শেয়ার করুন, আর আপনার গল্পে ‘কিপসেক শেয়ারিং লাইসেন্স’ চালু করলে পাঠকরাও আপনার গল্পের প্রিয় লাইন শেয়ার করতে পারবেন।",
+            en: "Reply warmly to comments and use Author Love to appreciate thoughtful readers. Share your story link or a Keepsake quote card with friends — and consider enabling the Keepsake Sharing Licence on your story so readers can share their favorite lines with your credit and link.",
+          },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: {
+          bn: "গল্পনীড়ে লেখা প্রকাশ করতে কি কোনো টাকা লাগে?",
+          en: "Does it cost anything to publish on GolpoNeer?",
+        },
+        a: {
+          bn: "না। গল্পনীড়ে অ্যাকাউন্ট খোলা, লেখা, কভার আপলোড ও প্রকাশ করা — সবকিছুই সম্পূর্ণ ফ্রি।",
+          en: "No. Creating an account, writing, uploading covers, and publishing stories are completely free on GolpoNeer.",
+        },
+      },
+      {
+        q: {
+          bn: "আমার গল্পের স্বত্ব বা কপিরাইট কার থাকবে?",
+          en: "Who owns the rights to my stories?",
+        },
+        a: {
+          bn: "আপনার মৌলিক লেখার সম্পূর্ণ মালিকানা ও কপিরাইট আপনারই থাকবে। গল্পনীড় শুধু আপনার লেখাটি পাঠকদের দেখানোর অনুমতি নেয়।",
+          en: "You keep full ownership and copyright of your original writing. GolpoNeer simply displays the work you choose to publish.",
+        },
+      },
+      {
+        q: {
+          bn: "গল্প প্রকাশের বোতামটি কাজ করছে না কেন?",
+          en: "Why is the Publish story button disabled?",
+        },
+        a: {
+          bn: "একটি গল্প প্রকাশ করতে হলে তার অন্তত একটি অধ্যায় আগে ‘প্রকাশিত’ হতে হবে। প্রথম অধ্যায়টি লিখে প্রকাশ করুন, তারপর গল্প প্রকাশের বোতামটি চালু হয়ে যাবে।",
+          en: "A story needs at least one published chapter before it can go live. Write and publish your first chapter first, and the Publish story button will enable automatically.",
+        },
+      },
+      {
+        q: {
+          bn: "আমি কি বাংলা ও ইংরেজি দুই ভাষাতেই লিখতে পারব?",
+          en: "Can I write in both Bangla and English?",
+        },
+        a: {
+          bn: "হ্যাঁ। প্রতিটি গল্পের জন্য আলাদাভাবে ভাষা (বাংলা বা English) নির্বাচন করা যায়, তাই একই অ্যাকাউন্ট থেকে দুই ভাষাতেই লিখতে পারবেন।",
+          en: "Yes. Each story has its own language setting (Bangla or English), so you can publish in both languages from the same account.",
+        },
+      },
+      {
+        q: {
+          bn: "গল্প প্রকাশ করার পর কি বানান বা অধ্যায় ঠিক করা যাবে?",
+          en: "Can I fix typos or edit chapters after publishing?",
+        },
+        a: {
+          bn: "হ্যাঁ, যেকোনো সময় ‘লিখুন’ (/write) পেজে গিয়ে শিরোনাম, সারসংক্ষেপ, কভার বা অধ্যায়ের লেখা সম্পাদনা করে সংরক্ষণ করতে পারবেন।",
+          en: "Yes. Open Write (/write) anytime to edit your story details or fix and update any chapter.",
+        },
+      },
+      {
+        q: {
+          bn: "অনুসরণকারীরা কি নতুন অধ্যায়ের খবর পাবেন?",
+          en: "Will my followers be notified when I post a new chapter?",
+        },
+        a: {
+          bn: "হ্যাঁ। প্রকাশিত গল্পে নতুন কোনো অধ্যায় প্রথমবার প্রকাশ করলে আপনার সব অনুসরণকারী স্বয়ংক্রিয়ভাবে ইনবক্স ও বেলে বিজ্ঞপ্তি পাবেন। পুরোনো অধ্যায় সম্পাদনা করলে অপ্রয়োজনীয় বিজ্ঞপ্তি যায় না।",
+          en: "Yes. The first time you publish a new chapter on a public story, your followers receive an inbox/bell notification. Editing an already-published chapter does not send duplicate notifications.",
+        },
+      },
+    ],
+    cta: {
+      to: "/write",
+      label: { bn: "লেখা শুরু করুন", en: "Start writing" },
+    },
+    related: [
+      { to: "/write", label: { bn: "লেখার ড্যাশবোর্ডে যান", en: "Go to your writing dashboard" } },
+      { to: "/guidelines", label: { bn: "কমিউনিটি নির্দেশিকা পড়ুন", en: "Read community guidelines" } },
+      { to: "/guides", label: { bn: "সব গাইড দেখুন", en: "Browse all guides" } },
+      { to: "/discover", label: { bn: "অন্য লেখকদের গল্প পড়ুন", en: "Discover stories on GolpoNeer" } },
+    ],
+  },
+};
+
+export const TOPIC_GUIDE_ORDER = ["how-to-publish"];
 
 /** Prototype-safe lookup for a story's exact matching guide, if any. */
 export function guideRefForStory(

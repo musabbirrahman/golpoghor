@@ -543,5 +543,59 @@ for (const slug of ["toString", "constructor", "hasOwnProperty", "__proto__"]) {
   }
 }
 
+// ------------------------------------------------ Pack C3: /guides/how-to-publish
+const htp = await call({ kind: "guide", slug: "how-to-publish" }, GB);
+check("how-to-publish: 200", htp.statusCode === 200);
+check("how-to-publish: 1h cache", /s-maxage=3600/.test(htp.headers["Cache-Control"] || ""));
+check(
+  "how-to-publish: title",
+  htp.body.includes("<title>গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন — ধাপে ধাপে গাইড | GolpoNeer</title>"),
+);
+check(
+  "how-to-publish: canonical",
+  htp.body.includes('<link rel="canonical" href="https://golponeer.com/guides/how-to-publish" />'),
+);
+check(
+  "how-to-publish: own meta description",
+  htp.body.includes("অ্যাকাউন্ট খোলা থেকে প্রথম অধ্যায় প্রকাশ"),
+);
+check(
+  "how-to-publish: og:title",
+  htp.body.includes('<meta property="og:title" content="গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন'),
+);
+check(
+  "how-to-publish: h1",
+  htp.body.includes("<h1>গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন</h1>"),
+);
+check(
+  "how-to-publish: step headings + FAQ + /write CTA",
+  htp.body.includes("১. ফ্রি অ্যাকাউন্ট খুলুন") &&
+    htp.body.includes("৫. চলমান (Ongoing) নাকি সমাপ্ত (Complete)?") &&
+    htp.body.includes("<h2>সাধারণ প্রশ্ন</h2>") &&
+    htp.body.includes('href="https://golponeer.com/write"'),
+);
+check(
+  "how-to-publish: Article + BreadcrumbList + FAQPage JSON-LD",
+  htp.body.includes('"@type":"Article"') &&
+    htp.body.includes('"@type":"BreadcrumbList"') &&
+    htp.body.includes('"@type":"FAQPage"'),
+);
+check("how-to-publish: NO bake preload", !htp.body.includes('rel="preload"'));
+check("how-to-publish: NO baked featured data", !htp.body.includes("__BAKED_FEATURED__"));
+
+const htpBrowser = await call({ kind: "guide", slug: "how-to-publish" }, BROWSER);
+check("how-to-publish browser UA: 200", htpBrowser.statusCode === 200);
+check("how-to-publish browser UA: no-store", htpBrowser.headers["Cache-Control"] === "no-store");
+check("how-to-publish browser UA: NO injected h1", !htpBrowser.body.includes("<h1>গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন</h1>"));
+
+// Hub links to /guides/how-to-publish
+check("guides hub: links /guides/how-to-publish", hub.body.includes('href="https://golponeer.com/guides/how-to-publish"'));
+
+// Prototype-safe 404 guards on kind=guide
+for (const bad of ["nonexistent", "toString", "__proto__", "constructor"]) {
+  const r = await call({ kind: "guide", slug: bad }, GB);
+  check(`guide bad slug '${bad}': 404`, r.statusCode === 404);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

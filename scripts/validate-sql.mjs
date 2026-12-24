@@ -161,6 +161,7 @@ const files = [
   "supabase/migrations/20261224200000_comments_upgrade.sql",
   "supabase/migrations/20261224220000_follow_and_publish_notifs.sql",
   "supabase/migrations/20261224230000_keepsake_art_and_likes.sql",
+  "supabase/migrations/20261224235000_discovery_shelves.sql",
   "supabase/seed.sql",
 ];
 
@@ -331,6 +332,28 @@ for (const f of files) {
     const notifFn = sql.match(/create or replace function public\.keepsake_likes_notify_keeper[\s\S]*?\$\$;/);
     if (!notifFn || !/security definer/i.test(notifFn[0]))
       errors.push(`${f}: keepsake_likes_notify_keeper must be SECURITY DEFINER`);
+  }
+
+  // discovery shelves RPCs (Pack C3)
+  if (f.includes("24235000_discovery_shelves")) {
+    for (const fn of ["get_new_writer_story_ids", "get_rising_story_ids"]) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}[\\s\\S]*?\\$\\$;`));
+      if (!m) errors.push(`${f}: missing function ${fn}`);
+      else {
+        if (!/security definer/i.test(m[0]))
+          errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set search_path = public/i.test(m[0]))
+          errors.push(`${f}: ${fn} must set search_path = public`);
+        if (!/story_is_public\(s\)/i.test(m[0]))
+          errors.push(`${f}: ${fn} must gate on story_is_public(s)`);
+      }
+    }
+    if (!/'golponeer'/.test(sql))
+      errors.push(`${f}: get_new_writer_story_ids must exclude seed account 'golponeer'`);
+    if (!/keepsake_is_public\(k\.id\)/.test(sql))
+      errors.push(`${f}: get_rising_story_ids must gate keepsake likes on keepsake_is_public(k.id)`);
+    if (!/interval '14 days'/i.test(sql))
+      errors.push(`${f}: get_rising_story_ids must use a 14-day window`);
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

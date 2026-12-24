@@ -52,6 +52,8 @@ import {
   CHARACTER_GUIDES,
   CHARACTER_ORDER,
   GUIDES_HUB,
+  TOPIC_GUIDES,
+  TOPIC_GUIDE_ORDER,
 } from "./guides-data.js";
 
 const SITE = "https://golponeer.com";
@@ -470,6 +472,13 @@ function resolveGuide(kind, slug) {
       return `<div><h3>${esc(author.name.bn)}</h3><p>${links.join(" · ")}</p></div>`;
     });
 
+    const topicCards = TOPIC_GUIDE_ORDER
+      .filter((s) => Object.hasOwn(TOPIC_GUIDES, s))
+      .map((s) => TOPIC_GUIDES[s]);
+    const topicItems = topicCards
+      .map((tc) => `<li><a href="${SITE}${encodePath(tc.path)}">${esc(tc.title.bn)}</a><p>${esc(tc.hook.bn)}</p></li>`)
+      .join("");
+
     const parts = [
       `<h1>${esc(hub.title.bn)}</h1>`,
       `<p>${esc(hub.intro.bn)}</p>`,
@@ -479,6 +488,7 @@ function resolveGuide(kind, slug) {
       `<section><h2>লেখক অনুযায়ী</h2>${authorItems.join("")}</section>`,
       ...guideFaq(hub.faq),
       `<section><h2>${esc(hub.writeCta.heading.bn)}</h2><p>${esc(hub.writeCta.body.bn)}</p><p><a href="${SITE}${encodePath(hub.writeCta.cta.to)}">${esc(hub.writeCta.cta.label.bn)}</a></p></section>`,
+      ...(topicItems ? [`<section><h2>লেখকদের জন্য গাইড</h2><ul>${topicItems}</ul></section>`] : []),
     ];
     return {
       path: hub.path,
@@ -496,14 +506,50 @@ function resolveGuide(kind, slug) {
         {
           "@type": "ItemList",
           name: hub.title.bn,
-          itemListElement: allCards.map((c, i) => ({
+          itemListElement: [
+            ...allCards.map((c) => ({ name: c.title, url: SITE + c.to })),
+            ...topicCards.map((tc) => ({ name: tc.title.bn, url: SITE + tc.path })),
+          ].map((item, i) => ({
             "@type": "ListItem",
             position: i + 1,
-            name: c.title,
-            url: SITE + c.to,
+            name: item.name,
+            url: item.url,
           })),
         },
         faqNode(hub.faq),
+      ]),
+    };
+  }
+  if (kind === "guide" && Object.hasOwn(TOPIC_GUIDES, slug)) {
+    const page = TOPIC_GUIDES[slug];
+    const parts = [
+      `<p><a href="${SITE}/guides">গাইড</a> · ${esc(page.badge.bn)}</p>`,
+      `<h1>${esc(page.title.bn)}</h1>`,
+      ...guideCta(page.cta),
+      ...page.intro.map((para) => `<p>${esc(para.bn)}</p>`),
+      ...guideSections(page.sections),
+      ...guideFaq(page.faq),
+      ...guideRelated(page.related),
+    ];
+    return {
+      path: page.path,
+      title: `${page.metaTitle.bn} | GolpoNeer`,
+      description: metaDescription(page.metaDescription.bn),
+      content: parts.join("\n"),
+      jsonLd: jsonLdScript([
+        {
+          "@type": "Article",
+          headline: page.metaTitle.bn,
+          author: { "@type": "Organization", name: "GolpoNeer", url: SITE },
+          inLanguage: "bn",
+          url: SITE + page.path,
+          description: page.metaDescription.bn,
+        },
+        breadcrumbNode([
+          { name: "গাইড", path: "/guides" },
+          { name: page.title.bn, path: page.path },
+        ]),
+        faqNode(page.faq),
       ]),
     };
   }

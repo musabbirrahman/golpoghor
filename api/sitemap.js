@@ -37,7 +37,7 @@
  * Route: vercel.json rewrites /sitemap.xml to /api/sitemap.
  */
 
-import { BOOK_ORDER, CHARACTER_ORDER } from "./guides-data.js";
+import { BOOK_ORDER, CHARACTER_ORDER, TOPIC_GUIDE_ORDER } from "./guides-data.js";
 
 const BASE = "https://golponeer.com";
 const SUPABASE_URL =
@@ -177,6 +177,7 @@ async function buildSitemapXml() {
     { loc: `${BASE}/signup`, priority: "0.4" },
     // Book & character guides at the inherited URLs (see lib/guides.ts).
     { loc: `${BASE}/guides`, priority: "0.7" },
+    ...TOPIC_GUIDE_ORDER.map((slug) => ({ loc: `${BASE}/guides/${seg(slug)}`, priority: "0.7" })),
     { loc: `${BASE}/books`, priority: "0.7" },
     ...BOOK_ORDER.map((slug) => ({ loc: `${BASE}/books/${seg(slug)}`, priority: "0.7" })),
     { loc: `${BASE}/characters`, priority: "0.7" },

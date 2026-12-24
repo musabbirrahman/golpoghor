@@ -552,6 +552,43 @@ export class SupabaseProvider implements DataProvider {
     return stories;
   }
 
+  private async hydrateStoriesInOrder(ids: string[]): Promise<Story[]> {
+    if (!ids.length) return [];
+    const { data, error } = await this.sb
+      .from("stories")
+      .select(STORY_JOIN)
+      .in("id", ids)
+      .in("status", ["ongoing", "complete"]);
+    if (error) throw toAppError(error);
+    const byId = new Map<string, Story>();
+    for (const row of data ?? []) {
+      const s = mapStory(row);
+      byId.set(s.id, s);
+    }
+    const ordered = ids.map((id) => byId.get(id)).filter((s): s is Story => !!s);
+    await this.attachCounts(ordered);
+    return ordered;
+  }
+
+  async listNewWriterStories(limit = 10): Promise<Story[]> {
+    const capped = Math.max(1, Math.min(limit, 20));
+    const { data, error } = await this.sb.rpc("get_new_writer_story_ids", { p_limit: capped });
+    if (error) throw toAppError(error);
+    const ids = (data ?? []).map((r: { story_id?: string }) => r.story_id).filter((id: string | undefined): id is string => !!id);
+    return this.hydrateStoriesInOrder(ids);
+  }
+
+  async listRisingStories(opts?: { limit?: number; excludeFeatured?: boolean }): Promise<Story[]> {
+    const capped = Math.max(1, Math.min(opts?.limit ?? 10, 20));
+    const { data, error } = await this.sb.rpc("get_rising_story_ids", {
+      p_limit: capped,
+      p_exclude_featured: opts?.excludeFeatured !== false,
+    });
+    if (error) throw toAppError(error);
+    const ids = (data ?? []).map((r: { story_id?: string }) => r.story_id).filter((id: string | undefined): id is string => !!id);
+    return this.hydrateStoriesInOrder(ids);
+  }
+
   async listAllFeatured(): Promise<Story[]> {
     const { data, error } = await this.sb
       .from("stories")
@@ -1320,6 +1357,16 @@ export class SupabaseProvider implements DataProvider {
       },
       { onConflict: "user_id,story_id" }
     );
+    if (error) throw toAppError(error);
+  }
+
+  async removeProgress(storyId: string): Promise<void> {
+    const me = await this.uid();
+    const { error } = await this.sb
+      .from("reading_progress")
+      .delete()
+      .eq("user_id", me)
+      .eq("story_id", storyId);
     if (error) throw toAppError(error);
   }
 

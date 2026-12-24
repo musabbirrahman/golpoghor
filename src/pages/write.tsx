@@ -22,7 +22,14 @@ function RequireAuthor({ children }: { children: React.ReactNode }) {
       <Layout>
         <EmptyState
           title={t("errors", "signInRequired")}
-          action={<ButtonLink to={`/login?next=${encodeURIComponent(window.location.pathname)}`}>{t("nav", "signIn")}</ButtonLink>}
+          action={
+            <div className="flex flex-col items-center gap-3">
+              <ButtonLink to={`/login?next=${encodeURIComponent(window.location.pathname)}`}>{t("nav", "signIn")}</ButtonLink>
+              <Link to="/guides/how-to-publish" className="text-sm font-medium text-river hover:underline">
+                {t("write", "howToPublishLink")} →
+              </Link>
+            </div>
+          }
         />
       </Layout>
     );
@@ -46,6 +53,16 @@ export function WriteDashboard() {
           <ButtonLink to="/write/stories/new">+ {t("write", "newStory")}</ButtonLink>
         </div>
         <div className="mt-2 h-0.5 w-10 bg-gold" />
+        <Link
+          to="/guides/how-to-publish"
+          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm shadow-card transition-colors hover:border-river/30"
+        >
+          <span className="min-w-0">
+            <strong className="font-semibold text-ink">{t("write", "howToPublishLink")}</strong>{" "}
+            <span className="text-ink-soft">{t("write", "howToPublishSub")}</span>
+          </span>
+          <span className="shrink-0 font-semibold text-river">→</span>
+        </Link>
         {storiesQuery.data && storiesQuery.data.stories.length > 0 && (
           <p className="mt-2 text-sm text-ink-faint">
             {storiesQuery.data.stories.length}{" "}

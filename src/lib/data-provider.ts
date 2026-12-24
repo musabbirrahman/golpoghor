@@ -170,6 +170,10 @@ export interface DataProvider {
   listStories(filters: StoryFilters): Promise<{ stories: Story[]; total: number }>;
   /** Public featured stories only (`featured_position IS NOT NULL`) in position order, capped at limit (no non-featured backfill). */
   listFeaturedStories(limit: number): Promise<Story[]>;
+  /** Public: first published story of each newest eligible author (excludes seed 'golponeer' and classics), newest debut first. */
+  listNewWriterStories(limit?: number): Promise<Story[]>;
+  /** Public: trailing 14-day momentum stories from existing signals only; excludes featured stories by default. */
+  listRisingStories(opts?: { limit?: number; excludeFeatured?: boolean }): Promise<Story[]>;
   /** Admin only: every featured story in position order, any status. */
   listAllFeatured(): Promise<Story[]>;
   /** Moderator only (DB trigger blocks anyone else): set position or null to unfeature. */
@@ -247,6 +251,7 @@ export interface DataProvider {
 
   getProgress(storyId: string): Promise<ReadingProgress | null>;
   saveProgress(storyId: string, chapterId: string | null, position: ReadingPosition): Promise<void>;
+  removeProgress(storyId: string): Promise<void>;
   getInProgressStories(): Promise<{ story: Story; progress: ReadingProgress }[]>;
 
   /**

@@ -13,6 +13,7 @@ import {
   CharacterGuidePage,
   CharactersIndexPage,
   GuidesHubPage,
+  TopicGuidePage,
 } from "./pages/guides";
 import { StoryPage, AuthorPage } from "./pages/story";
 import { ReaderPage } from "./pages/reader";
@@ -113,6 +114,7 @@ const router = createBrowserRouter([
       { path: "/keepsakes-policy", element: <LegalPage slug="keepsakes" /> },
       // Book & character guides at the inherited URLs (see lib/guides.ts).
       { path: "/guides", element: <GuidesHubPage /> },
+      { path: "/guides/:slug", element: <TopicGuidePage /> },
       { path: "/guide", element: <Navigate to="/guides" replace /> },
       { path: "/books", element: <BooksIndexPage /> },
       { path: "/books/:slug", element: <BookGuidePage /> },

@@ -55,6 +55,10 @@ const dict = {
     startReading: { bn: "পড়া শুরু করুন", en: "Start reading" },
     startWriting: { bn: "লেখা শুরু করুন", en: "Start writing" },
     featured: { bn: "নির্বাচিত গল্প", en: "Featured stories" },
+    newWriters: { bn: "নতুন লেখক", en: "New Writers" },
+    risingStories: { bn: "উঠতি গল্প", en: "Rising Stories" },
+    carouselPrev: { bn: "আগের গল্পগুলো", en: "Previous stories" },
+    carouselNext: { bn: "পরের গল্পগুলো", en: "Next stories" },
     continueReading: { bn: "পড়া চালিয়ে যান", en: "Continue reading" },
     startHereTitle: {
       bn: "একটি গল্প। দশ মিনিট।",
@@ -220,6 +224,7 @@ const dict = {
     storySingular: { bn: "টি গল্প", en: "story" },
     storiesPlural: { bn: "টি গল্প", en: "stories" },
     storyProgress: { bn: "গল্পের অগ্রগতি", en: "Story progress" },
+    removeContinueReading: { bn: "পড়া চালিয়ে যান থেকে সরান", en: "Remove from Continue reading" },
   },
   keepsakes: {
     title: { bn: "কিপসেক", en: "Keepsake" },
@@ -439,6 +444,14 @@ const dict = {
       bn: "গল্প প্রকাশের আগে একটি অধ্যায় লিখে প্রকাশ করুন।",
       en: "Write and publish a chapter before publishing the story.",
     },
+    howToPublishLink: {
+      bn: "কীভাবে লিখবেন ও প্রকাশ করবেন?",
+      en: "How to write & publish?",
+    },
+    howToPublishSub: {
+      bn: "অ্যাকাউন্ট খোলা থেকে প্রথম অধ্যায় প্রকাশ — ধাপে ধাপে গাইড পড়ুন।",
+      en: "From creating an account to publishing your first chapter — read the step-by-step guide.",
+    },
     lastChapterWarning: {
       bn: "এটি শেষ প্রকাশিত অধ্যায়। অপ্রকাশিত করলে গল্পটি Discover ও সার্চ থেকে লুকিয়ে যাবে, যতক্ষণ না আবার কোনো অধ্যায় প্রকাশ করেন।",
       en: "This is the last published chapter. Unpublishing it will hide the story from Discover and search until you publish a chapter again.",
@@ -498,6 +511,10 @@ const dict = {
       en: "Handpicked for the front of the vault.",
     },
     tagNew: { bn: "সদ্য আসা নতুন গল্প।", en: "The freshest stories, just arrived." },
+    tagNewWriters: {
+      bn: "নতুন লেখকদের প্রথম প্রকাশিত গল্প।",
+      en: "First published stories from our newest writers.",
+    },
     tagComplete: {
       bn: "শেষ হওয়া গল্প — অপেক্ষা নেই, শেষ পর্যন্ত পড়ুন।",
       en: "Finished stories — nothing to wait for, read to the end.",

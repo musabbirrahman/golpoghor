@@ -2652,6 +2652,236 @@ let appealId;
   void c2KeeperId;
 }
 
+// ======================================================= Pack C3: discovery shelves + continue reading remove
+{
+  const dpC3 = new DemoProvider();
+  dpC3.resetDemo();
+
+  // Helper: publish a story with 1 published chapter for the signed-in user
+  async function publishDemoStory(title, slug, opts = {}) {
+    const st = await dpC3.createStory({
+      title,
+      slug,
+      summary: "Pack C3 test story",
+      language: opts.language ?? "en",
+      genre: "সমকালীন",
+      tags: [],
+      origin_type: opts.origin_type ?? "original",
+      original_author: opts.original_author ?? null,
+    });
+    const ch = await dpC3.createChapter(st.id, {
+      title: "Ch 1",
+      slug: "ch-1",
+      body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Hello world for Pack C3 testing." }] }] },
+    });
+    await dpC3.updateChapter(ch.id, { status: "published" });
+    await dpC3.updateStory(st.id, { status: "complete" });
+    return st;
+  }
+
+  const rawDb = () => JSON.parse(localStorage.getItem("golpoghor-demo-v1"));
+  const saveRawDb = (db) => {
+    localStorage.setItem("golpoghor-demo-v1", JSON.stringify(db));
+    dpC3.db = db;
+  };
+
+  // Seed a classic story, a seed-account ('golponeer') story, and 2 debuting authors
+  await dpC3.signUp({ email: "c3_seed@example.com", password: "secret12", username: "golponeer", displayName: "GolpoNeer" });
+  const seedStory = await publishDemoStory("Seed House Story", "c3-seed-story");
+  await dpC3.signOut();
+
+  await dpC3.signUp({ email: "c3_classic_u@example.com", password: "secret12", username: "c3_classic_u", displayName: "C3 Classic Uploader" });
+  const classicStory = await publishDemoStory("Classic Story", "c3-classic-story", { origin_type: "classic", original_author: "Old Author" });
+  // Mark a separate story pd_verified to verify exclusion
+  const pdStory = await publishDemoStory("PD Story", "c3-pd-story");
+  await dpC3.signOut();
+
+  await dpC3.signUp({ email: "c3_writer1@example.com", password: "secret12", username: "c3_writer1", displayName: "Writer One" });
+  const w1First = await publishDemoStory("Writer1 First", "c3-w1-first");
+  const w1Second = await publishDemoStory("Writer1 Second", "c3-w1-second");
+  await dpC3.signOut();
+
+  await dpC3.signUp({ email: "c3_writer2@example.com", password: "secret12", username: "c3_writer2", displayName: "Writer Two" });
+  const w2First = await publishDemoStory("Writer2 First", "c3-w2-first");
+  await dpC3.signOut();
+
+  // Backdate/adjust timestamps cleanly for deterministic ordering
+  {
+    const db = rawDb();
+    const setPub = (id, daysAgoNum) => {
+      const s = db.stories.find((x) => x.id === id);
+      if (s) s.published_at = new Date(Date.now() - daysAgoNum * 86400000).toISOString();
+    };
+    setPub(seedStory.id, 0.05);
+    setPub(classicStory.id, 0.04);
+    setPub(pdStory.id, 0.03);
+    const pd = db.stories.find((x) => x.id === pdStory.id);
+    if (pd) pd.pd_verified = true;
+    setPub(w1First.id, 2);
+    setPub(w1Second.id, 0.1);
+    setPub(w2First.id, 1);
+    saveRawDb(db);
+  }
+
+  const nw = await dpC3.listNewWriterStories(10);
+  check("c3: new writers excludes golponeer seed account",
+    nw.every((s) => s.id !== seedStory.id && s.author?.username !== "golponeer"));
+  check("c3: new writers excludes classic and pd_verified stories",
+    nw.every((s) => s.id !== classicStory.id && s.id !== pdStory.id));
+  check("c3: new writers keeps only each author's first published story",
+    nw.some((s) => s.id === w1First.id) && nw.every((s) => s.id !== w1Second.id));
+  check("c3: new writers orders newest debuting author first",
+    nw[0]?.id === w2First.id && nw[1]?.id === w1First.id);
+  check("c3: new writers respects cap",
+    (await dpC3.listNewWriterStories(1)).length === 1);
+
+  // Rising Stories: empty when no 14-day signal
+  check("c3: rising stories hidden (empty) when no 14-day signal",
+    (await dpC3.listRisingStories()).length === 0);
+
+  // Add signals: w1First gets 1 comment (4) + 1 like (3) = 7; w2First gets 1 view (1) = 1;
+  // also give a Featured story huge activity and an old (>14d) like to verify exclusions.
+  const featuredList = await dpC3.listFeaturedStories(1);
+  const featId = featuredList[0]?.id;
+  {
+    const db = rawDb();
+    const nowIso = new Date().toISOString();
+    const oldIso = new Date(Date.now() - 20 * 86400000).toISOString();
+    const todayDate = nowIso.slice(0, 10);
+    const oldDate = oldIso.slice(0, 10);
+    const readerId = db.profiles.find((p) => p.username === "c3_writer2").id;
+    // Featured story: 5 likes today -> must be excluded when excludeFeatured=true
+    if (featId) {
+      for (let i = 0; i < 5; i++) {
+        db.likes.push({ user_id: `${readerId}-${i}`, story_id: featId, created_at: nowIso });
+      }
+    }
+    // w1First: 1 visible comment (4) + 1 hidden comment (0) + 1 recent like (3) + 1 old like (0) = 7
+    db.comments.push({
+      id: "c3-cm-vis",
+      story_id: w1First.id,
+      chapter_id: null,
+      parent_id: null,
+      author_id: readerId,
+      body: "Great debut!",
+      status: "visible",
+      author_loved: false,
+      author_loved_at: null,
+      created_at: nowIso,
+      updated_at: nowIso,
+    });
+    db.comments.push({
+      id: "c3-cm-hid",
+      story_id: w1Second.id,
+      chapter_id: null,
+      parent_id: null,
+      author_id: readerId,
+      body: "Hidden",
+      status: "hidden",
+      author_loved: false,
+      author_loved_at: null,
+      created_at: nowIso,
+      updated_at: nowIso,
+    });
+    db.likes.push({ user_id: readerId, story_id: w1First.id, created_at: nowIso });
+    db.likes.push({ user_id: readerId, story_id: w1Second.id, created_at: oldIso });
+    // w2First: 1 recent view (1) + 1 old view (0) = 1
+    db.storyViews.push({ story_id: w2First.id, viewer_id: readerId, anon_id: null, viewer_key: `u:${readerId}`, viewed_on: todayDate, created_at: nowIso });
+    db.storyViews.push({ story_id: w1Second.id, viewer_id: readerId, anon_id: null, viewer_key: `u:${readerId}`, viewed_on: oldDate, created_at: oldIso });
+    // Public keepsake like (3) on w2First -> total w2First = 1 + 3 = 4; private keepsake like (0) on w1Second
+    const author1 = db.profiles.find((p) => p.username === "c3_writer1");
+    db.keepsakes.push({
+      id: "c3-k-pub",
+      owner_id: author1.id,
+      story_id: w2First.id,
+      chapter_id: null,
+      slug: "c3-k-pub",
+      excerpt: "Nice line",
+      template: "classic-paper",
+      bg_style: "cover",
+      echo: null,
+      echo_public: false,
+      visibility: "public",
+      status: "active",
+      eligibility_basis: "owner",
+      source_title: "Writer2 First",
+      source_author_name: "Writer Two",
+      source_original_author: null,
+      source_original_title: null,
+      source_translator_name: null,
+      source_adapter_name: null,
+      source_edition: null,
+      published_at: nowIso,
+      created_at: nowIso,
+      updated_at: nowIso,
+    });
+    db.keepsakes.push({
+      id: "c3-k-priv",
+      owner_id: author1.id,
+      story_id: w1Second.id,
+      chapter_id: null,
+      slug: "c3-k-priv",
+      excerpt: "Secret line",
+      template: "classic-paper",
+      bg_style: "cover",
+      echo: null,
+      echo_public: false,
+      visibility: "private",
+      status: "active",
+      eligibility_basis: null,
+      source_title: "Writer1 Second",
+      source_author_name: "Writer One",
+      source_original_author: null,
+      source_original_title: null,
+      source_translator_name: null,
+      source_adapter_name: null,
+      source_edition: null,
+      published_at: null,
+      created_at: nowIso,
+      updated_at: nowIso,
+    });
+    // Make w2First's keepsake owner-eligible (author2 owns it)
+    const pubK = db.keepsakes.find((k) => k.id === "c3-k-pub");
+    pubK.owner_id = readerId;
+    db.keepsakeLikes.push({ keepsake_id: "c3-k-pub", user_id: author1.id, created_at: nowIso });
+    db.keepsakeLikes.push({ keepsake_id: "c3-k-priv", user_id: author1.id, created_at: nowIso });
+    saveRawDb(db);
+  }
+
+  const risingDefault = await dpC3.listRisingStories({ limit: 10, excludeFeatured: true });
+  check("c3: rising stories excludes featured by default",
+    !featId || risingDefault.every((s) => s.id !== featId));
+  check("c3: rising stories ignores hidden comments, private keepsake likes, and >14d events",
+    risingDefault.every((s) => s.id !== w1Second.id));
+  check("c3: rising stories orders by 14-day weighted score (7 > 4)",
+    risingDefault[0]?.id === w1First.id && risingDefault[1]?.id === w2First.id);
+  const risingIncl = await dpC3.listRisingStories({ limit: 10, excludeFeatured: false });
+  check("c3: rising stories includes featured when excludeFeatured is false",
+    !featId || risingIncl[0]?.id === featId);
+
+  // Continue Reading remove: owner-only, removes target story only
+  await dpC3.signIn("c3_writer1@example.com", "secret12");
+  await dpC3.saveProgress(w1First.id, null, { scrollRatio: 0.4 });
+  await dpC3.saveProgress(w2First.id, null, { scrollRatio: 0.7 });
+  check("c3: two progress rows exist before remove",
+    (await dpC3.getInProgressStories()).length === 2);
+  await dpC3.signOut();
+
+  // Another user calling removeProgress does not affect writer1's row
+  await dpC3.signIn("c3_writer2@example.com", "secret12");
+  await dpC3.removeProgress(w1First.id);
+  await dpC3.signOut();
+
+  await dpC3.signIn("c3_writer1@example.com", "secret12");
+  check("c3: other user cannot delete writer1's progress",
+    (await dpC3.getInProgressStories()).length === 2);
+  await dpC3.removeProgress(w1First.id);
+  const remaining = await dpC3.getInProgressStories();
+  check("c3: removeProgress deletes only target story and keeps others",
+    remaining.length === 1 && remaining[0].story.id === w2First.id);
+  await dpC3.signOut();
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;

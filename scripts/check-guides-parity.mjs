@@ -25,6 +25,8 @@ import {
   CHARACTER_ORDER as SRC_CHARACTER_ORDER,
   GUIDES_HUB as SRC_HUB,
   STORY_TO_GUIDE as SRC_STORY_TO_GUIDE,
+  TOPIC_GUIDES as SRC_TOPICS,
+  TOPIC_GUIDE_ORDER as SRC_TOPIC_ORDER,
 } from "../src/lib/guides.ts";
 import {
   APP_PAGE as API_APP,
@@ -36,6 +38,8 @@ import {
   CHARACTER_ORDER as API_CHARACTER_ORDER,
   GUIDES_HUB as API_HUB,
   STORY_TO_GUIDE as API_STORY_TO_GUIDE,
+  TOPIC_GUIDES as API_TOPICS,
+  TOPIC_GUIDE_ORDER as API_TOPIC_ORDER,
 } from "../api/guides-data.js";
 
 const failures = [];
@@ -59,6 +63,8 @@ compare("CHARACTERS_INDEX", SRC_CHARACTERS_INDEX, API_CHARACTERS_INDEX);
 compare("APP_PAGE", SRC_APP, API_APP);
 compare("GUIDES_HUB", SRC_HUB, API_HUB);
 compare("STORY_TO_GUIDE", SRC_STORY_TO_GUIDE, API_STORY_TO_GUIDE);
+compare("TOPIC_GUIDES", SRC_TOPICS, API_TOPICS);
+compare("TOPIC_GUIDE_ORDER", SRC_TOPIC_ORDER, API_TOPIC_ORDER);
 
 // Validate every guide reference inside GUIDES_HUB (prototype-safe).
 function checkHubRef(ref, where) {
@@ -112,6 +118,14 @@ for (const slug of SRC_CHARACTER_ORDER) {
 }
 for (const slug of Object.keys(SRC_CHARACTERS)) {
   if (!SRC_CHARACTER_ORDER.includes(slug)) fail(`character guide "${slug}" is missing from CHARACTER_ORDER — it would not appear on /characters`);
+}
+for (const slug of SRC_TOPIC_ORDER) {
+  if (!Object.hasOwn(SRC_TOPICS, slug)) fail(`TOPIC_GUIDE_ORDER names "${slug}", which is not in TOPIC_GUIDES`);
+}
+for (const [slug, g] of Object.entries(SRC_TOPICS)) {
+  if (!SRC_TOPIC_ORDER.includes(slug)) fail(`topic guide "${slug}" is missing from TOPIC_GUIDE_ORDER`);
+  if (g.slug !== slug) fail(`topic guide key "${slug}" has slug "${g.slug}" — key and slug must match`);
+  if (!g.hook?.bn?.trim() || !g.hook?.en?.trim()) fail(`topic guide "${slug}" is missing a bilingual hook`);
 }
 
 for (const [slug, g] of Object.entries(SRC_BOOKS)) {

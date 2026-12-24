@@ -227,7 +227,15 @@ function Shelf({ title, action, children }: { title: string; action?: React.Reac
   );
 }
 
-function FeaturedCarousel({ stories }: { stories: Story[] }) {
+function StoryCarousel({
+  stories,
+  prevLabel,
+  nextLabel,
+}: {
+  stories: Story[];
+  prevLabel?: string;
+  nextLabel?: string;
+}) {
   const { t } = useApp();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -303,7 +311,7 @@ function FeaturedCarousel({ stories }: { stories: Story[] }) {
         <button
           type="button"
           onClick={() => scrollByDir(-1)}
-          aria-label={t("badges", "featuredPrev")}
+          aria-label={prevLabel ?? t("home", "carouselPrev")}
           className="absolute left-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 bg-paper/95 text-ink shadow-lift backdrop-blur transition-colors hover:border-river hover:text-river sm:flex"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
@@ -315,7 +323,7 @@ function FeaturedCarousel({ stories }: { stories: Story[] }) {
         <button
           type="button"
           onClick={() => scrollByDir(1)}
-          aria-label={t("badges", "featuredNext")}
+          aria-label={nextLabel ?? t("home", "carouselNext")}
           className="absolute right-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 bg-paper/95 text-ink shadow-lift backdrop-blur transition-colors hover:border-river hover:text-river sm:flex"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
@@ -374,6 +382,8 @@ export function HomePage() {
   // horizontal carousel (4 visible + peek of the 5th on desktop, swipe on
   // mobile).
   const featured = useQuery({ queryKey: ["stories", { featured: true, limit: 10 }], queryFn: () => dp.listFeaturedStories(10), staleTime: 0 });
+  const newWriters = useQuery({ queryKey: ["stories", { shelf: "new-writers", limit: 10 }], queryFn: () => dp.listNewWriterStories(10) });
+  const rising = useQuery({ queryKey: ["stories", { shelf: "rising", limit: 10, excludeFeatured: true }], queryFn: () => dp.listRisingStories({ limit: 10, excludeFeatured: true }) });
   const bn = useQuery({ queryKey: ["stories", { language: "bn", limit: 8 }], queryFn: () => dp.listStories({ language: "bn", limit: 8 }) });
   const en = useQuery({ queryKey: ["stories", { language: "en", limit: 8 }], queryFn: () => dp.listStories({ language: "en", limit: 8 }) });
   // Mixed-language wall below the language-split shelves: newest first
@@ -477,8 +487,24 @@ export function HomePage() {
               ))}
             </div>
           ) : (
-            <FeaturedCarousel stories={featured.data ?? []} />
+            <StoryCarousel
+              stories={featured.data ?? []}
+              prevLabel={t("badges", "featuredPrev")}
+              nextLabel={t("badges", "featuredNext")}
+            />
           )}
+        </Shelf>
+      )}
+
+      {!newWriters.isLoading && (newWriters.data?.length ?? 0) > 0 && (
+        <Shelf title={t("home", "newWriters")}>
+          <StoryCarousel stories={newWriters.data ?? []} />
+        </Shelf>
+      )}
+
+      {!rising.isLoading && (rising.data?.length ?? 0) > 0 && (
+        <Shelf title={t("home", "risingStories")}>
+          <StoryCarousel stories={rising.data ?? []} />
         </Shelf>
       )}
 
@@ -642,6 +668,16 @@ function BookIcon() {
     <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
       <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </svg>
+  );
+}
+function NewWriterIcon() {
+  return (
+    <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <line x1="19" y1="8" x2="19" y2="14" />
+      <line x1="22" y1="11" x2="16" y2="11" />
     </svg>
   );
 }
@@ -1106,6 +1142,7 @@ export function DiscoverPage() {
   // and hides when empty.
   const shelvesEnabled = !hasActiveFilter && sort !== "featured";
   const featuredQuery = useQuery({ queryKey: ["stories", { featured: true, limit: 8 }], queryFn: () => dp.listFeaturedStories(8), enabled: shelvesEnabled });
+  const newWritersQuery = useQuery({ queryKey: ["stories", { shelf: "new-writers", limit: 10 }], queryFn: () => dp.listNewWriterStories(10), enabled: shelvesEnabled });
   const newestQuery = useQuery({ queryKey: ["stories", { shelf: "newest", limit: 8 }], queryFn: () => dp.listStories({ limit: 8 }), enabled: shelvesEnabled });
   const completeQuery = useQuery({ queryKey: ["stories", { shelf: "complete", status: "complete", limit: 8 }], queryFn: () => dp.listStories({ status: "complete", limit: 8 }), enabled: shelvesEnabled });
   const ongoingQuery = useQuery({ queryKey: ["stories", { shelf: "ongoing", status: "ongoing", limit: 8 }], queryFn: () => dp.listStories({ status: "ongoing", limit: 8 }), enabled: shelvesEnabled });
@@ -1117,6 +1154,7 @@ export function DiscoverPage() {
   const curatedQuery = useQuery({ queryKey: ["curated-shelves"], queryFn: () => dp.listCuratedShelves(), enabled: shelvesEnabled });
 
   const featured = featuredQuery.data ?? [];
+  const newWriters = newWritersQuery.data ?? [];
   const curated = curatedQuery.data ?? [];
   const newest = newestQuery.data?.stories ?? [];
   const complete = completeQuery.data?.stories ?? [];
@@ -1128,6 +1166,7 @@ export function DiscoverPage() {
   const fantasy = fantasyQuery.data?.stories ?? [];
   const shelvesLoading =
     featuredQuery.isLoading ||
+    newWritersQuery.isLoading ||
     newestQuery.isLoading ||
     completeQuery.isLoading ||
     ongoingQuery.isLoading ||
@@ -1230,6 +1269,12 @@ export function DiscoverPage() {
             <section className="mt-12 border-t border-ink/10 pt-10">
               <ShelfHead icon={<StarIcon />} name={t("discover", "featured")} tagline={t("discover", "tagFeatured")} accent="#C28A42" action={<ShelfViewAll to="/discover?sort=featured" label={t("home", "viewAll")} accent="#C28A42" />} />
               <ShelfRow stories={featured} />
+            </section>
+          )}
+          {newWriters.length > 0 && (
+            <section className="mt-12 border-t border-ink/10 pt-10">
+              <ShelfHead icon={<NewWriterIcon />} name={t("home", "newWriters")} tagline={t("discover", "tagNewWriters")} accent="#285C4B" />
+              <ShelfRow stories={newWriters} />
             </section>
           )}
           {horror.length > 0 && <GenrePanel stories={horror} genre="হরর" arts={HORROR_ARTS} subOrder={HORROR_SUB_ORDER} baseRgb="16,13,11" />}

@@ -24,6 +24,8 @@ import {
   CHARACTER_ORDER,
   GUIDES_HUB,
   STORY_TO_GUIDE,
+  TOPIC_GUIDES,
+  TOPIC_GUIDE_ORDER,
 } from "../src/lib/guides.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,9 +54,11 @@ const body =
   `export const CHARACTERS_INDEX = ${JSON.stringify(CHARACTERS_INDEX, null, 2)};\n` +
   `export const APP_PAGE = ${JSON.stringify(APP_PAGE, null, 2)};\n` +
   `export const GUIDES_HUB = ${JSON.stringify(GUIDES_HUB, null, 2)};\n` +
-  `export const STORY_TO_GUIDE = ${JSON.stringify(STORY_TO_GUIDE, null, 2)};\n`;
+  `export const STORY_TO_GUIDE = ${JSON.stringify(STORY_TO_GUIDE, null, 2)};\n` +
+  `export const TOPIC_GUIDES = ${JSON.stringify(TOPIC_GUIDES, null, 2)};\n` +
+  `export const TOPIC_GUIDE_ORDER = ${JSON.stringify(TOPIC_GUIDE_ORDER)};\n`;
 
 writeFileSync(outPath, header + body);
 console.log(
-  `Wrote ${outPath} (${Object.keys(BOOK_GUIDES).length} books, ${Object.keys(CHARACTER_GUIDES).length} characters).`,
+  `Wrote ${outPath} (${Object.keys(BOOK_GUIDES).length} books, ${Object.keys(CHARACTER_GUIDES).length} characters, ${Object.keys(TOPIC_GUIDES).length} topic guides).`,
 );

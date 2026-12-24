@@ -763,6 +763,82 @@ export class DemoProvider implements DataProvider {
     return stories;
   }
 
+  async listNewWriterStories(limit = 10): Promise<Story[]> {
+    const capped = Math.max(1, Math.min(limit, 20));
+    const firstByAuthor = new Map<string, { story: Story; firstPub: string; authorCreated: string }>();
+    for (const s of this.db.stories) {
+      if (!this.isPublicStory(s)) continue;
+      if ((s.origin_type ?? "original") === "classic" || s.pd_verified) continue;
+      const author = this.db.profiles.find((p) => p.id === s.author_id);
+      if (!author || author.username.toLowerCase() === "golponeer") continue;
+      const pub = s.published_at ?? s.created_at;
+      const prev = firstByAuthor.get(s.author_id);
+      if (!prev || pub.localeCompare(prev.firstPub) < 0 || (pub === prev.firstPub && s.id.localeCompare(prev.story.id) < 0)) {
+        firstByAuthor.set(s.author_id, { story: s, firstPub: pub, authorCreated: author.created_at });
+      }
+    }
+    const picked = [...firstByAuthor.values()]
+      .sort(
+        (a, b) =>
+          b.firstPub.localeCompare(a.firstPub) ||
+          b.authorCreated.localeCompare(a.authorCreated) ||
+          a.story.id.localeCompare(b.story.id)
+      )
+      .slice(0, capped)
+      .map((entry) => this.withAuthor(entry.story));
+    this.attachCounts(picked);
+    return picked;
+  }
+
+  async listRisingStories(opts?: { limit?: number; excludeFeatured?: boolean }): Promise<Story[]> {
+    const capped = Math.max(1, Math.min(opts?.limit ?? 10, 20));
+    const excludeFeatured = opts?.excludeFeatured !== false;
+    const cutoffMs = Date.now() - 14 * 86400000;
+    const cutoffDate = new Date(cutoffMs).toISOString().slice(0, 10);
+
+    const scores = new Map<string, number>();
+    const bump = (storyId: string, weight: number) => {
+      scores.set(storyId, (scores.get(storyId) ?? 0) + weight);
+    };
+
+    for (const v of this.db.storyViews) {
+      if (v.viewed_on >= cutoffDate) bump(v.story_id, 1);
+    }
+    for (const l of this.db.likes) {
+      if (new Date(l.created_at).getTime() >= cutoffMs) bump(l.story_id, 3);
+    }
+    for (const cm of this.db.comments) {
+      if (cm.status === "visible" && new Date(cm.created_at).getTime() >= cutoffMs) bump(cm.story_id, 4);
+    }
+    const publicKeepsakeStory = new Map<string, string>();
+    for (const k of this.db.keepsakes) {
+      if (k.visibility === "public" && k.status === "active" && k.story_id && this.toPublicKeepsake(k)) {
+        publicKeepsakeStory.set(k.id, k.story_id);
+      }
+    }
+    for (const kl of this.db.keepsakeLikes) {
+      const storyId = publicKeepsakeStory.get(kl.keepsake_id);
+      if (storyId && new Date(kl.created_at).getTime() >= cutoffMs) bump(storyId, 3);
+    }
+
+    const picked = this.db.stories
+      .filter((s) => {
+        if (!this.isPublicStory(s)) return false;
+        if (excludeFeatured && s.featured_position != null) return false;
+        return (scores.get(s.id) ?? 0) > 0;
+      })
+      .sort((a, b) => {
+        const diff = (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0);
+        if (diff !== 0) return diff;
+        const tDiff = (b.published_at ?? b.created_at).localeCompare(a.published_at ?? a.created_at);
+        return tDiff !== 0 ? tDiff : a.id.localeCompare(b.id);
+      })
+      .slice(0, capped)
+      .map((s) => this.withAuthor(s));
+    this.attachCounts(picked);
+    return picked;
+  }
+
   async listAllFeatured(): Promise<Story[]> {
     return this.db.stories
       .filter((s) => s.featured_position != null)
@@ -1477,6 +1553,12 @@ export class DemoProvider implements DataProvider {
     } else {
       this.db.progress.push({ user_id: me, story_id: storyId, chapter_id: chapterId, scroll_ratio: ratio, block_index: blockIndex, block_offset: blockOffset, updated_at: now });
     }
+    this.persist();
+  }
+
+  async removeProgress(storyId: string): Promise<void> {
+    const me = await this.requireUid();
+    this.db.progress = this.db.progress.filter((p) => !(p.user_id === me && p.story_id === storyId));
     this.persist();
   }
 
