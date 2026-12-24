@@ -5,6 +5,7 @@ import { useApp } from "../lib/app-context";
 import { genreLabel } from "../lib/genres";
 import { formatDate, readingMinutes, timeAgo } from "../lib/utils";
 import { Badge, LanguageBadge, StatusBadge } from "./ui";
+import { StoryTranslatedBadge } from "./badge";
 import { subLabel } from "../lib/subcategories";
 
 /** Capped #tag row: full cards show a few, compact cards show none (the
@@ -351,8 +352,9 @@ export function StoryCard({ story, compact = false, eager = false, minutesBadge 
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-river-soft">
         <Cover story={story} className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]" thumb small eager={eager} />
-        <div className="absolute left-2 top-2 flex gap-1.5">
+        <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
           <LanguageBadge language={story.language} />
+          <StoryTranslatedBadge story={story} interactive={false} />
         </div>
         {minutesBadge && minutes > 0 && (
           <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
@@ -403,9 +405,10 @@ export function StoryRow({ story }: { story: Story }) {
     >
       <Cover story={story} className="h-28 w-20 shrink-0 rounded-lg" thumb small />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <LanguageBadge language={story.language} />
           <StatusBadge status={story.status} />
+          <StoryTranslatedBadge story={story} interactive={false} />
         </div>
         <h3 className="truncate font-serif text-lg font-semibold group-hover:text-river-dark">
           {story.title}

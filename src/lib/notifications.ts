@@ -62,6 +62,11 @@ export function notificationText(
     case "admin_message":
       // Free text written by a moderator/admin; rendered as-is (no template).
       return { title: d.title ?? "", body: d.body ?? "" };
+    case "story_featured":
+      return {
+        title: tr("notifications", "storyFeaturedTitle"),
+        body: fill(tr("notifications", "storyFeaturedBody"), d),
+      };
   }
 }
 

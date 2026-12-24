@@ -344,6 +344,8 @@ function FeaturedTab() {
     queryClient.invalidateQueries({ queryKey: ["admin-featured"] });
     queryClient.invalidateQueries({ queryKey: ["admin-public-stories"] });
     queryClient.invalidateQueries({ queryKey: ["stories"] });
+    queryClient.invalidateQueries({ queryKey: ["user-badges"] });
+    queryClient.invalidateQueries({ queryKey: ["notifications"] });
   };
 
   async function act(label: string, fn: () => Promise<unknown>) {

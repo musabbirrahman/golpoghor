@@ -85,9 +85,8 @@ const check = (name, cond) => {
   check("seed has 2 featured stories", picks.length === 2);
   check("seed featured positions are 1, 2", picks.map((s) => s.featured_position).join(",") === "1,2");
   const shelf = await dp.listFeaturedStories(4);
-  check("shelf shows 4 (picks + newest fill)", shelf.length === 4);
+  check("shelf returns featured picks only (no backfill)", shelf.length === 2 && shelf.every((s) => s.featured_position != null));
   check("shelf starts with picks in order", shelf[0].id === picks[0].id && shelf[1].id === picks[1].id);
-  check("shelf fill excludes picks", !shelf.slice(2).some((s) => picks.some((p) => p.id === s.id)));
   check("shelf is all public", shelf.every((s) => s.status === "ongoing" || s.status === "complete"));
   const feat = await dp.listStories({ sort: "featured" });
   check("featured sort returns picks in order, no fill", feat.stories.length === 2 && feat.stories[0].id === picks[0].id && feat.stories[1].id === picks[1].id);
@@ -1857,6 +1856,283 @@ let appealId;
   check("shelves: Complete caps at 8 and contains only complete stories",
     completeShelf.stories.length === 8 &&
     completeShelf.stories.every((s) => s.status === "complete"));
+}
+
+// ------------------------------------------------ Pack A2: badges + featured notif + carousel
+{
+  const { getBadgeDef, sortUserBadges, BADGE_DEFS } = await import("../src/lib/badges.ts");
+  check("badges: all 16 badge types defined", Object.keys(BADGE_DEFS).length === 16);
+  check("badges: prototype keys rejected",
+    getBadgeDef("toString") === null &&
+    getBadgeDef("constructor") === null &&
+    getBadgeDef("__proto__") === null &&
+    sortUserBadges(["toString", "constructor", "translated", "founder"]).join(",") === "founder");
+
+  // Isolated clean DB for exact badge criteria assertions
+  globalThis.localStorage.removeItem("golpoghor-demo-v1");
+  const dpA2 = new DemoProvider();
+  const raw = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+  const now = Date.now();
+  const isoAgo = (days) => new Date(now - days * 86400000).toISOString();
+
+  const mkProfile = (id, username, display_name, role = "reader") => {
+    raw.profiles.push({
+      id,
+      username,
+      display_name,
+      bio: "",
+      avatar_path: null,
+      locale: "bn",
+      role,
+      notification_prefs: {},
+      created_at: isoAgo(100),
+      updated_at: isoAgo(100),
+    });
+    raw.users.push({ id, email: `${username}@test.demo`, passwordHash: raw.users[0].passwordHash });
+  };
+  const mkStory = (id, authorId, title, opts = {}) => {
+    const pub = isoAgo(opts.daysOld ?? 5);
+    raw.stories.push({
+      id,
+      author_id: authorId,
+      title,
+      slug: opts.slug ?? id,
+      summary: title,
+      language: opts.language ?? "bn",
+      genre: opts.genre ?? "general",
+      tags: [],
+      status: opts.status ?? "ongoing",
+      content_notice: "",
+      cover_path: null,
+      view_count: 0,
+      popularity_score: 0,
+      featured_position: opts.featured_position ?? null,
+      origin_type: opts.origin_type ?? "original",
+      pd_verified: !!opts.pd_verified,
+      created_at: pub,
+      updated_at: pub,
+      published_at: pub,
+    });
+  };
+  const mkChapter = (id, storyId, words, daysOld = 5, pos = 0) => {
+    const pub = isoAgo(daysOld);
+    raw.chapters.push({
+      id,
+      story_id: storyId,
+      title: `Ch ${pos + 1}`,
+      slug: `ch-${pos + 1}-${id}`,
+      body_json: paragraphsToDoc(["text"]),
+      body_text: "text",
+      position: pos,
+      status: "published",
+      word_count: words,
+      published_at: pub,
+      created_at: pub,
+      updated_at: pub,
+    });
+  };
+
+  mkProfile("a2-founder", "golponeer", "Musabbir", "reader");
+  mkProfile("a2-admin", "site_admin", "Admin", "admin");
+  mkProfile("a2-plain", "plain_reader", "Plain Reader", "reader");
+  mkProfile("a2-writer", "one_story", "One Story Writer", "reader");
+  mkProfile("a2-novel-ok", "novel_ok", "Novelist", "reader");
+  mkProfile("a2-novel-short", "novel_short", "Short Novelist", "reader");
+  mkProfile("a2-novel-ongoing", "novel_ongoing", "Ongoing Novelist", "reader");
+  mkProfile("a2-cons-ok", "cons_ok", "Consistent Writer", "reader");
+  mkProfile("a2-cons-miss", "cons_miss", "Inconsistent Writer", "reader");
+  mkProfile("a2-trans", "trans_writer", "Translator", "reader");
+  mkProfile("a2-enc-ok", "enc_ok", "Encourager", "reader");
+  mkProfile("a2-enc-9", "enc_9", "Almost Encourager", "reader");
+  mkProfile("a2-ks-ok", "ks_ok", "Keepsake Maker", "reader");
+  mkProfile("a2-ks-4", "ks_4", "Four Keepsakes", "reader");
+
+  // Single published story
+  mkStory("a2-s-one", "a2-writer", "Single Story");
+  mkChapter("a2-c-one", "a2-s-one", 500, 10, 0);
+
+  // Completed novel threshold: >= 15,000 words AND complete
+  mkStory("a2-s-nov-ok", "a2-novel-ok", "Long Novel", { status: "complete" });
+  mkChapter("a2-c-nov-ok", "a2-s-nov-ok", 15000, 10, 0);
+  mkStory("a2-s-nov-short", "a2-novel-short", "Almost Novel", { status: "complete" });
+  mkChapter("a2-c-nov-short", "a2-s-nov-short", 14999, 10, 0);
+  mkStory("a2-s-nov-ong", "a2-novel-ongoing", "Ongoing Long", { status: "ongoing" });
+  mkChapter("a2-c-nov-ong", "a2-s-nov-ong", 20000, 10, 0);
+
+  // Consistent writer: published chapter in each of the 4 rolling 7-day weeks
+  mkStory("a2-s-cons-ok", "a2-cons-ok", "Weekly Tale");
+  [1, 9, 16, 23].forEach((d, i) => mkChapter(`a2-c-cok-${i}`, "a2-s-cons-ok", 300, d, i));
+  mkStory("a2-s-cons-miss", "a2-cons-miss", "Spotty Tale");
+  [1, 9, 23].forEach((d, i) => mkChapter(`a2-c-cmiss-${i}`, "a2-s-cons-miss", 300, d, i));
+
+  // Translator
+  mkStory("a2-s-trans", "a2-trans", "Translated Tale", { origin_type: "translation" });
+  mkChapter("a2-c-trans", "a2-s-trans", 600, 8, 0);
+
+  // 10 distinct other writers' public stories for encourager
+  for (let i = 0; i < 10; i++) {
+    mkProfile(`a2-oth-${i}`, `other_w_${i}`, `Other ${i}`, "reader");
+    mkStory(`a2-s-oth-${i}`, `a2-oth-${i}`, `Other Story ${i}`);
+    mkChapter(`a2-c-oth-${i}`, `a2-s-oth-${i}`, 200, 12, 0);
+    raw.comments.push({
+      id: `a2-cm-ok-${i}`,
+      chapter_id: `a2-c-oth-${i}`,
+      author_id: "a2-enc-ok",
+      body: "Great!",
+      status: "visible",
+      created_at: isoAgo(1),
+      updated_at: isoAgo(1),
+    });
+    if (i < 9) {
+      raw.comments.push({
+        id: `a2-cm-9-${i}`,
+        chapter_id: `a2-c-oth-${i}`,
+        author_id: "a2-enc-9",
+        body: "Nice!",
+        status: "visible",
+        created_at: isoAgo(1),
+        updated_at: isoAgo(1),
+      });
+    }
+  }
+  // 10th comment by enc-9 on own story must NOT count
+  mkStory("a2-s-enc9-own", "a2-enc-9", "Own Story");
+  mkChapter("a2-c-enc9-own", "a2-s-enc9-own", 200, 12, 0);
+  raw.comments.push({
+    id: "a2-cm-9-own",
+    chapter_id: "a2-c-enc9-own",
+    author_id: "a2-enc-9",
+    body: "Self",
+    status: "visible",
+    created_at: isoAgo(1),
+    updated_at: isoAgo(1),
+  });
+
+  // Keepsake maker: 5 public active eligible keepsakes vs 4 public + 2 private
+  mkStory("a2-s-pd", "a2-oth-0", "PD Source", { status: "complete", origin_type: "classic", pd_verified: true });
+  mkChapter("a2-c-pd", "a2-s-pd", 300, 20, 0);
+  const mkKs = (id, ownerId, vis) => {
+    raw.keepsakes.push({
+      id,
+      owner_id: ownerId,
+      story_id: "a2-s-pd",
+      chapter_id: "a2-c-pd",
+      excerpt: "Line",
+      template: "classic-paper",
+      echo: null,
+      echo_public: false,
+      visibility: vis,
+      status: "active",
+      slug: vis === "public" ? `k-${id}` : null,
+      source_title: "PD Source",
+      source_author_name: "Other 0",
+      source_original_author: null,
+      source_original_title: null,
+      source_translator_name: null,
+      source_adapter_name: null,
+      source_edition: null,
+      published_at: vis === "public" ? isoAgo(1) : null,
+      eligibility_basis: vis === "public" ? "public-domain" : null,
+      created_at: isoAgo(2),
+      updated_at: isoAgo(1),
+    });
+  };
+  for (let i = 0; i < 5; i++) mkKs(`a2-ks-ok-${i}`, "a2-ks-ok", "public");
+  for (let i = 0; i < 4; i++) mkKs(`a2-ks-4p-${i}`, "a2-ks-4", "public");
+  for (let i = 0; i < 2; i++) mkKs(`a2-ks-4r-${i}`, "a2-ks-4", "private");
+
+  globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(raw));
+  const dpBadge = new DemoProvider();
+
+  const b = await dpBadge.getUserBadges([
+    "a2-founder", "a2-admin", "a2-plain", "a2-writer",
+    "a2-novel-ok", "a2-novel-short", "a2-novel-ongoing",
+    "a2-cons-ok", "a2-cons-miss", "a2-trans",
+    "a2-enc-ok", "a2-enc-9", "a2-ks-ok", "a2-ks-4",
+  ]);
+  const future = ["readers_choice", "most_loved", "rising_writer", "top_writer", "popular_writer"];
+  check("badges: founder awarded to @golponeer only", b["a2-founder"].includes("founder") && !b["a2-founder"].includes("admin"));
+  check("badges: admin awarded to admin role only", b["a2-admin"].includes("admin") && !b["a2-admin"].includes("founder"));
+  check("badges: non-qualifying reader gets no badges", b["a2-plain"].length === 0);
+  check("badges: first_story & first_100_writers awarded cleanly",
+    b["a2-writer"].includes("first_story") && b["a2-writer"].includes("first_100_writers") &&
+    !b["a2-writer"].includes("completed_novel") && !b["a2-writer"].includes("translator") &&
+    !b["a2-writer"].includes("consistent_writer") && !b["a2-writer"].includes("featured_writer"));
+  check("badges: completed_novel requires complete AND >= 15,000 words",
+    b["a2-novel-ok"].includes("completed_novel") &&
+    !b["a2-novel-short"].includes("completed_novel") &&
+    !b["a2-novel-ongoing"].includes("completed_novel"));
+  check("badges: consistent_writer requires all 4 consecutive weeks",
+    b["a2-cons-ok"].includes("consistent_writer") &&
+    !b["a2-cons-miss"].includes("consistent_writer"));
+  check("badges: translator awarded for published translated story",
+    b["a2-trans"].includes("translator") && !b["a2-writer"].includes("translator"));
+  check("badges: encourager requires >= 10 distinct OTHER writers' stories",
+    b["a2-enc-ok"].includes("encourager") && !b["a2-enc-9"].includes("encourager"));
+  check("badges: keepsake_maker requires >= 5 public keepsakes",
+    b["a2-ks-ok"].includes("keepsake_maker") && !b["a2-ks-4"].includes("keepsake_maker"));
+  check("badges: 5 future badges are never awarded",
+    Object.values(b).every((list) => list.every((id) => !future.includes(id))));
+
+  // Item 2: featured_writer badge + single notification + no dup + unfeature keeps notif + privacy
+  await dpBadge.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpBadge.setFeaturedPosition("a2-s-one", 3);
+  const bAfterFeat = await dpBadge.getUserBadges(["a2-writer"]);
+  check("featured: badge awarded on feature", bAfterFeat["a2-writer"].includes("featured_writer"));
+  // Re-save / reorder already-featured story -> NO duplicate
+  await dpBadge.setFeaturedPosition("a2-s-one", 4);
+  await dpBadge.signOut();
+
+  const writerSess = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+  writerSess.sessionUserId = "a2-writer";
+  globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(writerSess));
+  const dpWriter = new DemoProvider();
+  const wNotifs = (await dpWriter.listNotifications()).filter((n) => n.type === "story_featured");
+  check("featured: exactly one story_featured notification with story link",
+    wNotifs.length === 1 && wNotifs[0].link === "/stories/one_story/a2-s-one");
+
+  // Privacy: another user cannot read the notification
+  writerSess.sessionUserId = "a2-plain";
+  globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(writerSess));
+  const dpPlain = new DemoProvider();
+  check("featured: third account cannot see story_featured notification",
+    (await dpPlain.listNotifications()).every((n) => n.type !== "story_featured"));
+
+  // Unfeature removes badge, keeps past notification
+  await dpBadge.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpBadge.setFeaturedPosition("a2-s-one", null);
+  const bAfterUnfeat = await dpBadge.getUserBadges(["a2-writer"]);
+  check("featured: unfeaturing removes featured_writer badge",
+    !bAfterUnfeat["a2-writer"].includes("featured_writer"));
+  writerSess.sessionUserId = "a2-writer";
+  // Preserve latest db state
+  const latestRaw = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+  latestRaw.sessionUserId = "a2-writer";
+  globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(latestRaw));
+  const dpWriterAfter = new DemoProvider();
+  check("featured: past story_featured notification stays after unfeature",
+    (await dpWriterAfter.listNotifications()).filter((n) => n.type === "story_featured").length === 1);
+
+  // Item 3: Featured shelf returns >4 stories in exact admin order (5th story included)
+  await dpWriterAfter.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpWriterAfter.setFeaturedPosition("a2-s-nov-ok", 3);
+  await dpWriterAfter.setFeaturedPosition("a2-s-nov-short", 4);
+  await dpWriterAfter.setFeaturedPosition("a2-s-cons-ok", 5);
+  await dpWriterAfter.setFeaturedPosition("a2-s-trans", 6);
+  const shelf10 = await dpWriterAfter.listFeaturedStories(10);
+  check("carousel: listFeaturedStories(10) returns featured stories only in admin order with 5th+ visible",
+    shelf10.length === 6 &&
+    shelf10.every((s) => s.featured_position != null) &&
+    shelf10[4]?.id === "a2-s-cons-ok" &&
+    shelf10[5]?.id === "a2-s-trans");
+  // Empty featured list returns [] (no non-featured backfill)
+  for (const s of shelf10) {
+    await dpWriterAfter.setFeaturedPosition(s.id, null);
+  }
+  const emptyShelf = await dpWriterAfter.listFeaturedStories(10);
+  check("carousel: listFeaturedStories(10) returns empty when nothing is featured",
+    emptyShelf.length === 0);
+  void dpA2;
 }
 
 console.log("");

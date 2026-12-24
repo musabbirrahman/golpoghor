@@ -36,6 +36,7 @@ const TYPE_TONE: Record<AppNotification["type"], "gold" | "clay" | "sage" | "riv
   appeal_submitted: "gold",
   appeal_decision: "river",
   admin_message: "gold",
+  story_featured: "gold",
 };
 
 function NotificationRow({ n }: { n: AppNotification }) {

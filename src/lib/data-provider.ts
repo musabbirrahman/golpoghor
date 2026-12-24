@@ -34,6 +34,7 @@ import type {
   StoryLanguage,
   StoryStatus,
   TiptapDoc,
+  UserBadgeId,
 } from "./types";
 
 export interface StoryFilters {
@@ -162,8 +163,7 @@ export interface DataProvider {
 
   // ----------------------------------------------------------- stories
   listStories(filters: StoryFilters): Promise<{ stories: Story[]; total: number }>;
-  /** Homepage shelf: admin picks in position order, newest public stories fill
-   *  remaining slots up to limit. */
+  /** Public featured stories only (`featured_position IS NOT NULL`) in position order, capped at limit (no non-featured backfill). */
   listFeaturedStories(limit: number): Promise<Story[]>;
   /** Admin only: every featured story in position order, any status. */
   listAllFeatured(): Promise<Story[]>;
@@ -352,6 +352,10 @@ export interface DataProvider {
   sendAdminMessage(username: string, title: string, body: string, link?: string | null): Promise<void>;
   /** Sender's own sent admin messages (newest first). */
   listSentMessages(opts?: { limit?: number }): Promise<SentMessage[]>;
+
+  // ----------------------------------------------------------- badges
+  /** Public batched lookup of earned user badges (priority-sorted). */
+  getUserBadges(userIds: string[]): Promise<Record<string, UserBadgeId[]>>;
 
   // ----------------------------------------------------------- storage
   uploadCover(file: File): Promise<string>;

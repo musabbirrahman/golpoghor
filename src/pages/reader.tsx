@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { Layout } from "../components/layout";
 import { Avatar, Button, ButtonLink, EmptyState, Spinner } from "../components/ui";
+import { UserBadgeList } from "../components/badge";
 import { CommentSkeleton, ReaderChapterSkeleton } from "../components/skeleton";
 import { ReportDialog } from "../components/report-dialog";
 import { PENDING_KEEP_KEY, QuoteStudio, type PendingKeepsake } from "../components/quote-studio";
@@ -275,6 +276,18 @@ function Comments({ chapterId, className, theme }: { chapterId: string; classNam
     queryFn: () => dp.listComments(chapterId),
   });
 
+  const commentAuthorIds = useMemo(() => {
+    const ids = (commentsQuery.data ?? []).map((c) => c.author_id).filter(Boolean);
+    return [...new Set(ids)].sort();
+  }, [commentsQuery.data]);
+
+  const commentBadgesQuery = useQuery({
+    queryKey: ["user-badges", commentAuthorIds],
+    queryFn: () => dp.getUserBadges(commentAuthorIds),
+    enabled: commentAuthorIds.length > 0,
+    staleTime: 60_000,
+  });
+
   const createMutation = useMutation({
     mutationFn: () => dp.createComment(chapterId, body),
     onSuccess: () => {
@@ -358,7 +371,18 @@ function Comments({ chapterId, className, theme }: { chapterId: string; classNam
               <div className="flex items-center gap-2">
                 <Avatar name={c.author?.display_name ?? "?"} size="sm" src={dp.avatarUrl(c.author?.avatar_path ?? null)} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{c.author?.display_name}</p>
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <p className="truncate text-sm font-semibold">{c.author?.display_name}</p>
+                    <UserBadgeList
+                      badges={
+                        commentBadgesQuery.data && Object.hasOwn(commentBadgesQuery.data, c.author_id)
+                          ? commentBadgesQuery.data[c.author_id]
+                          : null
+                      }
+                      max={3}
+                      variant="icon"
+                    />
+                  </div>
                   <p className={`text-xs ${themeFaintCls(theme)}`}>{timeAgo(c.created_at, locale)}{c.edited_at ? ` · ${t("comments", "edited")}` : ""}</p>
                 </div>
                 {(c.author_id === profile?.id) && (

@@ -157,6 +157,7 @@ const files = [
   "supabase/migrations/20261105170000_rename_history_genre.sql",
   "supabase/migrations/20261112090000_cover_thumbs_xs.sql",
   "supabase/migrations/20261224120000_sent_messages.sql",
+  "supabase/migrations/20261224180000_badges_and_featured_notif.sql",
   "supabase/seed.sql",
 ];
 
@@ -237,6 +238,18 @@ for (const f of files) {
       errors.push(`${f}: notifications_sender_read must scope to type = 'admin_message' and auth.uid() = sender_id`);
     if (!/security definer/.test(sql))
       errors.push(`${f}: notify_user must remain SECURITY DEFINER`);
+  }
+
+  // badges & featured notification trigger
+  if (f.includes("24180000_badges_and_featured_notif")) {
+    if (!/story_featured/.test(sql))
+      errors.push(`${f}: missing story_featured notification type`);
+    if (!/notify_on_story_featured/.test(sql) || !/old\.featured_position is null\s+and new\.featured_position is not null/i.test(sql))
+      errors.push(`${f}: notify_on_story_featured must guard old.featured_position is null and new.featured_position is not null`);
+    if (!/get_user_badges/.test(sql))
+      errors.push(`${f}: missing get_user_badges RPC`);
+    if (!/security definer/.test(sql))
+      errors.push(`${f}: functions must be SECURITY DEFINER`);
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

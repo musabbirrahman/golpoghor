@@ -38,6 +38,7 @@ import type {
   StoryStatus,
   CuratedShelf,
   KeepsakeLicence,
+  UserBadgeId,
 } from "../types";
 import type {
   ChapterInput,
@@ -52,6 +53,7 @@ import {
 } from "../data-provider";
 import { genreSlugFor, normalizeGenre, sortGenres } from "../genres";
 import { normalizeSubcategories } from "../subcategories";
+import { sortUserBadges } from "../badges";
 import { SEED_AUTHORS, SEED_STORIES, DEMO_PASSWORD } from "../demo-content";
 import {
   AppError,
@@ -731,16 +733,6 @@ export class DemoProvider implements DataProvider {
       .sort(byPosition)
       .slice(0, limit);
     const stories = picked.map((s) => this.withAuthor(s));
-    if (stories.length < limit) {
-      const pickedIds = new Set(stories.map((s) => s.id));
-      const newest = this.db.stories
-        .filter((s) => this.isPublicStory(s) && !pickedIds.has(s.id))
-        .sort((a, b) => (b.published_at ?? b.created_at).localeCompare(a.published_at ?? a.created_at));
-      for (const s of newest) {
-        if (stories.length >= limit) break;
-        stories.push(this.withAuthor(s));
-      }
-    }
     this.attachCounts(stories);
     return stories;
   }
@@ -765,8 +757,20 @@ export class DemoProvider implements DataProvider {
     if (!s) throw new AppError("notFound", "Story not found");
     if (position !== null && (!Number.isInteger(position) || position < 1))
       throw new AppError("generic", "Invalid featured position");
+    const wasFeatured = s.featured_position != null;
     s.featured_position = position;
     s.updated_at = new Date().toISOString();
+    // Notify the author once on the NULL -> NOT NULL transition only.
+    if (!wasFeatured && position !== null && (s.status === "ongoing" || s.status === "complete")) {
+      const author = this.db.profiles.find((p) => p.id === s.author_id);
+      const link = author?.username ? `/stories/${author.username}/${s.slug}` : null;
+      this.pushNotification(
+        s.author_id,
+        "story_featured",
+        { storyId: s.id, storyTitle: s.title, storySlug: s.slug },
+        link
+      );
+    }
     this.persist();
   }
 
@@ -2479,6 +2483,114 @@ export class DemoProvider implements DataProvider {
             : undefined,
         };
       });
+  }
+
+  async getUserBadges(userIds: string[]): Promise<Record<string, UserBadgeId[]>> {
+    const unique = [...new Set(userIds.filter(Boolean))];
+    if (!unique.length) return {};
+
+    // Precompute the first 100 accounts to publish a public story.
+    const firstPubByAuthor = new Map<string, string>();
+    for (const s of this.db.stories) {
+      if (!this.isPublicStory(s)) continue;
+      const ts = s.published_at ?? s.created_at;
+      const prev = firstPubByAuthor.get(s.author_id);
+      if (!prev || ts.localeCompare(prev) < 0) firstPubByAuthor.set(s.author_id, ts);
+    }
+    const first100 = new Set(
+      [...firstPubByAuthor.entries()]
+        .sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]))
+        .slice(0, 100)
+        .map(([authorId]) => authorId)
+    );
+
+    const nowMs = Date.now();
+    const weekMs = 7 * 86400000;
+    const out: Record<string, UserBadgeId[]> = {};
+
+    for (const uid of unique) {
+      const profile = this.db.profiles.find((p) => p.id === uid);
+      if (!profile) {
+        out[uid] = [];
+        continue;
+      }
+      const earned: UserBadgeId[] = [];
+      const myPublicStories = this.db.stories.filter(
+        (s) => s.author_id === uid && this.isPublicStory(s)
+      );
+
+      if (profile.username === "golponeer") earned.push("founder");
+      if (profile.role === "admin") earned.push("admin");
+      if (myPublicStories.some((s) => s.featured_position != null)) {
+        earned.push("featured_writer");
+      }
+      if (myPublicStories.length > 0) {
+        earned.push("first_story");
+      }
+      if (first100.has(uid)) {
+        earned.push("first_100_writers");
+      }
+      if (myPublicStories.some((s) => s.origin_type === "translation")) {
+        earned.push("translator");
+      }
+      if (
+        myPublicStories.some((s) => {
+          if (s.status !== "complete") return false;
+          const totalWords = this.db.chapters
+            .filter((c) => c.story_id === s.id && c.status === "published")
+            .reduce((sum, c) => sum + (c.word_count ?? 0), 0);
+          return totalWords >= 15000;
+        })
+      ) {
+        earned.push("completed_novel");
+      }
+      const pubWeeks = new Set<number>();
+      for (const s of myPublicStories) {
+        for (const c of this.db.chapters) {
+          if (c.story_id !== s.id || c.status !== "published") continue;
+          const ts = Date.parse(c.published_at ?? c.created_at);
+          if (Number.isNaN(ts) || ts > nowMs) continue;
+          const bucket = Math.floor((nowMs - ts) / weekMs);
+          if (bucket >= 0 && bucket < 4) pubWeeks.add(bucket);
+        }
+      }
+      if (pubWeeks.size === 4) {
+        earned.push("consistent_writer");
+      }
+      // Keepsakes matching the public projection (keepsakes_public())
+      const publicKeepsakeCount = this.db.keepsakes.filter((k) => {
+        if (k.owner_id !== uid || k.visibility !== "public" || k.status !== "active" || !k.story_id) {
+          return false;
+        }
+        const src = this.db.stories.find((s) => s.id === k.story_id);
+        if (!src || !this.isPublicStory(src)) return false;
+        const origin = src.origin_type ?? "original";
+        return (
+          (k.owner_id === src.author_id && origin === "original") ||
+          !!src.pd_verified ||
+          (origin === "original" && k.eligibility_basis === "licence")
+        );
+      }).length;
+      if (publicKeepsakeCount >= 5) {
+        earned.push("keepsake_maker");
+      }
+      // Visible comments on >= 10 distinct OTHER writers' public stories
+      const commentedStoryIds = new Set<string>();
+      for (const cm of this.db.comments) {
+        if (cm.author_id !== uid || cm.status !== "visible") continue;
+        const ch = this.db.chapters.find((c) => c.id === cm.chapter_id && c.status === "published");
+        if (!ch) continue;
+        const s = this.db.stories.find((st) => st.id === ch.story_id);
+        if (!s || !this.isPublicStory(s) || s.author_id === uid) continue;
+        commentedStoryIds.add(s.id);
+      }
+      if (commentedStoryIds.size >= 10) {
+        earned.push("encourager");
+      }
+
+      out[uid] = sortUserBadges(earned);
+    }
+    return out;
   }
 
   /** The status content had before it was hidden (from the audit trail). */

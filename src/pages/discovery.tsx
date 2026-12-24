@@ -225,19 +225,144 @@ function Shelf({ title, action, children }: { title: string; action?: React.Reac
   );
 }
 
+function FeaturedCarousel({ stories }: { stories: Story[] }) {
+  const { t } = useApp();
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{ active: boolean; moved: boolean; startX: number; scrollLeft: number }>({
+    active: false,
+    moved: false,
+    startX: 0,
+    scrollLeft: 0,
+  });
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const update = () => {
+      setCanPrev(el.scrollLeft > 4);
+      setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      ro?.disconnect();
+    };
+  }, [stories.length]);
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      const state = dragRef.current;
+      const el = trackRef.current;
+      if (!state.active || !el) return;
+      const dx = e.clientX - state.startX;
+      if (Math.abs(dx) > 5) {
+        state.moved = true;
+        setDragging(true);
+      }
+      if (state.moved) {
+        e.preventDefault();
+        el.scrollLeft = state.scrollLeft - dx;
+      }
+    };
+    const onUp = () => {
+      if (!dragRef.current.active) return;
+      dragRef.current.active = false;
+      setDragging(false);
+      // Defer clearing moved so click-capture can suppress accidental link nav.
+      window.setTimeout(() => {
+        dragRef.current.moved = false;
+      }, 0);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, []);
+
+  const scrollByDir = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.max(260, Math.round(el.clientWidth * 0.85)), behavior: "smooth" });
+  };
+
+  return (
+    <div className="relative">
+      {canPrev && (
+        <button
+          type="button"
+          onClick={() => scrollByDir(-1)}
+          aria-label={t("badges", "featuredPrev")}
+          className="absolute left-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 bg-paper/95 text-ink shadow-lift backdrop-blur transition-colors hover:border-river hover:text-river sm:flex"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      )}
+      {canNext && (
+        <button
+          type="button"
+          onClick={() => scrollByDir(1)}
+          aria-label={t("badges", "featuredNext")}
+          className="absolute right-2 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 bg-paper/95 text-ink shadow-lift backdrop-blur transition-colors hover:border-river hover:text-river sm:flex"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      )}
+      <div
+        ref={trackRef}
+        onMouseDown={(e) => {
+          if (e.button !== 0 || !trackRef.current) return;
+          dragRef.current = {
+            active: true,
+            moved: false,
+            startX: e.clientX,
+            scrollLeft: trackRef.current.scrollLeft,
+          };
+        }}
+        onClickCapture={(e) => {
+          if (dragRef.current.moved) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        className={`shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:gap-6 ${
+          dragging ? "cursor-grabbing select-none" : "cursor-grab scroll-smooth"
+        }`}
+      >
+        {stories.map((s, i) => (
+          <div
+            key={s.id}
+            className="flex w-[calc((100%-16px)/2.15)] shrink-0 sm:w-[calc((100%-48px)/3.25)] lg:w-[calc((100%-72px)/4.25)]"
+            onDragStart={(e) => e.preventDefault()}
+          >
+            <StoryCard story={s} compact eager={i < 4} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function HomePage() {
   const { t, dp } = useApp();
-  // Featured shelf: live data only, NO baked initialData. The bake-home
-  // plugin still inlines the Featured snapshot into index.html (and
-  // preloads the first cover), but the snapshot is frozen at build time —
-  // using it as initialData made the shelf paint the OLD order on every
-  // refresh after a Featured reorder, then visibly swap to the new order
-  // once the live query returned (2026-11-13: শেষ পাতা moved to first).
-  // Without initialData the shelf shows its skeleton cards until the
-  // live query returns, so it never paints a wrong order. Cost: the
-  // first Featured cover appears after the fetch (~a few tenths of a
-  // second) instead of on first paint.
-  const featured = useQuery({ queryKey: ["stories", { featured: true, limit: 4 }], queryFn: () => dp.listFeaturedStories(4), staleTime: 0 });
+  // Featured shelf: live data only, NO baked initialData. Fetches up to 10
+  // featured stories in exact admin order (no rotation), rendered in a
+  // horizontal carousel (4 visible + peek of the 5th on desktop, swipe on
+  // mobile).
+  const featured = useQuery({ queryKey: ["stories", { featured: true, limit: 10 }], queryFn: () => dp.listFeaturedStories(10), staleTime: 0 });
   const bn = useQuery({ queryKey: ["stories", { language: "bn", limit: 8 }], queryFn: () => dp.listStories({ language: "bn", limit: 8 }) });
   const en = useQuery({ queryKey: ["stories", { language: "en", limit: 8 }], queryFn: () => dp.listStories({ language: "en", limit: 8 }) });
   // Mixed-language wall below the language-split shelves: newest first
@@ -313,17 +438,21 @@ export function HomePage() {
         </div>
       </section>
 
-      <Shelf title={t("home", "featured")} action={<Link to="/discover?sort=featured" className="text-sm font-medium text-river hover:underline">{t("home", "viewAll")}</Link>}>
-        {featured.isLoading ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
-            {[0, 1, 2, 3].map((i) => <StoryCardSkeleton key={i} />)}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
-            {(featured.data ?? []).map((s) => <StoryCard key={s.id} story={s} compact eager />)}
-          </div>
-        )}
-      </Shelf>
+      {(featured.isLoading || (featured.data?.length ?? 0) > 0) && (
+        <Shelf title={t("home", "featured")} action={<Link to="/discover?sort=featured" className="text-sm font-medium text-river hover:underline">{t("home", "viewAll")}</Link>}>
+          {featured.isLoading ? (
+            <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:gap-6">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="flex w-[calc((100%-16px)/2.15)] shrink-0 sm:w-[calc((100%-48px)/3.25)] lg:w-[calc((100%-72px)/4.25)]">
+                  <StoryCardSkeleton />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <FeaturedCarousel stories={featured.data ?? []} />
+          )}
+        </Shelf>
+      )}
 
       {/* Start Here spotlight — one short story featured large, daily
           rotation, the rest as small cards. It shows once the base

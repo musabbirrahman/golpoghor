@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { Layout } from "../components/layout";
 import { Avatar, Badge, Button, ButtonLink, EmptyState, Spinner, StatusBadge, LanguageBadge } from "../components/ui";
+import { ProfileAchievements, StoryTranslatedBadge } from "../components/badge";
 import { AuthorHeroSkeleton, AuthorStoryCardSkeleton, ChapterRowSkeleton, KeepsakeCardSkeleton, MoreByAuthorSkeleton, StoryHeroSkeleton } from "../components/skeleton";
 import { Cover } from "../components/story-card";
 import { CARD_TEMPLATES, keepsakeAttribution } from "../lib/keepsake-card";
@@ -792,6 +793,7 @@ export function StoryPage() {
           <div className="hidden flex-wrap items-center gap-2 lg:flex">
             <LanguageBadge language={story.language} />
             <StatusBadge status={story.status} />
+            <StoryTranslatedBadge story={story} />
             <Badge>{genreLabel(story.genre, locale)}</Badge>
             {story.tags.map((tag) => (
               <Link key={tag} to={`/discover?tag=${encodeURIComponent(tag)}`}>
@@ -833,6 +835,7 @@ export function StoryPage() {
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:hidden">
             <LanguageBadge language={story.language} />
             <StatusBadge status={story.status} />
+            <StoryTranslatedBadge story={story} />
             <Badge>{genreLabel(story.genre, locale)}</Badge>
             {story.tags.map((tag) => (
               <Link key={tag} to={`/discover?tag=${encodeURIComponent(tag)}`}>
@@ -845,6 +848,22 @@ export function StoryPage() {
               </Link>
             ))}
           </div>
+
+          {story.origin_type === "translation" && (story.original_author || story.translator_name) && (
+            <p className="mt-2 text-sm text-ink-soft max-lg:text-center">
+              {story.original_author && (
+                <span>
+                  {t("story", "originalAuthor")}: <span className="font-medium text-ink">{story.original_author}</span>
+                </span>
+              )}
+              {story.original_author && story.translator_name && <span aria-hidden> · </span>}
+              {story.translator_name && (
+                <span>
+                  {t("story", "translatedBy")}: <span className="font-medium text-ink">{story.translator_name}</span>
+                </span>
+              )}
+            </p>
+          )}
 
           {story.summary && (
             <div className="mt-4">
@@ -1303,6 +1322,17 @@ export function AuthorPage() {
     enabled: !!profile,
   });
 
+  const authorBadgesQuery = useQuery({
+    queryKey: ["user-badges", profile?.id],
+    queryFn: () => dp.getUserBadges([profile!.id]),
+    enabled: !!profile?.id,
+    staleTime: 60_000,
+  });
+  const authorBadges =
+    profile && authorBadgesQuery.data && Object.hasOwn(authorBadgesQuery.data, profile.id)
+      ? authorBadgesQuery.data[profile.id]
+      : [];
+
   // Classic-author page: when no profile owns the username but it is a
   // registered classic author (lib/classic-authors.ts), the page lists
   // their stories by original_author instead of 404ing. A real profile
@@ -1613,6 +1643,8 @@ export function AuthorPage() {
         </p>
       </div>
 
+      <ProfileAchievements badges={authorBadges} />
+
       <div className="mt-8 flex gap-6 overflow-x-auto overflow-y-hidden" role="tablist">
         {([
           { key: "all" as const, label: t("story", "allStories") },
@@ -1695,6 +1727,7 @@ export function AuthorPage() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex flex-wrap gap-1.5">
                       <StatusBadge status={s.status} />
+                      <StoryTranslatedBadge story={s} interactive={false} />
                       <Badge tone="sage">{genreLabel(s.genre, locale)}</Badge>
                     </div>
                     <h3 className="mt-2 font-serif font-semibold leading-snug clamp-2">{s.title}</h3>

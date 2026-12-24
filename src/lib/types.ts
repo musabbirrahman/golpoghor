@@ -18,7 +18,29 @@ export type NotificationType =
   | "content_restored"
   | "appeal_submitted"
   | "appeal_decision"
-  | "admin_message";
+  | "admin_message"
+  | "story_featured";
+
+export type UserBadgeId =
+  | "founder"
+  | "admin"
+  | "featured_writer"
+  | "first_100_writers"
+  | "first_story"
+  | "completed_novel"
+  | "consistent_writer"
+  | "readers_choice"
+  | "most_loved"
+  | "rising_writer"
+  | "top_writer"
+  | "popular_writer"
+  | "translator"
+  | "encourager"
+  | "keepsake_maker";
+
+export type StoryBadgeId = "translated";
+
+export type BadgeId = UserBadgeId | StoryBadgeId;
 
 /** Per-user notification toggles. Absent keys mean "enabled". */
 export interface NotificationPrefs {

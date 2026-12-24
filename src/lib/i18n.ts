@@ -713,6 +713,20 @@ const dict = {
       bn: "নতুন রিপোর্ট/আপিলের সতর্কতা (মডারেটর)",
       en: "New report/appeal alerts (moderators)",
     },
+    storyFeaturedTitle: {
+      bn: "আপনার গল্পটি ফিচার করা হয়েছে",
+      en: "Your story has been featured",
+    },
+    storyFeaturedBody: {
+      bn: "«{storyTitle}» এখন হোমপেজে ফিচার্ড গল্প হিসেবে প্রদর্শিত হচ্ছে।",
+      en: "“{storyTitle}” is now featured on the homepage.",
+    },
+  },
+  badges: {
+    achievements: { bn: "অর্জন", en: "Achievements" },
+    badgeInfo: { bn: "ব্যাজ পরিচিতি", en: "Badge info" },
+    featuredPrev: { bn: "আগের নির্বাচিত গল্প", en: "Previous featured stories" },
+    featuredNext: { bn: "পরের নির্বাচিত গল্প", en: "Next featured stories" },
   },
   settings: {
     title: { bn: "সেটিংস", en: "Settings" },

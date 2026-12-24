@@ -32,6 +32,7 @@ import type {
   ShelfLayout,
   Story,
   StoryStatus,
+  UserBadgeId,
 } from "../types";
 import type {
   ChapterInput,
@@ -46,6 +47,7 @@ import {
 } from "../data-provider";
 import { genreAliases, genreSlugFor, normalizeGenre, sortGenres } from "../genres";
 import { normalizeSubcategories } from "../subcategories";
+import { sortUserBadges } from "../badges";
 import { AppError, countWords, docToText, readingMinutes, slugify, thumbPath, thumbSmPath, thumbXsPath } from "../utils";
 import {
   clearCachedUrls,
@@ -528,22 +530,6 @@ export class SupabaseProvider implements DataProvider {
       .limit(limit);
     if (error) throw toAppError(error);
     const stories = (picked ?? []).map(mapStory);
-    if (stories.length < limit) {
-      // Fill remaining slots with newest public stories (picked ones excluded).
-      // Fetching `limit` newest always suffices: at most `picked` of them are picks.
-      const pickedIds = new Set(stories.map((s) => s.id));
-      const { data: newest, error: newestError } = await this.sb
-        .from("stories")
-        .select(STORY_JOIN)
-        .in("status", ["ongoing", "complete"])
-        .order("published_at", { ascending: false, nullsFirst: false })
-        .limit(limit);
-      if (newestError) throw toAppError(newestError);
-      for (const s of (newest ?? []).map(mapStory)) {
-        if (stories.length >= limit) break;
-        if (!pickedIds.has(s.id)) stories.push(s);
-      }
-    }
     await this.attachCounts(stories);
     return stories;
   }
@@ -1798,6 +1784,18 @@ export class SupabaseProvider implements DataProvider {
       created_at: row.created_at,
       recipient: row.recipient ?? undefined,
     }));
+  }
+
+  async getUserBadges(userIds: string[]): Promise<Record<string, UserBadgeId[]>> {
+    const unique = [...new Set(userIds.filter(Boolean))];
+    if (!unique.length) return {};
+    const { data, error } = await this.sb.rpc("get_user_badges", { p_user_ids: unique });
+    if (error) return {};
+    const out: Record<string, UserBadgeId[]> = {};
+    for (const row of (data ?? []) as { user_id: string; badges: string[] | null }[]) {
+      out[row.user_id] = sortUserBadges(row.badges ?? []);
+    }
+    return out;
   }
 
   // ----------------------------------------------------------- reports
