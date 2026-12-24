@@ -808,7 +808,7 @@ export class SupabaseProvider implements DataProvider {
         !["ongoing", "complete"].includes((await this.currentStoryStatus(id)) ?? "");
       if (enteringPublic) await this.requirePublishable(id);
       body.status = patch.status;
-      if ((patch.status === "ongoing" || patch.status === "complete") && !body.published_at) {
+      if ((patch.status === "ongoing" || patch.status === "complete") && !before?.published_at) {
         body.published_at = new Date().toISOString();
       }
     }
@@ -961,20 +961,22 @@ export class SupabaseProvider implements DataProvider {
       body.body_text = text;
       body.word_count = countWords(text);
     }
-    let prevStatus: string | null = null;
     if (patch.status !== undefined) {
-      const { data: prev } = await this.sb.from("chapters").select("status").eq("id", id).maybeSingle();
-      prevStatus = (prev as { status: string } | null)?.status ?? null;
+      const { data: prev } = await this.sb
+        .from("chapters")
+        .select("status, published_at")
+        .eq("id", id)
+        .maybeSingle();
+      const prevPublishedAt = (prev as { published_at?: string | null } | null)?.published_at ?? null;
       body.status = patch.status;
-      if (patch.status === "published") body.published_at = new Date().toISOString();
+      // Preserve original published_at so republishing does not re-trigger notifications.
+      if (patch.status === "published" && !prevPublishedAt) {
+        body.published_at = new Date().toISOString();
+      }
     }
     const { data, error } = await this.sb.from("chapters").update(body).eq("id", id).select().single();
     if (error) throw toAppError(error);
-    const chapter = data as Chapter;
-    if (patch.status === "published" && prevStatus !== "published") {
-      await this.notifyNewChapter(chapter.story_id, chapter).catch(() => {});
-    }
-    return chapter;
+    return data as Chapter;
   }
 
   async deleteChapter(id: string): Promise<void> {
@@ -1067,6 +1069,12 @@ export class SupabaseProvider implements DataProvider {
 
   async getFollowerCount(authorId: string): Promise<number> {
     const { count, error } = await this.sb.from("follows").select("follower_id", { count: "exact", head: true }).eq("author_id", authorId);
+    if (error) throw toAppError(error);
+    return count ?? 0;
+  }
+
+  async getFollowingCount(userId: string): Promise<number> {
+    const { count, error } = await this.sb.from("follows").select("author_id", { count: "exact", head: true }).eq("follower_id", userId);
     if (error) throw toAppError(error);
     return count ?? 0;
   }
@@ -1834,40 +1842,6 @@ export class SupabaseProvider implements DataProvider {
       if (!(await this.prefsOf(id)).moderator_alerts) continue;
       await this.pushNotification(id, type, data, link);
     }
-  }
-
-  private async notifyNewChapter(storyId: string, chapter: Chapter): Promise<void> {
-    const { data: story } = await this.sb
-      .from("stories")
-      .select(`id, slug, title, author_id, author:profiles!stories_author_id_fkey(username, display_name)`)
-      .eq("id", storyId)
-      .maybeSingle();
-    if (!story) return;
-    const st = story as any;
-    const { data: follows } = await this.sb.from("follows").select("follower_id").eq("author_id", st.author_id);
-    const link = `/stories/${st.author?.username}/${st.slug}/${chapter.slug}`;
-    // No per-follower prefsOf here: notification_prefs is owner-only RLS,
-    // so the author's session sees no rows and the check always passed.
-    // notify_user() (SECURITY DEFINER) enforces each recipient's prefs
-    // server-side. Notifications go out in parallel (allSettled) so one
-    // slow/failed push never stalls publishing or drops the rest; the
-    // caller still awaits, so closing the tab mid-publish can't lose them.
-    const targets = ((follows ?? []) as { follower_id: string }[]).filter(
-      (f) => f.follower_id !== st.author_id
-    );
-    await Promise.allSettled(
-      targets.map((f) =>
-        this.pushNotification(f.follower_id, "new_chapter", {
-          authorName: st.author?.display_name ?? "",
-          authorUsername: st.author?.username ?? "",
-          storyId: st.id ?? "",
-          storyTitle: st.title ?? "",
-          storySlug: st.slug ?? "",
-          chapterTitle: chapter.title,
-          chapterSlug: chapter.slug,
-        }, link)
-      )
-    );
   }
 
   private async notifyContentAuthor(

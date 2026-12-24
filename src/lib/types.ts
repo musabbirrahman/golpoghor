@@ -22,7 +22,9 @@ export type NotificationType =
   | "story_featured"
   | "comment_new"
   | "comment_reply"
-  | "comment_loved";
+  | "comment_loved"
+  | "new_follower"
+  | "new_story";
 
 export type UserBadgeId =
   | "founder"

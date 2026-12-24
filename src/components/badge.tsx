@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "../lib/app-context";
 import { getBadgeDef, sortUserBadges } from "../lib/badges";
@@ -137,6 +137,24 @@ function BadgeIcon({ id, className = "h-3 w-3" }: { id: BadgeId; className?: str
   }
 }
 
+function computePopoverPos(
+  el: HTMLElement,
+  popHeight = 104
+): { top: number; left: number; width: number } {
+  const rect = el.getBoundingClientRect();
+  const width = Math.min(260, window.innerWidth - 24);
+  const left = Math.min(
+    Math.max(12, rect.left + rect.width / 2 - width / 2),
+    window.innerWidth - width - 12
+  );
+  const below = rect.bottom + 8;
+  const top =
+    below + popHeight <= window.innerHeight - 12
+      ? below
+      : Math.max(12, rect.top - popHeight - 8);
+  return { top, left, width };
+}
+
 export function PremiumBadge({
   id,
   variant = "inline",
@@ -148,34 +166,33 @@ export function PremiumBadge({
 }) {
   const { t, locale } = useApp();
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; left: number; width: number }>({
-    top: 0,
-    left: 12,
-    width: 248,
-  });
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const popRef = useRef<HTMLDivElement | null>(null);
+
+  // Refine anchor before browser paint using the popover's real height so
+  // tall descriptions never clip off the bottom edge on first click.
+  useLayoutEffect(() => {
+    if (!open || !interactive) return;
+    const el = btnRef.current;
+    if (!el) return;
+    const measuredH = popRef.current?.offsetHeight || 104;
+    const next = computePopoverPos(el, measuredH);
+    setPos((prev) =>
+      prev && prev.top === next.top && prev.left === next.left && prev.width === next.width
+        ? prev
+        : next
+    );
+  }, [open, interactive, locale]);
 
   useEffect(() => {
     if (!open || !interactive) return;
     const updatePos = () => {
       const el = btnRef.current;
       if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const width = Math.min(260, window.innerWidth - 24);
-      const left = Math.min(
-        Math.max(12, rect.left + rect.width / 2 - width / 2),
-        window.innerWidth - width - 12
-      );
-      const estHeight = 104;
-      const below = rect.bottom + 8;
-      const top =
-        below + estHeight <= window.innerHeight - 12
-          ? below
-          : Math.max(12, rect.top - estHeight - 8);
-      setPos({ top, left, width });
+      const measuredH = popRef.current?.offsetHeight || 104;
+      setPos(computePopoverPos(el, measuredH));
     };
-    updatePos();
     const onDown = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
       if (btnRef.current?.contains(target) || popRef.current?.contains(target)) return;
@@ -268,7 +285,14 @@ export function PremiumBadge({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          setOpen((v) => !v);
+          if (open) {
+            setOpen(false);
+            return;
+          }
+          const el = btnRef.current;
+          if (!el) return;
+          setPos(computePopoverPos(el));
+          setOpen(true);
         }}
         title={description}
         aria-label={`${label}: ${description}`}
@@ -280,6 +304,7 @@ export function PremiumBadge({
         {content}
       </button>
       {open &&
+        pos !== null &&
         createPortal(
           <div
             ref={popRef}

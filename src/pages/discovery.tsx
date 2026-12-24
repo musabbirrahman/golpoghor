@@ -11,6 +11,7 @@ import { Layout } from "../components/layout";
 import { Button, ButtonLink, EmptyState } from "../components/ui";
 import { KeepsakeStripSkeleton, PanelSkeleton, ShelfHeadSkeleton, StoryCardSkeleton, StoryRowSkeleton } from "../components/skeleton";
 import { Cover, StoryCard, StoryRow, storyPath } from "../components/story-card";
+import { ContinueReadingCard } from "../components/continue-reading";
 import { ShelfHead, ShelfIcon, ShelfRow, VerticalShelfList, shelfAccentHex } from "../components/shelf-blocks";
 import { PopularGuideCard } from "../components/guide-cards";
 import { resolveGuideCard, type HubCardData } from "../lib/guide-cards";
@@ -357,7 +358,12 @@ function FeaturedCarousel({ stories }: { stories: Story[] }) {
 }
 
 export function HomePage() {
-  const { t, dp } = useApp();
+  const { t, dp, session } = useApp();
+  const inProgress = useQuery({
+    queryKey: ["inProgress"],
+    queryFn: () => dp.getInProgressStories(),
+    enabled: !!session,
+  });
   // Featured shelf: live data only, NO baked initialData. Fetches up to 10
   // featured stories in exact admin order (no rotation), rendered in a
   // horizontal carousel (4 visible + peek of the 5th on desktop, swipe on
@@ -437,6 +443,23 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {!!session && (inProgress.data?.length ?? 0) > 0 && (
+        <Shelf
+          title={t("home", "continueReading")}
+          action={
+            <Link to="/library" className="text-sm font-medium text-river hover:underline">
+              {t("home", "viewAll")}
+            </Link>
+          }
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(inProgress.data ?? []).slice(0, 6).map(({ story, progress }) => (
+              <ContinueReadingCard key={story.id} story={story} progress={progress} />
+            ))}
+          </div>
+        </Shelf>
+      )}
 
       {(featured.isLoading || (featured.data?.length ?? 0) > 0) && (
         <Shelf title={t("home", "featured")} action={<Link to="/discover?sort=featured" className="text-sm font-medium text-river hover:underline">{t("home", "viewAll")}</Link>}>

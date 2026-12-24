@@ -159,6 +159,7 @@ const files = [
   "supabase/migrations/20261224120000_sent_messages.sql",
   "supabase/migrations/20261224180000_badges_and_featured_notif.sql",
   "supabase/migrations/20261224200000_comments_upgrade.sql",
+  "supabase/migrations/20261224220000_follow_and_publish_notifs.sql",
   "supabase/seed.sql",
 ];
 
@@ -279,6 +280,30 @@ for (const f of files) {
       errors.push(`${f}: missing comment notification triggers`);
     if (/create policy comments_public_read[^;]*?from public\.comments/i.test(sql))
       errors.push(`${f}: comments_public_read must not self-reference public.comments (42P17 recursion)`);
+  }
+
+  // follow & publish notifications (Pack B2)
+  if (f.includes("24220000_follow_and_publish_notifs")) {
+    for (const nt of ["new_follower", "new_story"]) {
+      if (!sql.includes(`'${nt}'`))
+        errors.push(`${f}: missing notification type '${nt}'`);
+    }
+    for (const fn of ["follows_notify_on_insert", "chapters_notify_followers", "stories_notify_followers"]) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}[\\s\\S]*?\\$\\$;`));
+      if (!m) errors.push(`${f}: missing function ${fn}`);
+      else if (!/security definer/i.test(m[0]))
+        errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+    }
+    if (!/after insert or update of status on public\.chapters/i.test(sql))
+      errors.push(`${f}: chapters_notify_followers must fire OF status only`);
+    if (!/after insert or update of status on public\.stories/i.test(sql))
+      errors.push(`${f}: stories_notify_followers must fire OF status only`);
+    if ((sql.match(/old\.published_at is not null/gi) || []).length < 2)
+      errors.push(`${f}: both chapter and story triggers must guard old.published_at is not null`);
+    if ((sql.match(/np\.prefs ->> 'new_chapter'/gi) || []).length < 2)
+      errors.push(`${f}: both chapter and story triggers must respect notification_prefs.new_chapter`);
+    if (!/f\.follower_id <> v_story\.author_id/i.test(sql) || !/f\.follower_id <> new\.author_id/i.test(sql))
+      errors.push(`${f}: triggers must exclude self-notifications`);
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

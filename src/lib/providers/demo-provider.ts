@@ -1027,9 +1027,14 @@ export class DemoProvider implements DataProvider {
         (patch.status === "ongoing" || patch.status === "complete") &&
         s.status !== "ongoing" && s.status !== "complete";
       if (enteringPublic) this.requirePublishable(id);
+      const hadPublishedBefore = !!s.published_at;
       s.status = patch.status;
-      if ((patch.status === "ongoing" || patch.status === "complete") && !s.published_at)
+      if ((patch.status === "ongoing" || patch.status === "complete") && !s.published_at) {
         s.published_at = new Date().toISOString();
+      }
+      if (enteringPublic && !hadPublishedBefore) {
+        this.notifyNewStory(s.author_id, s);
+      }
     }
     s.updated_at = new Date().toISOString();
     this.persist();
@@ -1185,6 +1190,7 @@ export class DemoProvider implements DataProvider {
       c.body_text = docToText(patch.body);
       c.word_count = countWords(c.body_text);
     }
+    const hadPublishedBefore = !!c.published_at;
     if (patch.status !== undefined) {
       const allowed: Chapter["status"][] = ["draft", "published", "unpublished", "hidden"];
       if (!allowed.includes(patch.status)) throw new AppError("generic", "Invalid status");
@@ -1195,9 +1201,12 @@ export class DemoProvider implements DataProvider {
       c.status = patch.status;
     }
     const becamePublished = patch.status === "published" && prevStatus !== "published";
+    const storyIsPublic = story.status === "ongoing" || story.status === "complete";
     c.updated_at = new Date().toISOString();
     story.updated_at = c.updated_at;
-    if (becamePublished) this.notifyNewChapter(story.author_id, story, c);
+    if (becamePublished && !hadPublishedBefore && storyIsPublic) {
+      this.notifyNewChapter(story.author_id, story, c);
+    }
     this.persist();
     return { ...c };
   }
@@ -1256,12 +1265,33 @@ export class DemoProvider implements DataProvider {
       return false;
     }
     this.db.follows.push({ follower_id: me, author_id: authorId, created_at: new Date().toISOString() });
+    // Notify followed author once per (author, follower) pair (unfollow/refollow never spams).
+    const alreadyNotified = this.db.notifications.some(
+      (n) => n.user_id === authorId && n.type === "new_follower" && n.data?.followerId === me
+    );
+    if (!alreadyNotified) {
+      const follower = this.db.profiles.find((p) => p.id === me);
+      this.pushNotification(
+        authorId,
+        "new_follower",
+        {
+          followerId: me,
+          followerName: follower?.display_name || follower?.username || "",
+          followerUsername: follower?.username ?? "",
+        },
+        follower?.username ? `/authors/${follower.username}` : null
+      );
+    }
     this.persist();
     return true;
   }
 
   async getFollowerCount(authorId: string): Promise<number> {
     return this.db.follows.filter((f) => f.author_id === authorId).length;
+  }
+
+  async getFollowingCount(userId: string): Promise<number> {
+    return this.db.follows.filter((f) => f.follower_id === userId).length;
   }
 
   async getFollowing(userId: string): Promise<Profile[]> {
@@ -2177,21 +2207,47 @@ export class DemoProvider implements DataProvider {
     return `${this.storyPathOf(s)}/${c.slug}`;
   }
 
-  /** Notify followers of an author about a newly published chapter. */
+  /** Notify followers of an author about a newly published chapter (first publish only). */
   private notifyNewChapter(authorId: string, story: Story, chapter: Chapter): void {
     const author = this.db.profiles.find((p) => p.id === authorId);
     const link = this.chapterPathOf(story, chapter);
     for (const f of this.db.follows) {
       if (f.author_id !== authorId || f.follower_id === authorId) continue;
       if (!this.prefsOf(f.follower_id).new_chapter) continue;
+      const alreadyNotified = this.db.notifications.some(
+        (n) => n.user_id === f.follower_id && n.type === "new_chapter" && n.data?.chapterId === chapter.id
+      );
+      if (alreadyNotified) continue;
       this.pushNotification(f.follower_id, "new_chapter", {
         authorName: author?.display_name ?? "",
         authorUsername: author?.username ?? "",
         storyId: story.id,
         storyTitle: story.title,
         storySlug: story.slug,
+        chapterId: chapter.id,
         chapterTitle: chapter.title,
         chapterSlug: chapter.slug,
+      }, link);
+    }
+  }
+
+  /** Notify followers of an author about a newly published story (first publish only). */
+  private notifyNewStory(authorId: string, story: Story): void {
+    const author = this.db.profiles.find((p) => p.id === authorId);
+    const link = this.storyPathOf(story);
+    for (const f of this.db.follows) {
+      if (f.author_id !== authorId || f.follower_id === authorId) continue;
+      if (!this.prefsOf(f.follower_id).new_chapter) continue;
+      const alreadyNotified = this.db.notifications.some(
+        (n) => n.user_id === f.follower_id && n.type === "new_story" && n.data?.storyId === story.id
+      );
+      if (alreadyNotified) continue;
+      this.pushNotification(f.follower_id, "new_story", {
+        authorName: author?.display_name ?? "",
+        authorUsername: author?.username ?? "",
+        storyId: story.id,
+        storyTitle: story.title,
+        storySlug: story.slug,
       }, link);
     }
   }

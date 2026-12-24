@@ -469,6 +469,7 @@ export function ReaderPage() {
           updated_at: new Date().toISOString(),
         };
         queryClient.setQueryData<ReadingProgress | null>(["progress", story.id], nextProgress);
+        queryClient.invalidateQueries({ queryKey: ["inProgress"] });
       })
       .catch(() => {});
   };

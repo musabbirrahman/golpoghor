@@ -14,7 +14,7 @@ import { Cover } from "../components/story-card";
 import { CARD_TEMPLATES, keepsakeAttribution } from "../lib/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
 import { CommentSection } from "../components/comments";
-import { formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
+import { AppError, formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
 import { usePageMeta, useJsonLd, SHELL_TITLE } from "../lib/page-meta";
 import {
   classicAuthorFor,
@@ -375,19 +375,23 @@ export function StoryPage() {
   });
   const finishedChapterIds = new Set(finishedChaptersQuery.data ?? []);
 
+  const [followSignInPrompt, setFollowSignInPrompt] = useState(false);
+  const [followError, setFollowError] = useState<string | null>(null);
+
   const followQuery = useQuery({
     queryKey: ["follow", story?.author_id],
     queryFn: async () => ({
       following: await dp.isFollowing(story!.author_id),
       count: await dp.getFollowerCount(story!.author_id),
     }),
-    enabled: !!story && !!session,
+    enabled: !!story,
   });
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["like", story?.id] });
     queryClient.invalidateQueries({ queryKey: ["readingList"] });
     queryClient.invalidateQueries({ queryKey: ["follow", story?.author_id] });
+    queryClient.invalidateQueries({ queryKey: ["following"] });
     queryClient.invalidateQueries({ queryKey: ["finished", story?.id] });
     queryClient.invalidateQueries({ queryKey: ["finishedChapters", story?.id] });
     queryClient.invalidateQueries({ queryKey: ["finishedStories"] });
@@ -402,7 +406,31 @@ export function StoryPage() {
       dp.setChapterFinished(story!.id, chapterId, finished),
     onSuccess: invalidate,
   });
-  const followMutation = useMutation({ mutationFn: () => dp.toggleFollow(story!.author_id), onSuccess: invalidate });
+  const followMutation = useMutation({
+    mutationFn: () => dp.toggleFollow(story!.author_id),
+    onMutate: async () => {
+      setFollowError(null);
+      const key = ["follow", story?.author_id] as const;
+      await queryClient.cancelQueries({ queryKey: key });
+      const prev = queryClient.getQueryData<{ following: boolean; count: number }>(key);
+      if (prev) {
+        const nextFollowing = !prev.following;
+        queryClient.setQueryData(key, {
+          following: nextFollowing,
+          count: Math.max(0, prev.count + (nextFollowing ? 1 : -1)),
+        });
+      }
+      return { prev };
+    },
+    onError: (e, _v, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(["follow", story?.author_id], ctx.prev);
+      setFollowError(e instanceof AppError ? t("errors", e.code) : t("errors", "generic"));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["follow", story?.author_id] });
+      queryClient.invalidateQueries({ queryKey: ["following"] });
+    },
+  });
 
   // Heal once per story visit: if an auto story mark survived a new
   // chapter being published (or a chapter unmark), drop it so the
@@ -820,18 +848,42 @@ export function StoryPage() {
               <span className="shrink-0 font-bold text-ink max-lg:text-sm">{story.author?.display_name}</span>
               <span className="text-sm text-ink-faint max-lg:min-w-0 max-lg:truncate max-lg:text-xs">@{story.author?.username}</span>
             </Link>
-            {session && !isOwner && (
+            {!isOwner && (
               <Button
-                variant="gold"
+                variant={followQuery.data?.following ? "secondary" : "gold"}
                 size="sm"
-                onClick={() => followMutation.mutate()}
+                onClick={() => {
+                  if (!session) {
+                    setFollowSignInPrompt((v) => !v);
+                    return;
+                  }
+                  setFollowSignInPrompt(false);
+                  followMutation.mutate();
+                }}
                 disabled={followMutation.isPending}
                 aria-pressed={!!followQuery.data?.following}
+                className="shrink-0 focus-visible:rounded-full"
               >
                 {followQuery.data?.following ? t("story", "following") : `+ ${t("story", "follow")}`}
               </Button>
             )}
           </div>
+          {!session && followSignInPrompt && (
+            <p className="mt-2 rounded-lg bg-sage px-3 py-2 text-xs text-ink-soft max-lg:text-center">
+              {t("story", "signInToFollow")}{" "}
+              <Link
+                to={`/login?next=${encodeURIComponent(location.pathname)}`}
+                className="font-semibold text-river underline"
+              >
+                {t("nav", "signIn")}
+              </Link>
+            </p>
+          )}
+          {followError && (
+            <p className="mt-2 text-xs text-clay max-lg:text-center" role="alert">
+              {followError}
+            </p>
+          )}
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:hidden">
             <LanguageBadge language={story.language} />
@@ -1496,11 +1548,15 @@ export function AuthorPage() {
         : null
   );
 
+  const [followSignInPrompt, setFollowSignInPrompt] = useState(false);
+  const [followError, setFollowError] = useState<string | null>(null);
+
   const followQuery = useQuery({
     queryKey: ["follow", profile?.id],
     queryFn: async () => ({
       following: await dp.isFollowing(profile!.id),
       count: await dp.getFollowerCount(profile!.id),
+      followingCount: await dp.getFollowingCount(profile!.id),
     }),
     // Count must load for guests and for the author too: isFollowing is
     // guest-safe (false with no session) and follows are public-read,
@@ -1510,7 +1566,29 @@ export function AuthorPage() {
 
   const followMutation = useMutation({
     mutationFn: () => dp.toggleFollow(profile!.id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["follow", profile?.id] }),
+    onMutate: async () => {
+      setFollowError(null);
+      const key = ["follow", profile?.id] as const;
+      await queryClient.cancelQueries({ queryKey: key });
+      const prev = queryClient.getQueryData<{ following: boolean; count: number; followingCount: number }>(key);
+      if (prev) {
+        const nextFollowing = !prev.following;
+        queryClient.setQueryData(key, {
+          ...prev,
+          following: nextFollowing,
+          count: Math.max(0, prev.count + (nextFollowing ? 1 : -1)),
+        });
+      }
+      return { prev };
+    },
+    onError: (e, _v, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(["follow", profile?.id], ctx.prev);
+      setFollowError(e instanceof AppError ? t("errors", e.code) : t("errors", "generic"));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["follow", profile?.id] });
+      queryClient.invalidateQueries({ queryKey: ["following"] });
+    },
   });
 
   const profileRedirectPending = useUsernameRedirect(
@@ -1634,24 +1712,53 @@ export function AuthorPage() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-        {session && !isSelf && (
+        {!isSelf && (
           <>
             <Button
               variant={followQuery.data?.following ? "secondary" : "primary"}
-              onClick={() => followMutation.mutate()}
+              onClick={() => {
+                if (!session) {
+                  setFollowSignInPrompt((v) => !v);
+                  return;
+                }
+                setFollowSignInPrompt(false);
+                followMutation.mutate();
+              }}
               disabled={followMutation.isPending}
+              aria-pressed={!!followQuery.data?.following}
+              className="focus-visible:rounded-full"
             >
               {followQuery.data?.following ? t("story", "following") : `+ ${t("story", "follow")}`}
             </Button>
-            <Button variant="ghost" onClick={() => setReportOpen(true)}>{t("story", "report")}</Button>
+            {session && (
+              <Button variant="ghost" onClick={() => setReportOpen(true)}>{t("story", "report")}</Button>
+            )}
           </>
         )}
-        <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-4 py-2 text-sm">
+        <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-ink/10 bg-white px-4 py-2 text-sm sm:rounded-full">
           <span><strong>{storiesQuery.data?.total ?? storiesQuery.data?.stories.length ?? 0}</strong> {t("story", "stories")}</span>
           <span aria-hidden>·</span>
           <span><strong>{followQuery.data?.count ?? 0}</strong> {t("story", "followers")}</span>
+          <span aria-hidden>·</span>
+          <span><strong>{followQuery.data?.followingCount ?? 0}</strong> {t("story", "followingCount")}</span>
         </p>
       </div>
+      {!session && followSignInPrompt && (
+        <p className="mt-2 inline-block rounded-lg bg-sage px-3 py-2 text-xs text-ink-soft">
+          {t("story", "signInToFollow")}{" "}
+          <Link
+            to={`/login?next=${encodeURIComponent(window.location.pathname)}`}
+            className="font-semibold text-river underline"
+          >
+            {t("nav", "signIn")}
+          </Link>
+        </p>
+      )}
+      {followError && (
+        <p className="mt-2 text-xs text-clay" role="alert">
+          {followError}
+        </p>
+      )}
 
       <ProfileAchievements badges={authorBadges} />
 

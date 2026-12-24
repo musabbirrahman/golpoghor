@@ -212,6 +212,7 @@ export interface DataProvider {
   isFollowing(authorId: string): Promise<boolean>;
   toggleFollow(authorId: string): Promise<boolean>;
   getFollowerCount(authorId: string): Promise<number>;
+  getFollowingCount(userId: string): Promise<number>;
   getFollowing(userId: string): Promise<Profile[]>;
 
   hasLiked(storyId: string): Promise<boolean>;

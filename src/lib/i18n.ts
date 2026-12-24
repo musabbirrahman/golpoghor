@@ -55,6 +55,7 @@ const dict = {
     startReading: { bn: "পড়া শুরু করুন", en: "Start reading" },
     startWriting: { bn: "লেখা শুরু করুন", en: "Start writing" },
     featured: { bn: "নির্বাচিত গল্প", en: "Featured stories" },
+    continueReading: { bn: "পড়া চালিয়ে যান", en: "Continue reading" },
     startHereTitle: {
       bn: "একটি গল্প। দশ মিনিট।",
       en: "One story. Ten minutes.",
@@ -102,6 +103,11 @@ const dict = {
     follow: { bn: "অনুসরণ করুন", en: "Follow" },
     following: { bn: "অনুসরণ করছেন", en: "Following" },
     followers: { bn: "অনুসারী", en: "followers" },
+    followingCount: { bn: "অনুসরণ", en: "following" },
+    signInToFollow: {
+      bn: "অনুসরণ করতে সাইন ইন করুন।",
+      en: "Sign in to follow authors.",
+    },
     like: { bn: "ভালো লেগেছে", en: "Like" },
     liked: { bn: "ভালো লেগেছে ✓", en: "Liked ✓" },
     minRead: { bn: "মিনিট", en: "min read" },
@@ -758,6 +764,16 @@ const dict = {
     commentLovedBody: {
       bn: "{actorName} «{storyTitle}»-এ আপনার মন্তব্যে ভালোবাসা দিয়েছেন।",
       en: "{actorName} loved your comment on “{storyTitle}”.",
+    },
+    newFollowerTitle: { bn: "নতুন অনুসারী", en: "New follower" },
+    newFollowerBody: {
+      bn: "{followerName} আপনাকে অনুসরণ করা শুরু করেছেন।",
+      en: "{followerName} started following you.",
+    },
+    newStoryTitle: { bn: "নতুন গল্প প্রকাশিত", en: "New story published" },
+    newStoryBody: {
+      bn: "{authorName} নতুন গল্প প্রকাশ করেছেন: «{storyTitle}»",
+      en: "{authorName} published a new story: “{storyTitle}”",
     },
   },
   badges: {

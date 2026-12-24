@@ -85,6 +85,16 @@ export function notificationText(
         title: tr("notifications", "commentLovedTitle"),
         body: fill(tr("notifications", "commentLovedBody"), d),
       };
+    case "new_follower":
+      return {
+        title: tr("notifications", "newFollowerTitle"),
+        body: fill(tr("notifications", "newFollowerBody"), d),
+      };
+    case "new_story":
+      return {
+        title: tr("notifications", "newStoryTitle"),
+        body: fill(tr("notifications", "newStoryBody"), d),
+      };
   }
 }
 

@@ -2282,6 +2282,197 @@ let appealId;
   check("b1: author account valid", !!authorId);
 }
 
+// ---------------------------------------------------------------- Pack B2: follow, publish notifs, continue reading
+{
+  const code = async (fn) => {
+    try { await fn(); return null; } catch (e) { return e?.code ?? "err"; }
+  };
+  const dpB2 = new DemoProvider();
+  await dpB2.signOut();
+
+  // Fresh author, follower, and third user
+  await dpB2.signUp({ email: "b2_author@example.com", password: "secret12", username: "b2_author", displayName: "B2 Author" });
+  const b2AuthorId = (await dpB2.getSession()).user.id;
+  await dpB2.signOut();
+
+  await dpB2.signUp({ email: "b2_follower@example.com", password: "secret12", username: "b2_follower", displayName: "B2 Follower" });
+  const b2FollowerId = (await dpB2.getSession()).user.id;
+  await dpB2.signOut();
+
+  await dpB2.signUp({ email: "b2_third@example.com", password: "secret12", username: "b2_third", displayName: "B2 Third" });
+  const b2ThirdId = (await dpB2.getSession()).user.id;
+  await dpB2.signOut();
+
+  // Signed-out follow refused & getProgress returns null
+  check("b2: signed-out follow refused", (await code(() => dpB2.toggleFollow(b2AuthorId))) !== null);
+  check("b2: signed-out getProgress returns null", (await dpB2.getProgress("nonexistent")) === null);
+
+  // Self-follow refused
+  await dpB2.signIn("b2_author@example.com", "secret12");
+  check("b2: self-follow refused", (await code(() => dpB2.toggleFollow(b2AuthorId))) === "generic");
+  await dpB2.signOut();
+
+  // Follow -> counts update, persists, unfollow + refollow sends NO duplicate notification
+  await dpB2.signIn("b2_follower@example.com", "secret12");
+  check("b2: follow author returns true", (await dpB2.toggleFollow(b2AuthorId)) === true);
+  check("b2: follower count is 1", (await dpB2.getFollowerCount(b2AuthorId)) === 1);
+  check("b2: following count is 1", (await dpB2.getFollowingCount(b2FollowerId)) === 1);
+  const dpB2Reload = new DemoProvider();
+  check("b2: follow persists across reload", (await dpB2Reload.isFollowing(b2AuthorId)) === true);
+  check("b2: unfollow returns false", (await dpB2.toggleFollow(b2AuthorId)) === false);
+  check("b2: follower count drops to 0", (await dpB2.getFollowerCount(b2AuthorId)) === 0);
+  check("b2: refollow returns true", (await dpB2.toggleFollow(b2AuthorId)) === true);
+  const followerOwnNotifs = await dpB2.listNotifications();
+  check("b2: follower does not self-notify on follow",
+    followerOwnNotifs.every((n) => n.type !== "new_follower"));
+  await dpB2.signOut();
+
+  // Author receives exactly ONE new_follower notification with /authors/<username> link
+  await dpB2.signIn("b2_author@example.com", "secret12");
+  const followNotifs = (await dpB2.listNotifications()).filter(
+    (n) => n.type === "new_follower" && n.data?.followerId === b2FollowerId
+  );
+  check("b2: author receives exactly one new_follower notification on refollow",
+    followNotifs.length === 1 && followNotifs[0].link === "/authors/b2_follower");
+
+  // Publish flow: draft story + publish ch1 -> NO new_chapter yet
+  const b2Story = await dpB2.createStory({
+    title: "B2 Journey",
+    slug: "b2-journey",
+    summary: "test story for Pack B2",
+    language: "en",
+    genre: "general",
+    tags: [],
+    content_notice: "",
+  });
+  const ch1 = await dpB2.createChapter(b2Story.id, {
+    title: "Ch One",
+    body: paragraphsToDoc(["Chapter one content."]),
+  });
+  await dpB2.updateChapter(ch1.id, { status: "published" });
+  await dpB2.signOut();
+
+  await dpB2.signIn("b2_follower@example.com", "secret12");
+  check("b2: publishing chapter on draft story sends no notification",
+    (await dpB2.listNotifications()).every((n) => n.data?.storyId !== b2Story.id));
+  await dpB2.signOut();
+
+  // Publish story (draft -> ongoing) -> follower receives new_story once
+  await dpB2.signIn("b2_author@example.com", "secret12");
+  await dpB2.updateStory(b2Story.id, { status: "ongoing" });
+  // Edit story & toggle ongoing -> complete -> ongoing -> NO duplicate new_story
+  await dpB2.updateStory(b2Story.id, { summary: "Updated summary" });
+  await dpB2.updateStory(b2Story.id, { status: "complete" });
+  await dpB2.updateStory(b2Story.id, { status: "ongoing" });
+  // Author gets NO self new_story
+  check("b2: author does not receive own new_story notification",
+    (await dpB2.listNotifications()).every((n) => n.type !== "new_story"));
+
+  // Publish ch2 on public story -> notifies follower ONCE
+  const ch2 = await dpB2.createChapter(b2Story.id, {
+    title: "Ch Two",
+    body: paragraphsToDoc(["Chapter two content."]),
+  });
+  await dpB2.updateChapter(ch2.id, { status: "published" });
+  // Edit ch2, reorder, unpublish + republish ch2 -> NO duplicate notification
+  await dpB2.updateChapter(ch2.id, { title: "Ch Two Revised" });
+  await dpB2.moveChapter(ch2.id, "up");
+  await dpB2.updateChapter(ch2.id, { status: "unpublished" });
+  await dpB2.updateChapter(ch2.id, { status: "published" });
+  // Draft ch3 -> NO notification
+  await dpB2.createChapter(b2Story.id, {
+    title: "Ch Three Draft",
+    body: paragraphsToDoc(["Not yet published."]),
+  });
+  // Author gets NO self new_chapter
+  check("b2: author does not receive own new_chapter notification",
+    (await dpB2.listNotifications()).every((n) => n.type !== "new_chapter"));
+  await dpB2.signOut();
+
+  // Follower checks exact counts: 1 new_story, 1 new_chapter (ch2), 0 for draft ch3 / edits / republish
+  await dpB2.signIn("b2_follower@example.com", "secret12");
+  const fNotifs = await dpB2.listNotifications();
+  const fStoryNotifs = fNotifs.filter((n) => n.type === "new_story" && n.data?.storyId === b2Story.id);
+  const fChNotifs = fNotifs.filter((n) => n.type === "new_chapter" && n.data?.storyId === b2Story.id);
+  check("b2: follower receives exactly one new_story notification with story link",
+    fStoryNotifs.length === 1 && fStoryNotifs[0].link === "/stories/b2_author/b2-journey");
+  check("b2: follower receives exactly one new_chapter notification for ch2 (no edit/reorder/republish/draft dup)",
+    fChNotifs.length === 1 && fChNotifs[0].data?.chapterId === ch2.id && fChNotifs[0].link === `/stories/b2_author/b2-journey/${ch2.slug}`);
+
+  // Opt-out suppresses new_story and new_chapter
+  await dpB2.updateNotificationPrefs({ new_chapter: false });
+  await dpB2.signOut();
+  await dpB2.signIn("b2_author@example.com", "secret12");
+  const chOptOut = await dpB2.createChapter(b2Story.id, {
+    title: "Ch Opt Out",
+    body: paragraphsToDoc(["Should not notify opted-out follower."]),
+  });
+  await dpB2.updateChapter(chOptOut.id, { status: "published" });
+  const optStory = await dpB2.createStory({
+    title: "B2 Opt Out Story",
+    slug: "b2-opt-out-story",
+    summary: "test opt out",
+    language: "en",
+    genre: "general",
+    tags: [],
+    content_notice: "",
+  });
+  const optCh = await dpB2.createChapter(optStory.id, {
+    title: "Only Ch",
+    body: paragraphsToDoc(["Body."]),
+  });
+  await dpB2.updateChapter(optCh.id, { status: "published" });
+  await dpB2.updateStory(optStory.id, { status: "ongoing" });
+  await dpB2.signOut();
+
+  await dpB2.signIn("b2_follower@example.com", "secret12");
+  const fAfterOptOut = await dpB2.listNotifications();
+  check("b2: opt-out suppresses both new_chapter and new_story",
+    fAfterOptOut.every((n) => n.data?.chapterId !== chOptOut.id && n.data?.storyId !== optStory.id));
+
+  // Continue Reading: start ch1 of multi-chapter b2Story -> appears in inProgress
+  await dpB2.saveProgress(b2Story.id, ch1.id, { scrollRatio: 0.45, blockIndex: 0, blockOffset: 0.45 });
+  const ip1 = await dpB2.getInProgressStories();
+  const entry = ip1.find((x) => x.story.id === b2Story.id);
+  check("b2: continue reading shows started multi-chapter story at ch1 with saved ratio",
+    !!entry && entry.progress.chapter_id === ch1.id && Math.abs(entry.progress.scroll_ratio - 0.45) < 1e-6);
+
+  // Privacy: third user cannot see follower's progress OR author's new_follower notification
+  await dpB2.signOut();
+  await dpB2.signIn("b2_third@example.com", "secret12");
+  check("b2: third user cannot read follower's reading progress",
+    (await dpB2.getProgress(b2Story.id)) === null &&
+    (await dpB2.getInProgressStories()).every((x) => x.story.id !== b2Story.id));
+  check("b2: third user cannot see author's new_follower notification",
+    (await dpB2.listNotifications()).every((n) => n.type !== "new_follower"));
+  await dpB2.signOut();
+
+  // Finishing all published chapters removes story from Continue Reading into Finished
+  await dpB2.signIn("b2_follower@example.com", "secret12");
+  const pubChs = await dpB2.listChapters(b2Story.id, { publishedOnly: true });
+  for (const c of pubChs) await dpB2.setChapterFinished(b2Story.id, c.id, true);
+  check("b2: finished story leaves Continue Reading shelf",
+    (await dpB2.getInProgressStories()).every((x) => x.story.id !== b2Story.id));
+  check("b2: finished story appears in Finished shelf",
+    (await dpB2.getFinishedStories()).some((s) => s.id === b2Story.id));
+  await dpB2.signOut();
+
+  // Publishing a new chapter heals auto-finish and brings story back to Continue Reading
+  await dpB2.signIn("b2_author@example.com", "secret12");
+  const chExtra = await dpB2.createChapter(b2Story.id, {
+    title: "Bonus Chapter",
+    body: paragraphsToDoc(["New chapter after completion."]),
+  });
+  await dpB2.updateChapter(chExtra.id, { status: "published" });
+  await dpB2.signOut();
+
+  await dpB2.signIn("b2_follower@example.com", "secret12");
+  check("b2: new chapter returns auto-finished story to Continue Reading",
+    (await dpB2.getInProgressStories()).some((x) => x.story.id === b2Story.id));
+  await dpB2.signOut();
+  void b2ThirdId;
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;
