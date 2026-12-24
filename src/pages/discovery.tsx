@@ -16,7 +16,8 @@ import { ShelfHead, ShelfIcon, ShelfRow, VerticalShelfList, shelfAccentHex } fro
 import { PopularGuideCard } from "../components/guide-cards";
 import { resolveGuideCard, type HubCardData } from "../lib/guide-cards";
 import type { GuidesHubRef } from "../lib/guides";
-import { CARD_TEMPLATES } from "../lib/keepsake-card";
+import { keepsakeAttribution } from "../lib/keepsake-card";
+import { KeepsakeCard } from "../components/keepsake-card";
 import type { Story, StoryLanguage } from "../lib/types";
 
 const PAGE_SIZE = 24;
@@ -358,7 +359,7 @@ function FeaturedCarousel({ stories }: { stories: Story[] }) {
 }
 
 export function HomePage() {
-  const { t, dp, session } = useApp();
+  const { t, locale, dp, session } = useApp();
   const inProgress = useQuery({
     queryKey: ["inProgress"],
     queryFn: () => dp.getInProgressStories(),
@@ -487,30 +488,44 @@ export function HomePage() {
 
       <HomeGuidesStrip />
 
-      {/* Public keepsakes strip — hidden entirely once loaded with
-          nothing public, so it never shows an empty box on the home
-          page. While loading, the title + skeleton strip hold the
-          section's place instead of a blank gap. */}
+      {/* Public keepsakes strip — horizontal scroll of even fixed 4:5 portrait cards. */}
       {keepsakes.isLoading ? (
         <Shelf title={t("keepsakes", "shelfTitle")} action={<Link to="/keepsakes" className="text-sm font-medium text-river hover:underline">{t("home", "viewAll")}</Link>}>
-          <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible lg:gap-6">
+          <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:gap-5">
             {[0, 1, 2, 3].map((i) => <KeepsakeStripSkeleton key={i} />)}
           </div>
         </Shelf>
       ) : !!keepsakes.data?.length && (
         <Shelf title={t("keepsakes", "shelfTitle")} action={<Link to="/keepsakes" className="text-sm font-medium text-river hover:underline">{t("home", "viewAll")}</Link>}>
-          <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible lg:gap-6">
+          <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:gap-5">
             {keepsakes.data.slice(0, 8).map((k) => {
-              const tpl = CARD_TEMPLATES[k.template];
-              const excerpt = k.excerpt.length > 120 ? k.excerpt.slice(0, 120).trimEnd() + "…" : k.excerpt;
+              const attr = keepsakeAttribution(
+                {
+                  title: k.source_title,
+                  author: { display_name: k.source_author_name },
+                  original_author: k.source_original_author,
+                  translator_name: k.source_translator_name,
+                  adapter_name: k.source_adapter_name,
+                },
+                locale
+              );
               return (
-                <Link key={k.id} to={`/k/${k.slug}`} className="block w-56 shrink-0 sm:w-auto">
-                  <div className="h-full min-w-0 rounded-xl border p-4 shadow-card" style={{ backgroundColor: tpl.bg, color: tpl.ink, borderColor: tpl.rule }}>
-                    <p className="whitespace-pre-line break-words font-serif text-base leading-relaxed">“{excerpt}”</p>
-                    <p className="mt-3 truncate text-xs" style={{ color: tpl.ink, opacity: 0.85 }}>
-                      {t("keepsakes", "keptBy")} {k.keeper_name}
-                    </p>
-                  </div>
+                <Link
+                  key={k.id}
+                  to={`/k/${k.slug}`}
+                  className="block w-[220px] shrink-0 focus-visible:rounded-2xl sm:w-[240px] lg:w-[256px]"
+                >
+                  <KeepsakeCard
+                    excerpt={k.excerpt}
+                    template={k.template}
+                    title={attr.title}
+                    author={attr.author}
+                    echo={k.echo}
+                    coverPath={k.source_cover_path}
+                    keeperName={k.keeper_name}
+                    keeperLabel={t("keepsakes", "keptBy")}
+                    locale={locale}
+                  />
                 </Link>
               );
             })}

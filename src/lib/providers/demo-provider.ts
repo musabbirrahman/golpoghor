@@ -1943,19 +1943,24 @@ export class DemoProvider implements DataProvider {
     return { ...k };
   }
 
+  private withKeepsakeCover(k: Keepsake): Keepsake {
+    const story = k.story_id ? this.db.stories.find((s) => s.id === k.story_id) : null;
+    return { ...k, source_cover_path: story?.cover_path ?? null };
+  }
+
   async listMyKeepsakes(): Promise<Keepsake[]> {
     const me = await this.requireUid();
     return this.db.keepsakes
       .filter((k) => k.owner_id === me)
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map((k) => ({ ...k }));
+      .map((k) => this.withKeepsakeCover(k));
   }
 
   async getKeepsake(id: string): Promise<Keepsake | null> {
     const me = await this.requireUid();
     const k = this.db.keepsakes.find((x) => x.id === id);
     if (!k || k.owner_id !== me) return null;
-    return { ...k };
+    return this.withKeepsakeCover(k);
   }
 
   async updateKeepsake(
@@ -2120,6 +2125,7 @@ export class DemoProvider implements DataProvider {
       source_edition: k.source_edition,
       source_slug: story.slug,
       source_author_username: author?.username ?? "",
+      source_cover_path: story.cover_path ?? null,
       keeper_name: keeper?.display_name ?? "",
       keeper_id: k.owner_id,
       published_at: k.published_at,
@@ -2153,6 +2159,24 @@ export class DemoProvider implements DataProvider {
       .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""))
       .map((k) => this.toPublicKeepsake(k))
       .filter((k): k is PublicKeepsake => k !== null);
+    return limit !== undefined ? rows.slice(0, limit) : rows;
+  }
+
+  async listPublicKeepsakesByStory(
+    authorUsername: string,
+    storySlug: string,
+    limit?: number
+  ): Promise<PublicKeepsake[]> {
+    const rows = this.db.keepsakes
+      .filter((k) => k.visibility === "public" && k.status === "active")
+      .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""))
+      .map((k) => this.toPublicKeepsake(k))
+      .filter(
+        (k): k is PublicKeepsake =>
+          k !== null &&
+          k.source_author_username === authorUsername &&
+          k.source_slug === storySlug
+      );
     return limit !== undefined ? rows.slice(0, limit) : rows;
   }
 

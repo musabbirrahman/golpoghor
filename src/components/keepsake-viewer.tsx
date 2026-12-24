@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../lib/app-context";
 import type { Keepsake } from "../lib/types";
 import { CARD_TEMPLATES, keepsakeAttribution, renderKeepsakeCard } from "../lib/keepsake-card";
+import { useKeepsakeCoverUrl } from "./keepsake-card";
 import { Button, ButtonLink, Modal } from "./ui";
 
 /**
@@ -42,6 +43,8 @@ export function KeepsakeViewer({
   // Echo downloads are opt-in per tap (default off): an echo is a
   // private note, so it must never land on a shared image by accident.
   const [includeEcho, setIncludeEcho] = useState(false);
+  const [trimmed, setTrimmed] = useState(false);
+  const coverUrl = useKeepsakeCoverUrl(keepsake.source_cover_path);
   const tpl = CARD_TEMPLATES[keepsake.template];
   const attr = keepsakeAttribution(
     {
@@ -55,24 +58,43 @@ export function KeepsakeViewer({
   );
 
   useEffect(() => {
-    if (canvasRef.current) {
-      // Mirror the download render: the preview must show the echo when
-      // "Include echo on the card" is checked, or preview/export disagree.
-      renderKeepsakeCard(canvasRef.current, {
-        excerpt: keepsake.excerpt,
-        title: attr.title,
-        author: attr.author,
-        template: keepsake.template,
-        echo: includeEcho ? keepsake.echo : undefined,
-      });
-    }
+    if (!canvasRef.current) return;
+    let cancelled = false;
+    renderKeepsakeCard(canvasRef.current, {
+      excerpt: keepsake.excerpt,
+      title: attr.title,
+      author: attr.author,
+      template: keepsake.template,
+      coverUrl,
+      locale,
+      echo: includeEcho ? keepsake.echo : undefined,
+    })
+      .then((r) => {
+        if (!cancelled) setTrimmed(r.trimmed);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keepsake, includeEcho, locale]);
+  }, [keepsake, includeEcho, locale, coverUrl]);
 
   return (
     <Modal open onClose={onClose} title={t("keepsakes", "title")}>
       <div className="max-h-[80vh] overflow-y-auto px-1">
-        <canvas ref={canvasRef} className="w-full rounded-xl shadow-card" aria-label={t("keepsakes", "title")} />
+        <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-card">
+          <canvas ref={canvasRef} className="block h-full w-full" aria-label={t("keepsakes", "title")} />
+        </div>
+        {trimmed && (
+          <div className="mt-4 rounded-xl border border-ink/10 bg-paper p-3.5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
+              {t("keepsakes", "fullPassage")}
+            </p>
+            <p className="mt-1.5 whitespace-pre-line break-words font-serif text-sm leading-relaxed text-ink">
+              {keepsake.excerpt}
+            </p>
+          </div>
+        )}
         {/* The canvas already carries the passage, title and author —
             repeating them below only buried the echo, so the echo is
             the first thing under the card now. */}

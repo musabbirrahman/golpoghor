@@ -2473,6 +2473,73 @@ let appealId;
   void b2ThirdId;
 }
 
+// ---------------------------------------------------------------- Pack C1: keepsake display upgrade
+{
+  const { keepsakeFontTier, getKeepsakePalette, CARD_W, CARD_H, FOOTER_H, FOOTER_TOP_Y } = card;
+  check("c1: canvas export is exact 4:5 (1080x1350)", CARD_W === 1080 && CARD_H === 1350 && FOOTER_TOP_Y === CARD_H - FOOTER_H);
+
+  // Font scaling tiers: ~10 words -> ~100 words -> ~1,000 chars monotonically decrease
+  const tShortEn = keepsakeFontTier("Some rain falls quietly tonight across the old roof.");
+  const tMedEn = keepsakeFontTier("word ".repeat(85).trim());
+  const tLongEn = keepsakeFontTier("passage ".repeat(120).trim());
+  check("c1: EN font tiers decrease across short/medium/long",
+    tShortEn.canvasPx === 54 && tMedEn.canvasPx < tShortEn.canvasPx && tLongEn.canvasPx === 24);
+
+  const tShortBn = keepsakeFontTier("বৃষ্টির শব্দে আজ পুরনো চিঠির কথা মনে পড়ছে।");
+  const tLongBn = keepsakeFontTier("গল্পের প্রতিটি পাতায় লুকিয়ে থাকে সময়ের নীরব প্রতিধ্বনি। ".repeat(16).trim());
+  check("c1: BN font tiers decrease across short/long",
+    tShortBn.canvasPx === 54 && tLongBn.canvasPx === 24);
+
+  // Echo bumps tier down by one step for short quotes
+  const tShortEcho = keepsakeFontTier("Short line.", true);
+  check("c1: echo steps font tier down cleanly", tShortEcho.canvasPx < keepsakeFontTier("Short line.", false).canvasPx);
+
+  // Prototype-pollution safety on template lookup
+  const protoPal = getKeepsakePalette("__proto__");
+  const ctorPal = getKeepsakePalette("constructor");
+  const tsPal = getKeepsakePalette("toString");
+  check("c1: getKeepsakePalette guards prototype keys with fallback",
+    protoPal.bg === getKeepsakePalette("classic-paper").bg &&
+    ctorPal.bg === getKeepsakePalette("classic-paper").bg &&
+    tsPal.bg === getKeepsakePalette("classic-paper").bg);
+
+  // Story-page keepsakes + cover hydration
+  const dpC1 = new DemoProvider();
+  await dpC1.signOut();
+  await dpC1.signIn("nusrat@golpoghor.demo", "golpoghor-demo-2026");
+  const { stories: c1Stories } = await dpC1.listStories({ authorId: (await dpC1.getSession()).user.id, limit: 10 });
+  const c1Story = c1Stories.find((s) => s.slug === "borshar-chithi") ?? c1Stories[0];
+  const c1AuthorUsername = (await dpC1.getProfile((await dpC1.getSession()).user.id)).username;
+  const kShort = await dpC1.createKeepsake({ storyId: c1Story.id, excerpt: "বৃষ্টির রাতে পুরনো খাম।", template: "midnight", echo: "First echo" });
+  const kPrivate = await dpC1.createKeepsake({ storyId: c1Story.id, excerpt: "শুধু নিজের জন্য।", template: "classic-paper" });
+  const kLong = await dpC1.createKeepsake({ storyId: c1Story.id, excerpt: "আকাশ মেঘলা হয়ে এলে মনে পড়ে সেই পুরনো বারান্দার কথা। ".repeat(18).trim(), template: "neer" });
+  await dpC1.publishKeepsake(kShort.id);
+  await dpC1.publishKeepsake(kLong.id);
+  await dpC1.updateKeepsake(kShort.id, { echo_public: true });
+
+  const mineC1 = await dpC1.listMyKeepsakes();
+  check("c1: listMyKeepsakes hydrates source_cover_path",
+    mineC1.some((k) => k.id === kShort.id && k.source_cover_path === c1Story.cover_path));
+
+  await dpC1.signOut();
+  const byStory = await dpC1.listPublicKeepsakesByStory(c1AuthorUsername, c1Story.slug);
+  check("c1: listPublicKeepsakesByStory returns public active keepsakes with cover_path only",
+    byStory.some((k) => k.id === kShort.id && k.source_cover_path === c1Story.cover_path && k.echo === "First echo") &&
+    byStory.some((k) => k.id === kLong.id) &&
+    byStory.every((k) => k.id !== kPrivate.id));
+
+  // Unrelated story returns empty
+  const byOther = await dpC1.listPublicKeepsakesByStory(c1AuthorUsername, "no-such-story-slug");
+  check("c1: listPublicKeepsakesByStory returns [] for unknown story", byOther.length === 0);
+
+  // Clean up test keepsakes
+  await dpC1.signIn("nusrat@golpoghor.demo", "golpoghor-demo-2026");
+  await dpC1.deleteKeepsake(kShort.id);
+  await dpC1.deleteKeepsake(kPrivate.id);
+  await dpC1.deleteKeepsake(kLong.id);
+  await dpC1.signOut();
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;

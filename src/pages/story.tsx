@@ -11,7 +11,8 @@ import { Avatar, Badge, Button, ButtonLink, EmptyState, Spinner, StatusBadge, La
 import { ProfileAchievements, StoryTranslatedBadge } from "../components/badge";
 import { AuthorHeroSkeleton, AuthorStoryCardSkeleton, ChapterRowSkeleton, KeepsakeCardSkeleton, MoreByAuthorSkeleton, StoryHeroSkeleton } from "../components/skeleton";
 import { Cover } from "../components/story-card";
-import { CARD_TEMPLATES, keepsakeAttribution } from "../lib/keepsake-card";
+import { keepsakeAttribution } from "../lib/keepsake-card";
+import { KeepsakeCard } from "../components/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
 import { CommentSection } from "../components/comments";
 import { AppError, formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
@@ -377,6 +378,13 @@ export function StoryPage() {
 
   const [followSignInPrompt, setFollowSignInPrompt] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
+
+  const storyKeepsakesQuery = useQuery({
+    queryKey: ["story-keepsakes", story?.author?.username, story?.slug],
+    queryFn: () =>
+      dp.listPublicKeepsakesByStory(story!.author!.username, story!.slug, 12),
+    enabled: !!story?.author?.username && !!story?.slug,
+  });
 
   const followQuery = useQuery({
     queryKey: ["follow", story?.author_id],
@@ -1202,6 +1210,53 @@ export function StoryPage() {
             )}
           </section>
 
+          {(storyKeepsakesQuery.data?.length ?? 0) > 0 && (
+            <section aria-labelledby="story-keepsakes-heading">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="story-keepsakes-heading" className="font-serif text-2xl font-bold">
+                  {t("keepsakes", "storyKeepsakesTitle")}
+                </h2>
+                <Link to="/keepsakes" className="text-sm font-medium text-river hover:underline">
+                  {t("home", "viewAll")}
+                </Link>
+              </div>
+              <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+              <div className="shelf-scroll mt-4 flex gap-4 overflow-x-auto pb-2 sm:gap-5">
+                {(storyKeepsakesQuery.data ?? []).map((k) => {
+                  const attr = keepsakeAttribution(
+                    {
+                      title: k.source_title,
+                      author: { display_name: k.source_author_name },
+                      original_author: k.source_original_author,
+                      translator_name: k.source_translator_name,
+                      adapter_name: k.source_adapter_name,
+                    },
+                    locale
+                  );
+                  return (
+                    <Link
+                      key={k.id}
+                      to={`/k/${k.slug}`}
+                      className="block w-[216px] shrink-0 focus-visible:rounded-2xl sm:w-[236px]"
+                    >
+                      <KeepsakeCard
+                        excerpt={k.excerpt}
+                        template={k.template}
+                        title={attr.title}
+                        author={attr.author}
+                        echo={k.echo}
+                        coverPath={k.source_cover_path ?? story.cover_path}
+                        keeperName={k.keeper_name}
+                        keeperLabel={t("keepsakes", "keptBy")}
+                        locale={locale}
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {(story.status === "ongoing" || story.status === "complete") && chapters.length > 0 && (
             <CommentSection
               storyId={story.id}
@@ -1787,11 +1842,11 @@ export function AuthorPage() {
       <div className="h-px bg-ink/10" aria-hidden />
       {tab === "keepsakes" ? (
         keepsakesQuery.isLoading ? (
-          <div className="mt-6 flex max-w-2xl flex-col gap-4">
+          <div className="mt-6 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => <KeepsakeCardSkeleton key={i} />)}
           </div>
         ) : (keepsakesQuery.data ?? []).length ? (
-          <div className="mt-6 flex max-w-2xl flex-col gap-4">
+          <div className="mt-6 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {(keepsakesQuery.data ?? []).map((k) => {
               const attr = keepsakeAttribution(
                 {
@@ -1803,22 +1858,19 @@ export function AuthorPage() {
                 },
                 locale
               );
-              const tpl = CARD_TEMPLATES[k.template];
-              const excerpt = k.excerpt.length > 240 ? k.excerpt.slice(0, 240).trimEnd() + "…" : k.excerpt;
               return (
-                <Link key={k.id} to={`/k/${k.slug}`} className="block min-w-0 rounded-xl p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6" style={{ backgroundColor: tpl.bg, color: tpl.ink }}>
-                  <p className="whitespace-pre-line break-words font-serif text-lg leading-relaxed sm:text-xl">“{excerpt}”</p>
-                  {k.echo && (
-                    <p className="mt-4 whitespace-pre-line break-words border-l-2 pl-3 font-serif text-base italic leading-relaxed" style={{ borderColor: tpl.accent, color: tpl.faint }}>{k.echo}</p>
-                  )}
-                  <div className="mt-5 pt-3" style={{ borderTop: `1px solid ${tpl.rule}` }}>
-                    <p className="break-words text-sm" style={{ color: tpl.faint }}>
-                      {attr.title ? `${attr.title} · ${attr.author}` : attr.author}
-                    </p>
-                    <p className="mt-1 text-xs" style={{ color: tpl.faint }}>
-                      {t("keepsakes", "keptBy")} {k.keeper_name}
-                    </p>
-                  </div>
+                <Link key={k.id} to={`/k/${k.slug}`} className="block min-w-0 focus-visible:rounded-2xl">
+                  <KeepsakeCard
+                    excerpt={k.excerpt}
+                    template={k.template}
+                    title={attr.title}
+                    author={attr.author}
+                    echo={k.echo}
+                    coverPath={k.source_cover_path}
+                    keeperName={k.keeper_name}
+                    keeperLabel={t("keepsakes", "keptBy")}
+                    locale={locale}
+                  />
                 </Link>
               );
             })}

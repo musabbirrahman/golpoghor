@@ -224,6 +224,8 @@ const dict = {
   keepsakes: {
     title: { bn: "কিপসেক", en: "Keepsake" },
     myKeepsakes: { bn: "আমার কিপসেক", en: "My Keepsakes" },
+    storyKeepsakesTitle: { bn: "এই গল্পের কিপসেক", en: "Keepsakes from this story" },
+    fullPassage: { bn: "সম্পূর্ণ উদ্ধৃতি", en: "Full passage" },
     makeKeepsake: { bn: "কিপসেক বানান", en: "Make a keepsake" },
     selectHint: {
       bn: "পছন্দের লাইনটি সিলেক্ট করুন, তারপর কিপসেক বানান।",

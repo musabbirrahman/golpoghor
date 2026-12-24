@@ -13,6 +13,7 @@ import {
   normalizeExcerpt,
   renderKeepsakeCard,
 } from "../lib/keepsake-card";
+import { useKeepsakeCoverUrl } from "./keepsake-card";
 
 /** Session-storage key for a signed-out selection that survives sign-in. */
 export const PENDING_KEEP_KEY = "golponeer-pending-keepsake";
@@ -48,7 +49,7 @@ export function QuoteStudio({
 }: {
   open: boolean;
   onClose: () => void;
-  story: Pick<Story, "id" | "title" | "author">;
+  story: Pick<Story, "id" | "title" | "author" | "cover_path" | "original_author" | "translator_name" | "adapter_name">;
   chapterId: string | null;
   initialExcerpt: string;
   initialTemplate?: KeepsakeTemplate;
@@ -80,6 +81,7 @@ export function QuoteStudio({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const coverUrl = useKeepsakeCoverUrl(story.cover_path);
 
   // Fresh state every time the studio opens for a new selection.
   useEffect(() => {
@@ -98,12 +100,19 @@ export function QuoteStudio({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open ]);
 
-  // Preview = the export-resolution canvas itself, shown scaled (spike rule).
+  // Preview = the export-resolution 4:5 canvas itself, shown scaled.
   useEffect(() => {
     if (!open || !canvasRef.current) return;
     let cancelled = false;
     const attr = keepsakeAttribution(story, locale);
-    renderKeepsakeCard(canvasRef.current, { excerpt, title: attr.title, author: attr.author, template })
+    renderKeepsakeCard(canvasRef.current, {
+      excerpt,
+      title: attr.title,
+      author: attr.author,
+      template,
+      coverUrl,
+      locale,
+    })
       .then((r) => {
         if (!cancelled) setTrimmed(r.trimmed);
       })
@@ -111,7 +120,7 @@ export function QuoteStudio({
     return () => {
       cancelled = true;
     };
-  }, [open, excerpt, template, story, locale]);
+  }, [open, excerpt, template, story, locale, coverUrl]);
 
   const filename = `golponeer-keepsake-${slugify(filenameBase).slice(0, 40) || "story"}.png`;
 
@@ -254,11 +263,13 @@ export function QuoteStudio({
           })}
         </div>
 
-        <canvas
-          ref={canvasRef}
-          className="mt-4 w-full rounded-xl shadow-card"
-          aria-label={t("keepsakes", "title")}
-        />
+        <div className="mt-4 aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-card">
+          <canvas
+            ref={canvasRef}
+            className="block h-full w-full"
+            aria-label={t("keepsakes", "title")}
+          />
+        </div>
 
         <label className="mt-4 block text-sm font-medium" htmlFor="qs-echo">
           {t("keepsakes", "echoLabel")}

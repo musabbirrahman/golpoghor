@@ -36,7 +36,7 @@ export function StandaloneKeepsake({
   open: boolean;
   onClose: () => void;
 }) {
-  const { t, dp, session, profile } = useApp();
+  const { t, dp, session, profile, locale } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [words, setWords] = useState("");
   const [title, setTitle] = useState("");
@@ -71,6 +71,7 @@ export function StandaloneKeepsake({
       title: title.trim(),
       author: profile?.display_name ?? "",
       template,
+      locale,
     })
       .then((r) => {
         if (!cancelled) setTrimmed(r.trimmed);
@@ -79,7 +80,7 @@ export function StandaloneKeepsake({
     return () => {
       cancelled = true;
     };
-  }, [open, words, title, template, profile?.display_name]);
+  }, [open, words, title, template, profile?.display_name, locale]);
 
   const download = () => {
     if (!canvasRef.current) return;
@@ -160,11 +161,13 @@ export function StandaloneKeepsake({
           })}
         </div>
 
-        <canvas
-          ref={canvasRef}
-          className="mt-4 w-full rounded-xl shadow-card"
-          aria-label={t("keepsakes", "makeOwnTitle")}
-        />
+        <div className="mt-4 aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-card">
+          <canvas
+            ref={canvasRef}
+            className="block h-full w-full"
+            aria-label={t("keepsakes", "makeOwnTitle")}
+          />
+        </div>
 
         {!session && (
           <p className="mt-3 text-sm text-ink-soft">{t("keepsakes", "ownDownloadNote")}</p>

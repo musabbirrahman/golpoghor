@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { renderKeepsakeCard, keepsakeAttribution, downloadKeepsakePNG } from "../lib/keepsake-card";
+import { useKeepsakeCoverUrl } from "../components/keepsake-card";
 import { Card, Button } from "../components/ui";
 import { PublicKeepsakeSkeleton } from "../components/skeleton";
 import { ReportDialog } from "../components/report-dialog";
@@ -21,12 +22,14 @@ export function PublicKeepsakePage() {
   const { t, dp, session, locale } = useApp();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [reportOpen, setReportOpen] = useState(false);
+  const [trimmed, setTrimmed] = useState(false);
 
   const { data: k, isLoading } = useQuery({
     queryKey: ["public-keepsake", slug],
     queryFn: () => dp.getPublicKeepsake(slug ?? ""),
     enabled: !!slug,
   });
+  const coverUrl = useKeepsakeCoverUrl(k?.source_cover_path);
 
   usePageMeta({
     title: k
@@ -38,6 +41,7 @@ export function PublicKeepsakePage() {
 
   useEffect(() => {
     if (!k || !canvasRef.current) return;
+    let cancelled = false;
     const attr = keepsakeAttribution(
       {
         title: k.source_title,
@@ -53,10 +57,19 @@ export function PublicKeepsakePage() {
       title: attr.title,
       author: attr.author,
       template: k.template,
+      coverUrl,
+      locale,
       keeper: k.keeper_name,
       keeperLabel: t("keepsakes", "keptBy"),
-    }).catch(() => {});
-  }, [k, locale]);
+    })
+      .then((r) => {
+        if (!cancelled) setTrimmed(r.trimmed);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [k, locale, coverUrl]);
 
   if (isLoading) return <Layout><PublicKeepsakeSkeleton /></Layout>;
   if (!k) {
@@ -100,9 +113,21 @@ export function PublicKeepsakePage() {
           ← {t("common", "back")}
         </Button>
       </div>
-      <Card className="overflow-hidden p-0">
-        <canvas ref={canvasRef} className="block w-full" role="img" aria-label={`${cardAttr.title} · ${cardAttr.author}`} />
+      <Card className="overflow-hidden rounded-2xl p-0">
+        <div className="aspect-[4/5] w-full">
+          <canvas ref={canvasRef} className="block h-full w-full" role="img" aria-label={`${cardAttr.title} · ${cardAttr.author}`} />
+        </div>
       </Card>
+      {trimmed && (
+        <Card className="mt-4 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
+            {t("keepsakes", "fullPassage")}
+          </p>
+          <p className="mt-1.5 whitespace-pre-line break-words font-serif text-base leading-relaxed text-ink">
+            {k.excerpt}
+          </p>
+        </Card>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={download}>
           {t("keepsakes", "download")}

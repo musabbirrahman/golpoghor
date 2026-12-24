@@ -1613,6 +1613,44 @@ export class SupabaseProvider implements DataProvider {
     return mapKeepsake(data);
   }
 
+  private async attachKeepsakeCovers(rows: Keepsake[]): Promise<Keepsake[]> {
+    const storyIds = [...new Set(rows.map((r) => r.story_id).filter((id): id is string => !!id))];
+    if (!storyIds.length) return rows;
+    try {
+      const { data } = await this.sb.from("stories").select("id, cover_path").in("id", storyIds);
+      const map = new Map<string, string | null>();
+      for (const s of data ?? []) map.set(s.id as string, (s.cover_path as string | null) ?? null);
+      return rows.map((r) => ({
+        ...r,
+        source_cover_path: r.story_id ? (map.get(r.story_id) ?? null) : null,
+      }));
+    } catch {
+      return rows;
+    }
+  }
+
+  private async attachPublicKeepsakeCovers(rows: PublicKeepsake[]): Promise<PublicKeepsake[]> {
+    const slugs = [...new Set(rows.map((r) => r.source_slug).filter(Boolean))];
+    if (!slugs.length) return rows;
+    try {
+      const { data } = await this.sb
+        .from("stories")
+        .select("slug, cover_path, author:profiles!stories_author_id_fkey(username)")
+        .in("slug", slugs);
+      const map = new Map<string, string | null>();
+      for (const s of data ?? []) {
+        const u = (s as any).author?.username as string | undefined;
+        if (u && s.slug) map.set(`${u}:${s.slug}`, (s.cover_path as string | null) ?? null);
+      }
+      return rows.map((r) => ({
+        ...r,
+        source_cover_path: map.get(`${r.source_author_username}:${r.source_slug}`) ?? null,
+      }));
+    } catch {
+      return rows;
+    }
+  }
+
   async listMyKeepsakes(): Promise<Keepsake[]> {
     const me = await this.uid();
     const { data, error } = await this.sb
@@ -1621,7 +1659,7 @@ export class SupabaseProvider implements DataProvider {
       .eq("owner_id", me)
       .order("created_at", { ascending: false });
     if (error) throw toAppError(error);
-    return (data ?? []).map(mapKeepsake);
+    return this.attachKeepsakeCovers((data ?? []).map(mapKeepsake));
   }
 
   async getKeepsake(id: string): Promise<Keepsake | null> {
@@ -1631,7 +1669,9 @@ export class SupabaseProvider implements DataProvider {
       .eq("id", id)
       .maybeSingle();
     if (error) throw toAppError(error);
-    return data ? mapKeepsake(data) : null;
+    if (!data) return null;
+    const [hydrated] = await this.attachKeepsakeCovers([mapKeepsake(data)]);
+    return hydrated;
   }
 
   async updateKeepsake(
@@ -1707,7 +1747,9 @@ export class SupabaseProvider implements DataProvider {
     // and found the slug in JS, on every /k/ page visit.
     const { data, error } = await this.sb.rpc("keepsakes_public").eq("slug", slug).maybeSingle();
     if (error) throw toAppError(error);
-    return data ? mapPublicKeepsake(data) : null;
+    if (!data) return null;
+    const [hydrated] = await this.attachPublicKeepsakeCovers([mapPublicKeepsake(data)]);
+    return hydrated;
   }
 
   async getKeepsakeLicence(storyId: string): Promise<KeepsakeLicence> {
@@ -1777,7 +1819,7 @@ export class SupabaseProvider implements DataProvider {
     if (limit !== undefined) q = q.limit(limit);
     const { data, error } = await q;
     if (error) throw toAppError(error);
-    return (data ?? []).map((r: any) => mapPublicKeepsake(r));
+    return this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
   }
 
   /** Author Keepsakes tab: the keeper's own public cards, newest first.
@@ -1788,7 +1830,24 @@ export class SupabaseProvider implements DataProvider {
     if (limit !== undefined) q = q.limit(limit);
     const { data, error } = await q;
     if (error) throw toAppError(error);
-    return (data ?? []).map((r: any) => mapPublicKeepsake(r));
+    return this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
+  }
+
+  /** Story-page keepsakes: public cards sourced from one specific story, newest first. */
+  async listPublicKeepsakesByStory(
+    authorUsername: string,
+    storySlug: string,
+    limit?: number
+  ): Promise<PublicKeepsake[]> {
+    let q = this.sb
+      .rpc("keepsakes_public")
+      .eq("source_author_username", authorUsername)
+      .eq("source_slug", storySlug)
+      .order("published_at", { ascending: false });
+    if (limit !== undefined) q = q.limit(limit);
+    const { data, error } = await q;
+    if (error) throw toAppError(error);
+    return this.attachPublicKeepsakeCovers((data ?? []).map((r: any) => mapPublicKeepsake(r)));
   }
 
   // ------------------------------------------- notification helpers

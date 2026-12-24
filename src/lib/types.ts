@@ -287,6 +287,7 @@ export interface Keepsake {
   source_translator_name: string | null;
   source_adapter_name: string | null;
   source_edition: string | null;
+  source_cover_path?: string | null;
   published_at: string | null;
   eligibility_basis: "own-story" | "licence" | "public-domain" | null;
   created_at: string;
@@ -310,6 +311,7 @@ export interface PublicKeepsake {
   /** Source story link fields — present only when the source is public. */
   source_slug: string;
   source_author_username: string;
+  source_cover_path?: string | null;
   /** Display name of the keeper (owner) — public cards only, by design. */
   keeper_name: string;
   /** Id of the keeper — public cards only; lets author pages filter by keeper. */

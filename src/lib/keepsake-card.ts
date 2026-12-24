@@ -1,45 +1,160 @@
 /**
- * Keepsakes PNG renderer (V4-27b). Port of the 2026-10-20 spike's drawCard
- * (spike/index.html), which proved Bangla shaping, the font-loading guard,
- * and preview/export parity on representative passages.
+ * Keepsakes unified 4:5 renderer & shared display tokens (Pack C1).
  *
- * Rules carried over from the spike, verbatim:
- * - Lay out ONCE at export resolution (1080x1350). The on-screen preview
- *   is that same canvas shown scaled — never re-wrap at preview size.
- * - Never draw before the used fonts are loaded (document.fonts.load for
- *   every family/weight, then fonts.ready). An unguarded render silently
- *   falls back and re-wraps differently.
- * - Auto-fit 44px -> 26px floor; if even the floor does not fit, trim
- *   words from the end (with an ellipsis) until it does — a card must
- *   never clip or overlap its attribution block.
+ * Rules:
+ * - Fixed 4:5 portrait ratio everywhere (1080x1350 export, CSS aspect-[4/5] DOM cards).
+ * - Font size scales in shared tiers by quote length (few words = large display
+ *   serif; near-1,000-char passages = smallest tier); the card NEVER grows or shrinks.
+ * - Credits live in a pinned bottom zone behind a full-width hairline divider,
+ *   with a quiet corner brand mark; they never shift with quote length.
+ * - When a story cover exists, draw it softly blurred behind the template's
+ *   translucent tonal veil; otherwise render a subtle linear gradient.
+ * - Never draw on canvas before the used fonts are loaded.
  */
 import type { KeepsakeTemplate } from "./types";
 import { KEEPSAKE_EXCERPT_MAX } from "./data-provider";
 
 export const CARD_W = 1080;
 export const CARD_H = 1350;
+/** Pinned footer height in canvas pixels (matches DOM h-[22%]). */
+export const FOOTER_H = 296;
+export const FOOTER_TOP_Y = CARD_H - FOOTER_H;
 
 const SERIF = '"Literata", "Noto Serif Bengali", Georgia, serif';
 const SANS = '"Inter", "Noto Sans Bengali", system-ui, sans-serif';
 
 export interface Palette {
   bg: string;
+  bgEnd: string;
+  overlayTop: string;
+  overlayBottom: string;
+  frame: string;
   ink: string;
   faint: string;
   accent: string;
   rule: string;
+  isDark: boolean;
 }
 
 export const CARD_TEMPLATES: Record<KeepsakeTemplate, Palette> = {
-  // Spike-proven palettes.
-  "classic-paper": { bg: "#f7f1e3", ink: "#2b2620", faint: "rgba(43,38,32,.62)", accent: "#b07f2e", rule: "rgba(43,38,32,.25)" },
-  midnight: { bg: "#1c2422", ink: "#ece7d9", faint: "rgba(236,231,217,.62)", accent: "#d9a441", rule: "rgba(236,231,217,.25)" },
-  // New for 27b, same layout language.
-  "quiet-garden": { bg: "#e8efe4", ink: "#2e3a2e", faint: "rgba(46,58,46,.62)", accent: "#6b8f5e", rule: "rgba(46,58,46,.25)" },
-  "old-letters": { bg: "#efe6d0", ink: "#4a3b28", faint: "rgba(74,59,40,.62)", accent: "#8a5a2b", rule: "rgba(74,59,40,.25)" },
-  "modern-ink": { bg: "#ffffff", ink: "#1c1c1c", faint: "rgba(28,28,28,.6)", accent: "#c2410c", rule: "rgba(28,28,28,.2)" },
-  neer: { bg: "#24473c", ink: "#f2ecdc", faint: "rgba(242,236,220,.62)", accent: "#e0b45c", rule: "rgba(242,236,220,.25)" },
+  "classic-paper": {
+    bg: "#f9f3e6",
+    bgEnd: "#efe4cd",
+    overlayTop: "rgba(249,243,230,0.86)",
+    overlayBottom: "rgba(239,228,205,0.93)",
+    frame: "rgba(176,127,46,0.28)",
+    ink: "#262018",
+    faint: "rgba(38,32,24,0.66)",
+    accent: "#b07f2e",
+    rule: "rgba(38,32,24,0.20)",
+    isDark: false,
+  },
+  midnight: {
+    bg: "#1f2926",
+    bgEnd: "#121816",
+    overlayTop: "rgba(18,24,22,0.72)",
+    overlayBottom: "rgba(12,17,16,0.88)",
+    frame: "rgba(217,164,65,0.32)",
+    ink: "#f2ece0",
+    faint: "rgba(242,236,224,0.68)",
+    accent: "#d9a441",
+    rule: "rgba(242,236,224,0.22)",
+    isDark: true,
+  },
+  "quiet-garden": {
+    bg: "#ecf2e8",
+    bgEnd: "#dce6d6",
+    overlayTop: "rgba(236,242,232,0.85)",
+    overlayBottom: "rgba(220,230,214,0.93)",
+    frame: "rgba(74,110,64,0.26)",
+    ink: "#223022",
+    faint: "rgba(34,48,34,0.66)",
+    accent: "#527848",
+    rule: "rgba(34,48,34,0.20)",
+    isDark: false,
+  },
+  "old-letters": {
+    bg: "#f2ead6",
+    bgEnd: "#e3d4b6",
+    overlayTop: "rgba(242,234,214,0.86)",
+    overlayBottom: "rgba(227,212,182,0.94)",
+    frame: "rgba(138,90,43,0.28)",
+    ink: "#3c2e1d",
+    faint: "rgba(60,46,29,0.68)",
+    accent: "#8a5a2b",
+    rule: "rgba(60,46,29,0.22)",
+    isDark: false,
+  },
+  "modern-ink": {
+    bg: "#faf9f7",
+    bgEnd: "#eee8df",
+    overlayTop: "rgba(250,249,247,0.87)",
+    overlayBottom: "rgba(238,232,223,0.94)",
+    frame: "rgba(138,44,44,0.22)",
+    ink: "#1c1c1c",
+    faint: "rgba(28,28,28,0.64)",
+    accent: "#9e3b33",
+    rule: "rgba(28,28,28,0.18)",
+    isDark: false,
+  },
+  neer: {
+    bg: "#264c40",
+    bgEnd: "#17322a",
+    overlayTop: "rgba(26,54,45,0.72)",
+    overlayBottom: "rgba(15,34,28,0.89)",
+    frame: "rgba(224,180,92,0.34)",
+    ink: "#f4eee1",
+    faint: "rgba(244,238,225,0.68)",
+    accent: "#e0b45c",
+    rule: "rgba(244,238,225,0.22)",
+    isDark: true,
+  },
 };
+
+export function getKeepsakePalette(template: string): Palette {
+  return Object.hasOwn(CARD_TEMPLATES, template)
+    ? CARD_TEMPLATES[template as KeepsakeTemplate]
+    : CARD_TEMPLATES["classic-paper"];
+}
+
+export interface KeepsakeFontTier {
+  tier: 1 | 2 | 3 | 4 | 5;
+  canvasPx: number;
+  cqw: string;
+  lineHeight: number;
+  maxLines: number;
+}
+
+const FONT_TIERS: readonly KeepsakeFontTier[] = [
+  { tier: 1, canvasPx: 54, cqw: "5.0cqw", lineHeight: 1.52, maxLines: 6 },
+  { tier: 2, canvasPx: 44, cqw: "4.05cqw", lineHeight: 1.56, maxLines: 8 },
+  { tier: 3, canvasPx: 36, cqw: "3.3cqw", lineHeight: 1.58, maxLines: 10 },
+  { tier: 4, canvasPx: 30, cqw: "2.75cqw", lineHeight: 1.56, maxLines: 13 },
+  { tier: 5, canvasPx: 24, cqw: "2.2cqw", lineHeight: 1.5, maxLines: 16 },
+];
+
+/**
+ * Shared 5-tier font scaler used by both DOM `<KeepsakeCard />` and the
+ * 1080×1350 canvas PNG export. Accounts for explicit line breaks (poems/stanzas)
+ * and steps down one tier when an echo is rendered inside the card.
+ */
+export function keepsakeFontTier(excerpt: string, hasEcho = false): KeepsakeFontTier {
+  const clean = excerpt.trim();
+  const lines = clean ? clean.split(/\r\n|\r|\n/).length : 1;
+  const effectiveLen = Math.max(clean.length, lines * 38);
+  let idx =
+    effectiveLen <= 65
+      ? 0
+      : effectiveLen <= 150
+        ? 1
+        : effectiveLen <= 290
+          ? 2
+          : effectiveLen <= 540
+            ? 3
+            : 4;
+  if (hasEcho && idx < FONT_TIERS.length - 1) idx += 1;
+  return FONT_TIERS[idx];
+}
 
 /** Preserve line breaks (poems, stanzas) and cap at K1, cutting at a
  * word/line boundary. Only spaces/tabs collapse within a line; blank
@@ -79,8 +194,6 @@ export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: 
     }
     return cur;
   };
-  // Wrap paragraph by paragraph so explicit line breaks survive; a blank
-  // input line becomes a blank canvas line (stanza gap).
   for (const para of text.split("\n")) {
     if (para === "") {
       lines.push("");
@@ -104,17 +217,35 @@ export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: 
 async function ensureFonts(text: string): Promise<void> {
   if (typeof document === "undefined" || !document.fonts?.load) return;
   const jobs: Promise<unknown>[] = [];
-  for (const s of [44, 40, 36, 32, 28, 26]) {
+  for (const s of [54, 48, 44, 40, 36, 32, 30, 28, 26, 24, 22]) {
     jobs.push(document.fonts.load(`400 ${s}px "Noto Serif Bengali"`, text));
     jobs.push(document.fonts.load(`400 ${s}px "Literata"`, text));
   }
-  jobs.push(document.fonts.load('italic 400 30px "Noto Serif Bengali"', text));
-  jobs.push(document.fonts.load('italic 400 30px "Literata"', text));
+  jobs.push(document.fonts.load('400 96px "Literata"', "“"));
+  jobs.push(document.fonts.load('italic 400 28px "Noto Serif Bengali"', text));
+  jobs.push(document.fonts.load('italic 400 28px "Literata"', text));
   jobs.push(document.fonts.load('600 30px "Noto Serif Bengali"', text));
   jobs.push(document.fonts.load('600 30px "Literata"', text));
   jobs.push(document.fonts.load('500 22px "Noto Sans Bengali"', "গল্পনীড়"));
+  jobs.push(document.fonts.load('500 22px "Inter"', "GolpoNeer"));
   await Promise.all(jobs);
   await document.fonts.ready;
+}
+
+function loadCoverImage(url?: string | null): Promise<HTMLImageElement | null> {
+  if (!url || typeof Image === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (/^https?:/i.test(url)) img.crossOrigin = "anonymous";
+    const done = (val: HTMLImageElement | null) => {
+      window.clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = window.setTimeout(() => done(null), 4000);
+    img.onload = () => done(img.naturalWidth > 0 ? img : null);
+    img.onerror = () => done(null);
+    img.src = url;
+  });
 }
 
 export interface CardRender {
@@ -125,9 +256,7 @@ export interface CardRender {
   echoTrimmed?: boolean;
 }
 
-/** Height of one laid-out line. Blank lines (stanza gaps) take half a
- * line: the chapter this poem comes from has a blank paragraph between
- * every line, and full-height blanks read as double spacing on a card. */
+/** Height of one laid-out line. Blank lines (stanza gaps) take half a line. */
 export function cardLineHeight(line: string, fontSize: number): number {
   return line === "" ? fontSize * 0.875 : fontSize * 1.75;
 }
@@ -136,12 +265,13 @@ function layout(
   ctx: CanvasRenderingContext2D,
   text: string,
   textW: number,
-  textAreaH: number
+  textAreaH: number,
+  startPx: number
 ): { fontSize: number; lines: string[]; heights: number[]; fits: boolean } {
-  let fontSize = 44;
+  let fontSize = startPx;
   let lines: string[] = [];
   let heights: number[] = [];
-  for (; fontSize >= 26; fontSize -= 2) {
+  for (; fontSize >= 22; fontSize -= 2) {
     ctx.font = `400 ${fontSize}px ${SERIF}`;
     lines = wrapText(ctx, text, textW);
     heights = lines.map((l) => cardLineHeight(l, fontSize));
@@ -151,9 +281,7 @@ function layout(
   return { fontSize, lines, heights, fits: totalH <= textAreaH };
 }
 
-/** Truncate a single footer line with an ellipsis so it fits maxW.
- *  (Canvas fillText has a maxWidth param, but it SQUASHES the text to
- *  fit — truncation keeps the type readable.) */
+/** Truncate a single footer line with an ellipsis so it fits maxW without squashing. */
 function fitLine(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
   if (maxW <= 0) return "…";
   if (ctx.measureText(text).width <= maxW) return text;
@@ -168,7 +296,7 @@ function fitLine(ctx: CanvasRenderingContext2D, text: string, maxW: number): str
   return text.slice(0, lo) + ell;
 }
 
-/** Draw one card at export resolution. Returns layout info + trim flag. */
+/** Draw one fixed 4:5 card at export resolution (1080×1350). */
 export async function renderKeepsakeCard(
   canvas: HTMLCanvasElement,
   input: {
@@ -176,76 +304,121 @@ export async function renderKeepsakeCard(
     title: string;
     author: string;
     template: KeepsakeTemplate;
-    /** Keeper credit (public cards only): drawn under the author line. */
+    /** Optional blurred cover image behind the template veil. */
+    coverUrl?: string | null;
+    /** Optional UI locale for corner brand mark wording. */
+    locale?: "bn" | "en";
+    /** Keeper credit (public cards only): drawn on a quiet bottom line inside footer. */
     keeper?: string | null;
     keeperLabel?: string;
-    /**
-     * Optional echo (owner downloads only — never passed for public
-     * cards). Drawn under the passage behind a rule, in italic; the
-     * passage is trimmed to the space above it so the two never
-     * overlap. Without an echo the layout is exactly the old one.
-     */
+    /** Optional echo (owner downloads only — never passed for public cards). */
     echo?: string | null;
   }
 ): Promise<CardRender> {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext("2d")!;
-  const tpl = CARD_TEMPLATES[input.template];
-  await ensureFonts(input.excerpt + input.title + input.author + (input.echo ?? "") + "Echo · প্রতিধ্বনি");
-
-  const padX = 96;
-  const textW = CARD_W - padX * 2;
-  const topY = 120;
-  const textAreaH = CARD_H - topY - 190 - 40;
+  const tpl = getKeepsakePalette(input.template);
   const echoText = input.echo?.trim() ? input.echo.trim() : null;
-  // Echo block: label line + up to 6 lines at 30px/1.6. The passage
-  // gets whatever text area remains, so an echo card never clips.
-  // The label (not just a rule) marks where the owner's words start,
-  // so a shared PNG can never be misread as the original text.
-  const echoAreaH = echoText ? 356 : 0;
+  const tier = keepsakeFontTier(input.excerpt, !!echoText);
+  const brand = input.locale === "bn" ? "গল্পনীড়" : "GolpoNeer";
+
+  const [_, coverImg] = await Promise.all([
+    ensureFonts(input.excerpt + input.title + input.author + (echoText ?? "") + brand + "Echo · প্রতিধ্বনি"),
+    loadCoverImage(input.coverUrl),
+  ]);
+
+  // Background: softly blurred cover + translucent template overlay, or gradient fallback.
+  if (coverImg) {
+    const iw = coverImg.naturalWidth;
+    const ih = coverImg.naturalHeight;
+    const overscan = 1.12;
+    const scale = Math.max(CARD_W / iw, CARD_H / ih) * overscan;
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (CARD_W - dw) / 2;
+    const dy = (CARD_H - dh) / 2;
+    ctx.save();
+    ctx.filter = "blur(20px)";
+    ctx.drawImage(coverImg, dx, dy, dw, dh);
+    ctx.restore();
+    ctx.filter = "none";
+
+    const veil = ctx.createLinearGradient(0, 0, 0, CARD_H);
+    veil.addColorStop(0, tpl.overlayTop);
+    veil.addColorStop(1, tpl.overlayBottom);
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
+    grad.addColorStop(0, tpl.bg);
+    grad.addColorStop(1, tpl.bgEnd);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+  }
+
+  // Subtle inner hairline frame for refined literary card finish.
+  const frameInset = 28;
+  ctx.strokeStyle = tpl.frame;
+  ctx.lineWidth = 2;
+  if (typeof ctx.roundRect === "function") {
+    ctx.beginPath();
+    ctx.roundRect(frameInset, frameInset, CARD_W - frameInset * 2, CARD_H - frameInset * 2, 24);
+    ctx.stroke();
+  } else {
+    ctx.strokeRect(frameInset, frameInset, CARD_W - frameInset * 2, CARD_H - frameInset * 2);
+  }
+
+  const padX = 92;
+  const textW = CARD_W - padX * 2;
+  const topY = 178;
+  const bottomLimitY = FOOTER_TOP_Y - 46;
+  const textAreaH = bottomLimitY - topY;
+
+  // Calm decorative open-quote mark pinned top-left inside frame.
+  ctx.fillStyle = tpl.accent;
+  ctx.font = `400 108px ${SERIF}`;
+  ctx.textAlign = "left";
+  ctx.fillText("“", padX - 8, 152);
+
+  // Reserve echo block inside the fixed quote zone when included.
+  const echoAreaH = echoText ? 290 : 0;
   const passageAreaH = textAreaH - echoAreaH;
 
-  // Trim from the end until the floor size fits (no clipping, ever).
-  // Cutting at the last space OR newline keeps poem line breaks intact.
   let excerpt = input.excerpt;
   let trimmed = false;
-  let lay = layout(ctx, excerpt, textW, passageAreaH);
+  let lay = layout(ctx, excerpt, textW, passageAreaH, tier.canvasPx);
   while (!lay.fits && excerpt.length > 0) {
     const clean = excerpt.replace(/ …$/, "");
     const cutAt = Math.max(clean.lastIndexOf(" "), clean.lastIndexOf("\n"));
     if (cutAt <= 0) break;
     excerpt = clean.slice(0, cutAt) + " …";
     trimmed = true;
-    lay = layout(ctx, excerpt, textW, passageAreaH);
+    lay = layout(ctx, excerpt, textW, passageAreaH, tier.canvasPx);
   }
 
-  // Echo lines, truncated to the reserved block with an ellipsis.
   let echoLines: string[] = [];
   let echoHeights: number[] = [];
   let echoTrimmed = false;
   if (echoText) {
-    ctx.font = `italic 400 30px ${SERIF}`;
-    echoLines = wrapText(ctx, echoText, textW);
-    if (echoLines.length > 6) {
-      echoLines = echoLines.slice(0, 6);
+    ctx.font = `italic 400 28px ${SERIF}`;
+    echoLines = wrapText(ctx, echoText, textW - 28);
+    if (echoLines.length > 4) {
+      echoLines = echoLines.slice(0, 4);
       echoTrimmed = true;
-      let last = echoLines[5].replace(/ …$/, "");
-      while (last.length > 0 && ctx.measureText(last + " …").width > textW) last = last.slice(0, -1);
-      echoLines[5] = last + " …";
+      let last = echoLines[3].replace(/ …$/, "");
+      while (last.length > 0 && ctx.measureText(last + " …").width > textW - 28) last = last.slice(0, -1);
+      echoLines[3] = last + " …";
     }
-    echoHeights = echoLines.map((l) => (l === "" ? 24 : 48));
+    echoHeights = echoLines.map((l) => (l === "" ? 20 : 42));
   }
 
-  ctx.fillStyle = tpl.bg;
-  ctx.fillRect(0, 0, CARD_W, CARD_H);
-
-  // Passage + echo centred as one block when an echo is included;
-  // without an echo the passage is centred exactly as before.
+  // Center quote (+ optional echo) vertically inside the fixed quote zone.
   const blockH = lay.heights.reduce((a, b) => a + b, 0);
   const echoH = echoHeights.reduce((a, b) => a + b, 0);
   const totalH = blockH + (echoText ? 68 + echoH : 0);
-  let y = topY + lay.fontSize + Math.max(0, (textAreaH - totalH) / 2);
+  let y = topY + lay.fontSize * 0.85 + Math.max(0, (textAreaH - totalH) / 2);
+
   ctx.fillStyle = tpl.ink;
   ctx.font = `400 ${lay.fontSize}px ${SERIF}`;
   ctx.textAlign = "left";
@@ -253,54 +426,78 @@ export async function renderKeepsakeCard(
     ctx.fillText(lay.lines[i], padX, y);
     y += lay.heights[i];
   }
+
   if (echoText) {
-    y += 24;
+    const echoStartY = y + 20;
+    ctx.strokeStyle = tpl.accent;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(padX, echoStartY);
+    ctx.lineTo(padX, echoStartY + 42 + echoH - 10);
+    ctx.stroke();
+
     ctx.fillStyle = tpl.accent;
-    ctx.font = `600 26px ${SERIF}`;
-    ctx.fillText("Echo · প্রতিধ্বনি", padX, y);
-    y += 44;
-    ctx.fillStyle = tpl.ink;
-    ctx.font = `italic 400 30px ${SERIF}`;
+    ctx.font = `600 22px ${SANS}`;
+    ctx.fillText("Echo · প্রতিধ্বনি", padX + 24, echoStartY + 22);
+    let ey = echoStartY + 62;
+    ctx.fillStyle = tpl.faint;
+    ctx.font = `italic 400 28px ${SERIF}`;
     for (let i = 0; i < echoLines.length; i++) {
-      ctx.fillText(echoLines[i], padX, y);
-      y += echoHeights[i];
+      ctx.fillText(echoLines[i], padX + 24, ey);
+      ey += echoHeights[i];
     }
   }
 
-  // Attribution (fixed block, never overlapped: text area reserves it).
-  const base = CARD_H - 150;
+  // Pinned bottom credits zone (identical position on every single card).
   ctx.strokeStyle = tpl.rule;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(padX, base - 64);
-  ctx.lineTo(padX + 72, base - 64);
+  ctx.moveTo(padX, FOOTER_TOP_Y);
+  ctx.lineTo(CARD_W - padX, FOOTER_TOP_Y);
   ctx.stroke();
-  ctx.fillStyle = tpl.ink;
-  ctx.font = `600 30px ${SERIF}`;
-  ctx.fillText(fitLine(ctx, input.title, CARD_W - padX * 2), padX, base);
-  ctx.fillStyle = tpl.faint;
-  // Author (left) and brand (right) share the base+42 baseline: cap the
-  // author so a long name can never run into the brand mark.
-  const brand = "GolpoNeer · গল্পনীড়";
+
+  const titleY = FOOTER_TOP_Y + 74;
+  const authorY = FOOTER_TOP_Y + 124;
+  const keeperY = FOOTER_TOP_Y + 170;
+
+  if (input.title) {
+    ctx.fillStyle = tpl.ink;
+    ctx.font = `600 32px ${SERIF}`;
+    ctx.textAlign = "left";
+    ctx.fillText(fitLine(ctx, input.title, textW), padX, titleY);
+  }
+
   ctx.font = `500 22px ${SANS}`;
   const brandW = ctx.measureText(brand).width;
+
+  ctx.fillStyle = tpl.faint;
   ctx.font = `400 26px ${SERIF}`;
-  ctx.fillText(fitLine(ctx, input.author, CARD_W - padX * 2 - brandW - 24), padX, base + 42);
-  if (input.keeper) {
-    ctx.font = `400 24px ${SERIF}`;
-    ctx.fillText(fitLine(ctx, `${input.keeperLabel ?? "Kept by"} ${input.keeper}`, CARD_W - padX * 2), padX, base + 84);
+  ctx.textAlign = "left";
+  if (input.author) {
+    ctx.fillText(fitLine(ctx, input.author, textW - brandW - 28), padX, input.title ? authorY : titleY + 10);
   }
+
+  if (input.keeper) {
+    ctx.font = `400 22px ${SANS}`;
+    ctx.fillStyle = tpl.faint;
+    ctx.fillText(
+      fitLine(ctx, `${input.keeperLabel ?? "Kept by"} ${input.keeper}`, textW - brandW - 28),
+      padX,
+      keeperY
+    );
+  }
+
+  // Quiet corner brand mark pinned bottom-right.
   ctx.font = `500 22px ${SANS}`;
+  ctx.fillStyle = tpl.accent;
   ctx.textAlign = "right";
-  ctx.fillText(brand, CARD_W - padX, base + 42);
+  ctx.fillText(brand, CARD_W - padX, input.title ? authorY : titleY + 10);
   ctx.textAlign = "left";
 
   return { fontSize: lay.fontSize, lineCount: lay.lines.length, trimmed, excerpt, echoTrimmed };
 }
 
-/** Attribution from story metadata (V4-28). A classic/translated work is
- * credited to its original author, with translator/adapter named as
- * different people; absent credits stay absent, never fabricated. */
+/** Attribution from story metadata (V4-28). */
 export function keepsakeAttribution(
   story: {
     title: string;
@@ -317,18 +514,11 @@ export function keepsakeAttribution(
     bits.push(locale === "bn" ? `অনুবাদ: ${story.translator_name.trim()}` : `Translated by ${story.translator_name.trim()}`);
   if (story.adapter_name?.trim())
     bits.push(locale === "bn" ? `রূপান্তর: ${story.adapter_name.trim()}` : `Adapted by ${story.adapter_name.trim()}`);
-  // A keepsake with no title shows no title at all — never the
-  // "Untitled" placeholder. That covers blank maker titles (stored
-  // as an empty string) and older rows saved with the "Untitled"
-  // fallback: the canvas draws an empty title as nothing, and the
-  // card lines below join the author on its own.
   const title = story.title.trim() === "" || story.title.trim() === "Untitled" ? "" : story.title;
   return { title, author: bits.length ? `${base} · ${bits.join(" · ")}` : base };
 }
 
-/** Trigger a browser download of the canvas as a PNG. The anchor must be
- * attached to the document: a detached anchor's download attribute is
- * ignored by some browsers, which then save the file as "download". */
+/** Trigger a browser download of the canvas as a PNG. */
 export function downloadKeepsakePNG(canvas: HTMLCanvasElement, filename: string): void {
   canvas.toBlob((blob) => {
     if (!blob) return;

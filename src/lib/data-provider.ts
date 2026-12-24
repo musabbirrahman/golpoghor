@@ -310,6 +310,7 @@ export interface DataProvider {
   /** Restricted public projection only — never the base table. */
   listPublicKeepsakes(limit?: number): Promise<PublicKeepsake[]>;
   listPublicKeepsakesByKeeper(keeperId: string, limit?: number): Promise<PublicKeepsake[]>;
+  listPublicKeepsakesByStory(authorUsername: string, storySlug: string, limit?: number): Promise<PublicKeepsake[]>;
   /** Per-story Sharing Licence (originals only, author-only actions). */
   getKeepsakeLicence(storyId: string): Promise<KeepsakeLicence>;
   acceptKeepsakeLicence(storyId: string): Promise<KeepsakeLicence>;

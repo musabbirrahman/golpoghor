@@ -117,23 +117,22 @@ export function KeepsakeCardSkeleton() {
       role="status"
       aria-label={t("common", "loading")}
       data-skeleton="keepsake-card"
-      className="min-w-0 rounded-xl bg-white p-5 shadow-card sm:p-6"
+      className="flex aspect-[4/5] w-full flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-card"
     >
-      <div aria-hidden>
-        <Bar className="h-[29px] w-full sm:h-8" />
-        <Bar className="mt-0 h-[29px] w-full sm:h-8" />
-        <Bar className="mt-0 h-[29px] w-2/3 sm:h-8" />
-        <div className="mt-5 border-t border-ink/10 pt-3">
-          <Bar className="h-5 w-2/3" />
-          <Bar className="mt-1 h-4 w-1/3" />
-        </div>
+      <div aria-hidden className="flex flex-1 flex-col justify-center gap-2.5">
+        <Bar className="h-5 w-full" />
+        <Bar className="h-5 w-11/12" />
+        <Bar className="h-5 w-3/4" />
+      </div>
+      <div aria-hidden className="h-[22%] shrink-0 border-t border-ink/10 pt-3">
+        <Bar className="h-4 w-2/3" />
+        <Bar className="mt-2 h-3.5 w-1/2" />
       </div>
     </div>
   );
 }
 
-/** Homepage keepsake strip card: quote (3 lines at text-base
- * leading-relaxed) + kept-by line, in the strip's w-56 card box. */
+/** Homepage keepsake strip card: matches the fixed 4:5 portrait card. */
 export function KeepsakeStripSkeleton() {
   const { t } = useApp();
   return (
@@ -141,13 +140,18 @@ export function KeepsakeStripSkeleton() {
       role="status"
       aria-label={t("common", "loading")}
       data-skeleton="keepsake-strip"
-      className="block w-56 shrink-0 sm:w-auto"
+      className="w-[220px] shrink-0 sm:w-[240px] lg:w-[256px]"
     >
-      <div aria-hidden className="h-full min-w-0 rounded-xl border bg-white p-4 shadow-card">
-        <Bar className="h-[26px] w-full" />
-        <Bar className="mt-0 h-[26px] w-full" />
-        <Bar className="mt-0 h-[26px] w-2/3" />
-        <Bar className="mt-3 h-4 w-1/2" />
+      <div aria-hidden className="flex aspect-[4/5] w-full flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-card">
+        <div className="flex flex-1 flex-col justify-center gap-2">
+          <Bar className="h-4 w-full" />
+          <Bar className="h-4 w-5/6" />
+          <Bar className="h-4 w-2/3" />
+        </div>
+        <div className="h-[22%] shrink-0 border-t border-ink/10 pt-3">
+          <Bar className="h-3.5 w-2/3" />
+          <Bar className="mt-1.5 h-3 w-1/2" />
+        </div>
       </div>
     </div>
   );
