@@ -101,7 +101,17 @@ function mapChapter(row: any): Chapter {
 }
 function mapComment(row: any): Comment {
   const { author, ...rest } = row ?? {};
-  return { ...rest, author: author ?? undefined };
+  return {
+    ...rest,
+    story_id: rest.story_id,
+    chapter_id: rest.chapter_id ?? null,
+    parent_id: rest.parent_id ?? null,
+    author_loved: !!rest.author_loved,
+    author_loved_at: rest.author_loved_at ?? null,
+    like_count: 0,
+    liked_by_me: false,
+    author: author ?? undefined,
+  };
 }
 function mapEvent(row: any): ModerationEvent {
   const { moderator, ...rest } = row ?? {};
@@ -1331,6 +1341,30 @@ export class SupabaseProvider implements DataProvider {
   }
 
   // ---------------------------------------------------------- comments
+  private async hydrateCommentLikes(comments: Comment[]): Promise<Comment[]> {
+    if (!comments.length) return comments;
+    const ids = comments.map((c) => c.id);
+    const session = await this.getSession();
+    const me = session?.user.id ?? null;
+    const { data, error } = await this.sb
+      .from("comment_likes")
+      .select("comment_id, user_id")
+      .in("comment_id", ids);
+    if (error) throw toAppError(error);
+    const counts = new Map<string, number>();
+    const mine = new Set<string>();
+    for (const row of data ?? []) {
+      const cid = row.comment_id as string;
+      counts.set(cid, (counts.get(cid) ?? 0) + 1);
+      if (me && row.user_id === me) mine.add(cid);
+    }
+    return comments.map((c) => ({
+      ...c,
+      like_count: counts.get(c.id) ?? 0,
+      liked_by_me: mine.has(c.id),
+    }));
+  }
+
   async listComments(chapterId: string): Promise<Comment[]> {
     const { data, error } = await this.sb
       .from("comments")
@@ -1338,17 +1372,63 @@ export class SupabaseProvider implements DataProvider {
       .eq("chapter_id", chapterId)
       .order("created_at", { ascending: true });
     if (error) throw toAppError(error);
-    return (data ?? []).map(mapComment);
+    return this.hydrateCommentLikes((data ?? []).map(mapComment));
   }
 
-  async createComment(chapterId: string, body: string): Promise<Comment> {
+  async listStoryComments(storyId: string): Promise<Comment[]> {
+    const { data, error } = await this.sb
+      .from("comments")
+      .select("*, author:profiles!comments_author_id_fkey(*)")
+      .eq("story_id", storyId)
+      .is("chapter_id", null)
+      .order("created_at", { ascending: true });
+    if (error) throw toAppError(error);
+    return this.hydrateCommentLikes((data ?? []).map(mapComment));
+  }
+
+  async createComment(chapterId: string, body: string, parentId?: string | null): Promise<Comment> {
+    const me = await this.uid();
+    const text = body.trim();
+    if (!text) throw new AppError("generic", "Comment is empty");
+    if (text.length > 2000) throw new AppError("generic", "Comment too long");
+    const { data: ch, error: chErr } = await this.sb
+      .from("chapters")
+      .select("story_id")
+      .eq("id", chapterId)
+      .maybeSingle();
+    if (chErr) throw toAppError(chErr);
+    if (!ch?.story_id) throw new AppError("notFound", "Chapter not found");
+    const { data, error } = await this.sb
+      .from("comments")
+      .insert({
+        story_id: ch.story_id,
+        chapter_id: chapterId,
+        parent_id: parentId ?? null,
+        author_id: me,
+        body: text,
+        status: "visible",
+      })
+      .select("*, author:profiles!comments_author_id_fkey(*)")
+      .single();
+    if (error) throw toAppError(error);
+    return mapComment(data);
+  }
+
+  async createStoryComment(storyId: string, body: string, parentId?: string | null): Promise<Comment> {
     const me = await this.uid();
     const text = body.trim();
     if (!text) throw new AppError("generic", "Comment is empty");
     if (text.length > 2000) throw new AppError("generic", "Comment too long");
     const { data, error } = await this.sb
       .from("comments")
-      .insert({ chapter_id: chapterId, author_id: me, body: text, status: "visible" })
+      .insert({
+        story_id: storyId,
+        chapter_id: null,
+        parent_id: parentId ?? null,
+        author_id: me,
+        body: text,
+        status: "visible",
+      })
       .select("*, author:profiles!comments_author_id_fkey(*)")
       .single();
     if (error) throw toAppError(error);
@@ -1373,7 +1453,57 @@ export class SupabaseProvider implements DataProvider {
       .select("*, author:profiles!comments_author_id_fkey(*)")
       .single();
     if (error) throw toAppError(error);
-    return mapComment(data);
+    const [hydrated] = await this.hydrateCommentLikes([mapComment(data)]);
+    return hydrated;
+  }
+
+  async toggleCommentLike(commentId: string): Promise<{ liked: boolean; count: number }> {
+    const me = await this.uid();
+    const { data: existing, error: selErr } = await this.sb
+      .from("comment_likes")
+      .select("comment_id")
+      .eq("comment_id", commentId)
+      .eq("user_id", me)
+      .maybeSingle();
+    if (selErr) throw toAppError(selErr);
+
+    let liked: boolean;
+    if (existing) {
+      const { error } = await this.sb
+        .from("comment_likes")
+        .delete()
+        .eq("comment_id", commentId)
+        .eq("user_id", me);
+      if (error) throw toAppError(error);
+      liked = false;
+    } else {
+      const { error } = await this.sb
+        .from("comment_likes")
+        .insert({ comment_id: commentId, user_id: me });
+      if (error) throw toAppError(error);
+      liked = true;
+    }
+
+    const { count, error: cntErr } = await this.sb
+      .from("comment_likes")
+      .select("*", { count: "exact", head: true })
+      .eq("comment_id", commentId);
+    if (cntErr) throw toAppError(cntErr);
+    return { liked, count: count ?? 0 };
+  }
+
+  async toggleCommentAuthorLove(commentId: string): Promise<boolean> {
+    await this.uid();
+    const { data, error } = await this.sb.rpc("toggle_comment_author_love", {
+      p_comment_id: commentId,
+    });
+    if (error) {
+      if (typeof error.message === "string" && error.message.includes("NOT_AUTHOR")) {
+        throw new AppError("notAuthor", error.message);
+      }
+      throw toAppError(error);
+    }
+    return data === true;
   }
 
   // --------------------------------------------------------- keepsakes (V4-27a)
@@ -2220,16 +2350,23 @@ export class SupabaseProvider implements DataProvider {
     if (targetType === "comment") {
       const { data, error } = await this.sb
         .from("comments")
-        .select("id, body, status, chapter:chapters!comments_chapter_id_fkey(id, slug, story:stories!chapters_story_id_fkey(title, slug, author:profiles!stories_author_id_fkey(username)))")
+        .select(
+          "id, body, status, story_id, chapter_id, story:stories!comments_story_id_fkey(title, slug, author:profiles!stories_author_id_fkey(username)), chapter:chapters!comments_chapter_id_fkey(id, slug, title)"
+        )
         .eq("id", targetId)
         .maybeSingle();
       if (error || !data) return null;
       const ch = (data as any).chapter;
-      const st = ch?.story;
-      const context = st && ch ? ` (${st.title} — ${ch.title})` : "";
+      const st = (data as any).story;
+      const context = st ? (ch ? ` (${st.title} — ${ch.title})` : ` (${st.title})`) : "";
+      const url = st?.author?.username && st?.slug
+        ? ch?.slug
+          ? `/stories/${st.author.username}/${st.slug}/${ch.slug}#comment-${(data as any).id}`
+          : `/stories/${st.author.username}/${st.slug}#comment-${(data as any).id}`
+        : null;
       return {
         label: `Comment${context}: ${((data as any).body as string).slice(0, 80)}`,
-        url: st ? `/stories/${st.author?.username}/${st.slug}/${ch.slug}` : null,
+        url,
         status: (data as any).status ?? null,
       };
     }

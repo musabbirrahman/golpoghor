@@ -158,6 +158,7 @@ const files = [
   "supabase/migrations/20261112090000_cover_thumbs_xs.sql",
   "supabase/migrations/20261224120000_sent_messages.sql",
   "supabase/migrations/20261224180000_badges_and_featured_notif.sql",
+  "supabase/migrations/20261224200000_comments_upgrade.sql",
   "supabase/seed.sql",
 ];
 
@@ -250,6 +251,34 @@ for (const f of files) {
       errors.push(`${f}: missing get_user_badges RPC`);
     if (!/security definer/.test(sql))
       errors.push(`${f}: functions must be SECURITY DEFINER`);
+  }
+
+  // comments upgrade (Pack B1)
+  if (f.includes("24200000_comments_upgrade")) {
+    if (!/create table if not exists public\.comment_likes/.test(sql))
+      errors.push(`${f}: missing comment_likes table`);
+    if (!/alter table public\.comment_likes enable row level security/.test(sql))
+      errors.push(`${f}: comment_likes must ENABLE ROW LEVEL SECURITY`);
+    if (!/comment_likes_owner_insert/.test(sql) || !/comment_likes_owner_delete/.test(sql))
+      errors.push(`${f}: comment_likes must define owner insert/delete policies`);
+    if (!/create or replace function public\.toggle_comment_author_love/.test(sql) || !/v_story_author_id is distinct from v_uid/i.test(sql))
+      errors.push(`${f}: toggle_comment_author_love must restrict to story author`);
+    const loveFn = sql.match(/create or replace function public\.toggle_comment_author_love[\s\S]*?\$\$;/);
+    if (!loveFn || !/security definer/i.test(loveFn[0]))
+      errors.push(`${f}: toggle_comment_author_love must be SECURITY DEFINER`);
+    const guardFn = sql.match(/create or replace function public\.comments_guard_columns[\s\S]*?\$\$;/);
+    if (!guardFn)
+      errors.push(`${f}: missing comments_guard_columns trigger function`);
+    else if (/security definer/i.test(guardFn[0]))
+      errors.push(`${f}: comments_guard_columns must remain SECURITY INVOKER (never SECURITY DEFINER)`);
+    for (const nt of ["comment_new", "comment_reply", "comment_loved"]) {
+      if (!sql.includes(`'${nt}'`))
+        errors.push(`${f}: missing notification type '${nt}'`);
+    }
+    if (!/create trigger comments_notify_on_insert/.test(sql) || !/create trigger comments_notify_on_love/.test(sql))
+      errors.push(`${f}: missing comment notification triggers`);
+    if (/create policy comments_public_read[^;]*?from public\.comments/i.test(sql))
+      errors.push(`${f}: comments_public_read must not self-reference public.comments (42P17 recursion)`);
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

@@ -13,6 +13,7 @@ import { AuthorHeroSkeleton, AuthorStoryCardSkeleton, ChapterRowSkeleton, Keepsa
 import { Cover } from "../components/story-card";
 import { CARD_TEMPLATES, keepsakeAttribution } from "../lib/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
+import { CommentSection } from "../components/comments";
 import { formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
 import { usePageMeta, useJsonLd, SHELL_TITLE } from "../lib/page-meta";
 import {
@@ -1148,6 +1149,15 @@ export function StoryPage() {
               <EmptyState title={t("story", "noChapters")} />
             )}
           </section>
+
+          {(story.status === "ongoing" || story.status === "complete") && chapters.length > 0 && (
+            <CommentSection
+              storyId={story.id}
+              storyAuthorId={story.author_id}
+              chapterId={null}
+              theme="light"
+            />
+          )}
         </div>
 
         {moreByAuthorQuery.isLoading ? (

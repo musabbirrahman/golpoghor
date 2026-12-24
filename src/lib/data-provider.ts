@@ -272,10 +272,16 @@ export interface DataProvider {
 
   // ---------------------------------------------------------- comments
   listComments(chapterId: string): Promise<Comment[]>;
-  createComment(chapterId: string, body: string): Promise<Comment>;
+  listStoryComments(storyId: string): Promise<Comment[]>;
+  createComment(chapterId: string, body: string, parentId?: string | null): Promise<Comment>;
+  createStoryComment(storyId: string, body: string, parentId?: string | null): Promise<Comment>;
   /** V4-15: author-only edit; server-side RLS enforces owner + visible. */
   updateComment(id: string, body: string): Promise<Comment>;
   deleteComment(id: string): Promise<void>;
+  /** Pack B1: toggle current user's like on a visible comment (own comments allowed). */
+  toggleCommentLike(commentId: string): Promise<{ liked: boolean; count: number }>;
+  /** Pack B1: story author only — toggle author love on a visible comment. */
+  toggleCommentAuthorLove(commentId: string): Promise<boolean>;
 
   // --------------------------------------------------------- keepsakes (V4-27a)
   createKeepsake(input: {

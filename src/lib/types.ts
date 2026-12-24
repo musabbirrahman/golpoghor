@@ -19,7 +19,10 @@ export type NotificationType =
   | "appeal_submitted"
   | "appeal_decision"
   | "admin_message"
-  | "story_featured";
+  | "story_featured"
+  | "comment_new"
+  | "comment_reply"
+  | "comment_loved";
 
 export type UserBadgeId =
   | "founder"
@@ -222,10 +225,16 @@ export interface ReadingPosition {
 
 export interface Comment {
   id: string;
-  chapter_id: string;
+  story_id: string;
+  chapter_id: string | null;
+  parent_id: string | null;
   author_id: string;
   body: string;
   status: CommentStatus;
+  author_loved: boolean;
+  author_loved_at?: string | null;
+  like_count: number;
+  liked_by_me: boolean;
   created_at: string;
   updated_at: string;
   /** V4-15: set on author edit; null/undefined means never edited. */

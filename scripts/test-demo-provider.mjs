@@ -2135,6 +2135,153 @@ let appealId;
   void dpA2;
 }
 
+// ---------------------------------------------------------------- Pack B1: comments upgrade
+{
+  const code = async (fn) => {
+    try { await fn(); return null; } catch (e) { return e?.code ?? "err"; }
+  };
+  const dpB1 = new DemoProvider();
+  await dpB1.signOut();
+
+  // Sign in as author (tanvir) and create a fresh public story + chapter
+  await dpB1.signIn("tanvir@golpoghor.demo", "golpoghor-demo-2026");
+  const authorId = (await dpB1.getSession()).user.id;
+  const authorUsername = (await dpB1.getProfile(authorId)).username;
+  const b1Story = await dpB1.createStory({
+    title: "B1 Comments Tale",
+    slug: "b1-comments-tale",
+    summary: "test story for Pack B1",
+    language: "en",
+    genre: "general",
+    tags: [],
+    content_notice: "",
+  });
+  const b1Ch = await dpB1.createChapter(b1Story.id, {
+    title: "Chapter One",
+    body: paragraphsToDoc(["Once upon a B1 test."]),
+  });
+  await dpB1.updateChapter(b1Ch.id, { status: "published" });
+  await dpB1.updateStory(b1Story.id, { status: "ongoing" });
+
+  // Author comments on own chapter -> NO self-notification
+  const selfCm = await dpB1.createComment(b1Ch.id, "Author note on chapter one");
+  const authorNotifsAfterSelf = (await dpB1.listNotifications()).filter(
+    (n) => n.type === "comment_new" && n.data?.commentId === selfCm.id
+  );
+  check("b1: author commenting on own story sends no self-notification", authorNotifsAfterSelf.length === 0);
+
+  // Author can like own comment
+  const ownLike = await dpB1.toggleCommentLike(selfCm.id);
+  check("b1: author can like own comment", ownLike.liked === true && ownLike.count === 1);
+
+  // Author loving own comment sends NO self-notification
+  const ownLove = await dpB1.toggleCommentAuthorLove(selfCm.id);
+  check("b1: author can toggle author-love on own comment", ownLove === true);
+  const authorLoveSelfNotif = (await dpB1.listNotifications()).filter(
+    (n) => n.type === "comment_loved" && n.data?.commentId === selfCm.id
+  );
+  check("b1: loving own comment sends no self-notification", authorLoveSelfNotif.length === 0);
+  await dpB1.signOut();
+
+  // Signed-out cannot like or love
+  check("b1: signed-out like refused", (await code(() => dpB1.toggleCommentLike(selfCm.id))) !== null);
+  check("b1: signed-out author-love refused", (await code(() => dpB1.toggleCommentAuthorLove(selfCm.id))) !== null);
+
+  // Second user (reader1: fresh signup) comments on chapter & likes
+  await dpB1.signUp({
+    email: "b1_reader@example.com",
+    password: "secret12",
+    username: "b1_reader",
+    displayName: "B1 Reader",
+  });
+  const reader1Cm = await dpB1.createComment(b1Ch.id, "Loved this chapter!");
+  const r1Like = await dpB1.toggleCommentLike(selfCm.id);
+  check("b1: second user like increments count to 2", r1Like.liked === true && r1Like.count === 2);
+
+  // Persistence check across new provider instance
+  const dpB1Reload = new DemoProvider();
+  const chListReload = await dpB1Reload.listComments(b1Ch.id);
+  const selfCmReload = chListReload.find((c) => c.id === selfCm.id);
+  check("b1: comment likes persist across reload", selfCmReload?.like_count === 2 && selfCmReload?.liked_by_me === true);
+
+  // Non-author (reader1) cannot toggle author-love
+  check("b1: commenter cannot set author-love",
+    (await code(() => dpB1.toggleCommentAuthorLove(reader1Cm.id))) === "notAuthor");
+
+  // Story-page comment is separate from chapter comments
+  const storyCm = await dpB1.createStoryComment(b1Story.id, "Overall, a lovely book!");
+  check("b1: story-page comment created with null chapter_id", storyCm.chapter_id === null && storyCm.story_id === b1Story.id);
+  const chAfterStoryCm = await dpB1.listComments(b1Ch.id);
+  const stAfterStoryCm = await dpB1.listStoryComments(b1Story.id);
+  check("b1: story-page comment stays separate from chapter thread",
+    chAfterStoryCm.length === 2 && stAfterStoryCm.length === 1 && stAfterStoryCm[0].id === storyCm.id);
+
+  // Editing a comment sends no extra notification
+  await dpB1.updateComment(reader1Cm.id, "Loved this chapter so much!");
+  await dpB1.signOut();
+
+  // Third user / non-author moderator (moderator@golpoghor.demo) replies, cannot author-love, cannot delete reader1's like
+  await dpB1.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  const reply1 = await dpB1.createComment(b1Ch.id, "Totally agree with you!", reader1Cm.id);
+  check("b1: reply linked under parent", reply1.parent_id === reader1Cm.id);
+  check("b1: reply-to-reply rejected",
+    (await code(() => dpB1.createComment(b1Ch.id, "Nested attempt", reply1.id))) === "generic");
+  check("b1: non-author moderator cannot set author-love",
+    (await code(() => dpB1.toggleCommentAuthorLove(reader1Cm.id))) === "notAuthor");
+  // Toggle mod's own like on & off -> count goes 2 -> 3 -> 2 (reader1 & author likes untouched)
+  const modLikeOn = await dpB1.toggleCommentLike(selfCm.id);
+  const modLikeOff = await dpB1.toggleCommentLike(selfCm.id);
+  check("b1: second/third user cannot remove others' likes",
+    modLikeOn.count === 3 && modLikeOff.count === 2);
+  // Privacy: third user cannot see story author's comment_new or reader1's comment_reply
+  const modNotifs = await dpB1.listNotifications();
+  check("b1: third user cannot see others' comment notifications",
+    modNotifs.every((n) => n.data?.commentId !== reader1Cm.id && n.data?.commentId !== storyCm.id));
+
+  // Story-page comment report target resolves to story URL with #comment- anchor
+  const storyReportTarget = await dpB1.resolveReportTarget("comment", storyCm.id);
+  check("b1: resolveReportTarget supports story-page comments",
+    storyReportTarget?.url === `/stories/${authorUsername}/b1-comments-tale#comment-${storyCm.id}`);
+
+  // Author loves reader1's comment twice (on -> off -> on) -> strictly 1 notification
+  await dpB1.signOut();
+  await dpB1.signIn("tanvir@golpoghor.demo", "golpoghor-demo-2026");
+  const authorNewNotifs = (await dpB1.listNotifications()).filter(
+    (n) => n.type === "comment_new" && (n.data?.commentId === reader1Cm.id || n.data?.commentId === storyCm.id)
+  );
+  check("b1: author receives comment_new for chapter & story comments with #comment- links (no dup on edit)",
+    authorNewNotifs.length === 2 &&
+    authorNewNotifs.some((n) => n.link === `/stories/${authorUsername}/b1-comments-tale/${b1Ch.slug}#comment-${reader1Cm.id}`) &&
+    authorNewNotifs.some((n) => n.link === `/stories/${authorUsername}/b1-comments-tale#comment-${storyCm.id}`));
+
+  check("b1: author loves reader1 comment (on)", (await dpB1.toggleCommentAuthorLove(reader1Cm.id)) === true);
+  check("b1: author unloves reader1 comment (off)", (await dpB1.toggleCommentAuthorLove(reader1Cm.id)) === false);
+  check("b1: author re-loves reader1 comment (on)", (await dpB1.toggleCommentAuthorLove(reader1Cm.id)) === true);
+  await dpB1.signOut();
+
+  // Reader1 receives comment_reply and exactly ONE comment_loved notification
+  await dpB1.signIn("b1_reader@example.com", "secret12");
+  const r1Notifs = await dpB1.listNotifications();
+  const r1ReplyNotifs = r1Notifs.filter((n) => n.type === "comment_reply" && n.data?.commentId === reply1.id);
+  const r1LovedNotifs = r1Notifs.filter((n) => n.type === "comment_loved" && n.data?.commentId === reader1Cm.id);
+  check("b1: parent commenter notified on reply with #comment- link",
+    r1ReplyNotifs.length === 1 &&
+    r1ReplyNotifs[0].link === `/stories/${authorUsername}/b1-comments-tale/${b1Ch.slug}#comment-${reply1.id}`);
+  check("b1: commenter receives exactly one comment_loved notification on re-love",
+    r1LovedNotifs.length === 1 &&
+    r1LovedNotifs[0].link === `/stories/${authorUsername}/b1-comments-tale/${b1Ch.slug}#comment-${reader1Cm.id}`);
+
+  // Deleting parent comment cascades to reply and likes
+  await dpB1.deleteComment(reader1Cm.id);
+  const chAfterDel = await dpB1.listComments(b1Ch.id);
+  check("b1: deleting parent cascades to reply",
+    chAfterDel.every((c) => c.id !== reader1Cm.id && c.id !== reply1.id));
+  await dpB1.signOut();
+
+  // Verify author id used cleanly
+  check("b1: author account valid", !!authorId);
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;

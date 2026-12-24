@@ -172,6 +172,25 @@ const dict = {
     edit: { bn: "সম্পাদনা", en: "Edit" },
     save: { bn: "সংরক্ষণ", en: "Save" },
     edited: { bn: "সম্পাদিত", en: "edited" },
+    storyCommentsHeading: { bn: "গল্প নিয়ে আলোচনা", en: "Story discussion" },
+    storyPlaceholder: {
+      bn: "পুরো গল্পটি নিয়ে আপনার অনুভূতি, মতামত বা প্রশ্ন লিখুন…",
+      en: "Share your thoughts, review, or questions about this story…",
+    },
+    like: { bn: "পছন্দ", en: "Like" },
+    unlike: { bn: "পছন্দ সরান", en: "Unlike" },
+    signInToInteract: {
+      bn: "পছন্দ বা উত্তর দিতে সাইন ইন করুন।",
+      en: "Sign in to like or reply.",
+    },
+    authorLoved: { bn: "লেখকের ভালোবাসা", en: "Author loved this" },
+    loveComment: { bn: "ভালোবাসা দিন", en: "Love as author" },
+    unloveComment: { bn: "ভালোবাসা সরান", en: "Remove author love" },
+    reply: { bn: "উত্তর দিন", en: "Reply" },
+    replyPlaceholder: { bn: "উত্তর লিখুন…", en: "Write a reply…" },
+    postReply: { bn: "উত্তর পাঠান", en: "Post reply" },
+    replyingTo: { bn: "{name}-কে উত্তর", en: "Replying to {name}" },
+    deletedUser: { bn: "অজানা পাঠক", en: "Deleted user" },
   },
   library: {
     title: { bn: "আমার লাইব্রেরি", en: "My library" },
@@ -720,6 +739,25 @@ const dict = {
     storyFeaturedBody: {
       bn: "«{storyTitle}» এখন হোমপেজে ফিচার্ড গল্প হিসেবে প্রদর্শিত হচ্ছে।",
       en: "“{storyTitle}” is now featured on the homepage.",
+    },
+    commentNewTitle: { bn: "নতুন মন্তব্য", en: "New comment" },
+    commentNewBody: {
+      bn: "{actorName} আপনার «{storyTitle}» গল্পে মন্তব্য করেছেন: «{snippet}»",
+      en: "{actorName} commented on your story “{storyTitle}”: “{snippet}”",
+    },
+    commentNewChapterBody: {
+      bn: "{actorName} «{storyTitle}» — {chapterTitle} অধ্যায়ে মন্তব্য করেছেন: «{snippet}»",
+      en: "{actorName} commented on “{storyTitle}” — {chapterTitle}: “{snippet}”",
+    },
+    commentReplyTitle: { bn: "মন্তব্যে উত্তর", en: "New reply" },
+    commentReplyBody: {
+      bn: "{actorName} «{storyTitle}»-এ আপনার মন্তব্যের উত্তর দিয়েছেন: «{snippet}»",
+      en: "{actorName} replied to your comment on “{storyTitle}”: “{snippet}”",
+    },
+    commentLovedTitle: { bn: "লেখকের ভালোবাসা", en: "Author loved your comment" },
+    commentLovedBody: {
+      bn: "{actorName} «{storyTitle}»-এ আপনার মন্তব্যে ভালোবাসা দিয়েছেন।",
+      en: "{actorName} loved your comment on “{storyTitle}”.",
     },
   },
   badges: {

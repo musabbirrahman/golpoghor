@@ -2,16 +2,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useUsernameRedirect } from "../lib/use-username-redirect";
 import { useStorySlugRedirect } from "../lib/use-story-slug-redirect";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { Layout } from "../components/layout";
-import { Avatar, Button, ButtonLink, EmptyState, Spinner } from "../components/ui";
-import { UserBadgeList } from "../components/badge";
-import { CommentSkeleton, ReaderChapterSkeleton } from "../components/skeleton";
+import { ButtonLink, EmptyState, Spinner } from "../components/ui";
+import { CommentSection } from "../components/comments";
+import { ReaderChapterSkeleton } from "../components/skeleton";
 import { ReportDialog } from "../components/report-dialog";
 import { PENDING_KEEP_KEY, QuoteStudio, type PendingKeepsake } from "../components/quote-studio";
 import { normalizeExcerpt } from "../lib/keepsake-card";
-import { readingMinutes, timeAgo, AppError, getAnonViewerId } from "../lib/utils";
+import { readingMinutes, getAnonViewerId } from "../lib/utils";
 import { usePageMeta, SHELL_TITLE } from "../lib/page-meta";
 import type { Chapter, ReadingPosition, ReadingProgress, TiptapDoc, TiptapNode } from "../lib/types";
 
@@ -258,203 +258,6 @@ function themeBgText(theme: ReaderTheme) {
 }
 function themeCardCls(theme: ReaderTheme) {
   return `${themeBgText(theme)} border ${theme === "warm" ? "border-ink/10" : "border-transparent"}`;
-}
-function themeFaintCls(theme: ReaderTheme) {
-  return theme === "dark" ? "text-[#e8e4d8]/70" : "text-ink-faint";
-}
-
-function Comments({ chapterId, className, theme }: { chapterId: string; className?: string; theme: ReaderTheme }) {
-  const { t, locale, dp, session, profile } = useApp();
-  const queryClient = useQueryClient();
-  const [body, setBody] = useState("");
-  const [reportId, setReportId] = useState<string | null>(null);
-  const [editId, setEditId] = useState<string | null>(null);
-  const [editBody, setEditBody] = useState("");
-
-  const commentsQuery = useQuery({
-    queryKey: ["comments", chapterId],
-    queryFn: () => dp.listComments(chapterId),
-  });
-
-  const commentAuthorIds = useMemo(() => {
-    const ids = (commentsQuery.data ?? []).map((c) => c.author_id).filter(Boolean);
-    return [...new Set(ids)].sort();
-  }, [commentsQuery.data]);
-
-  const commentBadgesQuery = useQuery({
-    queryKey: ["user-badges", commentAuthorIds],
-    queryFn: () => dp.getUserBadges(commentAuthorIds),
-    enabled: commentAuthorIds.length > 0,
-    staleTime: 60_000,
-  });
-
-  const createMutation = useMutation({
-    mutationFn: () => dp.createComment(chapterId, body),
-    onSuccess: () => {
-      setBody("");
-      queryClient.invalidateQueries({ queryKey: ["comments", chapterId] });
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => dp.deleteComment(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["comments", chapterId] }),
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, text }: { id: string; text: string }) => dp.updateComment(id, text),
-    onSuccess: () => {
-      setEditId(null);
-      queryClient.invalidateQueries({ queryKey: ["comments", chapterId] });
-    },
-  });
-
-  const err =
-    createMutation.error instanceof AppError
-      ? t("errors", createMutation.error.code)
-      : createMutation.error
-        ? t("errors", "generic")
-        : updateMutation.error instanceof AppError
-          ? t("errors", updateMutation.error.code)
-          : updateMutation.error
-            ? t("errors", "generic")
-            : null;
-
-  return (
-    <section className={`mx-3 sm:mx-auto mt-12 ${className ?? "max-w-reader"}`} aria-labelledby="comments-heading">
-      <h2 id="comments-heading" className="font-serif text-2xl font-bold">
-        {t("comments", "title")} ({commentsQuery.data?.length ?? 0})
-      </h2>
-      <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
-
-      {session ? (
-        <form
-          className="mt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (body.trim()) createMutation.mutate();
-          }}
-        >
-          <label htmlFor="comment-body" className="sr-only">{t("comments", "placeholder")}</label>
-          <textarea
-            id="comment-body"
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder={t("comments", "placeholder")}
-            rows={3}
-            maxLength={2000}
-            className={`w-full rounded-xl border border-ink/15 px-4 py-3 focus:border-river focus:outline-none focus:ring-1 focus:ring-river ${themeBgText(theme)}`}
-          />
-          {err && <p className="mt-1 text-sm text-clay" role="alert">{err}</p>}
-          <div className="mt-2 flex justify-end">
-            <Button type="submit" disabled={createMutation.isPending || !body.trim()}>
-              {t("comments", "post")}
-            </Button>
-          </div>
-        </form>
-      ) : (
-        <p className="mt-4 rounded-xl bg-sage px-4 py-3 text-sm">
-          <Link to={`/login?next=${encodeURIComponent(window.location.pathname)}`} className="font-medium text-river hover:underline">
-            {t("comments", "signInToComment")}
-          </Link>
-        </p>
-      )}
-
-      <div className="mt-6 flex flex-col gap-4">
-        {commentsQuery.isLoading ? (
-          <>
-            {[0, 1, 2].map((i) => <CommentSkeleton key={i} />)}
-          </>
-        ) : commentsQuery.data?.length ? (
-          commentsQuery.data.map((c) => (
-            <article key={c.id} className={`rounded-xl p-4 shadow-card ${themeCardCls(theme)}`}>
-              <div className="flex items-center gap-2">
-                <Avatar name={c.author?.display_name ?? "?"} size="sm" src={dp.avatarUrl(c.author?.avatar_path ?? null)} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                    <p className="truncate text-sm font-semibold">{c.author?.display_name}</p>
-                    <UserBadgeList
-                      badges={
-                        commentBadgesQuery.data && Object.hasOwn(commentBadgesQuery.data, c.author_id)
-                          ? commentBadgesQuery.data[c.author_id]
-                          : null
-                      }
-                      max={3}
-                      variant="icon"
-                    />
-                  </div>
-                  <p className={`text-xs ${themeFaintCls(theme)}`}>{timeAgo(c.created_at, locale)}{c.edited_at ? ` · ${t("comments", "edited")}` : ""}</p>
-                </div>
-                {(c.author_id === profile?.id) && (
-                  <>
-                    <button
-                      onClick={() => { setEditId(c.id); setEditBody(c.body); }}
-                      className={`text-xs underline hover:text-clay ${themeFaintCls(theme)}`}
-                    >
-                      {t("comments", "edit")}
-                    </button>
-                    <button
-                      onClick={() => deleteMutation.mutate(c.id)}
-                      className={`text-xs underline hover:text-clay ${themeFaintCls(theme)}`}
-                    >
-                      {t("comments", "delete")}
-                    </button>
-                  </>
-                )}
-                {session && c.author_id !== profile?.id && (
-                  <button
-                    onClick={() => setReportId(c.id)}
-                    className={`text-xs underline hover:text-clay ${themeFaintCls(theme)}`}
-                  >
-                    {t("story", "report")}
-                  </button>
-                )}
-              </div>
-              {editId === c.id ? (
-                <form
-                  className="mt-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (editBody.trim()) updateMutation.mutate({ id: c.id, text: editBody });
-                  }}
-                >
-                  <label htmlFor={`comment-edit-${c.id}`} className="sr-only">{t("comments", "edit")}</label>
-                  <textarea
-                    id={`comment-edit-${c.id}`}
-                    value={editBody}
-                    onChange={(e) => setEditBody(e.target.value)}
-                    rows={3}
-                    maxLength={2000}
-                    className={`w-full rounded-xl border border-ink/15 px-4 py-3 focus:border-river focus:outline-none focus:ring-1 focus:ring-river ${themeBgText(theme)}`}
-                  />
-                  <div className="mt-2 flex justify-end gap-2">
-                    <Button variant="ghost" size="sm" type="button" onClick={() => setEditId(null)} className={theme === "dark" ? "!text-[#e8e4d8]/80 hover:!bg-white/10 hover:!text-white" : undefined}>
-                      {t("common", "cancel")}
-                    </Button>
-                    <Button size="sm" type="submit" disabled={updateMutation.isPending || !editBody.trim()}>
-                      {t("comments", "save")}
-                    </Button>
-                  </div>
-                </form>
-              ) : (
-                <p className="mt-2 whitespace-pre-line text-[15px]">{c.body}</p>
-              )}
-            </article>
-          ))
-        ) : (
-          <p className="text-sm text-ink-faint">{t("comments", "empty")}</p>
-        )}
-      </div>
-
-      <ReportDialog
-        open={!!reportId}
-        onClose={() => setReportId(null)}
-        targetType="comment"
-        targetId={reportId ?? ""}
-        targetLabel={t("comments", "title")}
-      />
-    </section>
-  );
 }
 
 export function ReaderPage() {
@@ -1153,7 +956,13 @@ export function ReaderPage() {
         )}
         </div>
 
-        <Comments chapterId={chapter.id} className={widthCls} theme={prefs.theme} />
+        <CommentSection
+          storyId={story.id}
+          storyAuthorId={story.author_id}
+          chapterId={chapter.id}
+          className={widthCls}
+          theme={prefs.theme}
+        />
       </div>
 
       {studioBtn && !studio && (

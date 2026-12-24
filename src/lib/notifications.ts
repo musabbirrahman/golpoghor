@@ -67,6 +67,24 @@ export function notificationText(
         title: tr("notifications", "storyFeaturedTitle"),
         body: fill(tr("notifications", "storyFeaturedBody"), d),
       };
+    case "comment_new":
+      return {
+        title: tr("notifications", "commentNewTitle"),
+        body: fill(
+          tr("notifications", d.chapterTitle ? "commentNewChapterBody" : "commentNewBody"),
+          d
+        ),
+      };
+    case "comment_reply":
+      return {
+        title: tr("notifications", "commentReplyTitle"),
+        body: fill(tr("notifications", "commentReplyBody"), d),
+      };
+    case "comment_loved":
+      return {
+        title: tr("notifications", "commentLovedTitle"),
+        body: fill(tr("notifications", "commentLovedBody"), d),
+      };
   }
 }
 

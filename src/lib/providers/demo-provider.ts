@@ -84,6 +84,7 @@ interface DemoDB {
   progress: ReadingProgress[];
   likes: { user_id: string; story_id: string; created_at: string }[];
   comments: Comment[];
+  commentLikes: { comment_id: string; user_id: string; created_at: string }[];
   reports: Report[];
   events: ModerationEvent[];
   appeals: Appeal[];
@@ -202,6 +203,7 @@ function seed(): DemoDB {
     progress: [],
     likes: [],
     comments: [],
+    commentLikes: [],
     reports: [],
     events: [],
     appeals: [],
@@ -283,6 +285,17 @@ export class DemoProvider implements DataProvider {
           db.shelf_items ??= [];
           db.finished ??= [];
           db.finishedChapters ??= [];
+          db.commentLikes ??= [];
+          for (const cm of db.comments) {
+            if (!cm.story_id && cm.chapter_id) {
+              const ch = db.chapters.find((x) => x.id === cm.chapter_id);
+              if (ch) cm.story_id = ch.story_id;
+            }
+            cm.chapter_id = cm.chapter_id ?? null;
+            cm.parent_id = cm.parent_id ?? null;
+            cm.author_loved = !!cm.author_loved;
+            cm.author_loved_at = cm.author_loved_at ?? null;
+          }
           for (const p of db.profiles) (p as any).notification_prefs ??= {};
           return db;
         }
@@ -470,7 +483,7 @@ export class DemoProvider implements DataProvider {
     );
     const myCommentIds = new Set(
       this.db.comments
-        .filter((c) => c.author_id === uid || myChapterIds.has(c.chapter_id))
+        .filter((c) => c.author_id === uid || myStoryIds.has(c.story_id) || (c.chapter_id !== null && myChapterIds.has(c.chapter_id)))
         .map((c) => c.id)
     );
     const myTargetIds = new Set([...myStoryIds, ...myChapterIds, ...myCommentIds]);
@@ -478,8 +491,9 @@ export class DemoProvider implements DataProvider {
     // their stories/chapters goes with the account.
     this.db.stories = this.db.stories.filter((st) => st.author_id !== uid);
     this.db.chapters = this.db.chapters.filter((c) => !myStoryIds.has(c.story_id));
-    this.db.comments = this.db.comments.filter(
-      (c) => c.author_id !== uid && !myChapterIds.has(c.chapter_id)
+    this.db.comments = this.db.comments.filter((c) => !myCommentIds.has(c.id));
+    this.db.commentLikes = this.db.commentLikes.filter(
+      (l) => l.user_id !== uid && !myCommentIds.has(l.comment_id)
     );
     this.db.likes = this.db.likes.filter((l) => l.user_id !== uid && !myStoryIds.has(l.story_id));
     this.db.readingList = this.db.readingList.filter(
@@ -1617,14 +1631,48 @@ export class DemoProvider implements DataProvider {
   }
 
   // ---------------------------------------------------------- comments
+  private hydrateComment(c: Comment): Comment {
+    const me = this.sessionSync()?.user.id ?? null;
+    const likes = this.db.commentLikes.filter((l) => l.comment_id === c.id);
+    return {
+      ...c,
+      chapter_id: c.chapter_id ?? null,
+      parent_id: c.parent_id ?? null,
+      author_loved: !!c.author_loved,
+      author_loved_at: c.author_loved_at ?? null,
+      like_count: likes.length,
+      liked_by_me: !!me && likes.some((l) => l.user_id === me),
+      author: this.db.profiles.find((p) => p.id === c.author_id),
+    };
+  }
+
+  private commentLink(story: Story, chapter: Chapter | null, commentId: string): string | null {
+    const author = this.db.profiles.find((p) => p.id === story.author_id);
+    if (!author?.username || !story.slug) return null;
+    if (chapter?.slug) return `/stories/${author.username}/${story.slug}/${chapter.slug}#comment-${commentId}`;
+    return `/stories/${author.username}/${story.slug}#comment-${commentId}`;
+  }
+
   async listComments(chapterId: string): Promise<Comment[]> {
     return this.db.comments
       .filter((c) => c.chapter_id === chapterId && c.status === "visible")
       .sort((a, b) => a.created_at.localeCompare(b.created_at))
-      .map((c) => ({ ...c, author: this.db.profiles.find((p) => p.id === c.author_id) }));
+      .map((c) => this.hydrateComment(c));
   }
 
-  async createComment(chapterId: string, body: string): Promise<Comment> {
+  async listStoryComments(storyId: string): Promise<Comment[]> {
+    return this.db.comments
+      .filter((c) => c.story_id === storyId && c.chapter_id === null && c.status === "visible")
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((c) => this.hydrateComment(c));
+  }
+
+  private async insertComment(
+    storyId: string,
+    chapterId: string | null,
+    body: string,
+    parentId?: string | null
+  ): Promise<Comment> {
     const me = await this.requireUid();
     // V4-17 throttle, mirroring the Postgres trigger.
     const hourAgo = Date.now() - 3600000;
@@ -1636,22 +1684,75 @@ export class DemoProvider implements DataProvider {
     const text = body.trim();
     if (!text) throw new AppError("generic", "Comment is empty");
     if (text.length > 2000) throw new AppError("generic", "Comment too long");
-    const ch = this.db.chapters.find((c) => c.id === chapterId);
-    if (!ch || ch.status !== "published") throw new AppError("notFound", "Chapter not found");
+
+    const story = this.db.stories.find((s) => s.id === storyId);
+    if (!story || !this.isPublicStory(story)) throw new AppError("notFound", "Story not found");
+
+    let chapter: Chapter | null = null;
+    if (chapterId !== null) {
+      chapter = this.db.chapters.find((c) => c.id === chapterId && c.story_id === storyId) ?? null;
+      if (!chapter || chapter.status !== "published") throw new AppError("notFound", "Chapter not found");
+    }
+
+    const normalizedParentId = parentId ?? null;
+    let parent: Comment | null = null;
+    if (normalizedParentId !== null) {
+      parent = this.db.comments.find((c) => c.id === normalizedParentId) ?? null;
+      if (!parent || parent.status !== "visible") throw new AppError("notFound", "Parent comment not found");
+      if (parent.parent_id !== null) throw new AppError("generic", "Replies cannot be nested");
+      if (parent.story_id !== storyId || (parent.chapter_id ?? null) !== chapterId)
+        throw new AppError("generic", "Reply target mismatch");
+    }
+
     const now = new Date().toISOString();
     const comment: Comment = {
       id: uuid(),
+      story_id: storyId,
       chapter_id: chapterId,
+      parent_id: normalizedParentId,
       author_id: me,
       body: text,
       status: "visible",
+      author_loved: false,
+      author_loved_at: null,
+      like_count: 0,
+      liked_by_me: false,
       created_at: now,
       updated_at: now,
       edited_at: null,
     };
     this.db.comments.push(comment);
+
+    const actor = this.db.profiles.find((p) => p.id === me);
+    const actorName = actor?.display_name || actor?.username || "";
+    const link = this.commentLink(story, chapter, comment.id);
+    const payload = {
+      storyTitle: story.title,
+      chapterTitle: chapter?.title ?? "",
+      actorName,
+      snippet: text.slice(0, 140),
+      commentId: comment.id,
+    };
+    if (!parent) {
+      if (me !== story.author_id) {
+        this.pushNotification(story.author_id, "comment_new", payload, link);
+      }
+    } else if (me !== parent.author_id) {
+      this.pushNotification(parent.author_id, "comment_reply", payload, link);
+    }
+
     this.persist();
-    return { ...comment, author: this.db.profiles.find((p) => p.id === me) };
+    return this.hydrateComment(comment);
+  }
+
+  async createComment(chapterId: string, body: string, parentId?: string | null): Promise<Comment> {
+    const ch = this.db.chapters.find((c) => c.id === chapterId);
+    if (!ch || ch.status !== "published") throw new AppError("notFound", "Chapter not found");
+    return this.insertComment(ch.story_id, chapterId, body, parentId);
+  }
+
+  async createStoryComment(storyId: string, body: string, parentId?: string | null): Promise<Comment> {
+    return this.insertComment(storyId, null, body, parentId);
   }
 
   /** V4-15: author-only edit, mirroring comments_owner_update RLS
@@ -1670,19 +1771,80 @@ export class DemoProvider implements DataProvider {
     c.updated_at = now;
     c.edited_at = now;
     this.persist();
-    return { ...c, author: this.db.profiles.find((p) => p.id === me) };
+    return this.hydrateComment(c);
   }
 
   async deleteComment(id: string): Promise<void> {
     const me = await this.requireUid();
-    const i = this.db.comments.findIndex((c) => c.id === id);
-    if (i < 0) throw new AppError("notFound", "Comment not found");
-    const c = this.db.comments[i];
+    const c = this.db.comments.find((x) => x.id === id);
+    if (!c) throw new AppError("notFound", "Comment not found");
     const actor = this.db.profiles.find((p) => p.id === me);
     const isMod = actor?.role === "moderator" || actor?.role === "admin";
     if (c.author_id !== me && !isMod) throw new AppError("notAuthor", "You can only delete your own comment");
-    this.db.comments.splice(i, 1);
+    const removedIds = new Set(
+      this.db.comments.filter((x) => x.id === id || x.parent_id === id).map((x) => x.id)
+    );
+    this.db.comments = this.db.comments.filter((x) => !removedIds.has(x.id));
+    this.db.commentLikes = this.db.commentLikes.filter((l) => !removedIds.has(l.comment_id));
     this.persist();
+  }
+
+  async toggleCommentLike(commentId: string): Promise<{ liked: boolean; count: number }> {
+    const me = await this.requireUid();
+    const c = this.db.comments.find((x) => x.id === commentId);
+    if (!c || c.status !== "visible") throw new AppError("notFound", "Comment not found");
+    const idx = this.db.commentLikes.findIndex((l) => l.comment_id === commentId && l.user_id === me);
+    let liked: boolean;
+    if (idx >= 0) {
+      this.db.commentLikes.splice(idx, 1);
+      liked = false;
+    } else {
+      this.db.commentLikes.push({ comment_id: commentId, user_id: me, created_at: new Date().toISOString() });
+      liked = true;
+    }
+    this.persist();
+    const count = this.db.commentLikes.filter((l) => l.comment_id === commentId).length;
+    return { liked, count };
+  }
+
+  async toggleCommentAuthorLove(commentId: string): Promise<boolean> {
+    const me = await this.requireUid();
+    const c = this.db.comments.find((x) => x.id === commentId);
+    if (!c) throw new AppError("notFound", "Comment not found");
+    if (c.status !== "visible") throw new AppError("generic", "Comment is not visible");
+    const story = this.db.stories.find((s) => s.id === c.story_id);
+    if (!story) throw new AppError("notFound", "Story not found");
+    if (story.author_id !== me) throw new AppError("notAuthor", "Only the story author can love comments");
+    const next = !c.author_loved;
+    const now = new Date().toISOString();
+    c.author_loved = next;
+    c.author_loved_at = next ? now : null;
+    c.updated_at = now;
+
+    if (next && c.author_id !== story.author_id) {
+      const alreadyNotified = this.db.notifications.some(
+        (n) => n.user_id === c.author_id && n.type === "comment_loved" && n.data?.commentId === c.id
+      );
+      if (!alreadyNotified) {
+        const chapter = c.chapter_id ? this.db.chapters.find((ch) => ch.id === c.chapter_id) ?? null : null;
+        const author = this.db.profiles.find((p) => p.id === story.author_id);
+        this.pushNotification(
+          c.author_id,
+          "comment_loved",
+          {
+            storyTitle: story.title,
+            chapterTitle: chapter?.title ?? "",
+            actorName: author?.display_name || author?.username || "",
+            snippet: c.body.slice(0, 140),
+            commentId: c.id,
+          },
+          this.commentLink(story, chapter, c.id)
+        );
+      }
+    }
+
+    this.persist();
+    return next;
   }
 
   // --------------------------------------------------------- keepsakes (V4-27a)
@@ -2574,13 +2736,17 @@ export class DemoProvider implements DataProvider {
       if (publicKeepsakeCount >= 5) {
         earned.push("keepsake_maker");
       }
-      // Visible comments on >= 10 distinct OTHER writers' public stories
+      // Visible comments on >= 10 distinct OTHER writers' public stories (chapter + story page)
       const commentedStoryIds = new Set<string>();
       for (const cm of this.db.comments) {
         if (cm.author_id !== uid || cm.status !== "visible") continue;
-        const ch = this.db.chapters.find((c) => c.id === cm.chapter_id && c.status === "published");
-        if (!ch) continue;
-        const s = this.db.stories.find((st) => st.id === ch.story_id);
+        let storyId = cm.story_id;
+        if (cm.chapter_id !== null) {
+          const ch = this.db.chapters.find((c) => c.id === cm.chapter_id && c.status === "published");
+          if (!ch) continue;
+          storyId = ch.story_id;
+        }
+        const s = this.db.stories.find((st) => st.id === storyId);
         if (!s || !this.isPublicStory(s) || s.author_id === uid) continue;
         commentedStoryIds.add(s.id);
       }
@@ -2628,13 +2794,18 @@ export class DemoProvider implements DataProvider {
     if (targetType === "comment") {
       const cm = this.db.comments.find((x) => x.id === targetId);
       if (!cm) return null;
-      const c = this.db.chapters.find((x) => x.id === cm.chapter_id);
-      const s = c && this.db.stories.find((x) => x.id === c.story_id);
+      const c = cm.chapter_id ? this.db.chapters.find((x) => x.id === cm.chapter_id) ?? null : null;
+      const s = this.db.stories.find((x) => x.id === (c?.story_id ?? cm.story_id));
       const a = s && this.db.profiles.find((p) => p.id === s.author_id);
-      const context = s && c ? ` (${s.title} — ${c.title})` : "";
+      const context = s ? (c ? ` (${s.title} — ${c.title})` : ` (${s.title})`) : "";
+      const url = s && a?.username && s.slug
+        ? c?.slug
+          ? `/stories/${a.username}/${s.slug}/${c.slug}#comment-${cm.id}`
+          : `/stories/${a.username}/${s.slug}#comment-${cm.id}`
+        : null;
       return {
         label: `Comment${context}: ${cm.body.slice(0, 80)}`,
-        url: s && c && a ? `/stories/${a.username}/${s.slug}/${c.slug}` : null,
+        url,
         status: cm.status,
       };
     }
