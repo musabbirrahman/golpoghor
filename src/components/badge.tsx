@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "../lib/app-context";
 import { getBadgeDef, sortUserBadges, type BadgeDef, type BadgeShape } from "../lib/badges";
+import { toBnDigits } from "../lib/utils";
 import type { BadgeId, Story, UserBadgeId } from "../lib/types";
 
 /** Distinct crisp vector emblem per badge id — no emoji icons. */
@@ -132,6 +133,16 @@ function BadgeIcon({ id, className = "h-3 w-3" }: { id: BadgeId; className?: str
           <path d="M12 2.5l2.3 6.2L20.5 11l-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3L12 2.5z" />
         </svg>
       );
+    case "anthology_champion":
+      // Crowned trophy with triple star accent
+      return (
+        <svg {...props} strokeWidth={1.85}>
+          <path d="M7.5 7.5h9v4a4.5 4.5 0 0 1-9 0v-4z" />
+          <path d="M7.5 8.5H5a2 2 0 0 0 2 3h.5M16.5 8.5H19a2 2 0 0 1-2 3h-.5" />
+          <path d="M12 16v3.5M8.8 20.5h6.4" />
+          <path d="M12 2.2l.8 1.7 1.8.2-1.3 1.2.3 1.8L12 6.2l-1.6.9.3-1.8-1.3-1.2 1.8-.2L12 2.2z" fill="currentColor" stroke="none" />
+        </svg>
+      );
     case "anthology_winner":
       return (
         <svg {...props}>
@@ -239,6 +250,16 @@ function shapePath(shape: BadgeShape): string {
       for (let i = 0; i < 32; i++) {
         const r = i % 2 === 0 ? 19.2 : 15.6;
         const a = (i * Math.PI) / 16 - Math.PI / 2;
+        pts.push(`${(20 + r * Math.cos(a)).toFixed(2)},${(20 + r * Math.sin(a)).toFixed(2)}`);
+      }
+      return `M${pts.join("L")}Z`;
+    }
+    case "imperial_star": {
+      // 8-point royal compass star for supreme anthology champion
+      const pts: string[] = [];
+      for (let i = 0; i < 16; i++) {
+        const r = i % 2 === 0 ? 19.0 : 12.6;
+        const a = (i * Math.PI) / 8 - Math.PI / 2;
         pts.push(`${(20 + r * Math.cos(a)).toFixed(2)},${(20 + r * Math.sin(a)).toFixed(2)}`);
       }
       return `M${pts.join("L")}Z`;
@@ -414,10 +435,12 @@ export function PremiumBadge({
   id,
   variant = "inline",
   interactive = true,
+  anthologyWins,
 }: {
   id: BadgeId;
   variant?: "inline" | "showcase" | "icon";
   interactive?: boolean;
+  anthologyWins?: number;
 }) {
   const { t, locale } = useApp();
   const [open, setOpen] = useState(false);
@@ -477,6 +500,22 @@ export function PremiumBadge({
   const isShowcase = variant === "showcase";
   const isIconOnly = variant === "icon";
   const isSupreme = def.tier === "supreme";
+  const showWinCount =
+    (def.id === "anthology_winner" || def.id === "anthology_champion") &&
+    typeof anthologyWins === "number" &&
+    anthologyWins >= 2;
+  const winMult = showWinCount
+    ? `×${locale === "bn" ? toBnDigits(anthologyWins) : String(anthologyWins)}`
+    : null;
+  const winSummary =
+    (def.id === "anthology_winner" || def.id === "anthology_champion") &&
+    typeof anthologyWins === "number" &&
+    anthologyWins >= 1
+      ? t("anthology", "badgeWinCount").replace(
+          "{count}",
+          locale === "bn" ? toBnDigits(anthologyWins) : String(anthologyWins)
+        )
+      : null;
 
   const pillStyle: React.CSSProperties = isIconOnly
     ? {}
@@ -490,15 +529,29 @@ export function PremiumBadge({
       };
 
   const cls = isIconOnly
-    ? `inline-flex shrink-0 items-center justify-center transition-transform duration-150 hover:scale-110 ${
-        isSupreme ? "badge-supreme-glow rounded-full" : ""
+    ? `relative inline-flex shrink-0 items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 ${
+        isSupreme
+          ? def.id === "anthology_champion"
+            ? "badge-champion-glow"
+            : "badge-supreme-glow"
+          : ""
       }`
     : isShowcase
       ? `inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1.5 pl-1.5 pr-3.5 text-xs font-semibold leading-none transition-transform duration-150 hover:-translate-y-0.5 sm:text-[13px] ${def.pillClass}`
       : `inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border py-[2px] pl-[2px] pr-2 text-[10px] font-semibold leading-none sm:text-[11px] ${def.pillClass}`;
 
   const content = isIconOnly ? (
-    <BadgeMedallionIconSized def={def} size={22} withGlow />
+    <>
+      <BadgeMedallionIconSized def={def} size={22} withGlow />
+      {winMult && (
+        <span
+          className="absolute -bottom-1 -right-1.5 rounded-full border border-[#F0C860] bg-[#16362B] px-1 text-[8px] font-bold leading-tight text-[#FFF3CC]"
+          aria-hidden
+        >
+          {winMult}
+        </span>
+      )}
+    </>
   ) : (
     <>
       <BadgeMedallionIconSized
@@ -507,6 +560,17 @@ export function PremiumBadge({
         withGlow={isShowcase}
       />
       <span className="leading-none">{label}</span>
+      {winMult && (
+        <span
+          className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+            isSupreme
+              ? "bg-[#FFF3CC]/20 text-[#FFF3CC] ring-1 ring-[#F0C860]/50"
+              : "bg-ink/10 text-ink"
+          }`}
+        >
+          {winMult}
+        </span>
+      )}
     </>
   );
 
@@ -571,7 +635,10 @@ export function PremiumBadge({
             <div className="flex items-center gap-3">
               <BadgeMedallionIconSized def={def} size={38} withGlow />
               <div className="min-w-0">
-                <p className="font-serif text-sm font-bold text-ink">{label}</p>
+                <p className="font-serif text-sm font-bold text-ink">
+                  {label}
+                  {winMult ? ` ${winMult}` : ""}
+                </p>
                 {def.tier === "supreme" && (
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-gold">
                     {locale === "bn" ? "সর্বোচ্চ সম্মাননা" : "Supreme Honor"}
@@ -580,6 +647,11 @@ export function PremiumBadge({
               </div>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-ink-soft">{description}</p>
+            {winSummary && (
+              <p className="mt-2 rounded-lg bg-gold-soft/60 px-2.5 py-1.5 text-[11px] font-semibold text-ink">
+                {winSummary}
+              </p>
+            )}
           </div>,
           document.body
         )}
@@ -596,11 +668,13 @@ export function UserBadgeList({
   max,
   variant = "inline",
   className = "",
+  anthologyWins,
 }: {
   badges?: readonly UserBadgeId[] | null;
   max?: number;
   variant?: "inline" | "showcase" | "icon";
   className?: string;
+  anthologyWins?: number;
 }) {
   if (!badges || badges.length === 0) return null;
   const sorted = sortUserBadges(badges);
@@ -609,7 +683,7 @@ export function UserBadgeList({
   return (
     <span className={`inline-flex flex-wrap items-center gap-1.5 ${className}`}>
       {shown.map((id) => (
-        <PremiumBadge key={id} id={id} variant={variant} />
+        <PremiumBadge key={id} id={id} variant={variant} anthologyWins={anthologyWins} />
       ))}
     </span>
   );
@@ -636,8 +710,10 @@ export function StoryTranslatedBadge({
  */
 export function ProfileAchievements({
   badges,
+  anthologyWins,
 }: {
   badges?: readonly UserBadgeId[] | null;
+  anthologyWins?: number;
 }) {
   const { t } = useApp();
   if (!badges || badges.length === 0) return null;
@@ -659,7 +735,7 @@ export function ProfileAchievements({
       <div className="mt-1.5 h-0.5 w-8 bg-gold" aria-hidden />
       <div className="mt-3.5 flex flex-wrap gap-2.5">
         {sorted.map((id) => (
-          <PremiumBadge key={id} id={id} variant="showcase" />
+          <PremiumBadge key={id} id={id} variant="showcase" anthologyWins={anthologyWins} />
         ))}
       </div>
     </section>

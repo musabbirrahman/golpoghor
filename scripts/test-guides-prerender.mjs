@@ -1072,6 +1072,84 @@ for (const storyHref of [
       ogSupRes.statusCode === 200 &&
       ogSupRes.body.includes(`<ul>${expectedAllReader.map((x) => `<li>${x}</li>`).join("")}</ul>`) &&
       ogSupRes.body.includes(`"award":${JSON.stringify(expectedAllReader)}`));
+
+    // Anthology champion (×3) author prerender + /anthologies/:slug OG prerender
+    const prevFetch3 = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      const jsonRes = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => data, headers: new Headers({ "content-type": "application/json" }) });
+      if (u.includes("/rest/v1/profiles") && u.includes("champ_writer")) {
+        return jsonRes([{ id: "u-champ", username: "champ_writer", display_name: "চ্যাম্পিয়ন লেখক", bio: "3-time winner", avatar_path: null, role: "reader" }]);
+      }
+      if (u.includes("/rest/v1/rpc/get_user_badges")) {
+        return jsonRes([{ user_id: "u-champ", badges: ["anthology_winner", "anthology_champion"] }]);
+      }
+      if (u.includes("/rest/v1/rpc/get_anthology_win_counts")) {
+        return jsonRes([{ user_id: "u-champ", win_count: 3 }]);
+      }
+      if (u.includes("/rest/v1/anthologies?slug=eq.shorot-2026")) {
+        return jsonRes([{
+          id: "anth-1", slug: "shorot-2026",
+          title_bn: "শরৎ সংকলন ২০২৬", title_en: "Autumn Anthology 2026",
+          theme_bn: "শরতের গল্প", theme_en: "Autumn tales",
+          deadline: "2027-01-15T00:00:00Z", status: "announced",
+        }]);
+      }
+      if (u.includes("/rest/v1/anthologies?slug=eq.draft-open-2026")) {
+        return jsonRes([{
+          id: "anth-open", slug: "draft-open-2026",
+          title_bn: "খোলা সংকলন ২০২৬", title_en: "Open Anthology 2026",
+          theme_bn: "চলমান প্রতিযোগিতা", theme_en: "Ongoing contest",
+          deadline: "2027-03-15T00:00:00Z", status: "open",
+        }]);
+      }
+      if (u.includes("/rest/v1/anthology_submissions?")) {
+        return jsonRes([{
+          winner_rank: 1,
+          story: { title: "সোনালী শরৎ", slug: "sonali-shorot", author: { username: "champ_writer", display_name: "চ্যাম্পিয়ন লেখক" } },
+          author: { username: "champ_writer", display_name: "চ্যাম্পিয়ন লেখক" },
+        }]);
+      }
+      if (u.includes("/rest/v1/stories?")) return jsonRes([]);
+      return jsonRes([], 404);
+    };
+    const ogChampRes = mockRes();
+    await ogPageHandler(mockReq({ kind: "author", username: "champ_writer" }, GB), ogChampRes);
+    const ogAnthRes = mockRes();
+    await ogPageHandler(mockReq({ kind: "anthology", slug: "shorot-2026" }, GB), ogAnthRes);
+    const ogAnthFb = mockRes();
+    await ogPageHandler(mockReq({ kind: "anthology", slug: "shorot-2026" }, "facebookexternalhit/1.1"), ogAnthFb);
+    const ogOpenAnthRes = mockRes();
+    await ogPageHandler(mockReq({ kind: "anthology", slug: "draft-open-2026" }, GB), ogOpenAnthRes);
+    const ogOpenAnthFb = mockRes();
+    await ogPageHandler(mockReq({ kind: "anthology", slug: "draft-open-2026" }, "facebookexternalhit/1.1"), ogOpenAnthFb);
+    globalThis.fetch = prevFetch3;
+
+    check("anthology champion prerender: supreme champion + winner include ×3 multiplier",
+      ogChampRes.statusCode === 200 &&
+      ogChampRes.body.includes("<li>সংকলন চ্যাম্পিয়ন (Anthology Champion) ×3</li>") &&
+      ogChampRes.body.includes("<li>সংকলন বিজয়ী (Anthology Winner) ×3</li>") &&
+      ogChampRes.body.includes('"award":["সংকলন চ্যাম্পিয়ন (Anthology Champion) ×3","সংকলন বিজয়ী (Anthology Winner) ×3"]'));
+    check("anthology detail prerender GB: title + theme + ranked winner #1",
+      ogAnthRes.statusCode === 200 &&
+      ogAnthRes.body.includes("শরৎ সংকলন ২০২৬") &&
+      ogAnthRes.body.includes("সোনালী শরৎ") &&
+      ogAnthRes.body.includes("#1"));
+    check("anthology detail OG FB: title + Winners description",
+      ogAnthFb.statusCode === 200 &&
+      ogAnthFb.body.includes("শরৎ সংকলন ২০২৬") &&
+      ogAnthFb.body.includes("Winners: #1 সোনালী শরৎ"));
+    check("anthology open prerender GB: does NOT leak unannounced winners",
+      ogOpenAnthRes.statusCode === 200 &&
+      ogOpenAnthRes.body.includes("খোলা সংকলন ২০২৬") &&
+      !ogOpenAnthRes.body.includes("সোনালী শরৎ") &&
+      !ogOpenAnthRes.body.includes("Winners:") &&
+      !ogOpenAnthRes.body.includes("বিজয়ী ও র‍্যাংকিং"));
+    check("anthology open OG FB: does NOT leak unannounced winners",
+      ogOpenAnthFb.statusCode === 200 &&
+      ogOpenAnthFb.body.includes("খোলা সংকলন ২০২৬") &&
+      !ogOpenAnthFb.body.includes("সোনালী শরৎ") &&
+      !ogOpenAnthFb.body.includes("Winners:"));
   } finally {
     globalThis.fetch = prevFetch;
     if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;

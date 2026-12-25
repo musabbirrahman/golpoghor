@@ -179,6 +179,12 @@ export function CommentSection({
     enabled: commentAuthorIds.length > 0,
     staleTime: 60_000,
   });
+  const commentWinCountsQuery = useQuery({
+    queryKey: ["anthology-win-counts", commentAuthorIds],
+    queryFn: () => dp.getAnthologyWinCounts(commentAuthorIds),
+    enabled: commentAuthorIds.length > 0,
+    staleTime: 60_000,
+  });
 
   // Group strictly 1-level replies under visible top-level parents.
   // Replies whose parent was hidden/removed by moderation are suppressed cleanly.
@@ -379,6 +385,10 @@ export function CommentSection({
       commentBadgesQuery.data && Object.hasOwn(commentBadgesQuery.data, c.author_id)
         ? commentBadgesQuery.data[c.author_id]
         : null;
+    const anthologyWins =
+      commentWinCountsQuery.data && Object.hasOwn(commentWinCountsQuery.data, c.author_id)
+        ? commentWinCountsQuery.data[c.author_id]
+        : undefined;
     const isOwner = !!profile?.id && c.author_id === profile.id;
     const isHighlighted = highlightId === c.id;
     const profileHref = `/authors/${encodeURIComponent(username)}`;
@@ -424,7 +434,7 @@ export function CommentSection({
                   {displayName}
                 </span>
               )}
-              <UserBadgeList badges={badges} max={3} variant="icon" />
+              <UserBadgeList badges={badges} max={3} variant="icon" anthologyWins={anthologyWins} />
             </div>
 
             <div className={`mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${themeFaintCls(theme)}`}>

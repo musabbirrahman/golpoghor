@@ -163,6 +163,9 @@ const files = [
   "supabase/migrations/20261224230000_keepsake_art_and_likes.sql",
   "supabase/migrations/20261224235000_discovery_shelves.sql",
   "supabase/migrations/20261225120000_pack_d2.sql",
+  "supabase/migrations/20261225180000_reading_activity.sql",
+  "supabase/migrations/20261225200000_reading_streak_badges.sql",
+  "supabase/migrations/20261225220000_anthology_visibility.sql",
   "supabase/seed.sql",
 ];
 
@@ -438,6 +441,37 @@ for (const f of files) {
       ]) {
         if (!fnMatch[0].includes(`'${bid}'`))
           errors.push(`${f}: get_user_badges must award '${bid}'`);
+      }
+    }
+  }
+
+  // Anthology visibility & champion badge migration invariants (2026-12-25)
+  if (f.includes("25220000_anthology_visibility")) {
+    for (const nt of ["anthology_open", "anthology_winners"]) {
+      if (!sql.includes(`'${nt}'`))
+        errors.push(`${f}: missing notification type '${nt}'`);
+    }
+    if (!/'anthology_champion'/.test(sql))
+      errors.push(`${f}: get_user_badges must award 'anthology_champion'`);
+    const policyMatch = sql.match(/create policy anthology_submissions_select on public\.anthology_submissions[\s\S]*?;/);
+    if (!policyMatch || !/a\.status\s*=\s*'announced'/.test(policyMatch[0]))
+      errors.push(`${f}: anthology_submissions_select must gate public winner reads on status = 'announced'`);
+    for (const fn of [
+      "anthologies_notify_open",
+      "anthologies_notify_winners",
+      "delete_anthology",
+      "get_anthology_win_counts",
+      "get_user_badges",
+    ]) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}[\\s\\S]*?\\$\\$;`));
+      if (!m) errors.push(`${f}: missing function ${fn}`);
+      else {
+        if (!/security definer/i.test(m[0]))
+          errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set search_path = public/i.test(m[0]))
+          errors.push(`${f}: ${fn} must set search_path = public`);
+        if ((fn === "get_anthology_win_counts" || fn === "get_user_badges") && !/a\.status\s*=\s*'announced'/.test(m[0]))
+          errors.push(`${f}: ${fn} must restrict anthology wins to a.status = 'announced'`);
       }
     }
   }

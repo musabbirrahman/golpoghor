@@ -397,10 +397,13 @@ export interface DataProvider {
     id: string,
     patch: Partial<AnthologyInput & { status: AnthologyStatus }>
   ): Promise<Anthology>;
+  deleteAnthology(id: string): Promise<void>;
   listAnthologySubmissions(anthologyId: string): Promise<AnthologySubmission[]>;
   submitToAnthology(anthologyId: string, storyId: string, note?: string): Promise<AnthologySubmission>;
   withdrawAnthologySubmission(submissionId: string): Promise<void>;
   setAnthologyWinner(submissionId: string, isWinner: boolean, rank?: number | null): Promise<void>;
+  /** Public batched lookup of distinct winning anthology counts per author. */
+  getAnthologyWinCounts(userIds: string[]): Promise<Record<string, number>>;
 
   // ----------------------------------------------------------- badges
   /** Public batched lookup of earned user badges (priority-sorted). */

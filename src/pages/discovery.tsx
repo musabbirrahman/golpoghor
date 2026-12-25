@@ -13,6 +13,7 @@ import { KeepsakeStripSkeleton, PanelSkeleton, ShelfHeadSkeleton, StoryCardSkele
 import { Cover, StoryCard, StoryRow, storyPath } from "../components/story-card";
 import { ContinueReadingCard } from "../components/continue-reading";
 import { GentleReadingStreak } from "../components/reading-streak";
+import { HomeAnthologySection } from "../components/anthology-banner";
 import { ShelfHead, ShelfIcon, ShelfRow, VerticalShelfList, shelfAccentHex } from "../components/shelf-blocks";
 import { PopularGuideCard } from "../components/guide-cards";
 import { resolveGuideCard, type HubCardData } from "../lib/guide-cards";
@@ -458,6 +459,8 @@ export function HomePage() {
       </section>
 
       <GentleReadingStreak compact />
+
+      <HomeAnthologySection />
 
       {!!session && (inProgress.data?.length ?? 0) > 0 && (
         <Shelf

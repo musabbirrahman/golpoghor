@@ -2267,6 +2267,40 @@ export class SupabaseProvider implements DataProvider {
     return data as Anthology;
   }
 
+  async deleteAnthology(id: string): Promise<void> {
+    const rpc = await this.sb.rpc("delete_anthology", { p_anthology_id: id });
+    if (!rpc.error) return;
+    const msg = typeof rpc.error.message === "string" ? rpc.error.message : "";
+    const isMissingRpc =
+      rpc.error.code === "PGRST202" ||
+      rpc.error.code === "42883" ||
+      /could not find the function|does not exist/i.test(msg);
+    if (isMissingRpc) {
+      const { error } = await this.sb.from("anthologies").delete().eq("id", id);
+      if (error) throw toAppError(error);
+      return;
+    }
+    if (msg.includes("NOT_MODERATOR")) throw new AppError("notModerator", msg);
+    if (msg.includes("NOT_FOUND")) throw new AppError("notFound", msg);
+    throw toAppError(rpc.error);
+  }
+
+  async getAnthologyWinCounts(userIds: string[]): Promise<Record<string, number>> {
+    const unique = [...new Set(userIds.filter(Boolean))];
+    if (!unique.length) return {};
+    const { data, error } = await this.sb.rpc("get_anthology_win_counts", {
+      p_user_ids: unique,
+    });
+    if (error || !Array.isArray(data)) return {};
+    const out: Record<string, number> = {};
+    for (const row of data as Array<{ user_id?: string; win_count?: number }>) {
+      if (row.user_id && typeof row.win_count === "number" && row.win_count > 0) {
+        out[row.user_id] = row.win_count;
+      }
+    }
+    return out;
+  }
+
   async listAnthologySubmissions(anthologyId: string): Promise<AnthologySubmission[]> {
     const { data, error } = await this.sb
       .from("anthology_submissions")

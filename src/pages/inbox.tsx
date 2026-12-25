@@ -45,6 +45,8 @@ const TYPE_TONE: Record<AppNotification["type"], "gold" | "clay" | "sage" | "riv
   keepsake_liked: "gold",
   writer_milestone: "gold",
   writer_weekly_digest: "river",
+  anthology_open: "river",
+  anthology_winners: "gold",
 };
 
 function NotificationRow({ n }: { n: AppNotification }) {

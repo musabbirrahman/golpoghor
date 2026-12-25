@@ -3208,6 +3208,31 @@ export class DemoProvider implements DataProvider {
       updated_at: now,
     };
     this.db.anthologies.push(row);
+    // Notify all distinct writers on new open anthology (deduped by anthologyId)
+    const writerIds = new Set(this.db.stories.map((s) => s.author_id).filter(Boolean));
+    for (const wid of writerIds) {
+      const exists = this.db.notifications.some(
+        (n) =>
+          n.user_id === wid &&
+          n.type === "anthology_open" &&
+          n.data?.anthologyId === row.id
+      );
+      if (exists) continue;
+      this.pushNotification(
+        wid,
+        "anthology_open",
+        {
+          anthologyId: row.id,
+          slug: row.slug,
+          titleBn: row.title_bn,
+          titleEn: row.title_en,
+          themeBn: row.theme_bn,
+          themeEn: row.theme_en,
+          deadline: row.deadline,
+        },
+        `/anthologies/${row.slug}`
+      );
+    }
     this.persist();
     return { ...row };
   }
@@ -3220,6 +3245,7 @@ export class DemoProvider implements DataProvider {
     this.requireModerator(me);
     const a = this.db.anthologies.find((x) => x.id === id);
     if (!a) throw new AppError("notFound", "Anthology not found");
+    const prevStatus = a.status;
     if (patch.slug !== undefined) a.slug = patch.slug.trim().toLowerCase();
     if (patch.title_bn !== undefined) a.title_bn = patch.title_bn.trim();
     if (patch.title_en !== undefined) a.title_en = patch.title_en.trim();
@@ -3230,8 +3256,83 @@ export class DemoProvider implements DataProvider {
     if (patch.deadline !== undefined) a.deadline = patch.deadline;
     if (patch.status !== undefined) a.status = patch.status;
     a.updated_at = new Date().toISOString();
+
+    if (prevStatus !== "announced" && a.status === "announced") {
+      const recipients = new Set<string>();
+      for (const s of this.db.stories) if (s.author_id) recipients.add(s.author_id);
+      for (const sub of this.db.anthologySubmissions) {
+        if (sub.anthology_id === a.id && sub.author_id) recipients.add(sub.author_id);
+      }
+      for (const rid of recipients) {
+        const exists = this.db.notifications.some(
+          (n) =>
+            n.user_id === rid &&
+            n.type === "anthology_winners" &&
+            n.data?.anthologyId === a.id
+        );
+        if (exists) continue;
+        const winSub = this.db.anthologySubmissions
+          .filter((s) => s.anthology_id === a.id && s.author_id === rid && s.is_winner)
+          .sort((x, y) => (x.winner_rank ?? 999) - (y.winner_rank ?? 999))[0];
+        const winStory = winSub ? this.db.stories.find((st) => st.id === winSub.story_id) : undefined;
+        this.pushNotification(
+          rid,
+          "anthology_winners",
+          {
+            anthologyId: a.id,
+            slug: a.slug,
+            titleBn: a.title_bn,
+            titleEn: a.title_en,
+            isWinner: winSub ? "true" : "false",
+            rank: winSub?.winner_rank ? String(winSub.winner_rank) : "",
+            storyTitle: winStory?.title ?? "",
+          },
+          `/anthologies/${a.slug}`
+        );
+      }
+    }
+
     this.persist();
     return { ...a };
+  }
+
+  async deleteAnthology(id: string): Promise<void> {
+    const me = await this.requireUid();
+    this.requireModerator(me);
+    const idx = this.db.anthologies.findIndex((a) => a.id === id);
+    if (idx < 0) throw new AppError("notFound", "Anthology not found");
+    this.db.anthologies.splice(idx, 1);
+    this.db.anthologySubmissions = this.db.anthologySubmissions.filter(
+      (s) => s.anthology_id !== id
+    );
+    this.db.notifications = this.db.notifications.filter(
+      (n) =>
+        !(
+          (n.type === "anthology_open" || n.type === "anthology_winners") &&
+          n.data?.anthologyId === id
+        )
+    );
+    this.persist();
+  }
+
+  async getAnthologyWinCounts(userIds: string[]): Promise<Record<string, number>> {
+    const unique = new Set(userIds.filter(Boolean));
+    const winsByUser = new Map<string, Set<string>>();
+    for (const sub of this.db.anthologySubmissions) {
+      if (!sub.is_winner || !unique.has(sub.author_id)) continue;
+      const anth = this.db.anthologies.find((a) => a.id === sub.anthology_id);
+      if (!anth || anth.status !== "announced") continue;
+      const st = this.db.stories.find((s) => s.id === sub.story_id);
+      if (!st || !this.isPublicStory(st)) continue;
+      const set = winsByUser.get(sub.author_id) ?? new Set<string>();
+      set.add(sub.anthology_id);
+      winsByUser.set(sub.author_id, set);
+    }
+    const out: Record<string, number> = {};
+    for (const [uid, set] of winsByUser.entries()) {
+      if (set.size > 0) out[uid] = set.size;
+    }
+    return out;
   }
 
   async listAnthologySubmissions(anthologyId: string): Promise<AnthologySubmission[]> {
@@ -3240,8 +3341,10 @@ export class DemoProvider implements DataProvider {
       const role = this.db.profiles.find((p) => p.id === me)?.role;
       return role === "moderator" || role === "admin";
     })();
+    const anth = this.db.anthologies.find((a) => a.id === anthologyId);
+    const isAnnounced = anth?.status === "announced";
     const rows = this.db.anthologySubmissions
-      .filter((s) => s.anthology_id === anthologyId && (s.is_winner || s.author_id === me || isMod))
+      .filter((s) => s.anthology_id === anthologyId && ((s.is_winner && isAnnounced) || s.author_id === me || isMod))
       .sort((a, b) => {
         if (a.is_winner !== b.is_winner) return a.is_winner ? -1 : 1;
         const ra = a.winner_rank ?? 999;
@@ -3428,14 +3531,19 @@ export class DemoProvider implements DataProvider {
       if (myPublicStories.some((s) => s.featured_position != null)) {
         earned.push("featured_writer");
       }
-      if (
-        this.db.anthologySubmissions.some((sub) => {
-          if (sub.author_id !== uid || !sub.is_winner) return false;
-          const st = this.db.stories.find((s) => s.id === sub.story_id);
-          return !!st && this.isPublicStory(st);
-        })
-      ) {
+      const winAnthologyIds = new Set<string>();
+      for (const sub of this.db.anthologySubmissions) {
+        if (sub.author_id !== uid || !sub.is_winner) continue;
+        const anth = this.db.anthologies.find((a) => a.id === sub.anthology_id);
+        if (!anth || anth.status !== "announced") continue;
+        const st = this.db.stories.find((s) => s.id === sub.story_id);
+        if (st && this.isPublicStory(st)) winAnthologyIds.add(sub.anthology_id);
+      }
+      if (winAnthologyIds.size >= 1) {
         earned.push("anthology_winner");
+      }
+      if (winAnthologyIds.size >= 3) {
+        earned.push("anthology_champion");
       }
       if (myPublicStories.length > 0) {
         earned.push("first_story");

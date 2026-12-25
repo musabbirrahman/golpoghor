@@ -907,6 +907,7 @@ function AnthologiesTab() {
   const [rankDrafts, setRankDrafts] = useState<Record<string, string>>({});
   const [actionErr, setActionErr] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   const anthologiesQuery = useQuery({
     queryKey: ["anthologies"],
@@ -952,6 +953,7 @@ function AnthologiesTab() {
       setDeadline("");
       setSelectedId(created.id);
       qc.invalidateQueries({ queryKey: ["anthologies"] });
+      qc.invalidateQueries({ queryKey: ["notifications"] });
     } catch (err) {
       setCreateErr(err instanceof AppError ? t("errors", err.code) : t("errors", "generic"));
     } finally {
@@ -965,6 +967,10 @@ function AnthologiesTab() {
     try {
       await dp.updateAnthology(id, { status });
       qc.invalidateQueries({ queryKey: ["anthologies"] });
+      qc.invalidateQueries({ queryKey: ["anthology-submissions", id] });
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+      qc.invalidateQueries({ queryKey: ["user-badges"] });
+      qc.invalidateQueries({ queryKey: ["anthology-win-counts"] });
     } catch (err) {
       setActionErr(err instanceof AppError ? t("errors", err.code) : t("errors", "generic"));
     } finally {
@@ -982,6 +988,27 @@ function AnthologiesTab() {
       qc.invalidateQueries({ queryKey: ["anthology-submissions", activeAnthology?.id ?? ""] });
       qc.invalidateQueries({ queryKey: ["anthologies"] });
       qc.invalidateQueries({ queryKey: ["user-badges"] });
+      qc.invalidateQueries({ queryKey: ["anthology-win-counts"] });
+    } catch (err) {
+      setActionErr(err instanceof AppError ? t("errors", err.code) : t("errors", "generic"));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDeleteConfirm() {
+    if (!deleteTargetId) return;
+    setActionErr(null);
+    setBusyId(deleteTargetId);
+    try {
+      await dp.deleteAnthology(deleteTargetId);
+      setDeleteTargetId(null);
+      if (selectedId === deleteTargetId) setSelectedId(null);
+      qc.invalidateQueries({ queryKey: ["anthologies"] });
+      qc.invalidateQueries({ queryKey: ["anthology-submissions"] });
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+      qc.invalidateQueries({ queryKey: ["user-badges"] });
+      qc.invalidateQueries({ queryKey: ["anthology-win-counts"] });
     } catch (err) {
       setActionErr(err instanceof AppError ? t("errors", err.code) : t("errors", "generic"));
     } finally {
@@ -1117,7 +1144,7 @@ function AnthologiesTab() {
                     {t("anthology", "adminSubmissions")}: {subs.length}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-ink-soft">{t("anthology", "adminStatus")}:</span>
                   <Dropdown
                     value={activeAnthology.status}
@@ -1125,6 +1152,15 @@ function AnthologiesTab() {
                     options={statusOptions}
                     ariaLabel={t("anthology", "adminStatus")}
                   />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="!text-clay hover:!bg-clay-soft"
+                    disabled={busyId === activeAnthology.id}
+                    onClick={() => setDeleteTargetId(activeAnthology.id)}
+                  >
+                    {t("anthology", "adminDeleteBtn")}
+                  </Button>
                 </div>
               </div>
 
@@ -1201,6 +1237,26 @@ function AnthologiesTab() {
           )}
         </div>
       )}
+
+      <Modal
+        open={!!deleteTargetId}
+        onClose={() => setDeleteTargetId(null)}
+        title={t("anthology", "adminDeleteConfirmTitle")}
+      >
+        <p className="text-sm text-ink-soft">{t("anthology", "adminDeleteConfirmBody")}</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setDeleteTargetId(null)}>
+            {t("common", "cancel")}
+          </Button>
+          <Button
+            variant="danger"
+            disabled={!!deleteTargetId && busyId === deleteTargetId}
+            onClick={handleDeleteConfirm}
+          >
+            {t("common", "delete")}
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

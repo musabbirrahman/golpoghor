@@ -1861,7 +1861,7 @@ let appealId;
 // ------------------------------------------------ Pack A2: badges + featured notif + carousel
 {
   const { getBadgeDef, sortUserBadges, BADGE_DEFS } = await import("../src/lib/badges.ts");
-  check("badges: all 27 badge types defined (incl. 10 reader/streak badges)", Object.keys(BADGE_DEFS).length === 27);
+  check("badges: all 28 badge types defined (incl. anthology_champion + 10 reader/streak badges)", Object.keys(BADGE_DEFS).length === 28);
   check("badges: prototype keys rejected",
     getBadgeDef("toString") === null &&
     getBadgeDef("constructor") === null &&
@@ -3307,12 +3307,12 @@ let appealId;
   const { BADGE_DEFS } = await import("../src/lib/badges.ts");
   const allDefs = Object.values(BADGE_DEFS);
   const styleSigs = new Set(allDefs.map((d) => `${d.shape}|${d.medallionGrad.join(",")}|${d.filigree}|${d.rimColor}`));
-  check("streak badges: ALL 27 badges have unique visual style signatures", styleSigs.size === 27);
+  check("streak badges: ALL 28 badges have unique visual style signatures", styleSigs.size === 28);
   check("streak badges: streak_100 is supreme sunburst with radiant glow class",
     BADGE_DEFS.streak_100.tier === "supreme" &&
     BADGE_DEFS.streak_100.shape === "sunburst" &&
     BADGE_DEFS.streak_100.pillClass.includes("badge-supreme-glow"));
-  check("streak badges: all 27 badges have BN+EN labels & descriptions (no guilt copy)",
+  check("streak badges: all 28 badges have BN+EN labels & descriptions (no guilt copy)",
     allDefs.every((d) =>
       d.label.bn.length > 0 && d.label.en.length > 0 &&
       d.description.bn.length > 0 && d.description.en.length > 0 &&
@@ -3462,6 +3462,141 @@ let appealId;
     !sbRes["sb-hc24"].includes("helpful_commenter") && sbRes["sb-hc25"].includes("helpful_commenter"));
   check("streak badges: keepsake_curator requires >= 25 public keepsakes",
     !sbRes["sb-kc24"].includes("keepsake_curator") && sbRes["sb-kc25"].includes("keepsake_curator"));
+}
+
+// === Anthology Visibility: notifications, win counts, supreme champion, admin delete recalc
+{
+  const { BADGE_DEFS } = await import("../src/lib/badges.ts");
+  check("anthology visibility: anthology_champion is supreme imperial_star with unique glow",
+    BADGE_DEFS.anthology_champion.tier === "supreme" &&
+    BADGE_DEFS.anthology_champion.shape === "imperial_star" &&
+    BADGE_DEFS.anthology_champion.pillClass.includes("badge-champion-glow"));
+
+  const dpAV = new DemoProvider();
+  dpAV.resetDemo();
+  const futureDl = new Date(Date.now() + 20 * 86400000).toISOString();
+
+  await dpAV.signUp({ email: "av_w1@example.com", password: "secret12", username: "av_w1", displayName: "AV Writer 1" });
+  const w1Id = (await dpAV.getSession()).user.id;
+  const pubAv = async (title, slug) => {
+    const st = await dpAV.createStory({ title, slug, summary: title, language: "bn", genre: "রোমান্স", tags: [] });
+    const ch = await dpAV.createChapter(st.id, { title: "অধ্যায় ১", slug: "ch-1", body: paragraphsToDoc(["পাঠ"]) });
+    await dpAV.updateChapter(ch.id, { status: "published" });
+    await dpAV.updateStory(st.id, { status: "complete" });
+    return st;
+  };
+  const s1 = await pubAv("গল্প ১", "av-s1");
+  const s2 = await pubAv("গল্প ২", "av-s2");
+  const s3 = await pubAv("গল্প ৩", "av-s3");
+  await dpAV.signOut();
+
+  await dpAV.signUp({ email: "av_w2@example.com", password: "secret12", username: "av_w2", displayName: "AV Writer 2" });
+  await pubAv("অন্যের গল্প", "av-w2-s1");
+  await dpAV.signOut();
+
+  // Admin creates 3 open anthologies -> all writers receive anthology_open notifications
+  await dpAV.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  const a1 = await dpAV.createAnthology({
+    slug: "av-anth-1", title_bn: "সংকলন ১", title_en: "Anthology 1",
+    theme_bn: "থিম ১", theme_en: "Theme 1", prize_text_bn: "", prize_text_en: "", deadline: futureDl,
+  });
+  const a2 = await dpAV.createAnthology({
+    slug: "av-anth-2", title_bn: "সংকলন ২", title_en: "Anthology 2",
+    theme_bn: "থিম ২", theme_en: "Theme 2", prize_text_bn: "", prize_text_en: "", deadline: futureDl,
+  });
+  const a3 = await dpAV.createAnthology({
+    slug: "av-anth-3", title_bn: "সংকলন ৩", title_en: "Anthology 3",
+    theme_bn: "থিম ৩", theme_en: "Theme 3", prize_text_bn: "", prize_text_en: "", deadline: futureDl,
+  });
+  await dpAV.signOut();
+
+  await dpAV.signIn("av_w2@example.com", "secret12");
+  const w2OpenNotifs = (await dpAV.listNotifications()).filter((n) => n.type === "anthology_open");
+  check("anthology visibility: all writers receive anthology_open notifications (3 anthologies)",
+    w2OpenNotifs.length === 3);
+  let delRefused = false;
+  try { await dpAV.deleteAnthology(a3.id); } catch { delRefused = true; }
+  check("anthology visibility: non-admin cannot delete anthology", delRefused);
+  await dpAV.signOut();
+
+  // Writer 1 wins all 3 anthologies
+  await dpAV.signIn("av_w1@example.com", "secret12");
+  const sub1 = await dpAV.submitToAnthology(a1.id, s1.id, "");
+  const sub2 = await dpAV.submitToAnthology(a2.id, s2.id, "");
+  const sub3 = await dpAV.submitToAnthology(a3.id, s3.id, "");
+  await dpAV.signOut();
+
+  await dpAV.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpAV.setAnthologyWinner(sub1.id, true, 1);
+  await dpAV.signOut();
+
+  // Unannounced anthology winners must stay hidden from guests and uncounted in badges/win counts
+  const unannGuestSubs = await dpAV.listAnthologySubmissions(a1.id);
+  const unannWc = await dpAV.getAnthologyWinCounts([w1Id]);
+  const unannBadges = (await dpAV.getUserBadges([w1Id]))[w1Id];
+  check("anthology visibility: unannounced winner is hidden from guest and uncounted",
+    unannGuestSubs.length === 0 &&
+    (unannWc[w1Id] ?? 0) === 0 &&
+    !unannBadges.includes("anthology_winner"));
+
+  await dpAV.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpAV.updateAnthology(a1.id, { status: "announced" });
+  await dpAV.updateAnthology(a1.id, { status: "announced" }); // repeat must dedupe!
+  await dpAV.signOut();
+
+  const wc1 = await dpAV.getAnthologyWinCounts([w1Id]);
+  const annGuestSubs = await dpAV.listAnthologySubmissions(a1.id);
+  check("anthology visibility: 1 announced win -> visible to guest, winCount=1, winner only (not champion)",
+    annGuestSubs.length === 1 &&
+    annGuestSubs[0].id === sub1.id &&
+    wc1[w1Id] === 1 &&
+    (await dpAV.getUserBadges([w1Id]))[w1Id].includes("anthology_winner") &&
+    !(await dpAV.getUserBadges([w1Id]))[w1Id].includes("anthology_champion"));
+
+  await dpAV.signIn("av_w1@example.com", "secret12");
+  const w1WinNotif = (await dpAV.listNotifications()).filter((n) => n.type === "anthology_winners" && n.data.anthologyId === a1.id);
+  check("anthology visibility: winner receives personalized anthology_winners notif (deduped)",
+    w1WinNotif.length === 1 && w1WinNotif[0].data.isWinner === "true" && w1WinNotif[0].data.rank === "1");
+  await dpAV.signOut();
+
+  await dpAV.signIn("av_w2@example.com", "secret12");
+  const w2WinNotif = (await dpAV.listNotifications()).filter((n) => n.type === "anthology_winners" && n.data.anthologyId === a1.id);
+  check("anthology visibility: non-winning writer receives anthology_winners announcement",
+    w2WinNotif.length === 1 && w2WinNotif[0].data.isWinner === "false");
+  await dpAV.signOut();
+
+  await dpAV.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpAV.setAnthologyWinner(sub2.id, true, 1);
+  await dpAV.updateAnthology(a2.id, { status: "announced" });
+  await dpAV.setAnthologyWinner(sub3.id, true, 1);
+  const wcBeforeAnn3 = await dpAV.getAnthologyWinCounts([w1Id]);
+  const badgesBeforeAnn3 = (await dpAV.getUserBadges([w1Id]))[w1Id];
+  check("anthology visibility: 3rd win unannounced stays at 2 (no champion yet)",
+    wcBeforeAnn3[w1Id] === 2 && !badgesBeforeAnn3.includes("anthology_champion"));
+  await dpAV.updateAnthology(a3.id, { status: "announced" });
+  const wc3 = await dpAV.getAnthologyWinCounts([w1Id]);
+  const badges3 = (await dpAV.getUserBadges([w1Id]))[w1Id];
+  check("anthology visibility: 3 announced wins -> winCount=3, earns supreme anthology_champion",
+    wc3[w1Id] === 3 && badges3.includes("anthology_champion") && badges3.includes("anthology_winner"));
+
+  // Admin deletes a3 -> drops to 2 wins -> champion removed, winner kept
+  await dpAV.deleteAnthology(a3.id);
+  const wc2 = await dpAV.getAnthologyWinCounts([w1Id]);
+  const badges2 = (await dpAV.getUserBadges([w1Id]))[w1Id];
+  check("anthology visibility: deleting anthology drops 3 -> 2 (removes champion, keeps winner)",
+    (await dpAV.getAnthologyBySlug("av-anth-3")) === null &&
+    wc2[w1Id] === 2 &&
+    !badges2.includes("anthology_champion") &&
+    badges2.includes("anthology_winner"));
+
+  // Admin deletes a1 and a2 -> drops to 0 wins -> winner badge removed
+  await dpAV.deleteAnthology(a1.id);
+  await dpAV.deleteAnthology(a2.id);
+  const wc0 = await dpAV.getAnthologyWinCounts([w1Id]);
+  const badges0 = (await dpAV.getUserBadges([w1Id]))[w1Id];
+  check("anthology visibility: deleting remaining anthologies removes anthology_winner badge",
+    (wc0[w1Id] ?? 0) === 0 && !badges0.includes("anthology_winner"));
+  await dpAV.signOut();
 }
 
 console.log("");

@@ -1476,13 +1476,29 @@ export function AuthorPage() {
     enabled: !!profile?.id,
     staleTime: 60_000,
   });
+  const authorWinCountsQuery = useQuery({
+    queryKey: ["anthology-win-counts", profile?.id],
+    queryFn: () => dp.getAnthologyWinCounts([profile!.id]),
+    enabled: !!profile?.id,
+    staleTime: 60_000,
+  });
   const authorBadges =
     profile && authorBadgesQuery.data && Object.hasOwn(authorBadgesQuery.data, profile.id)
       ? authorBadgesQuery.data[profile.id]
       : [];
+  const authorAnthologyWins =
+    profile && authorWinCountsQuery.data && Object.hasOwn(authorWinCountsQuery.data, profile.id)
+      ? authorWinCountsQuery.data[profile.id]
+      : undefined;
   const authorBadgeAwards = sortUserBadges(authorBadges)
     .filter((id) => Object.hasOwn(BADGE_DEFS, id) && BADGE_DEFS[id].kind === "user" && BADGE_DEFS[id].awardedNow)
-    .map((id) => `${BADGE_DEFS[id].label.bn} (${BADGE_DEFS[id].label.en})`);
+    .map((id) => {
+      const mult =
+        (id === "anthology_winner" || id === "anthology_champion") && (authorAnthologyWins ?? 0) >= 2
+          ? ` ×${authorAnthologyWins}`
+          : "";
+      return `${BADGE_DEFS[id].label.bn} (${BADGE_DEFS[id].label.en})${mult}`;
+    });
 
   // Classic-author page: when no profile owns the username but it is a
   // registered classic author (lib/classic-authors.ts), the page lists
@@ -1854,7 +1870,7 @@ export function AuthorPage() {
         </p>
       )}
 
-      <ProfileAchievements badges={authorBadges} />
+      <ProfileAchievements badges={authorBadges} anthologyWins={authorAnthologyWins} />
 
       <AuthorShareCard
         profile={profile}
@@ -1862,6 +1878,7 @@ export function AuthorPage() {
         url={canonicalUrl(`/authors/${profile.username}`)}
         storyCount={storiesQuery.data?.total ?? storiesQuery.data?.stories.length ?? 0}
         badges={authorBadges}
+        anthologyWins={authorAnthologyWins}
       />
 
       <div className="mt-8 flex gap-6 overflow-x-auto overflow-y-hidden" role="tablist">

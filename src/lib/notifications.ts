@@ -134,6 +134,37 @@ export function notificationText(
           followers: fmtNum(d.followers, locale),
         }),
       };
+    case "anthology_open": {
+      const title = (locale === "bn" ? d.titleBn || d.titleEn : d.titleEn || d.titleBn) ?? "";
+      return {
+        title: tr("notifications", "anthologyOpenTitle"),
+        body: fill(tr("notifications", "anthologyOpenBody"), { title }),
+      };
+    }
+    case "anthology_winners": {
+      const title = (locale === "bn" ? d.titleBn || d.titleEn : d.titleEn || d.titleBn) ?? "";
+      if (d.isWinner === "true") {
+        const hasRank = Boolean(d.rank && d.rank.trim() !== "");
+        return {
+          title: tr("notifications", "anthologyYouWonTitle"),
+          body: fill(
+            tr(
+              "notifications",
+              hasRank ? "anthologyYouWonBody" : "anthologyYouWonUnrankedBody"
+            ),
+            {
+              title,
+              storyTitle: d.storyTitle ?? "",
+              rank: hasRank ? fmtNum(d.rank, locale) : "",
+            }
+          ),
+        };
+      }
+      return {
+        title: tr("notifications", "anthologyWinnersTitle"),
+        body: fill(tr("notifications", "anthologyWinnersBody"), { title }),
+      };
+    }
   }
 }
 

@@ -27,12 +27,15 @@ export type NotificationType =
   | "new_story"
   | "keepsake_liked"
   | "writer_milestone"
-  | "writer_weekly_digest";
+  | "writer_weekly_digest"
+  | "anthology_open"
+  | "anthology_winners";
 
 export type UserBadgeId =
   | "founder"
   | "admin"
   | "streak_100"
+  | "anthology_champion"
   | "featured_writer"
   | "anthology_winner"
   | "completed_novel"

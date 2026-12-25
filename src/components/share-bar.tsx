@@ -143,12 +143,14 @@ export function AuthorShareCard({
   url,
   storyCount,
   badges,
+  anthologyWins,
 }: {
   profile: Pick<Profile, "display_name" | "username" | "bio">;
   avatarUrl: string | null;
   url: string;
   storyCount: number;
   badges?: readonly UserBadgeId[] | null;
+  anthologyWins?: number;
 }) {
   const { t, locale } = useApp();
   const displayStoryCount = locale === "bn" ? toBnDigits(storyCount) : String(storyCount);
@@ -173,7 +175,7 @@ export function AuthorShareCard({
               <p className="truncate font-serif text-lg font-bold text-ink">
                 {profile.display_name}
               </p>
-              <UserBadgeList badges={badges} max={3} variant="icon" />
+              <UserBadgeList badges={badges} max={3} variant="icon" anthologyWins={anthologyWins} />
             </div>
             <p className="truncate text-xs text-ink-faint">
               @{profile.username} · {displayStoryCount} {t("story", "stories")}

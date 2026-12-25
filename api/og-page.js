@@ -398,24 +398,25 @@ const USER_BADGES = {
   founder: { id: "founder", priority: 1, awardedNow: true, bn: "প্রতিষ্ঠাতা", en: "Founder" },
   admin: { id: "admin", priority: 2, awardedNow: true, bn: "অ্যাডমিন", en: "Admin" },
   streak_100: { id: "streak_100", priority: 3, awardedNow: true, bn: "শতদিনের পাঠক", en: "100-Day Reader" },
-  featured_writer: { id: "featured_writer", priority: 4, awardedNow: true, bn: "ফিচার্ড লেখক", en: "Featured Writer" },
-  anthology_winner: { id: "anthology_winner", priority: 5, awardedNow: true, bn: "সংকলন বিজয়ী", en: "Anthology Winner" },
-  completed_novel: { id: "completed_novel", priority: 6, awardedNow: true, bn: "সম্পূর্ণ উপন্যাস", en: "Completed Novel" },
-  streak_30: { id: "streak_30", priority: 7, awardedNow: true, bn: "৩০ দিনের পাঠক", en: "30-Day Reader" },
-  consistent_writer: { id: "consistent_writer", priority: 8, awardedNow: true, bn: "ধারাবাহিক লেখক", en: "Consistent Writer" },
-  first_100_writers: { id: "first_100_writers", priority: 9, awardedNow: true, bn: "প্রথম ১০০ লেখক", en: "First 100 Writers" },
-  bookworm: { id: "bookworm", priority: 10, awardedNow: true, bn: "বইপোকা", en: "Bookworm" },
-  keepsake_curator: { id: "keepsake_curator", priority: 11, awardedNow: true, bn: "কিপসেক সংগ্রাহক", en: "Keepsake Curator" },
-  helpful_commenter: { id: "helpful_commenter", priority: 12, awardedNow: true, bn: "সহৃদয় মন্তব্যকারী", en: "Helpful Commenter" },
-  classic_lover: { id: "classic_lover", priority: 13, awardedNow: true, bn: "ক্লাসিকপ্রেমী", en: "Classic Lover" },
-  translator: { id: "translator", priority: 14, awardedNow: true, bn: "অনুবাদক", en: "Translator" },
-  streak_7: { id: "streak_7", priority: 15, awardedNow: true, bn: "৭ দিনের পাঠক", en: "7-Day Reader" },
-  night_reader: { id: "night_reader", priority: 16, awardedNow: true, bn: "রাতের পাঠক", en: "Night Reader" },
-  keepsake_maker: { id: "keepsake_maker", priority: 17, awardedNow: true, bn: "কিপসেক নির্মাতা", en: "Keepsake Maker" },
-  encourager: { id: "encourager", priority: 18, awardedNow: true, bn: "উৎসাহদাতা", en: "Encourager" },
-  early_supporter: { id: "early_supporter", priority: 19, awardedNow: true, bn: "শুরুর সঙ্গী", en: "Early Supporter" },
-  streak_3: { id: "streak_3", priority: 20, awardedNow: true, bn: "৩ দিনের পাঠক", en: "3-Day Reader" },
-  first_story: { id: "first_story", priority: 21, awardedNow: true, bn: "প্রথম গল্প", en: "First Story" },
+  anthology_champion: { id: "anthology_champion", priority: 4, awardedNow: true, bn: "সংকলন চ্যাম্পিয়ন", en: "Anthology Champion" },
+  featured_writer: { id: "featured_writer", priority: 5, awardedNow: true, bn: "ফিচার্ড লেখক", en: "Featured Writer" },
+  anthology_winner: { id: "anthology_winner", priority: 6, awardedNow: true, bn: "সংকলন বিজয়ী", en: "Anthology Winner" },
+  completed_novel: { id: "completed_novel", priority: 7, awardedNow: true, bn: "সম্পূর্ণ উপন্যাস", en: "Completed Novel" },
+  streak_30: { id: "streak_30", priority: 8, awardedNow: true, bn: "৩০ দিনের পাঠক", en: "30-Day Reader" },
+  consistent_writer: { id: "consistent_writer", priority: 9, awardedNow: true, bn: "ধারাবাহিক লেখক", en: "Consistent Writer" },
+  first_100_writers: { id: "first_100_writers", priority: 10, awardedNow: true, bn: "প্রথম ১০০ লেখক", en: "First 100 Writers" },
+  bookworm: { id: "bookworm", priority: 11, awardedNow: true, bn: "বইপোকা", en: "Bookworm" },
+  keepsake_curator: { id: "keepsake_curator", priority: 12, awardedNow: true, bn: "কিপসেক সংগ্রাহক", en: "Keepsake Curator" },
+  helpful_commenter: { id: "helpful_commenter", priority: 13, awardedNow: true, bn: "সহৃদয় মন্তব্যকারী", en: "Helpful Commenter" },
+  classic_lover: { id: "classic_lover", priority: 14, awardedNow: true, bn: "ক্লাসিকপ্রেমী", en: "Classic Lover" },
+  translator: { id: "translator", priority: 15, awardedNow: true, bn: "অনুবাদক", en: "Translator" },
+  streak_7: { id: "streak_7", priority: 16, awardedNow: true, bn: "৭ দিনের পাঠক", en: "7-Day Reader" },
+  night_reader: { id: "night_reader", priority: 17, awardedNow: true, bn: "রাতের পাঠক", en: "Night Reader" },
+  keepsake_maker: { id: "keepsake_maker", priority: 18, awardedNow: true, bn: "কিপসেক নির্মাতা", en: "Keepsake Maker" },
+  encourager: { id: "encourager", priority: 19, awardedNow: true, bn: "উৎসাহদাতা", en: "Encourager" },
+  early_supporter: { id: "early_supporter", priority: 20, awardedNow: true, bn: "শুরুর সঙ্গী", en: "Early Supporter" },
+  streak_3: { id: "streak_3", priority: 21, awardedNow: true, bn: "৩ দিনের পাঠক", en: "3-Day Reader" },
+  first_story: { id: "first_story", priority: 22, awardedNow: true, bn: "প্রথম গল্প", en: "First Story" },
 };
 
 function resolveEarnedUserBadges(rawIds) {
@@ -617,15 +618,28 @@ export default async function handler(req, res) {
     const profile = profiles?.[0] ?? null;
     if (profile) {
       const display = profile.display_name || profile.username;
-      const [stories, badgeRows] = await Promise.all([
+      const [stories, badgeRows, winCountRows] = await Promise.all([
         get(
           `stories?author_id=eq.${encodeURIComponent(profile.id)}&status=in.(ongoing,complete)&order=published_at.desc.nullslast,id.asc&select=id,title,slug,genre,author_id,published_at,origin_type,original_author,translator_name,summary,tags,subcategories,status,language,cover_path,chapters!inner(id)&chapters.status=eq.published&chapters.limit=1&limit=50`
         ),
         rpc("get_user_badges", { p_user_ids: [profile.id] }),
+        rpc("get_anthology_win_counts", { p_user_ids: [profile.id] }),
       ]);
       const matchedBadgeRow = (badgeRows ?? []).find((r) => r && r.user_id === profile.id);
+      const matchedWinRow = (winCountRows ?? []).find((r) => r && r.user_id === profile.id);
+      const anthologyWins =
+        typeof matchedWinRow?.win_count === "number" && matchedWinRow.win_count > 0
+          ? matchedWinRow.win_count
+          : 0;
       const earnedBadges = resolveEarnedUserBadges(matchedBadgeRow?.badges);
-      const badgeAwards = earnedBadges.map((b) => `${b.bn} (${b.en})`);
+      const formatBadgeLabel = (b) => {
+        const mult =
+          (b.id === "anthology_winner" || b.id === "anthology_champion") && anthologyWins >= 2
+            ? ` ×${anthologyWins}`
+            : "";
+        return `${b.bn} (${b.en})${mult}`;
+      };
+      const badgeAwards = earnedBadges.map(formatBadgeLabel);
       const genres = [...new Set((stories ?? []).map((r) => r.genre))].slice(0, 3);
       const isAuthor = (stories ?? []).length > 0;
       found = true;
@@ -663,7 +677,7 @@ export default async function handler(req, res) {
       }
       jsonLd = { "@context": "https://schema.org", "@graph": graph };
       pageStories = stories;
-      pageData = { kind: "author", profile, avatarUrl, isAuthor, earnedBadges };
+      pageData = { kind: "author", profile, avatarUrl, isAuthor, earnedBadges, anthologyWins };
     } else {
       // No profile owns this username. If it is a registered classic
       // author, serve their public page instead of the generic 404:
@@ -860,6 +874,77 @@ export default async function handler(req, res) {
       found = true;
       canonical = `https://golponeer.com/tags/${encPath(String(params.slug).trim().toLowerCase())}`;
     }
+  } else if (kind === "anthologies") {
+    const rows = await get(
+      `anthologies?order=created_at.desc&select=id,slug,title_bn,title_en,theme_bn,theme_en,prize_text_bn,prize_text_en,deadline,status`
+    );
+    const list = rows ?? [];
+    found = true;
+    canonical = "https://golponeer.com/anthologies";
+    title = "সংকলন প্রতিযোগিতা · Anthology Contests | GolpoNeer";
+    desc = "নির্বাচিত গল্পের সংকলন — নিজের মৌলিক গল্প জমা দিন এবং বিজয়ীদের লেখা পড়ুন। Submit your original story and explore selected winners on GolpoNeer.";
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        breadcrumbList([
+          ["Home", "https://golponeer.com/"],
+          ["Anthologies", canonical],
+        ]),
+      ],
+    };
+    pageStories = [];
+    pageData = { kind: "anthologies", list };
+  } else if (kind === "anthology" && params.slug) {
+    const cleanSlug = String(params.slug).trim().toLowerCase();
+    const rows = await get(
+      `anthologies?slug=eq.${encodeURIComponent(cleanSlug)}&select=id,slug,title_bn,title_en,theme_bn,theme_en,prize_text_bn,prize_text_en,deadline,status&limit=1`
+    );
+    const anth = rows?.[0] ?? null;
+    if (anth) {
+      const winnerRows =
+        anth.status === "announced"
+          ? await get(
+              `anthology_submissions?anthology_id=eq.${encodeURIComponent(anth.id)}&is_winner=eq.true&order=winner_rank.asc.nullslast,created_at.asc&select=winner_rank,story:stories(title,slug,author:profiles!stories_author_id_fkey(username,display_name)),author:profiles!anthology_submissions_author_id_fkey(username,display_name)`
+            )
+          : [];
+      const winners = (winnerRows ?? []).filter((w) => w && w.story?.title);
+      found = true;
+      canonical = `https://golponeer.com/anthologies/${encPath(anth.slug)}`;
+      const titleLabel = [anth.title_bn, anth.title_en].filter(Boolean).join(" · ");
+      title = `${titleLabel} | GolpoNeer`;
+      const themeParts = [anth.theme_bn || anth.theme_en].filter(Boolean);
+      const topLine = winners
+        .slice(0, 3)
+        .map((w, i) => `#${w.winner_rank ?? i + 1} ${w.story.title}`)
+        .join(", ");
+      desc = [
+        ...themeParts,
+        topLine ? `Winners: ${topLine}` : "",
+        "GolpoNeer anthology contest.",
+      ]
+        .filter(Boolean)
+        .join(" · ")
+        .slice(0, 220);
+      const graph = [
+        breadcrumbList([
+          ["Home", "https://golponeer.com/"],
+          ["Anthologies", "https://golponeer.com/anthologies"],
+          [anth.title_en || anth.title_bn, canonical],
+        ]),
+      ];
+      if (winners.length > 0) {
+        graph.push(
+          itemList(
+            winners
+              .filter((w) => w.story?.author?.username && w.story?.slug)
+              .map((w) => bookItem(w.story.title, w.story.author.username, w.story.slug))
+          )
+        );
+      }
+      jsonLd = { "@context": "https://schema.org", "@graph": graph };
+      pageStories = [];
+      pageData = { kind: "anthology", anth, winners };
+    }
   }
 
   // ---- Phase 2 prerender body (search indexers only) ----
@@ -917,14 +1002,20 @@ export default async function handler(req, res) {
   async function renderPageBody() {
     const parts = [];
     if (pageData.kind === "author") {
-      const { profile, avatarUrl, earnedBadges = [] } = pageData;
+      const { profile, avatarUrl, earnedBadges = [], anthologyWins = 0 } = pageData;
       const display = profile.display_name || profile.username;
       if (avatarUrl) parts.push(`<img src="${esc(avatarUrl)}" alt="${esc(display)}">`);
       parts.push(`<h1>${esc(display)}</h1>`);
       if (profile.bio) parts.push(`<p>${esc(profile.bio)}</p>`);
       if (earnedBadges.length > 0) {
         const badgeItems = earnedBadges
-          .map((b) => `<li>${esc(b.bn)} (${esc(b.en)})</li>`)
+          .map((b) => {
+            const mult =
+              (b.id === "anthology_winner" || b.id === "anthology_champion") && anthologyWins >= 2
+                ? ` ×${anthologyWins}`
+                : "";
+            return `<li>${esc(b.bn)} (${esc(b.en)})${esc(mult)}</li>`;
+          })
           .join("");
         parts.push(
           `<section aria-label="অর্জন · Achievements"><h2>অর্জন · Achievements</h2><ul>${badgeItems}</ul></section>`
@@ -984,6 +1075,42 @@ export default async function handler(req, res) {
       const { tag } = pageData;
       parts.push(`<h1>${esc(tag.bn)} · ${esc(tag.en)} stories</h1>`);
       parts.push(await renderStoryList(pageStories, false));
+    } else if (pageData.kind === "anthologies") {
+      const { list } = pageData;
+      parts.push(`<h1>সংকলন প্রতিযোগিতা · Anthology Contests</h1>`);
+      if (list.length > 0) {
+        parts.push(
+          `<ul>${list
+            .map(
+              (a) =>
+                `<li><a href="https://golponeer.com/anthologies/${encPath(a.slug)}">${esc(a.title_bn)} · ${esc(a.title_en)}</a></li>`
+            )
+            .join("")}</ul>`
+        );
+      }
+    } else if (pageData.kind === "anthology") {
+      const { anth, winners } = pageData;
+      parts.push(`<h1>${esc(anth.title_bn)} · ${esc(anth.title_en)}</h1>`);
+      if (anth.theme_bn || anth.theme_en) {
+        parts.push(`<p>${esc(anth.theme_bn || anth.theme_en)}</p>`);
+      }
+      if (winners.length > 0) {
+        parts.push(
+          `<section><h2>বিজয়ী ও র‍্যাংকিং · Winners &amp; Ranking</h2><ol>${winners
+            .map((w, i) => {
+              const r = w.winner_rank ?? i + 1;
+              const u = w.story?.author?.username;
+              const s = w.story?.slug;
+              const link =
+                u && s
+                  ? `<a href="https://golponeer.com/stories/${encPath(u)}/${encPath(s)}">${esc(w.story.title)}</a>`
+                  : esc(w.story.title);
+              const by = w.author?.display_name || w.story?.author?.display_name || "";
+              return `<li>#${esc(r)} ${link}${by ? ` — ${esc(by)}` : ""}</li>`;
+            })
+            .join("")}</ol></section>`
+        );
+      }
     }
     return parts.join("\n");
   }

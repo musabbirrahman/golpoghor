@@ -3,6 +3,7 @@ import type { BadgeId, Locale, UserBadgeId } from "./types";
 /** Distinct silhouette per badge — no generic same circle across the platform. */
 export type BadgeShape =
   | "sunburst"
+  | "imperial_star"
   | "crown_crest"
   | "shield"
   | "diamond"
@@ -114,10 +115,34 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
     shine: "rgba(255, 246, 208, 0.55)",
     pillClass: "badge-supreme-glow ring-1 ring-[#FFE9A6]/60",
   },
+  anthology_champion: {
+    id: "anthology_champion",
+    kind: "user",
+    priority: 4,
+    awardedNow: true,
+    tier: "supreme",
+    shape: "imperial_star",
+    filigree: "rays",
+    label: { bn: "সংকলন চ্যাম্পিয়ন", en: "Anthology Champion" },
+    description: {
+      bn: "৩টি বা তার বেশি সংকলন প্রতিযোগিতায় বিজয়ী হওয়ার সর্বোচ্চ সম্মাননা।",
+      en: "Supreme contest honor awarded for winning 3 or more GolpoNeer anthologies.",
+    },
+    bg: "linear-gradient(135deg, #0E2920 0%, #1B4F3E 42%, #294638 72%, #0C1F18 100%)",
+    border: "#F0C860",
+    text: "#FFF3CC",
+    medallionGrad: ["#FFF2B8", "#D9A83B", "#1E5241"],
+    medallionBg: "linear-gradient(145deg, #FFF2B8 0%, #D9A83B 50%, #1E5241 100%)",
+    medallionInk: "#16362B",
+    rimColor: "#FFF2C2",
+    glow: "0 0 18px rgba(240, 200, 96, 0.62), 0 0 32px rgba(42, 138, 102, 0.44), 0 3px 10px rgba(12, 31, 24, 0.36)",
+    shine: "rgba(255, 248, 214, 0.56)",
+    pillClass: "badge-champion-glow ring-1 ring-[#FFE9A6]/60",
+  },
   featured_writer: {
     id: "featured_writer",
     kind: "user",
-    priority: 4,
+    priority: 5,
     awardedNow: true,
     tier: "prestige",
     shape: "diamond",
@@ -141,7 +166,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   anthology_winner: {
     id: "anthology_winner",
     kind: "user",
-    priority: 5,
+    priority: 6,
     awardedNow: true,
     tier: "prestige",
     shape: "octagon",
@@ -165,7 +190,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   completed_novel: {
     id: "completed_novel",
     kind: "user",
-    priority: 6,
+    priority: 7,
     awardedNow: true,
     tier: "prestige",
     shape: "hexagon",
@@ -189,7 +214,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   streak_30: {
     id: "streak_30",
     kind: "user",
-    priority: 7,
+    priority: 8,
     awardedNow: true,
     tier: "prestige",
     shape: "octagon",
@@ -213,7 +238,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   consistent_writer: {
     id: "consistent_writer",
     kind: "user",
-    priority: 8,
+    priority: 9,
     awardedNow: true,
     tier: "milestone",
     shape: "teardrop_flame",
@@ -237,7 +262,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   first_100_writers: {
     id: "first_100_writers",
     kind: "user",
-    priority: 9,
+    priority: 10,
     awardedNow: true,
     tier: "prestige",
     shape: "hexagon",
@@ -261,7 +286,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   bookworm: {
     id: "bookworm",
     kind: "user",
-    priority: 10,
+    priority: 11,
     awardedNow: true,
     tier: "milestone",
     shape: "hexagon",
@@ -285,7 +310,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   keepsake_curator: {
     id: "keepsake_curator",
     kind: "user",
-    priority: 11,
+    priority: 12,
     awardedNow: true,
     tier: "milestone",
     shape: "diamond",
@@ -309,7 +334,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   helpful_commenter: {
     id: "helpful_commenter",
     kind: "user",
-    priority: 12,
+    priority: 13,
     awardedNow: true,
     tier: "community",
     shape: "chat_crest",
@@ -333,7 +358,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   classic_lover: {
     id: "classic_lover",
     kind: "user",
-    priority: 13,
+    priority: 14,
     awardedNow: true,
     tier: "milestone",
     shape: "rosette",
@@ -357,7 +382,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   translator: {
     id: "translator",
     kind: "user",
-    priority: 14,
+    priority: 15,
     awardedNow: true,
     tier: "milestone",
     shape: "ribbon_tag",
@@ -381,7 +406,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   streak_7: {
     id: "streak_7",
     kind: "user",
-    priority: 15,
+    priority: 16,
     awardedNow: true,
     tier: "milestone",
     shape: "teardrop_flame",
@@ -405,7 +430,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   night_reader: {
     id: "night_reader",
     kind: "user",
-    priority: 16,
+    priority: 17,
     awardedNow: true,
     tier: "community",
     shape: "crescent_seal",
@@ -429,7 +454,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   keepsake_maker: {
     id: "keepsake_maker",
     kind: "user",
-    priority: 17,
+    priority: 18,
     awardedNow: true,
     tier: "community",
     shape: "ribbon_tag",
@@ -453,7 +478,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   encourager: {
     id: "encourager",
     kind: "user",
-    priority: 18,
+    priority: 19,
     awardedNow: true,
     tier: "community",
     shape: "chat_crest",
@@ -477,7 +502,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   early_supporter: {
     id: "early_supporter",
     kind: "user",
-    priority: 19,
+    priority: 20,
     awardedNow: true,
     tier: "community",
     shape: "rounded_squircle",
@@ -501,7 +526,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   streak_3: {
     id: "streak_3",
     kind: "user",
-    priority: 20,
+    priority: 21,
     awardedNow: true,
     tier: "community",
     shape: "rounded_squircle",
@@ -525,7 +550,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   first_story: {
     id: "first_story",
     kind: "user",
-    priority: 21,
+    priority: 22,
     awardedNow: true,
     tier: "community",
     shape: "teardrop_flame",

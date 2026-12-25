@@ -163,8 +163,29 @@ body {
   animation: badge-supreme-pulse 3.6s ease-in-out infinite;
 }
 
+/* Supreme Anthology Champion medallion aura — royal emerald & 24k gold shimmer. */
+@keyframes badge-champion-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 14px rgba(240, 200, 96, 0.45),
+      0 0 26px rgba(42, 138, 102, 0.30),
+      inset 0 1px 0 rgba(255, 246, 208, 0.50);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(240, 200, 96, 0.72),
+      0 0 38px rgba(42, 138, 102, 0.52),
+      inset 0 1px 0 rgba(255, 248, 218, 0.76);
+  }
+}
+
+.badge-champion-glow {
+  animation: badge-champion-pulse 3.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .badge-supreme-glow {
+  .badge-supreme-glow,
+  .badge-champion-glow {
     animation: none;
   }
 }
