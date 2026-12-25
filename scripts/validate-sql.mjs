@@ -415,6 +415,33 @@ for (const f of files) {
       errors.push(`${f}: get_my_reading_activity must grant execute to authenticated`);
   }
 
+  // Reading streak & community badges migration invariants (2026-12-25)
+  if (f.includes("25200000_reading_streak_badges")) {
+    const fnMatch = sql.match(/create or replace function public\.get_user_badges[\s\S]*?\$\$;/);
+    if (!fnMatch) errors.push(`${f}: missing get_user_badges`);
+    else {
+      if (!/security definer/i.test(fnMatch[0]))
+        errors.push(`${f}: get_user_badges must be SECURITY DEFINER`);
+      if (!/set search_path = public/i.test(fnMatch[0]))
+        errors.push(`${f}: get_user_badges must set search_path = public`);
+      for (const bid of [
+        "streak_100",
+        "streak_30",
+        "streak_7",
+        "streak_3",
+        "bookworm",
+        "classic_lover",
+        "night_reader",
+        "early_supporter",
+        "helpful_commenter",
+        "keepsake_curator",
+      ]) {
+        if (!fnMatch[0].includes(`'${bid}'`))
+          errors.push(`${f}: get_user_badges must award '${bid}'`);
+      }
+    }
+  }
+
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after
   // verifying on real PostgreSQL 16 that to_tsvector('simple', ...) is
   // STABLE and array_to_string() is not IMMUTABLE. Fail if either creeps

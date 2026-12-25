@@ -32,20 +32,30 @@ export type NotificationType =
 export type UserBadgeId =
   | "founder"
   | "admin"
+  | "streak_100"
   | "featured_writer"
   | "anthology_winner"
-  | "first_100_writers"
-  | "first_story"
   | "completed_novel"
+  | "streak_30"
   | "consistent_writer"
+  | "first_100_writers"
+  | "bookworm"
+  | "keepsake_curator"
+  | "helpful_commenter"
+  | "classic_lover"
+  | "translator"
+  | "streak_7"
+  | "night_reader"
+  | "keepsake_maker"
+  | "encourager"
+  | "early_supporter"
+  | "streak_3"
+  | "first_story"
   | "readers_choice"
   | "most_loved"
   | "rising_writer"
   | "top_writer"
-  | "popular_writer"
-  | "translator"
-  | "encourager"
-  | "keepsake_maker";
+  | "popular_writer";
 
 export type StoryBadgeId = "translated";
 

@@ -950,7 +950,10 @@ for (const storyHref of [
     }
     if (u.includes("/rest/v1/profiles") && u.includes("anth_winner")) return jsonRes([anthWinnerProfile]);
     if (u.includes("/rest/v1/stories?") && u.includes("u-anth-winner")) return jsonRes([]);
-    if (u.includes("/rest/v1/rpc/get_user_badges")) return jsonRes([{ user_id: "u-anth-winner", badges: ["anthology_winner"] }]);
+    if (u.includes("/rest/v1/rpc/get_user_badges")) {
+      const uid = u.includes("all_reader") ? "u-all-reader" : "u-anth-winner";
+      return jsonRes([{ user_id: uid, badges: ["anthology_winner"] }]);
+    }
     return jsonRes([], 404);
   };
 
@@ -1027,6 +1030,48 @@ for (const storyHref of [
       ogWinnerRes.statusCode === 200 &&
       ogWinnerRes.body.includes("<li>সংকলন বিজয়ী (Anthology Winner)</li>") &&
       ogWinnerRes.body.includes('"award":["সংকলন বিজয়ী (Anthology Winner)"]'));
+
+    // Reading streak & community badges prerender parity (all 10 new badges in exact priority order)
+    const prevFetch2 = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      const jsonRes = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => data, headers: new Headers({ "content-type": "application/json" }) });
+      if (u.includes("/rest/v1/profiles") && u.includes("supreme_reader")) {
+        return jsonRes([{ id: "u-supreme", username: "supreme_reader", display_name: "শতদিনের পাঠক", bio: "Avid reader", avatar_path: null, role: "reader" }]);
+      }
+      if (u.includes("/rest/v1/stories?")) return jsonRes([]);
+      if (u.includes("/rest/v1/rpc/get_user_badges")) {
+        return jsonRes([{
+          user_id: "u-supreme",
+          badges: [
+            "streak_3", "first_story", "early_supporter", "night_reader", "streak_7",
+            "classic_lover", "helpful_commenter", "keepsake_curator", "bookworm",
+            "streak_30", "streak_100", "streak_100",
+          ],
+        }]);
+      }
+      return jsonRes([], 404);
+    };
+    const expectedAllReader = [
+      "শতদিনের পাঠক (100-Day Reader)",
+      "৩০ দিনের পাঠক (30-Day Reader)",
+      "বইপোকা (Bookworm)",
+      "কিপসেক সংগ্রাহক (Keepsake Curator)",
+      "সহৃদয় মন্তব্যকারী (Helpful Commenter)",
+      "ক্লাসিকপ্রেমী (Classic Lover)",
+      "৭ দিনের পাঠক (7-Day Reader)",
+      "রাতের পাঠক (Night Reader)",
+      "শুরুর সঙ্গী (Early Supporter)",
+      "৩ দিনের পাঠক (3-Day Reader)",
+      "প্রথম গল্প (First Story)",
+    ];
+    const ogSupRes = mockRes();
+    await ogPageHandler(mockReq({ kind: "author", username: "supreme_reader" }, GB), ogSupRes);
+    globalThis.fetch = prevFetch2;
+    check("streak badges prerender: ALL 10 new badges + first_story in exact priority order (deduped)",
+      ogSupRes.statusCode === 200 &&
+      ogSupRes.body.includes(`<ul>${expectedAllReader.map((x) => `<li>${x}</li>`).join("")}</ul>`) &&
+      ogSupRes.body.includes(`"award":${JSON.stringify(expectedAllReader)}`));
   } finally {
     globalThis.fetch = prevFetch;
     if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;

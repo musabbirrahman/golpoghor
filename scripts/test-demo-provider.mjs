@@ -1861,7 +1861,7 @@ let appealId;
 // ------------------------------------------------ Pack A2: badges + featured notif + carousel
 {
   const { getBadgeDef, sortUserBadges, BADGE_DEFS } = await import("../src/lib/badges.ts");
-  check("badges: all 17 badge types defined (incl. anthology_winner)", Object.keys(BADGE_DEFS).length === 17);
+  check("badges: all 27 badge types defined (incl. 10 reader/streak badges)", Object.keys(BADGE_DEFS).length === 27);
   check("badges: prototype keys rejected",
     getBadgeDef("toString") === null &&
     getBadgeDef("constructor") === null &&
@@ -3300,6 +3300,168 @@ let appealId;
   check("streak upgrade: DemoProvider getMyReadingActivity isolates users (idle sees empty)",
     idleAct.length === 0);
   await dpD2.signOut();
+}
+
+// === Reading Streak & Community Badges (10 new badges + 27 unique medallion styles)
+{
+  const { BADGE_DEFS } = await import("../src/lib/badges.ts");
+  const allDefs = Object.values(BADGE_DEFS);
+  const styleSigs = new Set(allDefs.map((d) => `${d.shape}|${d.medallionGrad.join(",")}|${d.filigree}|${d.rimColor}`));
+  check("streak badges: ALL 27 badges have unique visual style signatures", styleSigs.size === 27);
+  check("streak badges: streak_100 is supreme sunburst with radiant glow class",
+    BADGE_DEFS.streak_100.tier === "supreme" &&
+    BADGE_DEFS.streak_100.shape === "sunburst" &&
+    BADGE_DEFS.streak_100.pillClass.includes("badge-supreme-glow"));
+  check("streak badges: all 27 badges have BN+EN labels & descriptions (no guilt copy)",
+    allDefs.every((d) =>
+      d.label.bn.length > 0 && d.label.en.length > 0 &&
+      d.description.bn.length > 0 && d.description.en.length > 0 &&
+      !/broken|lost|failed|guilt|shame|penalty/i.test(d.description.en)
+    ));
+
+  globalThis.localStorage.removeItem("golpoghor-demo-v1");
+  new DemoProvider();
+  const raw = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+  const baseMs = Date.parse("2026-12-25T10:00:00Z");
+  const dayIso = (daysAgo, hourUtc = 10) => {
+    const dt = new Date(baseMs - daysAgo * 86400000);
+    dt.setUTCHours(hourUtc, 0, 0, 0);
+    return dt.toISOString();
+  };
+  const dayKey = (daysAgo) => dayIso(daysAgo).slice(0, 10);
+
+  const mkU = (id, username) => {
+    raw.profiles.push({
+      id, username, display_name: username, bio: "", avatar_path: null,
+      locale: "bn", role: "reader", notification_prefs: {},
+      created_at: dayIso(200), updated_at: dayIso(200),
+    });
+    raw.users.push({ id, email: `${username}@sb.demo`, passwordHash: raw.users[0].passwordHash });
+  };
+  const mkS = (id, authorId, originType = "original", pdVerified = false) => {
+    raw.stories.push({
+      id, author_id: authorId, title: id, slug: id, summary: id,
+      language: "bn", genre: "general", tags: [], status: "complete",
+      content_notice: "", cover_path: null, view_count: 0, popularity_score: 0,
+      featured_position: null, origin_type: originType, pd_verified: pdVerified,
+      created_at: dayIso(150), updated_at: dayIso(150), published_at: dayIso(150),
+    });
+    raw.chapters.push({
+      id: `${id}-ch`, story_id: id, title: "Ch 1", slug: "ch-1",
+      body_json: paragraphsToDoc(["text"]), body_text: "text", position: 0,
+      status: "published", word_count: 300,
+      published_at: dayIso(150), created_at: dayIso(150), updated_at: dayIso(150),
+    });
+  };
+  const addReadDays = (uid, storyId, offsets, hourUtc = 10) => {
+    for (const off of offsets) {
+      const iso = dayIso(off, hourUtc);
+      raw.storyViews.push({
+        story_id: storyId, viewer_id: uid, anon_id: null,
+        viewer_key: `u:${uid}`, viewed_on: iso.slice(0, 10), created_at: iso,
+      });
+    }
+  };
+
+  mkU("sb-author", "sb_author");
+  for (let i = 0; i < 10; i++) mkS(`sb-orig-${i}`, "sb-author", "original", false);
+  for (let i = 0; i < 5; i++) mkS(`sb-cls-${i}`, "sb-author", "classic", true);
+
+  mkU("sb-s2", "s2"); addReadDays("sb-s2", "sb-orig-0", [0, 1]);
+  mkU("sb-s3", "s3"); addReadDays("sb-s3", "sb-orig-0", [0, 1, 2]);
+  mkU("sb-s7", "s7"); addReadDays("sb-s7", "sb-orig-0", [2, 3, 4, 5, 6, 7, 8]); // rest day today/yesterday keeps badge!
+  mkU("sb-s30", "s30"); addReadDays("sb-s30", "sb-orig-0", Array.from({ length: 30 }, (_, i) => i + 1));
+  mkU("sb-s100", "s100"); addReadDays("sb-s100", "sb-orig-0", Array.from({ length: 100 }, (_, i) => i + 1));
+
+  mkU("sb-bw9", "bw9");
+  for (let i = 0; i < 9; i++) raw.finished.push({ user_id: "sb-bw9", story_id: `sb-orig-${i}`, finished_at: dayIso(1) });
+  mkU("sb-bw10", "bw10");
+  for (let i = 0; i < 10; i++) raw.finished.push({ user_id: "sb-bw10", story_id: `sb-orig-${i}`, finished_at: dayIso(1) });
+
+  mkU("sb-cl4", "cl4");
+  for (let i = 0; i < 4; i++) addReadDays("sb-cl4", `sb-cls-${i}`, [i]);
+  mkU("sb-cl5", "cl5");
+  for (let i = 0; i < 5; i++) addReadDays("sb-cl5", `sb-cls-${i}`, [i]);
+
+  // Night reader: 22:00-03:59 Asia/Dhaka = 16:00-21:59 UTC
+  mkU("sb-nr2", "nr2"); addReadDays("sb-nr2", "sb-orig-0", [1, 2], 18); // 00:00 Dhaka
+  mkU("sb-nr3", "nr3"); addReadDays("sb-nr3", "sb-orig-0", [1, 2, 3], 18);
+  mkU("sb-day", "day"); addReadDays("sb-day", "sb-orig-0", [1, 2, 3], 8); // 14:00 Dhaka
+
+  // Early supporter: 0 activity = NO badge; with 1 like = YES
+  mkU("sb-idle", "sb_idle");
+  mkU("sb-sup", "sb_sup");
+  raw.likes.push({ user_id: "sb-sup", story_id: "sb-orig-0", created_at: dayIso(2) });
+
+  // Helpful commenter: 24 + self = NO; 25 other-author = YES
+  mkU("sb-hc24", "hc24");
+  mkS("sb-hc24-own", "sb-hc24", "original", false);
+  for (let i = 0; i < 24; i++) {
+    raw.comments.push({
+      id: `hc24-${i}`, story_id: "sb-orig-0", chapter_id: "sb-orig-0-ch",
+      author_id: "sb-hc24", body: "Great!", status: "visible", created_at: dayIso(1), updated_at: dayIso(1),
+    });
+  }
+  raw.comments.push({
+    id: "hc24-self", story_id: "sb-hc24-own", chapter_id: "sb-hc24-own-ch",
+    author_id: "sb-hc24", body: "Self", status: "visible", created_at: dayIso(1), updated_at: dayIso(1),
+  });
+  mkU("sb-hc25", "hc25");
+  for (let i = 0; i < 25; i++) {
+    raw.comments.push({
+      id: `hc25-${i}`, story_id: "sb-orig-0", chapter_id: "sb-orig-0-ch",
+      author_id: "sb-hc25", body: "Thoughtful!", status: "visible", created_at: dayIso(1), updated_at: dayIso(1),
+    });
+  }
+
+  // Keepsake curator: 24 public + 2 private = NO; 25 public = YES
+  const pushKs = (ownerId, idx, vis) => {
+    raw.keepsakes.push({
+      id: `sb-ks-${ownerId}-${idx}`, owner_id: ownerId, story_id: "sb-cls-0", chapter_id: "sb-cls-0-ch",
+      excerpt: "Line", template: "classic-paper", bg_style: "template", echo: null, echo_public: false,
+      visibility: vis, status: "active", slug: vis === "public" ? `sb-ks-${ownerId}-${idx}` : null,
+      source_title: "sb-cls-0", source_author_name: "sb_author",
+      source_original_author: null, source_original_title: null, source_translator_name: null,
+      source_adapter_name: null, source_edition: null, published_at: vis === "public" ? dayIso(1) : null,
+      eligibility_basis: vis === "public" ? "public-domain" : null, created_at: dayIso(1), updated_at: dayIso(1),
+    });
+  };
+  mkU("sb-kc24", "kc24");
+  for (let i = 0; i < 24; i++) pushKs("sb-kc24", i, "public");
+  pushKs("sb-kc24", 99, "private");
+  mkU("sb-kc25", "kc25");
+  for (let i = 0; i < 25; i++) pushKs("sb-kc25", i, "public");
+
+  globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(raw));
+  const dpSB = new DemoProvider();
+  const sbRes = await dpSB.getUserBadges([
+    "sb-s2", "sb-s3", "sb-s7", "sb-s30", "sb-s100",
+    "sb-bw9", "sb-bw10", "sb-cl4", "sb-cl5",
+    "sb-nr2", "sb-nr3", "sb-day", "sb-idle", "sb-sup",
+    "sb-hc24", "sb-hc25", "sb-kc24", "sb-kc25",
+  ]);
+  void dayKey;
+
+  check("streak badges: 2 days earns no streak badge", !sbRes["sb-s2"].includes("streak_3"));
+  check("streak badges: 3 days earns streak_3 only", sbRes["sb-s3"].includes("streak_3") && !sbRes["sb-s3"].includes("streak_7"));
+  check("streak badges: 7-day run preserved even after rest days (no guilt)",
+    sbRes["sb-s7"].includes("streak_7") && sbRes["sb-s7"].includes("streak_3") && !sbRes["sb-s7"].includes("streak_30"));
+  check("streak badges: 30 days earns streak_3/7/30",
+    sbRes["sb-s30"].includes("streak_30") && sbRes["sb-s30"].includes("streak_7") && sbRes["sb-s30"].includes("streak_3") && !sbRes["sb-s30"].includes("streak_100"));
+  check("streak badges: 100 days earns supreme streak_100 FIRST among streak badges",
+    sbRes["sb-s100"].includes("streak_100") && sbRes["sb-s100"][0] === "streak_100");
+  check("streak badges: bookworm requires >= 10 finished public stories",
+    !sbRes["sb-bw9"].includes("bookworm") && sbRes["sb-bw10"].includes("bookworm"));
+  check("streak badges: classic_lover requires >= 5 classic stories",
+    !sbRes["sb-cl4"].includes("classic_lover") && sbRes["sb-cl5"].includes("classic_lover"));
+  check("streak badges: night_reader requires >= 3 Asia/Dhaka late nights (22:00-03:59)",
+    !sbRes["sb-nr2"].includes("night_reader") && sbRes["sb-nr3"].includes("night_reader") && !sbRes["sb-day"].includes("night_reader"));
+  check("streak badges: early_supporter requires real engagement (idle excluded)",
+    !sbRes["sb-idle"].includes("early_supporter") && sbRes["sb-sup"].includes("early_supporter"));
+  check("streak badges: helpful_commenter requires >= 25 visible other-author comments",
+    !sbRes["sb-hc24"].includes("helpful_commenter") && sbRes["sb-hc25"].includes("helpful_commenter"));
+  check("streak badges: keepsake_curator requires >= 25 public keepsakes",
+    !sbRes["sb-kc24"].includes("keepsake_curator") && sbRes["sb-kc25"].includes("keepsake_curator"));
 }
 
 console.log("");

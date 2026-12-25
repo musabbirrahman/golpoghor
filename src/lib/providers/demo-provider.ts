@@ -3329,6 +3329,37 @@ export class DemoProvider implements DataProvider {
         .slice(0, 100)
         .map(([authorId]) => authorId)
     );
+    const first500Profiles = new Set(
+      [...this.db.profiles]
+        .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))
+        .slice(0, 500)
+        .map((p) => p.id)
+    );
+
+    const dhakaDateAndHour = (iso: string): { day: string; hour: number } | null => {
+      const ms = Date.parse(iso);
+      if (Number.isNaN(ms)) return null;
+      const dhaka = new Date(ms + 6 * 3600000); // Asia/Dhaka is UTC+6 (no DST)
+      return { day: dhaka.toISOString().slice(0, 10), hour: dhaka.getUTCHours() };
+    };
+
+    const longestStreakDays = (days: Set<string>): number => {
+      if (days.size === 0) return 0;
+      const sorted = [...days]
+        .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+        .map((d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000))
+        .sort((a, b) => a - b);
+      let best = 0;
+      let run = 0;
+      let prev = -999999;
+      for (const num of sorted) {
+        if (num === prev + 1) run += 1;
+        else run = 1;
+        if (run > best) best = run;
+        prev = num;
+      }
+      return best;
+    };
 
     const nowMs = Date.now();
     const weekMs = 7 * 86400000;
@@ -3345,8 +3376,55 @@ export class DemoProvider implements DataProvider {
         (s) => s.author_id === uid && this.isPublicStory(s)
       );
 
+      // Reading days, classic stories read, and Asia/Dhaka night reading dates
+      const readingDays = new Set<string>();
+      const nightDays = new Set<string>();
+      const classicStoryIds = new Set<string>();
+      const noteClassic = (storyId: string) => {
+        const s = this.db.stories.find((x) => x.id === storyId);
+        if (!s || !this.isPublicStory(s)) return;
+        if (s.origin_type === "classic" || s.pd_verified) classicStoryIds.add(s.id);
+      };
+      const noteNight = (iso: string | null | undefined) => {
+        if (!iso) return;
+        const dh = dhakaDateAndHour(iso);
+        if (dh && (dh.hour >= 22 || dh.hour < 4)) nightDays.add(dh.day);
+      };
+
+      for (const sv of this.db.storyViews) {
+        if (sv.viewer_id !== uid) continue;
+        readingDays.add(sv.viewed_on);
+        noteNight(sv.created_at);
+        noteClassic(sv.story_id);
+      }
+      for (const cv of this.db.chapterViews) {
+        if (cv.viewer_id !== uid) continue;
+        readingDays.add(cv.viewed_on);
+        noteNight(cv.created_at);
+        const ch = this.db.chapters.find((c) => c.id === cv.chapter_id);
+        if (ch) noteClassic(ch.story_id);
+      }
+      for (const rp of this.db.progress) {
+        if (rp.user_id !== uid) continue;
+        readingDays.add(rp.updated_at.slice(0, 10));
+        noteNight(rp.updated_at);
+        noteClassic(rp.story_id);
+      }
+      const finishedPublicStoryIds = new Set<string>();
+      for (const fs of this.db.finished) {
+        if (fs.user_id !== uid) continue;
+        readingDays.add(fs.finished_at.slice(0, 10));
+        const s = this.db.stories.find((x) => x.id === fs.story_id);
+        if (s && this.isPublicStory(s)) {
+          finishedPublicStoryIds.add(s.id);
+          noteClassic(s.id);
+        }
+      }
+      const bestStreak = longestStreakDays(readingDays);
+
       if (profile.username === "golponeer") earned.push("founder");
       if (profile.role === "admin") earned.push("admin");
+      if (bestStreak >= 100) earned.push("streak_100");
       if (myPublicStories.some((s) => s.featured_position != null)) {
         earned.push("featured_writer");
       }
@@ -3379,6 +3457,13 @@ export class DemoProvider implements DataProvider {
       ) {
         earned.push("completed_novel");
       }
+      if (bestStreak >= 30) earned.push("streak_30");
+      if (bestStreak >= 7) earned.push("streak_7");
+      if (bestStreak >= 3) earned.push("streak_3");
+      if (finishedPublicStoryIds.size >= 10) earned.push("bookworm");
+      if (classicStoryIds.size >= 5) earned.push("classic_lover");
+      if (nightDays.size >= 3) earned.push("night_reader");
+
       const pubWeeks = new Set<number>();
       for (const s of myPublicStories) {
         for (const c of this.db.chapters) {
@@ -3409,8 +3494,12 @@ export class DemoProvider implements DataProvider {
       if (publicKeepsakeCount >= 5) {
         earned.push("keepsake_maker");
       }
-      // Visible comments on >= 10 distinct OTHER writers' public stories (chapter + story page)
+      if (publicKeepsakeCount >= 25) {
+        earned.push("keepsake_curator");
+      }
+      // Visible comments on OTHER writers' public stories (chapter + story page)
       const commentedStoryIds = new Set<string>();
+      let totalOtherComments = 0;
       for (const cm of this.db.comments) {
         if (cm.author_id !== uid || cm.status !== "visible") continue;
         let storyId = cm.story_id;
@@ -3422,9 +3511,23 @@ export class DemoProvider implements DataProvider {
         const s = this.db.stories.find((st) => st.id === storyId);
         if (!s || !this.isPublicStory(s) || s.author_id === uid) continue;
         commentedStoryIds.add(s.id);
+        totalOtherComments += 1;
       }
       if (commentedStoryIds.size >= 10) {
         earned.push("encourager");
+      }
+      if (totalOtherComments >= 25) {
+        earned.push("helpful_commenter");
+      }
+      const hasEngagement =
+        readingDays.size > 0 ||
+        this.db.likes.some((l) => l.user_id === uid) ||
+        this.db.follows.some((f) => f.follower_id === uid) ||
+        totalOtherComments > 0 ||
+        publicKeepsakeCount > 0 ||
+        myPublicStories.length > 0;
+      if (first500Profiles.has(uid) && hasEngagement) {
+        earned.push("early_supporter");
       }
 
       out[uid] = sortUserBadges(earned);
