@@ -152,6 +152,7 @@ export function CommentSection({
   const [editId, setEditId] = useState<string | null>(null);
   const [editBody, setEditBody] = useState("");
   const [reportId, setReportId] = useState<string | null>(null);
+  const [hideConfirmId, setHideConfirmId] = useState<string | null>(null);
   const [authPromptId, setAuthPromptId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
@@ -261,6 +262,18 @@ export function CommentSection({
   const deleteMutation = useMutation({
     mutationFn: (id: string) => dp.deleteComment(id),
     onSuccess: () => {
+      setActionError(null);
+      queryClient.invalidateQueries({ queryKey });
+    },
+    onError: (e) => {
+      setActionError(e instanceof AppError ? t("errors", e.code) : t("errors", "generic"));
+    },
+  });
+
+  const authorHideMutation = useMutation({
+    mutationFn: (id: string) => dp.authorHideComment(id),
+    onSuccess: () => {
+      setHideConfirmId(null);
       setActionError(null);
       queryClient.invalidateQueries({ queryKey });
     },
@@ -563,17 +576,50 @@ export function CommentSection({
                 </button>
               </>
             )}
+            {isStoryAuthor && !isOwner && (
+              <button
+                type="button"
+                onClick={() => setHideConfirmId((prev) => (prev === c.id ? null : c.id))}
+                className="underline hover:text-clay focus-visible:rounded"
+              >
+                {t("comments", "hideComment")}
+              </button>
+            )}
             {session && !isOwner && (
               <button
                 type="button"
                 onClick={() => setReportId(c.id)}
                 className="underline hover:text-clay focus-visible:rounded"
               >
-                {t("story", "report")}
+                {isStoryAuthor ? t("comments", "reportToAdmin") : t("story", "report")}
               </button>
             )}
           </div>
         </div>
+
+        {isStoryAuthor && !isOwner && hideConfirmId === c.id && (
+          <div
+            className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs ${
+              isDark ? "bg-white/10 text-[#e8e4d8]" : "bg-clay-soft/60 text-ink"
+            }`}
+          >
+            <span>{t("comments", "hideCommentConfirm")}</span>
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" type="button" onClick={() => setHideConfirmId(null)}>
+                {t("common", "cancel")}
+              </Button>
+              <Button
+                size="sm"
+                variant="danger"
+                type="button"
+                disabled={authorHideMutation.isPending}
+                onClick={() => authorHideMutation.mutate(c.id)}
+              >
+                {t("comments", "hideComment")}
+              </Button>
+            </div>
+          </div>
+        )}
 
         {!session && authPromptId === c.id && (
           <p

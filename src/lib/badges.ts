@@ -68,10 +68,27 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
     medallionInk: "#FFF8F0",
     shine: "rgba(255, 255, 255, 0.65)",
   },
+  anthology_winner: {
+    id: "anthology_winner",
+    kind: "user",
+    priority: 4,
+    awardedNow: true,
+    label: { bn: "সংকলন বিজয়ী", en: "Anthology Winner" },
+    description: {
+      bn: "গল্পনীড়ের একটি সংকলন প্রতিযোগিতায় নির্বাচিত বিজয়ী লেখক।",
+      en: "Selected winner of a GolpoNeer anthology contest.",
+    },
+    bg: "linear-gradient(135deg, #FBF6E3 0%, #E7D29A 50%, #CBB069 100%)",
+    border: "#8E6E24",
+    text: "#322406",
+    medallionBg: "linear-gradient(145deg, #285C4B 0%, #17372D 100%)",
+    medallionInk: "#F6DF9C",
+    shine: "rgba(255, 252, 236, 0.68)",
+  },
   completed_novel: {
     id: "completed_novel",
     kind: "user",
-    priority: 4,
+    priority: 5,
     awardedNow: true,
     label: { bn: "সম্পূর্ণ উপন্যাস", en: "Completed Novel" },
     description: {
@@ -88,7 +105,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   consistent_writer: {
     id: "consistent_writer",
     kind: "user",
-    priority: 5,
+    priority: 6,
     awardedNow: true,
     label: { bn: "ধারাবাহিক লেখক", en: "Consistent Writer" },
     description: {
@@ -105,7 +122,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   first_100_writers: {
     id: "first_100_writers",
     kind: "user",
-    priority: 6,
+    priority: 7,
     awardedNow: true,
     label: { bn: "প্রথম ১০০ লেখক", en: "First 100 Writers" },
     description: {
@@ -122,7 +139,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   translator: {
     id: "translator",
     kind: "user",
-    priority: 7,
+    priority: 8,
     awardedNow: true,
     label: { bn: "অনুবাদক", en: "Translator" },
     description: {
@@ -139,7 +156,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   keepsake_maker: {
     id: "keepsake_maker",
     kind: "user",
-    priority: 8,
+    priority: 9,
     awardedNow: true,
     label: { bn: "কিপসেক নির্মাতা", en: "Keepsake Maker" },
     description: {
@@ -156,7 +173,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   encourager: {
     id: "encourager",
     kind: "user",
-    priority: 9,
+    priority: 10,
     awardedNow: true,
     label: { bn: "উৎসাহদাতা", en: "Encourager" },
     description: {
@@ -173,7 +190,7 @@ export const BADGE_DEFS: Record<BadgeId, BadgeDef> = {
   first_story: {
     id: "first_story",
     kind: "user",
-    priority: 10,
+    priority: 11,
     awardedNow: true,
     label: { bn: "প্রথম গল্প", en: "First Story" },
     description: {

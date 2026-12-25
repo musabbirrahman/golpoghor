@@ -25,12 +25,15 @@ export type NotificationType =
   | "comment_loved"
   | "new_follower"
   | "new_story"
-  | "keepsake_liked";
+  | "keepsake_liked"
+  | "writer_milestone"
+  | "writer_weekly_digest";
 
 export type UserBadgeId =
   | "founder"
   | "admin"
   | "featured_writer"
+  | "anthology_winner"
   | "first_100_writers"
   | "first_story"
   | "completed_novel"
@@ -405,6 +408,49 @@ export interface SentMessage {
   link: string | null;
   created_at: string;
   recipient?: Pick<Profile, "id" | "username" | "display_name" | "avatar_path">;
+}
+
+export type AnthologyStatus = "open" | "closed" | "announced";
+
+export interface Anthology {
+  id: string;
+  slug: string;
+  title_bn: string;
+  title_en: string;
+  theme_bn: string;
+  theme_en: string;
+  prize_text_bn: string;
+  prize_text_en: string;
+  deadline: string;
+  status: AnthologyStatus;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AnthologyInput {
+  slug: string;
+  title_bn: string;
+  title_en: string;
+  theme_bn: string;
+  theme_en: string;
+  prize_text_bn: string;
+  prize_text_en: string;
+  deadline: string;
+}
+
+export interface AnthologySubmission {
+  id: string;
+  anthology_id: string;
+  story_id: string;
+  author_id: string;
+  note: string;
+  is_winner: boolean;
+  winner_rank: number | null;
+  picked_at: string | null;
+  created_at: string;
+  story?: Story;
+  author?: Profile;
 }
 
 export interface AuthUser {

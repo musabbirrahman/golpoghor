@@ -16,6 +16,8 @@ import { keepsakeAttribution } from "../lib/keepsake-card";
 import { KeepsakeCard, useKeepsakeLike } from "../components/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
 import { CommentSection } from "../components/comments";
+import { AuthorShareCard, ShareBar } from "../components/share-bar";
+import { canonicalUrl } from "../lib/share";
 import { AppError, formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
 import { usePageMeta, useJsonLd, SHELL_TITLE } from "../lib/page-meta";
 import {
@@ -1068,6 +1070,14 @@ export function StoryPage() {
               {t("story", "report")}
             </button>
           )}
+
+          <ShareBar
+            className="mt-4 max-lg:justify-center"
+            label={t("share", "storyShareLabel")}
+            url={canonicalUrl(`/stories/${story.author?.username ?? username}/${story.slug}`)}
+            title={story.title}
+            text={`${story.title} — ${story.author?.display_name ?? username}`}
+          />
         </div>
         </div>
       </section>
@@ -1845,6 +1855,14 @@ export function AuthorPage() {
       )}
 
       <ProfileAchievements badges={authorBadges} />
+
+      <AuthorShareCard
+        profile={profile}
+        avatarUrl={avatar}
+        url={canonicalUrl(`/authors/${profile.username}`)}
+        storyCount={storiesQuery.data?.total ?? storiesQuery.data?.stories.length ?? 0}
+        badges={authorBadges}
+      />
 
       <div className="mt-8 flex gap-6 overflow-x-auto overflow-y-hidden" role="tablist">
         {([

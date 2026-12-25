@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { renderKeepsakeCard, keepsakeAttribution, downloadKeepsakePNG } from "../lib/keepsake-card";
 import { KeepsakeHeartIcon, useKeepsakeCoverUrl, useKeepsakeLike } from "../components/keepsake-card";
+import { ShareBar } from "../components/share-bar";
+import { canonicalUrl } from "../lib/share";
 import { toBnDigits } from "../lib/utils";
 import { Card, Button } from "../components/ui";
 import { PublicKeepsakeSkeleton } from "../components/skeleton";
@@ -166,6 +168,14 @@ export function PublicKeepsakePage() {
             {t("keepsakes", "report")}
           </Button>
         )}
+      </div>
+      <div className="mt-3">
+        <ShareBar
+          url={canonicalUrl(`/k/${k.slug}`)}
+          title={`${k.source_title} · GolpoNeer`}
+          text={k.excerpt.slice(0, 120)}
+          label={t("share", "storyShareLabel")}
+        />
       </div>
       {!session && signInPrompt && (
         <p className="mt-3 rounded-lg bg-sage px-3.5 py-2.5 text-sm text-ink-soft">

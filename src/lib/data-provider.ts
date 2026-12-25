@@ -5,6 +5,10 @@
  */
 import type {
   AdminMetrics,
+  Anthology,
+  AnthologyInput,
+  AnthologyStatus,
+  AnthologySubmission,
   Appeal,
   AppealStatus,
   AppealTarget,
@@ -174,6 +178,8 @@ export interface DataProvider {
   listNewWriterStories(limit?: number): Promise<Story[]>;
   /** Public: trailing 14-day momentum stories from existing signals only; excludes featured stories by default. */
   listRisingStories(opts?: { limit?: number; excludeFeatured?: boolean }): Promise<Story[]>;
+  /** Public: full-catalogue Start Here eligible pool (complete, cover, 3-13 min) with no newest-100 cap. */
+  listStartHereStories(): Promise<Story[]>;
   /** Admin only: every featured story in position order, any status. */
   listAllFeatured(): Promise<Story[]>;
   /** Moderator only (DB trigger blocks anyone else): set position or null to unfeature. */
@@ -293,6 +299,8 @@ export interface DataProvider {
   toggleCommentLike(commentId: string): Promise<{ liked: boolean; count: number }>;
   /** Pack B1: story author only — toggle author love on a visible comment. */
   toggleCommentAuthorLove(commentId: string): Promise<boolean>;
+  /** Pack D2: story author only — hide a visible comment on their own story. */
+  authorHideComment(commentId: string): Promise<void>;
 
   // --------------------------------------------------------- keepsakes (V4-27a)
   createKeepsake(input: {
@@ -373,6 +381,23 @@ export interface DataProvider {
   sendAdminMessage(username: string, title: string, body: string, link?: string | null): Promise<void>;
   /** Sender's own sent admin messages (newest first). */
   listSentMessages(opts?: { limit?: number }): Promise<SentMessage[]>;
+  /** Pack D2: generate this ISO week's writer encouragement digest if activity > 0 and not yet sent. */
+  ensureWriterWeeklyDigest(): Promise<boolean>;
+  /** Pack D2: caller's own reading days (YYYY-MM-DD, UTC) in the trailing 7 days. */
+  getMyReadingDaysThisWeek(): Promise<string[]>;
+
+  // ----------------------------------------------------------- anthologies
+  listAnthologies(): Promise<Anthology[]>;
+  getAnthologyBySlug(slug: string): Promise<Anthology | null>;
+  createAnthology(input: AnthologyInput): Promise<Anthology>;
+  updateAnthology(
+    id: string,
+    patch: Partial<AnthologyInput & { status: AnthologyStatus }>
+  ): Promise<Anthology>;
+  listAnthologySubmissions(anthologyId: string): Promise<AnthologySubmission[]>;
+  submitToAnthology(anthologyId: string, storyId: string, note?: string): Promise<AnthologySubmission>;
+  withdrawAnthologySubmission(submissionId: string): Promise<void>;
+  setAnthologyWinner(submissionId: string, isWinner: boolean, rank?: number | null): Promise<void>;
 
   // ----------------------------------------------------------- badges
   /** Public batched lookup of earned user badges (priority-sorted). */

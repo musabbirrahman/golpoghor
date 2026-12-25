@@ -40,6 +40,15 @@ function BadgeIcon({ id, className = "h-3 w-3" }: { id: BadgeId; className?: str
           <path d="M12 2.5l2.3 6.2L20.5 11l-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3L12 2.5z" />
         </svg>
       );
+    case "anthology_winner":
+      // Cup trophy emblem
+      return (
+        <svg {...props}>
+          <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
+          <path d="M7 6H4.5a2 2 0 0 0 2 3.5H7M17 6h2.5a2 2 0 0 1-2 3.5H17" />
+          <path d="M12 14v4M8.5 20h7" />
+        </svg>
+      );
     case "completed_novel":
       // Closed hardcover book with bookmark ribbon
       return (

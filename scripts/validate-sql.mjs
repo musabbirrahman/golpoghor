@@ -162,6 +162,7 @@ const files = [
   "supabase/migrations/20261224220000_follow_and_publish_notifs.sql",
   "supabase/migrations/20261224230000_keepsake_art_and_likes.sql",
   "supabase/migrations/20261224235000_discovery_shelves.sql",
+  "supabase/migrations/20261225120000_pack_d2.sql",
   "supabase/seed.sql",
 ];
 
@@ -354,6 +355,46 @@ for (const f of files) {
       errors.push(`${f}: get_rising_story_ids must gate keepsake likes on keepsake_is_public(k.id)`);
     if (!/interval '14 days'/i.test(sql))
       errors.push(`${f}: get_rising_story_ids must use a 14-day window`);
+  }
+
+  // Pack D2 migration invariants
+  if (f.includes("25120000_pack_d2")) {
+    for (const tbl of ["anthologies", "anthology_submissions"]) {
+      if (!new RegExp(`create table if not exists public\\.${tbl}\\b`).test(sql))
+        errors.push(`${f}: missing table ${tbl}`);
+      if (!new RegExp(`alter table public\\.${tbl} enable row level security`).test(sql))
+        errors.push(`${f}: ${tbl} must ENABLE ROW LEVEL SECURITY`);
+    }
+    if (!/'anthology_winner'/.test(sql))
+      errors.push(`${f}: get_user_badges must award anthology_winner`);
+    for (const nt of ["writer_milestone", "writer_weekly_digest"]) {
+      if (!sql.includes(`'${nt}'`))
+        errors.push(`${f}: missing notification type '${nt}'`);
+    }
+    const guardFn = sql.match(/create or replace function public\.comments_guard_columns[\s\S]*?\$\$;/);
+    if (!guardFn)
+      errors.push(`${f}: missing comments_guard_columns`);
+    else if (/security definer/i.test(guardFn[0]))
+      errors.push(`${f}: comments_guard_columns must remain SECURITY INVOKER (never SECURITY DEFINER)`);
+    for (const fn of [
+      "author_hide_comment",
+      "ensure_writer_weekly_digest",
+      "get_start_here_story_ids",
+      "get_my_reading_days_this_week",
+      "stories_notify_view_milestones",
+      "likes_notify_first_like_milestone",
+      "comments_notify_first_comment_milestone",
+      "follows_notify_first_follower_milestone",
+    ]) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}[\\s\\S]*?\\$\\$;`));
+      if (!m) errors.push(`${f}: missing function ${fn}`);
+      else {
+        if (!/security definer/i.test(m[0]))
+          errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set search_path = public/i.test(m[0]))
+          errors.push(`${f}: ${fn} must set search_path = public`);
+      }
+    }
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

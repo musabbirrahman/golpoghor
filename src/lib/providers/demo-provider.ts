@@ -9,6 +9,10 @@
  * in the browser. Never use this provider with real user data.
  */
 import type {
+  Anthology,
+  AnthologyInput,
+  AnthologyStatus,
+  AnthologySubmission,
   UsernameRedirect,
   StorySlugRedirect,
   AdminMetrics,
@@ -101,6 +105,9 @@ interface DemoDB {
   /** Phase 3b curated shelves (empty until a moderator creates one). */
   shelves: { id: string; name: string; slug: string; tagline: string | null; layout: ShelfLayout; position: number; created_at: string }[];
   shelf_items: { shelf_id: string; story_id: string; position: number }[];
+  /** Pack D2 anthology contests. */
+  anthologies: Anthology[];
+  anthologySubmissions: AnthologySubmission[];
   sessionUserId: string | null;
 }
 
@@ -218,6 +225,24 @@ function seed(): DemoDB {
     licences: [],
     shelves: [],
     shelf_items: [],
+    anthologies: [
+      {
+        id: "demo-anthology-shorot-2026",
+        slug: "shorot-golpo-2026",
+        title_bn: "শরৎকালীন ছোটগল্প সংকলন ২০২৬",
+        title_en: "Autumn Short Story Anthology 2026",
+        theme_bn: "নদী, বৃষ্টি ও নীরব স্মৃতি — ৫০০ থেকে ৩,০০০ শব্দের মৌলিক ছোটগল্প।",
+        theme_en: "Rivers, rain, and quiet memories — original short stories of 500–3,000 words.",
+        prize_text_bn: "নির্বাচিত লেখকদের প্রোফাইলে «সংকলন বিজয়ী» ব্যাজ এবং প্রথম সংকলনে বিশেষ প্রকাশনা।",
+        prize_text_en: "Selected authors receive the Anthology Winner badge and featured inclusion in the inaugural anthology.",
+        deadline: new Date(Date.now() + 30 * 86400000).toISOString(),
+        status: "open",
+        created_by: SEED_AUTHORS[0]?.id ?? null,
+        created_at: daysAgo(2),
+        updated_at: daysAgo(2),
+      },
+    ],
+    anthologySubmissions: [],
     sessionUserId: null,
   };
 }
@@ -287,6 +312,8 @@ export class DemoProvider implements DataProvider {
           db.licences ??= [];
           db.shelves ??= [];
           db.shelf_items ??= [];
+          db.anthologies ??= [];
+          db.anthologySubmissions ??= [];
           db.finished ??= [];
           db.finishedChapters ??= [];
           db.commentLikes ??= [];
@@ -839,6 +866,19 @@ export class DemoProvider implements DataProvider {
     return picked;
   }
 
+  async listStartHereStories(): Promise<Story[]> {
+    const eligible = this.db.stories
+      .filter((s) => this.isPublicStory(s) && s.status === "complete" && !!s.cover_path)
+      .map((s) => this.withAuthor(s));
+    this.attachCounts(eligible);
+    return eligible
+      .filter((s) => {
+        const m = readingMinutes(s.word_count ?? 0, s.language);
+        return m >= 3 && m <= 13;
+      })
+      .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+  }
+
   async listAllFeatured(): Promise<Story[]> {
     return this.db.stories
       .filter((s) => s.featured_position != null)
@@ -1370,6 +1410,19 @@ export class DemoProvider implements DataProvider {
         follower?.username ? `/authors/${follower.username}` : null
       );
     }
+    // First-follower milestone (deduped permanently)
+    const hasFollowerMilestone = this.db.notifications.some(
+      (n) => n.user_id === authorId && n.type === "writer_milestone" && n.data?.milestone === "first_follower"
+    );
+    if (!hasFollowerMilestone) {
+      const authorProf = this.db.profiles.find((p) => p.id === authorId);
+      this.pushNotification(
+        authorId,
+        "writer_milestone",
+        { milestone: "first_follower" },
+        authorProf?.username ? `/authors/${authorProf.username}` : "/write"
+      );
+    }
     this.persist();
     return true;
   }
@@ -1402,6 +1455,26 @@ export class DemoProvider implements DataProvider {
       return false;
     }
     this.db.likes.push({ user_id: me, story_id: storyId, created_at: new Date().toISOString() });
+    // First-like milestone (no self, deduped permanently)
+    const story = this.db.stories.find((s) => s.id === storyId);
+    if (story && this.isPublicStory(story) && story.author_id !== me) {
+      const already = this.db.notifications.some(
+        (n) =>
+          n.user_id === story.author_id &&
+          n.type === "writer_milestone" &&
+          n.data?.milestone === "first_like" &&
+          n.data?.storyId === story.id
+      );
+      if (!already) {
+        const author = this.db.profiles.find((p) => p.id === story.author_id);
+        this.pushNotification(
+          story.author_id,
+          "writer_milestone",
+          { milestone: "first_like", storyId: story.id, storyTitle: story.title },
+          author?.username ? `/stories/${author.username}/${story.slug}` : "/write"
+        );
+      }
+    }
     this.persist();
     return true;
   }
@@ -1673,7 +1746,35 @@ export class DemoProvider implements DataProvider {
       viewed_on: today,
       created_at: new Date().toISOString(),
     });
+    const prevViews = s.view_count;
     s.view_count += 1;
+    // View milestones (100 / 500 / 1000, deduped permanently)
+    for (const threshold of [100, 500, 1000] as const) {
+      if (prevViews < threshold && s.view_count >= threshold) {
+        const key = `views_${threshold}`;
+        const already = this.db.notifications.some(
+          (n) =>
+            n.user_id === s.author_id &&
+            n.type === "writer_milestone" &&
+            n.data?.milestone === key &&
+            n.data?.storyId === s.id
+        );
+        if (!already) {
+          const author = this.db.profiles.find((p) => p.id === s.author_id);
+          this.pushNotification(
+            s.author_id,
+            "writer_milestone",
+            {
+              milestone: key,
+              storyId: s.id,
+              storyTitle: s.title,
+              count: String(threshold),
+            },
+            author?.username ? `/stories/${author.username}/${s.slug}` : "/write"
+          );
+        }
+      }
+    }
     this.refreshStoryPopularity(storyId);
     return true;
   }
@@ -1864,6 +1965,24 @@ export class DemoProvider implements DataProvider {
     } else if (me !== parent.author_id) {
       this.pushNotification(parent.author_id, "comment_reply", payload, link);
     }
+    // First-comment milestone on a story (no self, deduped permanently)
+    if (me !== story.author_id) {
+      const already = this.db.notifications.some(
+        (n) =>
+          n.user_id === story.author_id &&
+          n.type === "writer_milestone" &&
+          n.data?.milestone === "first_comment" &&
+          n.data?.storyId === story.id
+      );
+      if (!already) {
+        this.pushNotification(
+          story.author_id,
+          "writer_milestone",
+          { milestone: "first_comment", storyId: story.id, storyTitle: story.title },
+          link
+        );
+      }
+    }
 
     this.persist();
     return this.hydrateComment(comment);
@@ -1969,6 +2088,21 @@ export class DemoProvider implements DataProvider {
 
     this.persist();
     return next;
+  }
+
+  async authorHideComment(commentId: string): Promise<void> {
+    const me = await this.requireUid();
+    const c = this.db.comments.find((x) => x.id === commentId);
+    if (!c) throw new AppError("notFound", "Comment not found");
+    const story = this.db.stories.find((s) => s.id === c.story_id);
+    if (!story) throw new AppError("notFound", "Story not found");
+    if (story.author_id !== me) {
+      throw new AppError("notAuthor", "Only the story author can hide comments on their story");
+    }
+    if (c.status !== "visible") return;
+    c.status = "hidden";
+    c.updated_at = new Date().toISOString();
+    this.persist();
   }
 
   // --------------------------------------------------------- keepsakes (V4-27a)
@@ -2896,6 +3030,213 @@ export class DemoProvider implements DataProvider {
       });
   }
 
+  private isoWeekKey(date = new Date()): string {
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+  }
+
+  async ensureWriterWeeklyDigest(): Promise<boolean> {
+    const me = this.sessionSync()?.user.id;
+    if (!me) return false;
+    const myStories = this.db.stories.filter((s) => s.author_id === me && this.isPublicStory(s));
+    if (!myStories.length) return false;
+    const week = this.isoWeekKey();
+    if (
+      this.db.notifications.some(
+        (n) => n.user_id === me && n.type === "writer_weekly_digest" && n.data?.week === week
+      )
+    ) {
+      return false;
+    }
+    const myStoryIds = new Set(myStories.map((s) => s.id));
+    const cutoffMs = Date.now() - 7 * 86400000;
+    const cutoffDate = new Date(cutoffMs).toISOString().slice(0, 10);
+    const views = this.db.storyViews.filter((v) => myStoryIds.has(v.story_id) && v.viewed_on >= cutoffDate).length;
+    const likes = this.db.likes.filter((l) => myStoryIds.has(l.story_id) && l.user_id !== me && new Date(l.created_at).getTime() >= cutoffMs).length;
+    const comments = this.db.comments.filter((c) => myStoryIds.has(c.story_id) && c.author_id !== me && c.status === "visible" && new Date(c.created_at).getTime() >= cutoffMs).length;
+    const followers = this.db.follows.filter((f) => f.author_id === me && f.follower_id !== me && new Date(f.created_at).getTime() >= cutoffMs).length;
+    if (views + likes + comments + followers === 0) return false;
+    this.pushNotification(
+      me,
+      "writer_weekly_digest",
+      {
+        week,
+        views: String(views),
+        likes: String(likes),
+        comments: String(comments),
+        followers: String(followers),
+      },
+      "/write"
+    );
+    this.persist();
+    return true;
+  }
+
+  async getMyReadingDaysThisWeek(): Promise<string[]> {
+    const me = this.sessionSync()?.user.id;
+    if (!me) return [];
+    const today = this.utcToday();
+    const cutoff = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    const days = new Set<string>();
+    for (const v of this.db.storyViews) {
+      if (v.viewer_id === me && v.viewed_on >= cutoff && v.viewed_on <= today) days.add(v.viewed_on);
+    }
+    for (const v of this.db.chapterViews) {
+      if (v.viewer_id === me && v.viewed_on >= cutoff && v.viewed_on <= today) days.add(v.viewed_on);
+    }
+    for (const p of this.db.progress) {
+      const d = p.updated_at.slice(0, 10);
+      if (p.user_id === me && d >= cutoff && d <= today) days.add(d);
+    }
+    return [...days].sort();
+  }
+
+  // ----------------------------------------------------------- anthologies
+  async listAnthologies(): Promise<Anthology[]> {
+    return [...this.db.anthologies]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((a) => ({ ...a }));
+  }
+
+  async getAnthologyBySlug(slug: string): Promise<Anthology | null> {
+    const a = this.db.anthologies.find((x) => x.slug === slug.trim().toLowerCase());
+    return a ? { ...a } : null;
+  }
+
+  async createAnthology(input: AnthologyInput): Promise<Anthology> {
+    const me = await this.requireUid();
+    this.requireModerator(me);
+    const slug = input.slug.trim().toLowerCase();
+    if (!/^[a-z0-9-]+$/.test(slug) || slug.length < 3 || slug.length > 80) {
+      throw new AppError("invalidInput", "Invalid anthology slug");
+    }
+    if (this.db.anthologies.some((a) => a.slug === slug)) {
+      throw new AppError("conflict", "Anthology slug already exists");
+    }
+    const now = new Date().toISOString();
+    const row: Anthology = {
+      id: uuid(),
+      slug,
+      title_bn: input.title_bn.trim(),
+      title_en: input.title_en.trim(),
+      theme_bn: input.theme_bn.trim(),
+      theme_en: input.theme_en.trim(),
+      prize_text_bn: input.prize_text_bn.trim(),
+      prize_text_en: input.prize_text_en.trim(),
+      deadline: input.deadline,
+      status: "open",
+      created_by: me,
+      created_at: now,
+      updated_at: now,
+    };
+    this.db.anthologies.push(row);
+    this.persist();
+    return { ...row };
+  }
+
+  async updateAnthology(
+    id: string,
+    patch: Partial<AnthologyInput & { status: AnthologyStatus }>
+  ): Promise<Anthology> {
+    const me = await this.requireUid();
+    this.requireModerator(me);
+    const a = this.db.anthologies.find((x) => x.id === id);
+    if (!a) throw new AppError("notFound", "Anthology not found");
+    if (patch.slug !== undefined) a.slug = patch.slug.trim().toLowerCase();
+    if (patch.title_bn !== undefined) a.title_bn = patch.title_bn.trim();
+    if (patch.title_en !== undefined) a.title_en = patch.title_en.trim();
+    if (patch.theme_bn !== undefined) a.theme_bn = patch.theme_bn.trim();
+    if (patch.theme_en !== undefined) a.theme_en = patch.theme_en.trim();
+    if (patch.prize_text_bn !== undefined) a.prize_text_bn = patch.prize_text_bn.trim();
+    if (patch.prize_text_en !== undefined) a.prize_text_en = patch.prize_text_en.trim();
+    if (patch.deadline !== undefined) a.deadline = patch.deadline;
+    if (patch.status !== undefined) a.status = patch.status;
+    a.updated_at = new Date().toISOString();
+    this.persist();
+    return { ...a };
+  }
+
+  async listAnthologySubmissions(anthologyId: string): Promise<AnthologySubmission[]> {
+    const me = this.sessionSync()?.user.id ?? null;
+    const isMod = !!me && (() => {
+      const role = this.db.profiles.find((p) => p.id === me)?.role;
+      return role === "moderator" || role === "admin";
+    })();
+    const rows = this.db.anthologySubmissions
+      .filter((s) => s.anthology_id === anthologyId && (s.is_winner || s.author_id === me || isMod))
+      .sort((a, b) => {
+        if (a.is_winner !== b.is_winner) return a.is_winner ? -1 : 1;
+        const ra = a.winner_rank ?? 999;
+        const rb = b.winner_rank ?? 999;
+        if (ra !== rb) return ra - rb;
+        return a.created_at.localeCompare(b.created_at);
+      })
+      .map((sub) => {
+        const st = this.db.stories.find((x) => x.id === sub.story_id);
+        const author = this.db.profiles.find((p) => p.id === sub.author_id);
+        const story = st ? this.withAuthor(st) : undefined;
+        if (story) this.attachCounts([story]);
+        return { ...sub, story, author: author ? { ...author } : undefined };
+      });
+    return rows;
+  }
+
+  async submitToAnthology(anthologyId: string, storyId: string, note = ""): Promise<AnthologySubmission> {
+    const me = await this.requireUid();
+    const anth = this.db.anthologies.find((a) => a.id === anthologyId);
+    if (!anth || anth.status !== "open" || new Date(anth.deadline).getTime() <= Date.now()) {
+      throw new AppError("notAllowed", "Anthology is not open for submissions");
+    }
+    const story = this.db.stories.find((s) => s.id === storyId);
+    if (!story || story.author_id !== me || !this.isPublicStory(story)) {
+      throw new AppError("notAllowed", "Only your own public stories can be submitted");
+    }
+    if (this.db.anthologySubmissions.some((x) => x.anthology_id === anthologyId && x.story_id === storyId)) {
+      throw new AppError("conflict", "Story already submitted");
+    }
+    const row: AnthologySubmission = {
+      id: uuid(),
+      anthology_id: anthologyId,
+      story_id: storyId,
+      author_id: me,
+      note: note.trim().slice(0, 500),
+      is_winner: false,
+      winner_rank: null,
+      picked_at: null,
+      created_at: new Date().toISOString(),
+    };
+    this.db.anthologySubmissions.push(row);
+    this.persist();
+    return { ...row };
+  }
+
+  async withdrawAnthologySubmission(submissionId: string): Promise<void> {
+    const me = await this.requireUid();
+    const idx = this.db.anthologySubmissions.findIndex((s) => s.id === submissionId);
+    if (idx < 0) return;
+    const sub = this.db.anthologySubmissions[idx];
+    if (sub.author_id !== me || sub.is_winner) {
+      throw new AppError("notAllowed", "Cannot withdraw this submission");
+    }
+    this.db.anthologySubmissions.splice(idx, 1);
+    this.persist();
+  }
+
+  async setAnthologyWinner(submissionId: string, isWinner: boolean, rank?: number | null): Promise<void> {
+    const me = await this.requireUid();
+    this.requireModerator(me);
+    const sub = this.db.anthologySubmissions.find((s) => s.id === submissionId);
+    if (!sub) throw new AppError("notFound", "Submission not found");
+    sub.is_winner = isWinner;
+    sub.winner_rank = isWinner ? (rank ?? null) : null;
+    sub.picked_at = isWinner ? new Date().toISOString() : null;
+    this.persist();
+  }
+
   async getUserBadges(userIds: string[]): Promise<Record<string, UserBadgeId[]>> {
     const unique = [...new Set(userIds.filter(Boolean))];
     if (!unique.length) return {};
@@ -2934,6 +3275,15 @@ export class DemoProvider implements DataProvider {
       if (profile.role === "admin") earned.push("admin");
       if (myPublicStories.some((s) => s.featured_position != null)) {
         earned.push("featured_writer");
+      }
+      if (
+        this.db.anthologySubmissions.some((sub) => {
+          if (sub.author_id !== uid || !sub.is_winner) return false;
+          const st = this.db.stories.find((s) => s.id === sub.story_id);
+          return !!st && this.isPublicStory(st);
+        })
+      ) {
+        earned.push("anthology_winner");
       }
       if (myPublicStories.length > 0) {
         earned.push("first_story");

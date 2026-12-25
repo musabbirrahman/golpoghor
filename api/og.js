@@ -53,11 +53,17 @@ export default async function handler(req, res) {
   const siteDesc = "GolpoNeer — a nest for stories. Read and share Bangla and English stories.";
   const cover = "https://golponeer.com/og-cover.jpg";
   const canonical = `https://golponeer.com/k/${encodeURIComponent(slug)}`;
+  const ogImage = k
+    ? `https://golponeer.com/api/og-keepsake-image?slug=${encodeURIComponent(slug)}`
+    : cover;
 
   const title = k
     ? `${k.source_title} — ${k.source_original_author || k.source_author_name} | ${siteTitle}`
     : siteTitle;
   const desc = k ? k.excerpt.slice(0, 200) : siteDesc;
+  const imageAlt = k
+    ? `${k.source_title}: ${k.excerpt.slice(0, 120)}`
+    : siteTitle;
 
   // Short cache: a revoked keepsake must stop unfurling promptly.
   res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -71,12 +77,15 @@ export default async function handler(req, res) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta property="og:image" content="${cover}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(imageAlt)}">
 <meta property="og:site_name" content="GolpoNeer">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${cover}">
+<meta name="twitter:image" content="${esc(ogImage)}">
 </head><body>
 ${k
   ? `<p><a href="${esc(canonical)}">View this Keepsake on GolpoNeer</a></p>`

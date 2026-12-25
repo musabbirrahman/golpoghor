@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { usePageMeta } from "../lib/page-meta";
@@ -8,14 +8,16 @@ import { GENRES, genreLabel } from "../lib/genres";
 import { SUBCATEGORIES, subLabel } from "../lib/subcategories";
 import { readingMinutes, timeAgo } from "../lib/utils";
 import { Layout } from "../components/layout";
-import { Button, ButtonLink, EmptyState } from "../components/ui";
+import { Avatar, Button, ButtonLink, EmptyState, Input } from "../components/ui";
 import { KeepsakeStripSkeleton, PanelSkeleton, ShelfHeadSkeleton, StoryCardSkeleton, StoryRowSkeleton } from "../components/skeleton";
 import { Cover, StoryCard, StoryRow, storyPath } from "../components/story-card";
 import { ContinueReadingCard } from "../components/continue-reading";
+import { GentleReadingStreak } from "../components/reading-streak";
 import { ShelfHead, ShelfIcon, ShelfRow, VerticalShelfList, shelfAccentHex } from "../components/shelf-blocks";
 import { PopularGuideCard } from "../components/guide-cards";
 import { resolveGuideCard, type HubCardData } from "../lib/guide-cards";
-import type { GuidesHubRef } from "../lib/guides";
+import { searchGuides, type GuidesHubRef } from "../lib/guides";
+import { searchClassicAuthors } from "../lib/classic-authors";
 import { keepsakeAttribution } from "../lib/keepsake-card";
 import { KeepsakeCard, useKeepsakeLike } from "../components/keepsake-card";
 import type { Story, StoryLanguage } from "../lib/types";
@@ -399,21 +401,17 @@ export function HomePage() {
   const moreRotated = moreList.length > 12
     ? Array.from({ length: 12 }, (_, i) => moreList[(moreStart + i) % moreList.length])
     : moreList;
-  // Start Here spotlight: auto-rotating pool derived from the same base
-  // fetch that feeds More stories — no extra network call. Eligible =
-  // complete, has a cover, reads in about ten minutes (3–13 min).
-  // Bangla and English interleave (Bangla first) so the mix holds;
-  // oldest first within each language. Today's six are a daily window
-  // into the pool, stable within a day; the window head is featured.
-  // Every eligible story cycles through — none is left forever — and
-  // new short publishes join the pool automatically. Unpublished or
-  // hidden stories simply are not in the fetch; the spotlight hides
-  // entirely if the pool is empty. NOTE: moreList caps at the newest
-  // 100 stories — once the catalogue passes 100, the oldest eligible
-  // stories fall out of this pool (same ceiling as More stories).
-  // Revisit the base fetch before then.
+  // Start Here spotlight: dedicated full-catalogue fetch (no newest-100 cap).
+  // Eligible = complete, has a cover, reads in about ten minutes (3–13 min).
+  // Bangla and English interleave (Bangla first) so the mix holds; oldest
+  // first within each language. Today's six are a daily window into the
+  // pool, stable within a day; the window head is featured.
+  const startHereQuery = useQuery({
+    queryKey: ["stories", { shelf: "start-here" }],
+    queryFn: () => dp.listStartHereStories(),
+  });
   const startHerePool = (() => {
-    const eligible = moreList.filter((s) => {
+    const eligible = (startHereQuery.data ?? []).filter((s) => {
       if (s.status !== "complete" || !s.cover_path) return false;
       const m = readingMinutes(s.word_count ?? 0, s.language);
       return m >= 3 && m <= 13;
@@ -458,6 +456,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {!!session && <GentleReadingStreak compact />}
 
       {!!session && (inProgress.data?.length ?? 0) > 0 && (
         <Shelf
@@ -509,10 +509,9 @@ export function HomePage() {
       )}
 
       {/* Start Here spotlight — one short story featured large, daily
-          rotation, the rest as small cards. It shows once the base
-          fetch lands; while loading it renders nothing (no skeleton —
-          the section must not hold a blank gap on first paint). */}
-      {!more.isLoading && startHereStories.length > 0 && (
+          rotation, the rest as small cards. It shows once the dedicated
+          full-catalogue fetch lands; while loading it renders nothing. */}
+      {!startHereQuery.isLoading && startHereStories.length > 0 && (
         <StartHere stories={startHereStories} />
       )}
 
@@ -1371,34 +1370,166 @@ export function DiscoverPage() {
 
 export function SearchPage() {
   // Canonical only, like DiscoverPage: /search, never the query URL.
-  usePageMeta({ title: "Search stories | GolpoNeer", description: "Search GolpoNeer stories by title or summary, with suggestions for stories, authors and genres.", path: "/search" });
-  const { t } = useApp();
+  usePageMeta({ title: "Search stories, authors & guides | GolpoNeer", description: "Search GolpoNeer stories, authors, classic writers, and reading guides in Bangla and English.", path: "/search" });
+  const { t, locale, dp } = useApp();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const q = params.get("q") || "";
-  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useStoryPages({ q }, q.trim().length > 0);
+  const qTrim = q.trim();
+  const [draft, setDraft] = useState(q);
+
+  useEffect(() => {
+    setDraft(q);
+  }, [q]);
+
+  const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useStoryPages({ q }, qTrim.length > 0);
+  const authorsQuery = useQuery({
+    queryKey: ["search-authors", qTrim],
+    queryFn: () => dp.searchAuthors(qTrim),
+    enabled: qTrim.length > 0,
+  });
+
   const stories = data?.pages.flatMap((p) => p.stories) ?? [];
+  const liveAuthors = authorsQuery.data ?? [];
+  const liveAuthorKeys = new Set(
+    liveAuthors.flatMap((a) => [a.username.toLowerCase(), a.display_name.toLowerCase()])
+  );
+  const classicAuthors = qTrim
+    ? searchClassicAuthors(qTrim).filter(
+        (a) =>
+          !liveAuthorKeys.has(a.slug.toLowerCase()) &&
+          !liveAuthorKeys.has(a.bn.toLowerCase()) &&
+          !liveAuthorKeys.has(a.en.toLowerCase())
+      )
+    : [];
+  const guides = qTrim ? searchGuides(qTrim, 8) : [];
+
+  const totalAuthorHits = liveAuthors.length + classicAuthors.length;
+  const anyLoading = isLoading || authorsQuery.isLoading;
+  const nothingFound = !anyLoading && stories.length === 0 && totalAuthorHits === 0 && guides.length === 0;
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const next = draft.trim();
+    navigate(next ? `/search?q=${encodeURIComponent(next)}` : "/search");
+  }
 
   return (
     <Layout>
       <h1 className="mt-6 font-serif text-3xl font-bold">
-        {t("nav", "search")}{q ? `: “${q}”` : ""}
+        {t("nav", "search")}{qTrim ? `: “${qTrim}”` : ""}
       </h1>
+      <form onSubmit={onSubmit} className="mt-4 flex max-w-xl gap-2" role="search">
+        <Input
+          type="search"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={t("discover", "searchPlaceholder")}
+          aria-label={t("nav", "search")}
+          className="min-w-0 flex-1"
+        />
+        <Button type="submit" variant="primary" className="shrink-0">
+          {t("nav", "search")}
+        </Button>
+      </form>
+
       <div className="mt-6">
-        {!q.trim() ? (
+        {!qTrim ? (
           <EmptyState title={t("discover", "searchPlaceholder")} />
-        ) : isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2, 3, 4, 5].map((i) => <StoryRowSkeleton key={i} />)}
-          </div>
-        ) : stories.length ? (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {stories.map((s) => <StoryRow key={s.id} story={s} />)}
-            </div>
-            <LoadMore hasNextPage={hasNextPage} isFetching={isFetchingNextPage} onClick={() => fetchNextPage()} label={t("discover", "loadMore")} />
-          </>
-        ) : (
+        ) : nothingFound ? (
           <EmptyState title={t("discover", "noResults")} />
+        ) : (
+          <div className="space-y-10">
+            {totalAuthorHits > 0 && (
+              <section aria-labelledby="search-authors-heading">
+                <h2 id="search-authors-heading" className="font-serif text-xl font-bold text-ink">
+                  {t("discover", "searchAuthorsHeading")}
+                </h2>
+                <div className="mt-1 mb-4 h-0.5 w-10 bg-gold" aria-hidden />
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {liveAuthors.map((a) => (
+                    <Link
+                      key={a.id}
+                      to={`/authors/${encodeURIComponent(a.username)}`}
+                      className="flex min-w-0 items-center gap-3 rounded-xl border border-ink/10 bg-white p-3.5 transition hover:border-gold/50 hover:shadow-card"
+                    >
+                      <Avatar name={a.display_name} src={dp.avatarUrl(a.avatar_path)} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-serif text-base font-bold text-ink">{a.display_name}</p>
+                        <p className="truncate text-xs text-ink-faint">@{a.username}</p>
+                      </div>
+                    </Link>
+                  ))}
+                  {classicAuthors.map((a) => (
+                    <Link
+                      key={a.slug}
+                      to={`/authors/${encodeURIComponent(a.slug)}`}
+                      className="flex min-w-0 items-center gap-3 rounded-xl border border-ink/10 bg-white p-3.5 transition hover:border-gold/50 hover:shadow-card"
+                    >
+                      <Avatar name={locale === "bn" ? a.bn : a.en} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-serif text-base font-bold text-ink">
+                          {locale === "bn" ? a.bn : a.en}
+                        </p>
+                        <p className="truncate text-xs text-river">
+                          {t("discover", "classicAuthorLabel")} · {locale === "bn" ? a.en : a.bn}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {guides.length > 0 && (
+              <section aria-labelledby="search-guides-heading">
+                <h2 id="search-guides-heading" className="font-serif text-xl font-bold text-ink">
+                  {t("discover", "searchGuidesHeading")}
+                </h2>
+                <div className="mt-1 mb-4 h-0.5 w-10 bg-gold" aria-hidden />
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {guides.map((g) => (
+                    <Link
+                      key={g.key}
+                      to={g.to}
+                      className="flex min-w-0 flex-col rounded-xl border border-ink/10 bg-white p-4 transition hover:border-gold/50 hover:shadow-card"
+                    >
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-river">
+                        {locale === "bn" ? g.sub.bn : g.sub.en}
+                      </span>
+                      <span className="mt-1 font-serif text-base font-bold text-ink">
+                        {locale === "bn" ? g.title.bn : g.title.en}
+                      </span>
+                      <span className="mt-1 line-clamp-2 text-xs text-ink-soft">
+                        {locale === "bn" ? g.hook.bn : g.hook.en}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {(isLoading || stories.length > 0) && (
+              <section aria-labelledby="search-stories-heading">
+                <h2 id="search-stories-heading" className="font-serif text-xl font-bold text-ink">
+                  {t("discover", "searchStoriesHeading")}
+                </h2>
+                <div className="mt-1 mb-4 h-0.5 w-10 bg-gold" aria-hidden />
+                {isLoading ? (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {[0, 1, 2, 3, 4, 5].map((i) => <StoryRowSkeleton key={i} />)}
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {stories.map((s) => <StoryRow key={s.id} story={s} />)}
+                    </div>
+                    <LoadMore hasNextPage={hasNextPage} isFetching={isFetchingNextPage} onClick={() => fetchNextPage()} label={t("discover", "loadMore")} />
+                  </>
+                )}
+              </section>
+            )}
+          </div>
         )}
       </div>
     </Layout>

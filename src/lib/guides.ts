@@ -3470,3 +3470,79 @@ export function guidesForClassicAuthor(
     .map(resolveGuideRef)
     .filter((g): g is ResolvedGuideRef => g !== null);
 }
+
+export interface GuideSearchResult {
+  key: string;
+  to: string;
+  kind: "book" | "character" | "guide" | "path";
+  title: Localized;
+  sub: Localized;
+  hook: Localized;
+}
+
+/** Search book guides, character guides, topic guides, and reading paths in BN or EN. */
+export function searchGuides(term: string, limit = 12): GuideSearchResult[] {
+  const q = term.trim().toLowerCase();
+  if (!q) return [];
+  const out: GuideSearchResult[] = [];
+  const matches = (fields: (string | undefined)[]) =>
+    fields.some((f) => typeof f === "string" && f.toLowerCase().includes(q));
+
+  for (const slug of BOOK_ORDER) {
+    if (!Object.hasOwn(BOOK_GUIDES, slug)) continue;
+    const g = BOOK_GUIDES[slug];
+    if (matches([g.slug, g.title.bn, g.title.en, g.author.bn, g.author.en, g.hook.bn, g.hook.en, g.blurb.bn, g.blurb.en])) {
+      out.push({
+        key: `book:${slug}`,
+        to: `/books/${g.slug}`,
+        kind: "book",
+        title: g.title,
+        sub: g.author,
+        hook: g.hook,
+      });
+    }
+  }
+  for (const slug of CHARACTER_ORDER) {
+    if (!Object.hasOwn(CHARACTER_GUIDES, slug)) continue;
+    const g = CHARACTER_GUIDES[slug];
+    if (matches([g.slug, g.name.bn, g.name.en, g.creator.bn, g.creator.en, g.hook.bn, g.hook.en, g.blurb.bn, g.blurb.en])) {
+      out.push({
+        key: `character:${slug}`,
+        to: `/characters/${g.slug}`,
+        kind: "character",
+        title: g.name,
+        sub: g.creator,
+        hook: g.hook,
+      });
+    }
+  }
+  for (const slug of TOPIC_GUIDE_ORDER) {
+    if (!Object.hasOwn(TOPIC_GUIDES, slug)) continue;
+    const g = TOPIC_GUIDES[slug];
+    if (matches([g.slug, g.title.bn, g.title.en, g.badge.bn, g.badge.en, g.hook.bn, g.hook.en, g.metaDescription.bn, g.metaDescription.en])) {
+      out.push({
+        key: `guide:${slug}`,
+        to: g.path,
+        kind: "guide",
+        title: g.title,
+        sub: g.badge,
+        hook: g.hook,
+      });
+    }
+  }
+  for (const id of READING_PATH_ORDER) {
+    if (!Object.hasOwn(READING_PATHS, id)) continue;
+    const p = READING_PATHS[id];
+    if (matches([p.id, p.title.bn, p.title.en, p.description.bn, p.description.en])) {
+      out.push({
+        key: `path:${id}`,
+        to: `/guides#guides-reading-paths`,
+        kind: "path",
+        title: p.title,
+        sub: p.badge,
+        hook: p.description,
+      });
+    }
+  }
+  return out.slice(0, Math.max(1, limit));
+}

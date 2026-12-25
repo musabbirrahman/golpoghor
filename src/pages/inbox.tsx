@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
@@ -43,6 +43,8 @@ const TYPE_TONE: Record<AppNotification["type"], "gold" | "clay" | "sage" | "riv
   new_follower: "river",
   new_story: "sage",
   keepsake_liked: "gold",
+  writer_milestone: "gold",
+  writer_weekly_digest: "river",
 };
 
 function NotificationRow({ n }: { n: AppNotification }) {
@@ -92,6 +94,19 @@ export function InboxPage() {
   const { t, dp, session, isModerator } = useApp();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<"received" | "sent">("received");
+  const digestCheckedRef = useRef<string | null>(null);
+
+  // Generate at most one weekly writer encouragement digest per ISO week (skips zero activity).
+  useEffect(() => {
+    const uid = session?.user.id;
+    if (!uid || digestCheckedRef.current === uid) return;
+    digestCheckedRef.current = uid;
+    dp.ensureWriterWeeklyDigest()
+      .then((created) => {
+        if (created) queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      })
+      .catch(() => {});
+  }, [session?.user.id, dp, queryClient]);
 
   const listQuery = useQuery({
     queryKey: ["notifications"],

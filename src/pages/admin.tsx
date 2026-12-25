@@ -8,7 +8,7 @@ import { Avatar, Badge, Button, ButtonLink, Card, Dropdown, EmptyState, Input, L
 import { SentMessagesList } from "../components/sent-messages";
 import { AuditListSkeleton, FeaturedListSkeleton, MetricCardSkeleton, ReportCardSkeleton, ShelfEditorSkeleton } from "../components/skeleton";
 import { AppError, formatDate, timeAgo } from "../lib/utils";
-import type { Appeal, CuratedShelf, Report, ReportTarget, ShelfLayout, Story } from "../lib/types";
+import type { AnthologyStatus, Appeal, CuratedShelf, Report, ReportTarget, ShelfLayout, Story } from "../lib/types";
 import { storyPath } from "../components/story-card";
 import { SHELF_ACCENTS } from "../components/shelf-blocks";
 
@@ -888,10 +888,327 @@ function MessageTab() {
   );
 }
 
+function AnthologiesTab() {
+  const { t, locale, dp } = useApp();
+  const qc = useQueryClient();
+
+  const [slug, setSlug] = useState("");
+  const [titleBn, setTitleBn] = useState("");
+  const [titleEn, setTitleEn] = useState("");
+  const [themeBn, setThemeBn] = useState("");
+  const [themeEn, setThemeEn] = useState("");
+  const [prizeBn, setPrizeBn] = useState("");
+  const [prizeEn, setPrizeEn] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [createErr, setCreateErr] = useState<string | null>(null);
+  const [busyCreate, setBusyCreate] = useState(false);
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [rankDrafts, setRankDrafts] = useState<Record<string, string>>({});
+  const [actionErr, setActionErr] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const anthologiesQuery = useQuery({
+    queryKey: ["anthologies"],
+    queryFn: () => dp.listAnthologies(),
+  });
+  const list = anthologiesQuery.data ?? [];
+  const activeAnthology = list.find((a) => a.id === selectedId) ?? list[0] ?? null;
+
+  const subsQuery = useQuery({
+    queryKey: ["anthology-submissions", activeAnthology?.id ?? ""],
+    queryFn: () => dp.listAnthologySubmissions(activeAnthology!.id),
+    enabled: !!activeAnthology?.id,
+  });
+  const subs = subsQuery.data ?? [];
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setCreateErr(null);
+    const cleanSlug = slug.trim().toLowerCase();
+    if (!cleanSlug || !titleBn.trim() || !titleEn.trim() || !deadline) {
+      setCreateErr(t("errors", "generic"));
+      return;
+    }
+    setBusyCreate(true);
+    try {
+      const created = await dp.createAnthology({
+        slug: cleanSlug,
+        title_bn: titleBn.trim(),
+        title_en: titleEn.trim(),
+        theme_bn: themeBn.trim(),
+        theme_en: themeEn.trim(),
+        prize_text_bn: prizeBn.trim(),
+        prize_text_en: prizeEn.trim(),
+        deadline: new Date(deadline).toISOString(),
+      });
+      setSlug("");
+      setTitleBn("");
+      setTitleEn("");
+      setThemeBn("");
+      setThemeEn("");
+      setPrizeBn("");
+      setPrizeEn("");
+      setDeadline("");
+      setSelectedId(created.id);
+      qc.invalidateQueries({ queryKey: ["anthologies"] });
+    } catch (err) {
+      setCreateErr(err instanceof AppError ? t("errors", err.code) : t("errors", "generic"));
+    } finally {
+      setBusyCreate(false);
+    }
+  }
+
+  async function handleStatusChange(id: string, status: AnthologyStatus) {
+    setActionErr(null);
+    setBusyId(id);
+    try {
+      await dp.updateAnthology(id, { status });
+      qc.invalidateQueries({ queryKey: ["anthologies"] });
+    } catch (err) {
+      setActionErr(err instanceof AppError ? t("errors", err.code) : t("errors", "generic"));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleWinnerToggle(subId: string, currentlyWinner: boolean) {
+    setActionErr(null);
+    setBusyId(subId);
+    try {
+      const rawRank = Object.hasOwn(rankDrafts, subId) ? rankDrafts[subId] : "1";
+      const parsedRank = Math.max(1, parseInt(rawRank || "1", 10) || 1);
+      await dp.setAnthologyWinner(subId, !currentlyWinner, !currentlyWinner ? parsedRank : null);
+      qc.invalidateQueries({ queryKey: ["anthology-submissions", activeAnthology?.id ?? ""] });
+      qc.invalidateQueries({ queryKey: ["anthologies"] });
+      qc.invalidateQueries({ queryKey: ["user-badges"] });
+    } catch (err) {
+      setActionErr(err instanceof AppError ? t("errors", err.code) : t("errors", "generic"));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const statusOptions = [
+    { value: "open", label: t("anthology", "statusOpen") },
+    { value: "closed", label: t("anthology", "statusClosed") },
+    { value: "announced", label: t("anthology", "statusAnnounced") },
+  ];
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Card className="p-5">
+        <h2 className="font-serif text-xl font-bold">{t("anthology", "adminCreateTitle")}</h2>
+        <div className="mb-4 mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+        <p className="mb-4 rounded-lg border border-gold/30 bg-gold-soft/40 px-3 py-2 text-xs text-ink-soft">
+          <strong>{t("anthology", "splitNoteTitle")}:</strong> {t("anthology", "splitNoteBody")}
+        </p>
+        <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="anth-slug">{t("anthology", "adminSlug")}</Label>
+            <Input
+              id="anth-slug"
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder="shorot-golpo-2026"
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="anth-deadline">{t("anthology", "adminDeadline")}</Label>
+            <Input
+              id="anth-deadline"
+              type="datetime-local"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="anth-title-bn">{t("anthology", "adminTitleBn")}</Label>
+            <Input id="anth-title-bn" value={titleBn} onChange={(e) => setTitleBn(e.target.value)} required />
+          </div>
+          <div>
+            <Label htmlFor="anth-title-en">{t("anthology", "adminTitleEn")}</Label>
+            <Input id="anth-title-en" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} required />
+          </div>
+          <div>
+            <Label htmlFor="anth-theme-bn">{t("anthology", "adminThemeBn")}</Label>
+            <Textarea id="anth-theme-bn" rows={2} value={themeBn} onChange={(e) => setThemeBn(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="anth-theme-en">{t("anthology", "adminThemeEn")}</Label>
+            <Textarea id="anth-theme-en" rows={2} value={themeEn} onChange={(e) => setThemeEn(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="anth-prize-bn">{t("anthology", "adminPrizeBn")}</Label>
+            <Input id="anth-prize-bn" value={prizeBn} onChange={(e) => setPrizeBn(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="anth-prize-en">{t("anthology", "adminPrizeEn")}</Label>
+            <Input id="anth-prize-en" value={prizeEn} onChange={(e) => setPrizeEn(e.target.value)} />
+          </div>
+          {createErr && <p className="text-sm text-clay sm:col-span-2" role="alert">{createErr}</p>}
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={busyCreate}>
+              {t("anthology", "adminCreateBtn")}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      {actionErr && (
+        <p className="rounded-lg bg-clay-soft px-3 py-2 text-sm text-clay-dark" role="alert">
+          {actionErr}
+        </p>
+      )}
+
+      {anthologiesQuery.isLoading ? (
+        <Spinner />
+      ) : list.length === 0 ? (
+        <EmptyState title={t("anthology", "empty")} />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="flex flex-col gap-3">
+            {list.map((a) => {
+              const selected = activeAnthology?.id === a.id;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() => setSelectedId(a.id)}
+                  className={`rounded-xl border p-4 text-left transition ${
+                    selected ? "border-river bg-river-soft/30 shadow-card" : "border-ink/10 bg-white hover:border-gold/50"
+                  }`}
+                >
+                  <p className="font-serif text-base font-bold text-ink">
+                    {locale === "bn" ? a.title_bn : a.title_en}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-faint">/{a.slug}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Badge tone={a.status === "open" ? "river" : a.status === "announced" ? "gold" : "sage"}>
+                      {a.status === "open"
+                        ? t("anthology", "statusOpen")
+                        : a.status === "announced"
+                          ? t("anthology", "statusAnnounced")
+                          : t("anthology", "statusClosed")}
+                    </Badge>
+                    <Link
+                      to={`/anthologies/${encodeURIComponent(a.slug)}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-xs font-medium text-river hover:underline"
+                    >
+                      {t("anthology", "viewAnthology")}
+                    </Link>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeAnthology && (
+            <Card className="p-5 lg:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl font-bold text-ink">
+                    {locale === "bn" ? activeAnthology.title_bn : activeAnthology.title_en}
+                  </h3>
+                  <p className="text-xs text-ink-faint">
+                    {t("anthology", "adminSubmissions")}: {subs.length}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-ink-soft">{t("anthology", "adminStatus")}:</span>
+                  <Dropdown
+                    value={activeAnthology.status}
+                    onChange={(v) => handleStatusChange(activeAnthology.id, v as AnthologyStatus)}
+                    options={statusOptions}
+                    ariaLabel={t("anthology", "adminStatus")}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                {subsQuery.isLoading ? (
+                  <Spinner />
+                ) : subs.length === 0 ? (
+                  <p className="text-sm text-ink-faint">{t("anthology", "adminNoSubmissions")}</p>
+                ) : (
+                  <div className="divide-y divide-ink/10">
+                    {subs.map((sub) => {
+                      const rankValue = Object.hasOwn(rankDrafts, sub.id)
+                        ? rankDrafts[sub.id]
+                        : String(sub.winner_rank ?? 1);
+                      return (
+                        <div key={sub.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {sub.story ? (
+                                <Link
+                                  to={storyPath(sub.story)}
+                                  className="font-serif text-base font-bold text-river hover:underline"
+                                >
+                                  {sub.story.title}
+                                </Link>
+                              ) : (
+                                <span className="font-serif text-base font-bold text-ink">{sub.story_id}</span>
+                              )}
+                              {sub.is_winner && (
+                                <Badge tone="gold">
+                                  {t("anthology", "winnerRank").replace("{rank}", String(sub.winner_rank ?? 1))}
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-xs text-ink-faint">
+                              {sub.author?.display_name ?? sub.author_id.slice(0, 8)} · {formatDate(sub.created_at, locale)}
+                            </p>
+                            {sub.note && <p className="mt-1 text-xs text-ink-soft">{sub.note}</p>}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            {!sub.is_winner && (
+                              <label className="flex items-center gap-1 text-xs text-ink-soft">
+                                <span>{t("anthology", "adminRank")}</span>
+                                <Input
+                                  type="number"
+                                  min={1}
+                                  max={99}
+                                  value={rankValue}
+                                  onChange={(e) =>
+                                    setRankDrafts((prev) => ({ ...prev, [sub.id]: e.target.value }))
+                                  }
+                                  className="!w-16 !py-1 text-xs"
+                                />
+                              </label>
+                            )}
+                            <Button
+                              size="sm"
+                              variant={sub.is_winner ? "secondary" : "gold"}
+                              disabled={busyId === sub.id}
+                              onClick={() => handleWinnerToggle(sub.id, sub.is_winner)}
+                            >
+                              {sub.is_winner
+                                ? t("anthology", "adminRemoveWinner")
+                                : t("anthology", "adminPickWinner")}
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AdminPage() {
   usePageMeta({ robots: "noindex" });
   const { t, locale, dp } = useApp();
-  const [tab, setTab] = useState<"queue" | "appeals" | "resolved" | "audit" | "metrics" | "featured" | "shelves" | "message">("queue");
+  const [tab, setTab] = useState<"queue" | "appeals" | "resolved" | "audit" | "metrics" | "featured" | "shelves" | "anthologies" | "message">("queue");
 
   const reportsQuery = useQuery({ queryKey: ["reports"], queryFn: () => dp.listReports() });
   const metricsQuery = useQuery({
@@ -948,6 +1265,9 @@ export function AdminPage() {
           <button role="tab" aria-selected={tab === "shelves"} className={tabBtn(tab === "shelves")} onClick={() => setTab("shelves")}>
             {t("moderation", "shelves")}
           </button>
+          <button role="tab" aria-selected={tab === "anthologies"} className={tabBtn(tab === "anthologies")} onClick={() => setTab("anthologies")}>
+            {t("moderation", "anthologies")}
+          </button>
           <button role="tab" aria-selected={tab === "message"} className={tabBtn(tab === "message")} onClick={() => setTab("message")}>
             {t("moderation", "message")}
           </button>
@@ -995,6 +1315,8 @@ export function AdminPage() {
             <FeaturedTab />
           ) : tab === "shelves" ? (
             <ShelvesTab />
+          ) : tab === "anthologies" ? (
+            <AnthologiesTab />
           ) : tab === "message" ? (
             <MessageTab />
           ) : tab !== "audit" ? (

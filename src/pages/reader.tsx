@@ -12,6 +12,7 @@ import { ReportDialog } from "../components/report-dialog";
 import { PENDING_KEEP_KEY, QuoteStudio, type PendingKeepsake } from "../components/quote-studio";
 import { normalizeExcerpt } from "../lib/keepsake-card";
 import { readingMinutes, getAnonViewerId } from "../lib/utils";
+import { recordReadingDay } from "../lib/reading-streak";
 import { usePageMeta, SHELL_TITLE } from "../lib/page-meta";
 import type { Chapter, ReadingPosition, ReadingProgress, TiptapDoc, TiptapNode } from "../lib/types";
 
@@ -627,6 +628,7 @@ export function ReaderPage() {
     const anonId = session ? undefined : getAnonViewerId();
     dp.recordStoryView(story.id, anonId).catch(() => {});
     dp.recordChapterView(chapter.id, anonId).catch(() => {});
+    recordReadingDay(session?.user.id);
   }, [story?.id, chapter?.id, chapter?.status, session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Phase 2 dwell: measure active reading seconds for this chapter.

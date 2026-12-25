@@ -8,6 +8,8 @@
 import handler from "../api/prerender.js";
 import ogStoryHandler from "../api/og-story.js";
 import ogPageHandler from "../api/og-page.js";
+import keepsakeOgHandler from "../api/og.js";
+import keepsakeImgHandler from "../api/og-keepsake-image.js";
 
 const GB = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
@@ -886,6 +888,124 @@ for (const storyHref of [
       authorFb.statusCode === 200 &&
       !authorFb.body.includes("<h2>অর্জন · Achievements</h2>") &&
       authorFb.body.includes("Visit this page on GolpoNeer"));
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;
+    else process.env.VITE_SUPABASE_URL = prevUrl;
+    if (prevKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY;
+    else process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+  }
+}
+
+// === Pack D2: keepsake OG meta, dynamic OG PNG/cover proxy, anthology_winner badge prerender
+{
+  const prevUrl = process.env.VITE_SUPABASE_URL;
+  const prevKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const prevFetch = globalThis.fetch;
+  const fakeJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
+  const tplKeepsake = {
+    slug: "tpl-demo",
+    excerpt: "মেঘের আড়ালে রোদ।",
+    template: "midnight",
+    bg_style: "template",
+    source_title: "বর্ষার চিঠি",
+    source_author_name: "নুসরাত রহমান",
+    source_original_author: null,
+    source_author_username: "nusrat_rahman",
+    source_slug: "borshar-chithi",
+  };
+  const coverKeepsake = {
+    ...tplKeepsake,
+    slug: "cov-demo",
+    bg_style: "cover",
+  };
+  const anthWinnerProfile = {
+    id: "u-anth-winner",
+    username: "anth_winner",
+    display_name: "সংকলন লেখক",
+    bio: "Contest winner bio.",
+    avatar_path: null,
+    role: "user",
+  };
+
+  process.env.VITE_SUPABASE_URL = "https://mock-d2.supabase.invalid";
+  process.env.VITE_SUPABASE_ANON_KEY = "mock-anon-key";
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const jsonRes = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => data, headers: new Headers({ "content-type": "application/json" }) });
+    if (u.includes("/rest/v1/rpc/keepsakes_public?slug=eq.tpl-demo")) return jsonRes([tplKeepsake]);
+    if (u.includes("/rest/v1/rpc/keepsakes_public?slug=eq.cov-demo")) return jsonRes([coverKeepsake]);
+    if (u.includes("/rest/v1/rpc/keepsakes_public?slug=eq.revoked")) return jsonRes([]);
+    if (u.includes("/rest/v1/stories?slug=eq.borshar-chithi")) {
+      return jsonRes([{ cover_path: "11111111-1111-1111-1111-111111111111/cover.jpg", author: { username: "nusrat_rahman" } }]);
+    }
+    if (u.includes("/storage/v1/object/public/cover-thumbs/")) {
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "image/jpeg" }),
+        arrayBuffer: async () => fakeJpeg.buffer.slice(fakeJpeg.byteOffset, fakeJpeg.byteOffset + fakeJpeg.byteLength),
+      };
+    }
+    if (u.includes("/rest/v1/profiles") && u.includes("anth_winner")) return jsonRes([anthWinnerProfile]);
+    if (u.includes("/rest/v1/stories?") && u.includes("u-anth-winner")) return jsonRes([]);
+    if (u.includes("/rest/v1/rpc/get_user_badges")) return jsonRes([{ user_id: "u-anth-winner", badges: ["anthology_winner"] }]);
+    return jsonRes([], 404);
+  };
+
+  try {
+    const callKeepsakeOg = async (slug) => {
+      const req = { query: { slug }, url: `/k/${encodeURIComponent(slug)}`, headers: {} };
+      const res = mockRes();
+      await keepsakeOgHandler(req, res);
+      return res;
+    };
+    const callKeepsakeImg = async (slug) => {
+      const req = { query: { slug }, url: `/api/og-keepsake-image?slug=${encodeURIComponent(slug)}`, headers: {} };
+      const res = mockRes();
+      await keepsakeImgHandler(req, res);
+      return res;
+    };
+
+    const ogPub = await callKeepsakeOg("tpl-demo");
+    check("d2 keepsake OG public: 200 + dynamic image URL + 1200x630 meta",
+      ogPub.statusCode === 200 &&
+      ogPub.body.includes('property="og:image" content="https://golponeer.com/api/og-keepsake-image?slug=tpl-demo"') &&
+      ogPub.body.includes('name="twitter:image" content="https://golponeer.com/api/og-keepsake-image?slug=tpl-demo"') &&
+      ogPub.body.includes('property="og:image:width" content="1200"') &&
+      ogPub.body.includes('property="og:image:height" content="630"'));
+
+    const ogRev = await callKeepsakeOg("revoked");
+    check("d2 keepsake OG revoked: 404 + generic og-cover.jpg",
+      ogRev.statusCode === 404 &&
+      ogRev.body.includes("https://golponeer.com/og-cover.jpg"));
+
+    const imgTpl = await callKeepsakeImg("tpl-demo");
+    const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    check("d2 keepsake img template: 200 + image/png + PNG magic bytes",
+      imgTpl.statusCode === 200 &&
+      imgTpl.headers["Content-Type"] === "image/png" &&
+      Buffer.isBuffer(imgTpl.body) &&
+      imgTpl.body.subarray(0, 8).equals(pngMagic));
+
+    const imgCov = await callKeepsakeImg("cov-demo");
+    check("d2 keepsake img cover: 200 + proxies image bytes",
+      imgCov.statusCode === 200 &&
+      imgCov.headers["Content-Type"] === "image/jpeg" &&
+      Buffer.isBuffer(imgCov.body) &&
+      imgCov.body.equals(fakeJpeg));
+
+    const imgRev = await callKeepsakeImg("revoked");
+    check("d2 keepsake img revoked: 404 + no-store",
+      imgRev.statusCode === 404 &&
+      imgRev.headers["Cache-Control"] === "no-store");
+
+    const ogWinnerRes = mockRes();
+    await ogPageHandler(mockReq({ kind: "author", username: "anth_winner" }, GB), ogWinnerRes);
+    check("d2 author prerender: anthology_winner badge in list + JSON-LD award",
+      ogWinnerRes.statusCode === 200 &&
+      ogWinnerRes.body.includes("<li>সংকলন বিজয়ী (Anthology Winner)</li>") &&
+      ogWinnerRes.body.includes('"award":["সংকলন বিজয়ী (Anthology Winner)"]'));
   } finally {
     globalThis.fetch = prevFetch;
     if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;

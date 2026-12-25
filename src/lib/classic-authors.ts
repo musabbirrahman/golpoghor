@@ -78,6 +78,21 @@ export function classicAuthorFor(username: string): ClassicAuthor | null {
   return Object.hasOwn(CLASSIC_AUTHORS, key) ? CLASSIC_AUTHORS[key] : null;
 }
 
+/** Search registered classic authors in BN or EN. */
+export function searchClassicAuthors(term: string): ClassicAuthor[] {
+  const q = term.trim().toLowerCase();
+  if (!q) return [];
+  return CLASSIC_AUTHOR_SLUGS
+    .map((slug) => CLASSIC_AUTHORS[slug])
+    .filter(
+      (a) =>
+        a.bn.toLowerCase().includes(q) ||
+        a.en.toLowerCase().includes(q) ||
+        a.slug.toLowerCase().includes(q) ||
+        a.titleBn.toLowerCase().includes(q)
+    );
+}
+
 /** Page <title>, shared by the SPA and the bot prerender (mirror). */
 export function classicAuthorTitle(a: ClassicAuthor): string {
   return `${a.titleBn} · ${a.en} stories | GolpoNeer`;

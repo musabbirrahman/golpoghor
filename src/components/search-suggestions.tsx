@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { genreLabel, genreSlugFor, normalizeGenre } from "../lib/genres";
+import { searchClassicAuthors } from "../lib/classic-authors";
+import { searchGuides } from "../lib/guides";
 import { Cover, storyPath } from "./story-card";
 import { Avatar } from "./ui";
 
@@ -35,6 +37,10 @@ export function SearchSuggestions({ query, onPick }: { query: string; onPick: ()
   if (!enabled) return null;
   const stories = storiesQuery.data?.stories ?? [];
   const authors = authorsQuery.data ?? [];
+  const classicAuthors = searchClassicAuthors(term).filter(
+    (ca) => !authors.some((a) => a.username.toLowerCase() === ca.slug)
+  ).slice(0, 3);
+  const guides = searchGuides(term, 3);
   const needle = term.toLowerCase();
   const mappedGenre = normalizeGenre(needle);
   const genres = (genresQuery.data ?? []).filter(
@@ -42,8 +48,14 @@ export function SearchSuggestions({ query, onPick }: { query: string; onPick: ()
       (genreSlugFor(mappedGenre) !== null && g === mappedGenre),
   ).slice(0, 3);
   const settled = storiesQuery.isSuccess && authorsQuery.isSuccess;
-  const empty = settled && stories.length === 0 && authors.length === 0 && genres.length === 0;
-  if (!settled && stories.length === 0 && authors.length === 0) return null;
+  const empty =
+    settled &&
+    stories.length === 0 &&
+    authors.length === 0 &&
+    classicAuthors.length === 0 &&
+    guides.length === 0 &&
+    genres.length === 0;
+  if (!settled && stories.length === 0 && authors.length === 0 && classicAuthors.length === 0 && guides.length === 0) return null;
 
   const sectionLabel = "px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-ink-faint";
   // Arrow-key walk over the visible rows, in render order. Hidden rows
@@ -85,7 +97,7 @@ export function SearchSuggestions({ query, onPick }: { query: string; onPick: ()
           ))}
         </>
       )}
-      {authors.length > 0 && (
+      {(authors.length > 0 || classicAuthors.length > 0) && (
         <>
           <p className={sectionLabel}>{t("discover", "suggestionsAuthors")}</p>
           {authors.map((a) => (
@@ -95,6 +107,26 @@ export function SearchSuggestions({ query, onPick }: { query: string; onPick: ()
                 <span className="block truncate text-sm font-medium">{a.display_name}</span>
                 <span className="block truncate text-xs text-ink-soft">@{a.username}</span>
               </span>
+            </Link>
+          ))}
+          {classicAuthors.map((ca) => (
+            <Link key={`classic-${ca.slug}`} to={`/authors/${ca.slug}`} onClick={onPick} data-suggest-row onKeyDown={onRowKeyDown} className="flex items-center gap-3 px-4 py-2 hover:bg-sage focus:bg-sage focus:outline-none">
+              <Avatar name={ca[locale]} src={null} size="header" />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{ca[locale]}</span>
+                <span className="block truncate text-xs text-ink-soft">{t("discover", "classicAuthorLabel")}</span>
+              </span>
+            </Link>
+          ))}
+        </>
+      )}
+      {guides.length > 0 && (
+        <>
+          <p className={sectionLabel}>{t("discover", "suggestionsGuides")}</p>
+          {guides.map((g) => (
+            <Link key={g.key} to={g.to} onClick={onPick} data-suggest-row onKeyDown={onRowKeyDown} className="block px-4 py-2 hover:bg-sage focus:bg-sage focus:outline-none">
+              <span className="block truncate text-sm font-medium text-ink">{g.title[locale]}</span>
+              <span className="block truncate text-xs text-ink-soft">{g.sub[locale]}</span>
             </Link>
           ))}
         </>

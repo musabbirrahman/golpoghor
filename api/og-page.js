@@ -398,13 +398,14 @@ const USER_BADGES = {
   founder: { id: "founder", priority: 1, awardedNow: true, bn: "প্রতিষ্ঠাতা", en: "Founder" },
   admin: { id: "admin", priority: 2, awardedNow: true, bn: "অ্যাডমিন", en: "Admin" },
   featured_writer: { id: "featured_writer", priority: 3, awardedNow: true, bn: "ফিচার্ড লেখক", en: "Featured Writer" },
-  completed_novel: { id: "completed_novel", priority: 4, awardedNow: true, bn: "সম্পূর্ণ উপন্যাস", en: "Completed Novel" },
-  consistent_writer: { id: "consistent_writer", priority: 5, awardedNow: true, bn: "ধারাবাহিক লেখক", en: "Consistent Writer" },
-  first_100_writers: { id: "first_100_writers", priority: 6, awardedNow: true, bn: "প্রথম ১০০ লেখক", en: "First 100 Writers" },
-  translator: { id: "translator", priority: 7, awardedNow: true, bn: "অনুবাদক", en: "Translator" },
-  keepsake_maker: { id: "keepsake_maker", priority: 8, awardedNow: true, bn: "কিপসেক নির্মাতা", en: "Keepsake Maker" },
-  encourager: { id: "encourager", priority: 9, awardedNow: true, bn: "উৎসাহদাতা", en: "Encourager" },
-  first_story: { id: "first_story", priority: 10, awardedNow: true, bn: "প্রথম গল্প", en: "First Story" },
+  anthology_winner: { id: "anthology_winner", priority: 4, awardedNow: true, bn: "সংকলন বিজয়ী", en: "Anthology Winner" },
+  completed_novel: { id: "completed_novel", priority: 5, awardedNow: true, bn: "সম্পূর্ণ উপন্যাস", en: "Completed Novel" },
+  consistent_writer: { id: "consistent_writer", priority: 6, awardedNow: true, bn: "ধারাবাহিক লেখক", en: "Consistent Writer" },
+  first_100_writers: { id: "first_100_writers", priority: 7, awardedNow: true, bn: "প্রথম ১০০ লেখক", en: "First 100 Writers" },
+  translator: { id: "translator", priority: 8, awardedNow: true, bn: "অনুবাদক", en: "Translator" },
+  keepsake_maker: { id: "keepsake_maker", priority: 9, awardedNow: true, bn: "কিপসেক নির্মাতা", en: "Keepsake Maker" },
+  encourager: { id: "encourager", priority: 10, awardedNow: true, bn: "উৎসাহদাতা", en: "Encourager" },
+  first_story: { id: "first_story", priority: 11, awardedNow: true, bn: "প্রথম গল্প", en: "First Story" },
 };
 
 function resolveEarnedUserBadges(rawIds) {

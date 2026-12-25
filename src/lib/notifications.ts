@@ -3,10 +3,16 @@
  * Notifications store structured `data`; the UI language decides the text.
  */
 import { t } from "./i18n";
+import { toBnDigits } from "./utils";
 import type { AppNotification, Locale } from "./types";
 
 function fill(template: string, data: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, k) => data[k] ?? "");
+}
+
+function fmtNum(val: string | undefined, locale: Locale): string {
+  const raw = val ?? "0";
+  return locale === "bn" ? toBnDigits(raw) : raw;
 }
 
 export function notificationText(
@@ -99,6 +105,34 @@ export function notificationText(
       return {
         title: tr("notifications", "keepsakeLikedTitle"),
         body: fill(tr("notifications", "keepsakeLikedBody"), d),
+      };
+    case "writer_milestone": {
+      const m = d.milestone ?? "";
+      const key =
+        m === "first_like"
+          ? "milestoneFirstLikeBody"
+          : m === "first_comment"
+            ? "milestoneFirstCommentBody"
+            : m === "first_follower"
+              ? "milestoneFirstFollowerBody"
+              : "milestoneViewsBody";
+      return {
+        title: tr("notifications", "milestoneTitle"),
+        body: fill(tr("notifications", key), {
+          ...d,
+          count: fmtNum(d.count, locale),
+        }),
+      };
+    }
+    case "writer_weekly_digest":
+      return {
+        title: tr("notifications", "weeklyDigestTitle"),
+        body: fill(tr("notifications", "weeklyDigestBody"), {
+          views: fmtNum(d.views, locale),
+          likes: fmtNum(d.likes, locale),
+          comments: fmtNum(d.comments, locale),
+          followers: fmtNum(d.followers, locale),
+        }),
       };
   }
 }

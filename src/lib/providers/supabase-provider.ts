@@ -6,6 +6,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AdminMetrics,
+  Anthology,
+  AnthologyInput,
+  AnthologyStatus,
+  AnthologySubmission,
   Appeal,
   AppealStatus,
   AppealTarget,
@@ -587,6 +591,29 @@ export class SupabaseProvider implements DataProvider {
     if (error) throw toAppError(error);
     const ids = (data ?? []).map((r: { story_id?: string }) => r.story_id).filter((id: string | undefined): id is string => !!id);
     return this.hydrateStoriesInOrder(ids);
+  }
+
+  async listStartHereStories(): Promise<Story[]> {
+    const { data, error } = await this.sb.rpc("get_start_here_story_ids");
+    if (!error && Array.isArray(data)) {
+      const ids = data
+        .map((r: { story_id?: string }) => r.story_id)
+        .filter((id: string | undefined): id is string => !!id);
+      return this.hydrateStoriesInOrder(ids);
+    }
+    // Safe fallback before Pack D2 migration is applied: page beyond newest-100.
+    const all: Story[] = [];
+    const PAGE = 200;
+    for (let offset = 0; offset < 2000; offset += PAGE) {
+      const { stories, total } = await this.listStories({ status: "complete", limit: PAGE, offset });
+      all.push(...stories);
+      if (stories.length < PAGE || all.length >= total) break;
+    }
+    return all.filter((s) => {
+      if (s.status !== "complete" || !s.cover_path) return false;
+      const m = readingMinutes(s.word_count ?? 0, s.language);
+      return m >= 3 && m <= 13;
+    });
   }
 
   async listAllFeatured(): Promise<Story[]> {
@@ -1569,6 +1596,19 @@ export class SupabaseProvider implements DataProvider {
     return data === true;
   }
 
+  async authorHideComment(commentId: string): Promise<void> {
+    await this.uid();
+    const { error } = await this.sb.rpc("author_hide_comment", {
+      p_comment_id: commentId,
+    });
+    if (error) {
+      if (typeof error.message === "string" && error.message.includes("NOT_AUTHOR")) {
+        throw new AppError("notAuthor", error.message);
+      }
+      throw toAppError(error);
+    }
+  }
+
   // --------------------------------------------------------- keepsakes (V4-27a)
   /** Display name of the signed-in user, for maker-keepsake snapshots. */
   private async profileDisplayName(): Promise<string> {
@@ -2088,6 +2128,155 @@ export class SupabaseProvider implements DataProvider {
       created_at: row.created_at,
       recipient: row.recipient ?? undefined,
     }));
+  }
+
+  async ensureWriterWeeklyDigest(): Promise<boolean> {
+    const session = await this.getSession();
+    if (!session) return false;
+    const { data, error } = await this.sb.rpc("ensure_writer_weekly_digest");
+    if (error) return false;
+    return Boolean(data);
+  }
+
+  async getMyReadingDaysThisWeek(): Promise<string[]> {
+    const session = await this.getSession();
+    if (!session) return [];
+    const { data, error } = await this.sb.rpc("get_my_reading_days_this_week");
+    if (error || !Array.isArray(data)) return [];
+    return data
+      .map((r: { read_day?: string }) => String(r.read_day ?? "").slice(0, 10))
+      .filter((d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  }
+
+  // ----------------------------------------------------------- anthologies
+  async listAnthologies(): Promise<Anthology[]> {
+    const { data, error } = await this.sb
+      .from("anthologies")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) return [];
+    return (data ?? []) as Anthology[];
+  }
+
+  async getAnthologyBySlug(slug: string): Promise<Anthology | null> {
+    const { data, error } = await this.sb
+      .from("anthologies")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) return null;
+    return (data as Anthology) ?? null;
+  }
+
+  async createAnthology(input: AnthologyInput): Promise<Anthology> {
+    const me = await this.uid();
+    const { data, error } = await this.sb
+      .from("anthologies")
+      .insert({
+        slug: input.slug.trim().toLowerCase(),
+        title_bn: input.title_bn.trim(),
+        title_en: input.title_en.trim(),
+        theme_bn: input.theme_bn.trim(),
+        theme_en: input.theme_en.trim(),
+        prize_text_bn: input.prize_text_bn.trim(),
+        prize_text_en: input.prize_text_en.trim(),
+        deadline: input.deadline,
+        status: "open",
+        created_by: me,
+      })
+      .select("*")
+      .single();
+    if (error) throw toAppError(error);
+    return data as Anthology;
+  }
+
+  async updateAnthology(
+    id: string,
+    patch: Partial<AnthologyInput & { status: AnthologyStatus }>
+  ): Promise<Anthology> {
+    const clean: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (patch.slug !== undefined) clean.slug = patch.slug.trim().toLowerCase();
+    if (patch.title_bn !== undefined) clean.title_bn = patch.title_bn.trim();
+    if (patch.title_en !== undefined) clean.title_en = patch.title_en.trim();
+    if (patch.theme_bn !== undefined) clean.theme_bn = patch.theme_bn.trim();
+    if (patch.theme_en !== undefined) clean.theme_en = patch.theme_en.trim();
+    if (patch.prize_text_bn !== undefined) clean.prize_text_bn = patch.prize_text_bn.trim();
+    if (patch.prize_text_en !== undefined) clean.prize_text_en = patch.prize_text_en.trim();
+    if (patch.deadline !== undefined) clean.deadline = patch.deadline;
+    if (patch.status !== undefined) clean.status = patch.status;
+    const { data, error } = await this.sb
+      .from("anthologies")
+      .update(clean)
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error) throw toAppError(error);
+    return data as Anthology;
+  }
+
+  async listAnthologySubmissions(anthologyId: string): Promise<AnthologySubmission[]> {
+    const { data, error } = await this.sb
+      .from("anthology_submissions")
+      .select(`*, story:stories(${STORY_JOIN}), author:profiles!anthology_submissions_author_id_fkey(*)`)
+      .eq("anthology_id", anthologyId)
+      .order("is_winner", { ascending: false })
+      .order("winner_rank", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: true });
+    if (error) return [];
+    const rows = (data ?? []).map((r: any) => ({
+      id: r.id,
+      anthology_id: r.anthology_id,
+      story_id: r.story_id,
+      author_id: r.author_id,
+      note: r.note ?? "",
+      is_winner: Boolean(r.is_winner),
+      winner_rank: r.winner_rank ?? null,
+      picked_at: r.picked_at ?? null,
+      created_at: r.created_at,
+      story: r.story ? mapStory(r.story) : undefined,
+      author: r.author ?? undefined,
+    })) as AnthologySubmission[];
+    const stories = rows.map((r) => r.story).filter((s): s is Story => !!s);
+    if (stories.length) await this.attachCounts(stories).catch(() => {});
+    return rows;
+  }
+
+  async submitToAnthology(anthologyId: string, storyId: string, note = ""): Promise<AnthologySubmission> {
+    const me = await this.uid();
+    const { data, error } = await this.sb
+      .from("anthology_submissions")
+      .insert({
+        anthology_id: anthologyId,
+        story_id: storyId,
+        author_id: me,
+        note: note.trim().slice(0, 500),
+      })
+      .select("*")
+      .single();
+    if (error) throw toAppError(error);
+    return data as AnthologySubmission;
+  }
+
+  async withdrawAnthologySubmission(submissionId: string): Promise<void> {
+    await this.uid();
+    const { error } = await this.sb
+      .from("anthology_submissions")
+      .delete()
+      .eq("id", submissionId);
+    if (error) throw toAppError(error);
+  }
+
+  async setAnthologyWinner(submissionId: string, isWinner: boolean, rank?: number | null): Promise<void> {
+    await this.uid();
+    const { error } = await this.sb
+      .from("anthology_submissions")
+      .update({
+        is_winner: isWinner,
+        winner_rank: isWinner ? (rank ?? null) : null,
+        picked_at: isWinner ? new Date().toISOString() : null,
+      })
+      .eq("id", submissionId);
+    if (error) throw toAppError(error);
   }
 
   async getUserBadges(userIds: string[]): Promise<Record<string, UserBadgeId[]>> {

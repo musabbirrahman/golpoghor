@@ -1861,7 +1861,7 @@ let appealId;
 // ------------------------------------------------ Pack A2: badges + featured notif + carousel
 {
   const { getBadgeDef, sortUserBadges, BADGE_DEFS } = await import("../src/lib/badges.ts");
-  check("badges: all 16 badge types defined", Object.keys(BADGE_DEFS).length === 16);
+  check("badges: all 17 badge types defined (incl. anthology_winner)", Object.keys(BADGE_DEFS).length === 17);
   check("badges: prototype keys rejected",
     getBadgeDef("toString") === null &&
     getBadgeDef("constructor") === null &&
@@ -2980,6 +2980,260 @@ let appealId;
     afterD1[2]?.id === risadStory.id);
   check("d1: AFTER fix still excludes golponeer seed and classic stories",
     afterFix.every((s) => s.id !== seedStory.id && s.id !== classicStory.id));
+}
+
+// ======================================================= Pack D2: anthology, milestones, digest, Start Here ceiling, comment hide, search & streak helpers
+{
+  const [{ searchGuides }, { searchClassicAuthors }, { mergeWeekReadingDays }] = await Promise.all([
+    import("../src/lib/guides.ts"),
+    import("../src/lib/classic-authors.ts"),
+    import("../src/lib/reading-streak.ts"),
+  ]);
+
+  const dpD2 = new DemoProvider();
+  dpD2.resetDemo();
+
+  const rawDb = () => JSON.parse(localStorage.getItem("golpoghor-demo-v1"));
+  const saveRawDb = (db) => {
+    localStorage.setItem("golpoghor-demo-v1", JSON.stringify(db));
+    dpD2.db = db;
+  };
+  const expectThrow = async (fn, name) => {
+    let threw = false;
+    try { await fn(); } catch { threw = true; }
+    check(name, threw);
+  };
+
+  async function publishD2Story(title, slug, opts = {}) {
+    const st = await dpD2.createStory({
+      title,
+      slug,
+      summary: "Pack D2 test story",
+      language: opts.language ?? "bn",
+      genre: "রোমান্স",
+      tags: [],
+      origin_type: "original",
+    });
+    const text = opts.bodyText ?? Array(40).fill("গল্পের পরীক্ষামূলক বাক্য।").join(" ");
+    const ch = await dpD2.createChapter(st.id, {
+      title: "অধ্যায় ১",
+      slug: "ch-1",
+      body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] },
+    });
+    await dpD2.updateChapter(ch.id, { status: "published" });
+    await dpD2.updateStory(st.id, { status: opts.status ?? "ongoing", cover_path: opts.cover_path ?? null });
+    return { st, ch };
+  }
+
+  // Accounts
+  await dpD2.signUp({ email: "d2_writer@example.com", password: "secret12", username: "d2_writer", displayName: "D2 Writer" });
+  const writerId = (await dpD2.getSession()).user.id;
+  const { st: wPub, ch: wCh } = await publishD2Story("শরতের মেঘ", "d2-shoroter-megh");
+  const wDraft = await dpD2.createStory({ title: "খসড়া গল্প", slug: "d2-draft", summary: "Draft", language: "bn", genre: "রোমান্স", tags: [] });
+  await dpD2.signOut();
+
+  await dpD2.signUp({ email: "d2_writer2@example.com", password: "secret12", username: "d2_writer2", displayName: "D2 Writer 2" });
+  const { st: w2Pub } = await publishD2Story("অন্য গল্প", "d2-onno-golpo");
+  await dpD2.signOut();
+
+  await dpD2.signUp({ email: "d2_reader@example.com", password: "secret12", username: "d2_reader", displayName: "D2 Reader" });
+  await dpD2.signOut();
+
+  await dpD2.signUp({ email: "d2_idle@example.com", password: "secret12", username: "d2_idle", displayName: "D2 Idle" });
+  await publishD2Story("নীরব গল্প", "d2-nirob-golpo");
+  await dpD2.signOut();
+
+  // --- Anthology lifecycle
+  const futureDeadline = new Date(Date.now() + 14 * 86400000).toISOString();
+  await dpD2.signIn("d2_writer@example.com", "secret12");
+  await expectThrow(
+    () => dpD2.createAnthology({
+      slug: "d2-bad-anthology", title_bn: "বাজে", title_en: "Bad",
+      theme_bn: "", theme_en: "", prize_text_bn: "", prize_text_en: "", deadline: futureDeadline,
+    }),
+    "d2 anthology: non-moderator cannot create anthology"
+  );
+  await dpD2.signOut();
+
+  await dpD2.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  const anth = await dpD2.createAnthology({
+    slug: "d2-test-anthology",
+    title_bn: "পরীক্ষামূলক সংকলন",
+    title_en: "Test Anthology",
+    theme_bn: "শরতের গল্প",
+    theme_en: "Autumn tales",
+    prize_text_bn: "সংকলন বিজয়ী ব্যাজ",
+    prize_text_en: "Anthology Winner badge",
+    deadline: futureDeadline,
+  });
+  check("d2 anthology: moderator creates anthology", anth.slug === "d2-test-anthology" && anth.status === "open");
+  await dpD2.signOut();
+
+  await dpD2.signIn("d2_writer@example.com", "secret12");
+  const sub1 = await dpD2.submitToAnthology(anth.id, wPub.id, "For autumn");
+  check("d2 anthology: writer submits own public story", sub1.story_id === wPub.id && !sub1.is_winner);
+  await expectThrow(() => dpD2.submitToAnthology(anth.id, wDraft.id), "d2 anthology: draft story rejected");
+  await expectThrow(() => dpD2.submitToAnthology(anth.id, w2Pub.id), "d2 anthology: foreign story rejected");
+  await expectThrow(() => dpD2.submitToAnthology(anth.id, wPub.id), "d2 anthology: duplicate submission rejected");
+  await expectThrow(() => dpD2.setAnthologyWinner(sub1.id, true, 1), "d2 anthology: non-moderator cannot pick winner");
+  await dpD2.signOut();
+
+  await dpD2.signIn("d2_writer2@example.com", "secret12");
+  const sub2 = await dpD2.submitToAnthology(anth.id, w2Pub.id, "Second entry");
+  await dpD2.signOut();
+
+  await dpD2.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpD2.setAnthologyWinner(sub1.id, true, 1);
+  await dpD2.updateAnthology(anth.id, { status: "announced" });
+  await dpD2.signOut();
+
+  const guestSubs = await dpD2.listAnthologySubmissions(anth.id);
+  check("d2 anthology: guest sees only winning submissions", guestSubs.length === 1 && guestSubs[0].id === sub1.id && guestSubs[0].winner_rank === 1);
+  const wBadges = await dpD2.getUserBadges([writerId]);
+  check("d2 anthology: winner receives anthology_winner badge", (wBadges[writerId] ?? []).includes("anthology_winner"));
+
+  await dpD2.signIn("d2_writer@example.com", "secret12");
+  await expectThrow(() => dpD2.withdrawAnthologySubmission(sub1.id), "d2 anthology: winner cannot withdraw winning submission");
+  await dpD2.signOut();
+
+  await dpD2.signIn("d2_writer2@example.com", "secret12");
+  await dpD2.withdrawAnthologySubmission(sub2.id);
+  check("d2 anthology: writer withdraws non-winning submission", (await dpD2.listAnthologySubmissions(anth.id)).every((s) => s.id !== sub2.id));
+  await dpD2.signOut();
+
+  // --- Writer encouragement: milestones (deduped, self excluded)
+  await dpD2.signIn("d2_writer@example.com", "secret12");
+  await dpD2.toggleLike(wPub.id); // self like
+  await dpD2.createComment(wCh.id, "Self note"); // self comment
+  await dpD2.signOut();
+
+  await dpD2.signIn("d2_reader@example.com", "secret12");
+  await dpD2.toggleFollow(writerId);
+  await dpD2.toggleFollow(writerId); // unfollow
+  await dpD2.toggleFollow(writerId); // re-follow
+  await dpD2.toggleLike(wPub.id);
+  await dpD2.toggleLike(wPub.id); // unlike
+  await dpD2.toggleLike(wPub.id); // re-like
+  const rComment = await dpD2.createComment(wCh.id, "Lovely story!");
+  await dpD2.createComment(wCh.id, "Second comment!");
+  await dpD2.signOut();
+
+  // View milestones: seed view_count right below 100 / 500 / 1000 and trigger 1 valid UUID anon view each
+  for (const [idx, threshold] of [100, 500, 1000].entries()) {
+    const db = rawDb();
+    const st = db.stories.find((x) => x.id === wPub.id);
+    st.view_count = threshold - 1;
+    saveRawDb(db);
+    await dpD2.recordStoryView(wPub.id, `00000000-0000-4000-8000-000000000${idx}0a`);
+    await dpD2.recordStoryView(wPub.id, `00000000-0000-4000-8000-000000000${idx}0b`); // threshold + 1 must NOT duplicate
+  }
+
+  await dpD2.signIn("d2_writer@example.com", "secret12");
+  const wNotifs = await dpD2.listNotifications();
+  const ms = wNotifs.filter((n) => n.type === "writer_milestone").map((n) => n.data.milestone);
+  check("d2 milestones: first_follower fires once (deduped)", ms.filter((x) => x === "first_follower").length === 1);
+  check("d2 milestones: first_like fires once (deduped)", ms.filter((x) => x === "first_like").length === 1);
+  check("d2 milestones: first_comment fires once (deduped)", ms.filter((x) => x === "first_comment").length === 1);
+  check("d2 milestones: views_100/500/1000 fire once each",
+    ms.filter((x) => x === "views_100").length === 1 &&
+    ms.filter((x) => x === "views_500").length === 1 &&
+    ms.filter((x) => x === "views_1000").length === 1);
+
+  // Weekly digest: created once per ISO week with trailing 7d activity
+  const digest1 = await dpD2.ensureWriterWeeklyDigest();
+  const digest2 = await dpD2.ensureWriterWeeklyDigest();
+  const digests = (await dpD2.listNotifications()).filter((n) => n.type === "writer_weekly_digest");
+  check("d2 digest: created once and deduped per week", digest1 === true && digest2 === false && digests.length === 1);
+  check("d2 digest: aggregates views/likes/comments/followers",
+    Number(digests[0]?.data?.views) >= 1 &&
+    Number(digests[0]?.data?.likes) >= 1 &&
+    Number(digests[0]?.data?.comments) >= 1 &&
+    Number(digests[0]?.data?.followers) >= 1);
+  await dpD2.signOut();
+
+  // Zero-activity writer gets no digest
+  await dpD2.signIn("d2_idle@example.com", "secret12");
+  const idleDigest = await dpD2.ensureWriterWeeklyDigest();
+  check("d2 digest: 0-activity writer gets no digest", idleDigest === false);
+  await dpD2.signOut();
+
+  // --- Author comment hide
+  await dpD2.signIn("d2_writer2@example.com", "secret12");
+  await expectThrow(() => dpD2.authorHideComment(rComment.id), "d2 comment hide: non-author cannot hide comment");
+  await dpD2.signOut();
+
+  await dpD2.signIn("d2_writer@example.com", "secret12");
+  await dpD2.authorHideComment(rComment.id);
+  const afterHideComments = await dpD2.listComments(wCh.id);
+  check("d2 comment hide: story author hides comment from list", afterHideComments.every((c) => c.id !== rComment.id));
+  await dpD2.signOut();
+
+  // --- Start Here ceiling fix (beyond newest-100)
+  {
+    const db = rawDb();
+    const olderTime = new Date(Date.now() - 200 * 86400000).toISOString();
+    const oldEligibleId = "d2-old-start-here-eligible";
+    db.stories.push({
+      ...wPub,
+      id: oldEligibleId,
+      slug: "d2-old-start-here-eligible",
+      title: "পুরনো ছোট গল্প",
+      status: "complete",
+      cover_path: `${writerId}/old-cover.jpg`,
+      language: "bn",
+      word_count: 900, // 5 min at 180 wpm
+      created_at: olderTime,
+      published_at: olderTime,
+      updated_at: olderTime,
+    });
+    // attachCounts recomputes word_count from published chapters
+    db.chapters.push({
+      ...wCh,
+      id: "d2-old-start-here-ch-1",
+      story_id: oldEligibleId,
+      slug: "ch-1",
+      status: "published",
+      word_count: 900,
+      created_at: olderTime,
+      published_at: olderTime,
+      updated_at: olderTime,
+    });
+    for (let i = 0; i < 105; i++) {
+      const t = new Date(Date.now() - (i + 1) * 60000).toISOString();
+      db.stories.push({
+        ...wPub,
+        id: `d2-newer-filler-${i}`,
+        slug: `d2-newer-filler-${i}`,
+        title: `নতুন গল্প ${i}`,
+        status: "ongoing",
+        cover_path: null,
+        word_count: 200,
+        created_at: t,
+        published_at: t,
+        updated_at: t,
+      });
+    }
+    saveRawDb(db);
+    const pool = await dpD2.listStartHereStories();
+    check("d2 start here: older eligible story still included beyond newest-100",
+      pool.some((s) => s.id === oldEligibleId));
+  }
+
+  // --- Search helpers (BN + EN) & gentle reading streak merge
+  check("d2 search: guides matches BN query হিমু",
+    searchGuides("হিমু", 8).some((g) => g.to.includes("himu")));
+  check("d2 search: guides matches EN query short stories",
+    searchGuides("short stories", 8).some((g) => g.to.includes("short-stories")));
+  check("d2 search: classic authors matches BN রবীন্দ্রনাথ",
+    searchClassicAuthors("রবীন্দ্রনাথ").some((a) => a.slug === "rabindranath-tagore"));
+  check("d2 search: classic authors matches EN Tagore",
+    searchClassicAuthors("Tagore").some((a) => a.slug === "rabindranath-tagore"));
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const yestStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const streakMerged = mergeWeekReadingDays([todayStr, yestStr], [todayStr, "2020-01-01"]);
+  check("d2 streak: merge deduplicates days and bounds to 7-day window",
+    streakMerged.days.length === 7 && streakMerged.count === 2);
 }
 
 console.log("");
