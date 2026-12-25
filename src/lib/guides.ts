@@ -95,9 +95,46 @@ export interface CharacterGuide {
 /** A simple content page (the /app page and the two index pages). */
 export interface TopicGuide extends GuidePage {
   slug: string;
+  category: "reading" | "writer";
   badge: Localized;
   hook: Localized;
+  quotes?: GuideQuote[];
   cta?: GuideLink;
+  ctaHeading?: Localized;
+  ctaBody?: Localized;
+}
+
+export type ReadingPathStep =
+  | {
+      type: "guide";
+      kind: "book" | "character" | "topic";
+      slug: string;
+      note: Localized;
+    }
+  | {
+      type: "story";
+      to: string;
+      title: Localized;
+      author: Localized;
+      note: Localized;
+    };
+
+export interface ReadingPath {
+  id: string;
+  badge: Localized;
+  title: Localized;
+  description: Localized;
+  steps: ReadingPathStep[];
+  moreLink?: GuideLink;
+}
+
+export interface ResolvedReadingPathStep {
+  to: string;
+  title: Localized;
+  meta: Localized;
+  badge: Localized;
+  isStory: boolean;
+  note: Localized;
 }
 export interface GuidePage {
   path: string;
@@ -379,6 +416,7 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "১৯২৯ (প্রবাসী পত্রিকায় ধারাবাহিক ১৯২৮–২৯)", en: "1929 (serialised in Probasi, 1928–29)" } },
       { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "শিলং, মেঘালয় ও কলকাতা", en: "Shillong, Meghalaya and Calcutta" } },
       { label: { bn: "প্রধান চরিত্র", en: "Main characters" }, value: { bn: "অমিত রায়, লাবণ্য, কেতকী, শোভনলাল", en: "Amit Ray, Labanya, Ketaki, Shobhanlal" } },
+      { label: { bn: "গল্পনীড়ে", en: "On GolpoNeer" }, value: { bn: "পুরো উপন্যাস ফ্রি পড়া যায়", en: "Full novel free to read" } },
     ],
     sections: [
       {
@@ -536,12 +574,15 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       {
         q: { bn: "গল্পনীড়ে রবীন্দ্রনাথের কী কী লেখা পড়া যায়?", en: "Which Tagore works can I read free on GolpoNeer?" },
         a: {
-          bn: "‘শেষের কবিতা’র পূর্ণ পাঠ এখনো গল্পনীড়ে নেই, তবে রবীন্দ্রনাথের বহু জনপ্রিয় ছোটগল্প — যেমন কাবুলিওয়ালা, হৈমন্তী, অপরিচিতা, পোস্টমাস্টার ও শাস্তি — গল্পনীড়ে সম্পূর্ণ ফ্রি পড়া যায়।",
-          en: "While the full text of Shesher Kobita is not currently on GolpoNeer, ten classic Tagore short stories — including Kabuliwala, Haimanti, Aparichita, Postmaster, and Shasti — are free to read on the site.",
+          bn: "‘শেষের কবিতা’র পূর্ণ উপন্যাসটি গল্পনীড়ে সম্পূর্ণ ফ্রি পড়া যায় — এর পাশাপাশি রবীন্দ্রনাথের বহু জনপ্রিয় ছোটগল্প, যেমন কাবুলিওয়ালা, হৈমন্তী, অপরিচিতা, পোস্টমাস্টার ও শাস্তিও এখানে ফ্রি পড়তে পারবেন।",
+          en: "The full novel Shesher Kobita is free to read on GolpoNeer — alongside classic Tagore short stories including Kabuliwala, Haimanti, Aparichita, Postmaster, and Shasti.",
         },
       },
     ],
-    readCta: { to: "/tags/tagore", label: { bn: "রবীন্দ্রনাথের গল্প পড়ুন গল্পনীড়ে", en: "Read Tagore's stories on GolpoNeer" } },
+    readCta: {
+      to: "/stories/golponeer/শেষের-কবিতা",
+      label: { bn: "পুরো উপন্যাসটি ফ্রি পড়ুন", en: "Read the full novel free" },
+    },
     related: [
       { to: "/books/kabuliwala", label: { bn: "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুরের গাইড", en: "Kabuliwala guide — Rabindranath Tagore" } },
       { to: "/books/kapalkundala", label: { bn: "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়", en: "Kapalkundala by Bankimchandra" } },
@@ -2352,15 +2393,15 @@ export const GUIDES_HUB: GuidesHub = {
     {
       q: { bn: "বই পড়া কি ফ্রি?", en: "Is reading free?" },
       a: {
-        bn: "হ্যাঁ, গল্পনীড়ে সব গাইড ও প্রকাশিত গল্প পড়া সম্পূর্ণ ফ্রি — কোনো অ্যাকাউন্ট ছাড়াই। দেবদাস, কপালকুণ্ডলা, কাবুলিওয়ালা, পথের পাঁচালী ও শ্রীকান্ত (প্রথম পর্ব)-সহ পাবলিক ডোমেইনের বহু ক্লাসিক এখানে ফ্রি পড়া যায়।",
-        en: "Yes, every guide and published story on GolpoNeer is completely free to read, with no account required — including public-domain classics like Devdas, Kapalkundala, Kabuliwala, Pather Panchali, and Srikanta (Part 1).",
+        bn: "হ্যাঁ, গল্পনীড়ে সব গাইড ও প্রকাশিত গল্প পড়া সম্পূর্ণ ফ্রি — কোনো অ্যাকাউন্ট ছাড়াই। শেষের কবিতা, দেবদাস, কপালকুণ্ডলা, কাবুলিওয়ালা, পথের পাঁচালী ও শ্রীকান্ত (প্রথম পর্ব)-সহ পাবলিক ডোমেইনের বহু ক্লাসিক এখানে ফ্রি পড়া যায়।",
+        en: "Yes, every guide and published story on GolpoNeer is completely free to read, with no account required — including public-domain classics like Shesher Kobita, Devdas, Kapalkundala, Kabuliwala, Pather Panchali, and Srikanta (Part 1).",
       },
     },
     {
       q: { bn: "কোথা থেকে শুরু করব?", en: "Where should I start?" },
       a: {
-        bn: "উপরের জনপ্রিয় গাইড সারি থেকে অপেক্ষা, হিমু বা শেষের কবিতা দিয়ে শুরু করতে পারেন। পুরো ক্লাসিক গল্প বা উপন্যাস ফ্রি পড়তে চাইলে কাবুলিওয়ালা, দেবদাস, কপালকুণ্ডলা, পথের পাঁচালী বা শ্রীকান্ত বেছে নিন।",
-        en: "Start with Opekkha, Himu, or Shesher Kobita in the popular row above. To step straight into a full classic work for free, pick Kabuliwala, Devdas, Kapalkundala, Pather Panchali, or Srikanta.",
+        bn: "উপরের জনপ্রিয় গাইড সারি থেকে অপেক্ষা, হিমু বা শেষের কবিতা দিয়ে শুরু করতে পারেন। পুরো ক্লাসিক গল্প বা উপন্যাস ফ্রি পড়তে চাইলে শেষের কবিতা, কাবুলিওয়ালা, দেবদাস, কপালকুণ্ডলা, পথের পাঁচালী বা শ্রীকান্ত বেছে নিন।",
+        en: "Start with Opekkha, Himu, or Shesher Kobita in the popular row above. To step straight into a full classic work for free, pick Shesher Kobita, Kabuliwala, Devdas, Kapalkundala, Pather Panchali, or Srikanta.",
       },
     },
     {
@@ -2394,6 +2435,7 @@ export const GUIDES_HUB: GuidesHub = {
  * here; unmapped stories render no guide banner.
  */
 export const STORY_TO_GUIDE: Record<string, GuidesHubRef> = {
+  "golponeer/শেষের-কবিতা": { kind: "book", slug: "shesher-kobita" },
   "golponeer/দেবদাস": { kind: "book", slug: "devdas" },
   "golponeer/pother-pachali": { kind: "book", slug: "pather-panchali" },
   "golponeer/kopalkundala": { kind: "book", slug: "kapalkundala" },
@@ -2435,9 +2477,496 @@ export function resolveGuideRef(ref: GuidesHubRef): ResolvedGuideRef | null {
 }
 
 export const TOPIC_GUIDES: Record<string, TopicGuide> = {
+  "himu-reading-order": {
+    slug: "himu-reading-order",
+    path: "/guides/himu-reading-order",
+    category: "reading",
+    badge: { bn: "পড়ার ক্রম", en: "Reading order" },
+    title: {
+      bn: "হিমু পড়ার ক্রম — কোন বই দিয়ে শুরু করবেন",
+      en: "Himu Reading Order — Where to Start",
+    },
+    metaTitle: {
+      bn: "হিমু পড়ার ক্রম — হুমায়ূন আহমেদের হিমু সিরিজের সেরা গাইড",
+      en: "Himu Reading Order — Best Order to Read Humayun Ahmed's Himu Series",
+    },
+    metaDescription: {
+      bn: "ময়ূরাক্ষী থেকে দরজার ওপাশে, হিমু, পারাপার ও এবং হিমু — নতুন পাঠকদের জন্য হুমায়ূন আহমেদের হিমু সিরিজ পড়ার সহজ ক্রম ও পরামর্শ।",
+      en: "From Moyurakkhi to Dorjar Opashe, Himu, Parapar, and Ebong Himu — a clear, beginner-friendly reading order for Humayun Ahmed's Himu series.",
+    },
+    hook: {
+      bn: "ময়ূরাক্ষী থেকে শুরু করে কোন হিমু বই কখন পড়বেন — সহজ ক্রম ও পরামর্শ।",
+      en: "Which Himu novel to open first and how to follow the series from Moyurakkhi onward.",
+    },
+    intro: [
+      {
+        bn: "হুমায়ূন আহমেদের ‘হিমু’ সিরিজ বাংলা কথাসাহিত্যের সবচেয়ে জনপ্রিয় ধারাবাহিকগুলোর একটি। কুড়িটির বেশি উপন্যাস থাকায় নতুন পাঠকরা প্রায়ই প্রশ্ন করেন — কোন বইটি দিয়ে শুরু করলে চরিত্রটাকে সবচেয়ে ভালোভাবে চেনা যাবে?",
+        en: "Humayun Ahmed's Himu series is one of the most beloved sequences in modern Bangla fiction. With more than twenty novels, newcomers often ask the same question: which book opens the door best?",
+      },
+      {
+        bn: "সুখবর হলো, প্রতিটি হিমু উপন্যাস স্বতন্ত্রভাবেও পড়া যায়। তবু নিচের ক্রম অনুসরণ করলে হিমু, রূপা, বাদল ও তার বাবার ‘মহাপুরুষ’ শিক্ষার জগতটি ধাপে ধাপে সবচেয়ে সুন্দরভাবে ফুটে উঠবে। মনে রাখবেন: হুমায়ূন আহমেদের রচনা কপিরাইটভুক্ত থাকায় গল্পনীড়ে মূল বই বা PDF ডাউনলোড দেওয়া হয় না; এটি সম্পূর্ণ মৌলিক পড়ার ক্রম ও গাইড।",
+        en: "Good news: every Himu novel stands on its own. Still, following the sequence below lets Himu, Rupa, Badal, and his father's eccentric mahapurush lessons unfold naturally. Note: Humayun Ahmed's works remain in copyright, so GolpoNeer does not host full texts or PDF downloads — this is an original reading-order guide.",
+      },
+    ],
+    sections: [
+      {
+        h: { bn: "১. নতুন পাঠকের জন্য শুরুর ৫টি বই", en: "1. The essential first 5 books for newcomers" },
+        paras: [
+          {
+            bn: "‘ময়ূরাক্ষী’ (১৯৯০) — এখান থেকেই হিমুর যাত্রার শুরু। প্রথম পাতাতেই পরিচয় হয় হলুদ পাঞ্জাবি, খালি পা, রূপা, বাদল এবং বাবার ডায়েরির অদ্ভুত প্রশিক্ষণের সঙ্গে। হিমুকে চিনতে চাইলে এটিই সবচেয়ে উপযুক্ত প্রথম বই।",
+            en: "Moyurakkhi (1990) — the true beginning. It introduces the pocketless yellow panjabi, barefoot wanderings, Rupa, Badal, and his father's strange notebook on becoming a mahapurush. Start here.",
+          },
+          {
+            bn: "‘দরজার ওপাশে’ (১৯৯২) — প্রথম বইয়ের পরের স্বাভাবিক ধাপ। এখানে হিমুর নির্লিপ্ত জীবনদর্শন ও সাধারণ মধ্যবিত্ত পরিবারের সংস্পর্শ আরও স্পষ্ট হয়।",
+            en: "Dorjar Opashe (1992) — the natural second step, sharpening the contrast between Himu's calm detachment and ordinary middle-class households.",
+          },
+          {
+            bn: "‘হিমু’ (১৯৯৩) — সিরিজের অন্যতম পরিচিত ও স্বতন্ত্র মেজাজের উপন্যাস। ঢাকার রাস্তা, মানুষের ভণ্ডামি আর হিমুর শান্ত রসবোধ এখানে দারুণভাবে মিশেছে।",
+            en: "Himu (1993) — one of the most iconic instalments, blending Dhaka street life, sharp social observation, and dry humour.",
+          },
+          {
+            bn: "‘পারাপার’ (১৯৯৪) ও ‘এবং হিমু’ (১৯৯৫) — এই দুটি বইয়ে হিমুর চরিত্রে একই সঙ্গে কৌতুক, একাকীত্ব ও গভীর মানবিক সহমর্মিতার ভারসাম্য তৈরি হয়। শুরুর এই ৫টি বই পড়ে নিলে আপনি হিমুর পুরো জগতের সঙ্গে অনায়াসেই পরিচিত হয়ে যাবেন।",
+            en: "Parapar (1994) and Ebong Himu (1995) — these two deepen the emotional balance between wry comedy, quiet loneliness, and sudden tenderness. Finish these five and you will feel completely at home in Himu's world.",
+          },
+        ],
+      },
+      {
+        h: { bn: "২. কাব্যিক ও আবেগঘন পর্ব", en: "2. The lyrical, tender side of Himu" },
+        paras: [
+          {
+            bn: "শুরুর ৫টি বইয়ের পর পড়ুন ‘হিমুর হাতে কয়েকটি নীলপদ্ম’ (১৯৯৬)। যারা হিমুর ভেতরের কোমল, বিষণ্ণ ও রোমান্টিক রূপটি পছন্দ করেন — বিশেষ করে রূপা আর হিমুর নীরব সম্পর্ক — তাদের কাছে এটি সিরিজের সবচেয়ে স্মরণীয় বইগুলোর একটি।",
+            en: "After the opening five, pick up Himur Hate Koyekti Nilpoddo (1996). Readers drawn to the gentler, wistful side of Himu — especially his quiet, unresolvable bond with Rupa — often count this among the series' highlights.",
+          },
+          {
+            bn: "এই পর্বে হিমুর হাঁটার মধ্যে শুধু খেলা বা কৌতুক নয়, বরং হারানো সময় ও মানুষের অপূর্ণ ভালোবাসার এক মৃদু দীর্ঘশ্বাসও স্পষ্ট হয়ে ওঠে।",
+            en: "Here his wandering carries more than playful mischief; it holds a gentle ache for ordinary warmth he can never quite claim.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৩. হিমু ও মিসির আলির মুখোমুখি সাক্ষাৎ", en: "3. When Himu meets Misir Ali" },
+        paras: [
+          {
+            bn: "হুমায়ূন আহমেদের দুটি সবচেয়ে বিখ্যাত চরিত্র — যুক্তিবাদী মনোবিজ্ঞানের শিক্ষক মিসির আলি ও যুক্তির বাইরের পথিক হিমু — একসঙ্গে দেখা করেছেন ‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে।",
+            en: "Humayun Ahmed's two most famous creations — the rationalist psychology lecturer Misir Ali and the anti-logic drifter Himu — finally cross paths in Himur Ditiyo Prohor.",
+          },
+          {
+            bn: "সর্বোচ্চ আনন্দ পেতে চাইলে এই বইটি পড়ার আগে অন্তত একটি হিমু বই (যেমন ‘ময়ূরাক্ষী’) এবং একটি মিসির আলি বই (যেমন ‘দেবী’) পড়ে নেওয়া ভালো।",
+            en: "For maximum reward, read at least one Himu novel (such as Moyurakkhi) and one Misir Ali novel (such as Debi) before diving into this crossover.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৪. পরবর্তী পর্বের সামাজিক ব্যঙ্গ ও পরিপক্ব হিমু", en: "4. Later instalments: sharper satire, wider Dhaka" },
+        paras: [
+          {
+            bn: "প্রাথমিক পর্বের পর আরও বহু হিমু উপন্যাসে শহরের অস্থিরতা, রাজনীতি, ক্ষমতা ও ভণ্ডামির ওপর তীক্ষ্ণ ব্যঙ্গ বেড়েছে। যেমন ‘হিমু রিমান্ডে’, ‘হিমু মামা’, ‘হিমুর মধ্যদুপুর’ ও ‘হিমুর বাবার কথামালা’।",
+            en: "Across later novels, the canvas widens into sharper satire of urban chaos, politics, and petty arrogance — notably in Himu Remande, Himu Mama, Himur Moddhudupur, and Himur Babar Kothamala.",
+          },
+          {
+            bn: "এই বইগুলো নির্দিষ্ট ক্রম ছাড়াও মেজাজ অনুযায়ী বেছে নিয়ে পড়া যায়। প্রতিটিতেই হিমুর চিরচেনা শান্ত হাসি ও অপ্রত্যাশিত সংলাপ অটুট থাকে।",
+            en: "These later volumes can be picked up in any order once you know the core cast, each preserving Himu's calm composure and unexpected turns of dialogue.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৫. ক্রম না মানলে কি সমস্যা হবে?", en: "5. What if you read out of order?" },
+        paras: [
+          {
+            bn: "বড় কোনো সমস্যা হবে না — কারণ হুমায়ূন আহমেদ প্রতিটি উপন্যাসেই নতুন পাঠকের কথা ভেবে গল্পটি স্বয়ংসম্পূর্ণভাবে বুনেছেন। তবে একদম প্রথম বই হিসেবে ‘ময়ূরাক্ষী’ না পড়লে হিমুর বাবার অদ্ভুত প্রশিক্ষণ, রূপার নীরব প্রতীক্ষা ও বাদলের ভক্তির আসল সূচনাটা মিস হতে পারে।",
+            en: "Not much is lost if you skip around — every instalment works as a self-contained story. The one true exception is Moyurakkhi: reading it first anchors his father's quirky training, Rupa's quiet patience, and Badal's earnest devotion.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৬. কপিরাইট ও কোথায় পড়বেন", en: "6. Copyright note & where to read" },
+        paras: [
+          {
+            bn: "হুমায়ূন আহমেদ (১৯৪৮–২০১২)-এর রচনা এখনো কপিরাইটভুক্ত। তাই গল্পনীড়ে কোনো হিমু উপন্যাসের পূর্ণপাঠ বা PDF ডাউনলোড পাওয়া যায় না। মূল বই পড়তে অনুমোদিত মুদ্রিত সংস্করণ, লাইব্রেরি বা বৈধ ই-বুক ব্যবহার করুন। আর এখনই ফ্রি বাংলা গল্প পড়তে চাইলে গল্পনীড়ে পাবলিক ডোমেইনের ক্লাসিক ও নতুন লেখকদের মৌলিক গল্প পড়ুন।",
+            en: "Because Humayun Ahmed (1948–2012) remains in copyright, GolpoNeer does not offer full-text uploads or PDF downloads of Himu novels. Please use authorised print editions, libraries, or licensed e-books — and browse GolpoNeer whenever you want free classic and original Bangla fiction in your browser.",
+          },
+        ],
+      },
+    ],
+    quotes: [
+      {
+        text: {
+          bn: "হিমুদের কোনো ঠিকানা থাকে না, হিমুরা হেঁটে বেড়ায়।",
+          en: "Himus have no address; Himus wander.",
+        },
+        note: { bn: "হিমু সিরিজের চেতনা", en: "The spirit of the Himu series" },
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "হিমু সিরিজের একদম প্রথম বই কোনটি?", en: "Which book is strictly first in the Himu series?" },
+        a: {
+          bn: "১৯৯০ সালে প্রকাশিত ‘ময়ূরাক্ষী’ হলো হিমু সিরিজের প্রথম উপন্যাস।",
+          en: "Moyurakkhi, published in 1990, is the first Himu novel.",
+        },
+      },
+      {
+        q: { bn: "নতুন পাঠকদের কোন ৫টি হিমু বই আগে পড়া উচিত?", en: "Which 5 Himu books should a new reader read first?" },
+        a: {
+          bn: "‘ময়ূরাক্ষী’, ‘দরজার ওপাশে’, ‘হিমু’, ‘পারাপার’ এবং ‘এবং হিমু’ — এই ৫টি বই দিয়ে শুরু করলে চরিত্রের পুরো আবহ সহজে ধরা দেয়।",
+          en: "Start with Moyurakkhi, Dorjar Opashe, Himu, Parapar, and Ebong Himu for the cleanest introduction.",
+        },
+      },
+      {
+        q: { bn: "হিমু ও মিসির আলি কোন বইয়ে একসঙ্গে আছে?", en: "Which book features both Himu and Misir Ali?" },
+        a: {
+          bn: "‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে হিমু ও মিসির আলির বিখ্যাত সাক্ষাৎ ঘটে।",
+          en: "The landmark crossover happens in Himur Ditiyo Prohor.",
+        },
+      },
+      {
+        q: { bn: "হিমু সিরিজের বই কি ক্রম ছাড়াও পড়া যায়?", en: "Can I read Himu books out of order?" },
+        a: {
+          bn: "হ্যাঁ, প্রতিটি উপন্যাস আলাদাভাবেই পড়া যায়। শুধু প্রথম বই হিসেবে ‘ময়ূরাক্ষী’ পড়ে নিলে চরিত্রের মূল পটভূমি বুঝতে সুবিধা হয়।",
+          en: "Yes, every novel stands alone, though reading Moyurakkhi first gives you the richest grounding in the cast.",
+        },
+      },
+      {
+        q: { bn: "গল্পনীড় থেকে কি হিমুর বই PDF ডাউনলোড করা যাবে?", en: "Can I download Himu PDFs on GolpoNeer?" },
+        a: {
+          bn: "না। হুমায়ূন আহমেদের লেখা কপিরাইটভুক্ত থাকায় গল্পনীড়ে কোনো PDF বা মূল বই নেই; এখানে কেবল পড়ার ক্রম ও পরিচিতি গাইড রয়েছে।",
+          en: "No. Humayun Ahmed's books remain in copyright, so GolpoNeer provides only this reading-order guide — no full texts or PDF downloads.",
+        },
+      },
+    ],
+    cta: {
+      to: "/discover?language=bn",
+      label: { bn: "গল্পনীড়ে ফ্রি বাংলা গল্প পড়ুন", en: "Read free Bangla stories on GolpoNeer" },
+    },
+    ctaHeading: {
+      bn: "পড়ার তালিকা তৈরি? এবার একটা বাংলা গল্পে ঢুকুন",
+      en: "Reading list ready? Step into a free Bangla story",
+    },
+    ctaBody: {
+      bn: "ক্লাসিক থেকে নতুন লেখকদের মৌলিক লেখা — অ্যাকাউন্ট বা ডাউনলোড ছাড়াই ব্রাউজারে পড়ুন।",
+      en: "From timeless classics to new original Bangla fiction — read free in your browser with no account or download.",
+    },
+    related: [
+      { to: "/books/himu", label: { bn: "হিমু সিরিজ — বিস্তারিত বই পরিচিতি", en: "Himu series — detailed book guide" } },
+      { to: "/characters/himu", label: { bn: "হিমু চরিত্র পরিচিতি", en: "Meet Himu the character" } },
+      { to: "/guides/misir-ali-reading-order", label: { bn: "মিসির আলি পড়ার ক্রম", en: "Misir Ali reading order" } },
+      { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস", en: "Opekkha by Humayun Ahmed" } },
+    ],
+  },
+  "misir-ali-reading-order": {
+    slug: "misir-ali-reading-order",
+    path: "/guides/misir-ali-reading-order",
+    category: "reading",
+    badge: { bn: "পড়ার ক্রম", en: "Reading order" },
+    title: {
+      bn: "মিসির আলি পড়ার ক্রম — দেবী থেকে শুরু করে সম্পূর্ণ গাইড",
+      en: "Misir Ali Reading Order — From Debi Onward",
+    },
+    metaTitle: {
+      bn: "মিসির আলি পড়ার ক্রম — দেবী, নিশীথিনী ও ভয়সহ সেরা গাইড",
+      en: "Misir Ali Reading Order — Complete Guide Starting with Debi",
+    },
+    metaDescription: {
+      bn: "দেবী (১৯৮৫) ও নিশীথিনী (১৯৮৮) থেকে ভয় (১৯৯১), অন্যভুবন ও হিমুর দ্বিতীয় প্রহর — মিসির আলি সিরিজ পড়ার সহজ বাংলা ও ইংরেজি ক্রম।",
+      en: "From Debi (1985) and Nishithini (1988) to Bhoy (1991), Onnobhubon, and Himur Ditiyo Prohor — a clear bilingual guide to reading Misir Ali.",
+    },
+    hook: {
+      bn: "দেবী ও নিশীথিনী থেকে ভয় ও অন্যভুবন — মিসির আলির রহস্যজগৎ পড়ার সঠিক ক্রম।",
+      en: "Start with Debi and Nishithini, then follow Misir Ali's sharpest psychological mysteries.",
+    },
+    intro: [
+      {
+        bn: "রোগা শরীর, চোখে চশমা, আর অটল যুক্তিবাদ — হুমায়ূন আহমেদের ‘মিসির আলি’ বাংলা সাহিত্যের সবচেয়ে আলাদা ধরনের রহস্য-সন্ধানী। ভূত, অতীন্দ্রিয় ক্ষমতা বা অলৌকিক ভয়ের আড়াল থেকে তিনি খুঁজে বের করেন মানুষের অবচেতন মনের জটিল সত্য।",
+        en: "Quiet, bespectacled, and calmly sceptical, Humayun Ahmed's Misir Ali is unlike any classic sleuth in Bangla fiction. Behind apparent ghosts, visions, and curses, he traces the tangle back to the human mind.",
+      },
+      {
+        bn: "মিসির আলির কুড়িটির বেশি উপন্যাস ও গল্পসংকলনের মধ্যে কোনগুলো আগে পড়া উচিত, আর কোন জোড়া বই কখনোই উল্টো ক্রমে পড়া ঠিক নয় — নিচে তার সহজ গাইড। মনে রাখবেন: হুমায়ূন আহমেদের রচনা কপিরাইটভুক্ত থাকায় গল্পনীড়ে মূল বই বা PDF ডাউনলোড দেওয়া হয় না।",
+        en: "Below is a concise reading order for newcomers — including the one indispensable pair you should never reverse. Note: Humayun Ahmed's works remain in copyright, so GolpoNeer hosts no full texts or PDF downloads.",
+      },
+    ],
+    sections: [
+      {
+        h: { bn: "১. অপরিহার্য শুরুর জুটি: দেবী (১৯৮৫) → নিশীথিনী (১৯৮৮)", en: "1. The indispensable opening pair: Debi (1985) → Nishithini (1988)" },
+        paras: [
+          {
+            bn: "‘দেবী’ (১৯৮৫) — মিসির আলির প্রথম আবির্ভাব এবং সিরিজের সবচেয়ে বিখ্যাত উপন্যাস। রানুর অদ্ভুত অতীন্দ্রিয় অভিজ্ঞতা ও মিসির আলির শান্ত যুক্তিবাদের সংঘাত দিয়েই শুরু হয় এই জগত।",
+            en: "Debi (1985) — Misir Ali's iconic debut. Ranu's uncanny experiences meet the lecturer's calm psychological reasoning, setting the tone for everything that follows.",
+          },
+          {
+            bn: "‘নিশীথিনী’ (১৯৮৮) — এটি ‘দেবী’র সরাসরি পরবর্তী পর্ব। রানুর কাহিনী ও রহস্য এখানে আরও গভীরে যায়, তাই ‘দেবী’ শেষ করে তবেই ‘নিশীথিনী’ পড়া উচিত। এই দুটি বইকে একসঙ্গে পড়লে সিরিজের আসল জাদু বোঝা যায়।",
+            en: "Nishithini (1988) — the direct sequel to Debi. Because it carries Ranu's story further, always read Debi before Nishithini. Together, these two novels capture Misir Ali at his most unforgettable.",
+          },
+        ],
+      },
+      {
+        h: { bn: "২. এক বসায় পড়ার মতো টানটান রহস্য", en: "2. Tight psychological mysteries for your next step" },
+        paras: [
+          {
+            bn: "‘ভয়’ (১৯৯১) — তিনটি অসাধারণ ছোটগল্পের সংকলন: ‘চোখ’, ‘জিন-কফিল’ ও ‘সঙ্গিনী’। যারা অল্প সময়ে মিসির আলির যুক্তিবাদী বুদ্ধির চূড়ান্ত ঝলক দেখতে চান, তাদের জন্য এটি অদ্বিতীয়।",
+            en: "Bhoy (1991) — a razor-sharp collection of three short mysteries: Chokh, Jin-Kofil, and Songini. Ideal when you want Misir Ali's brilliance in a single evening.",
+          },
+          {
+            bn: "এরপর বেছে নিতে পারেন ‘অন্যভুবন’, ‘নিষাদ’ ও ‘বৃহন্নলা’। প্রতিটি গল্পেই অতিপ্রাকৃত আবহ ও মনোবৈজ্ঞানিক বিশ্লেষণ একসাথে পাঠককে শেষ পাতা পর্যন্ত ধরে রাখে।",
+            en: "From there, reach for Onnobhubon, Nishad, and Brihonnola — each pairing eerie atmosphere with humane, unsettling psychology.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৩. পরবর্তী মনস্তাত্ত্বিক ও দার্শনিক পর্ব", en: "3. Later psychological and contemplative works" },
+        paras: [
+          {
+            bn: "পরবর্তী বইগুলোর মধ্যে ‘বিপদ’, ‘অনীশ’ ও ‘তন্দ্রাবিলাস’-এ মিসির আলির নিঃসঙ্গতা ও যুক্তির সীমা নিয়ে বিনয়ী কৌতূহল আরও স্পষ্ট হয়ে ওঠে। এগুলো যেকোনো ক্রমেই পড়া যায়।",
+            en: "In later titles such as Bipod, Onish, and Tandra Bilash, Misir Ali's quiet solitude and humble curiosity about the boundaries of reason stand out even more sharply. Read them in any order.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৪. হিমু বনাম মিসির আলি: যুগলবন্দি", en: "4. The crossover: Himur Ditiyo Prohor" },
+        paras: [
+          {
+            bn: "যুক্তিবাদী মিসির আলির সঙ্গে অযুক্তিবাদী হিমুর মুখোমুখি সাক্ষাৎ ঘটে ‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে। দুটি সিরিজের অন্তত একটি করে মূল বই পড়ার পর এটি পড়লে সংলাপগুলো অনেক বেশি উপভোগ্য হয়।",
+            en: "Misir Ali meets his exact philosophical opposite in Himur Ditiyo Prohor. Reading at least one core book from each series beforehand makes their verbal duel twice as entertaining.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৫. ক্রম মানা কতটা জরুরি?", en: "5. How strictly does order matter?" },
+        paras: [
+          {
+            bn: "মিসির আলি সিরিজে শুধু ‘দেবী’ → ‘নিশীথিনী’ ক্রমটি অবশ্যই মানা উচিত। বাকি বেশির ভাগ বই আলাদা আলাদা রহস্য নিয়ে লেখা, তাই ‘ভয়’, ‘অন্যভুবন’ বা ‘নিষাদ’ নিজের পছন্দমতো সময়েই পড়তে পারবেন।",
+            en: "Only one sequence is truly strict: Debi before Nishithini. Nearly every other Misir Ali book tackles a standalone case, giving you complete freedom after that pair.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৬. কপিরাইট ও কোথায় পড়বেন", en: "6. Copyright note & where to read" },
+        paras: [
+          {
+            bn: "হুমায়ূন আহমেদ (১৯৪৮–২০১২)-এর রচনা কপিরাইটভুক্ত। গল্পনীড়ে মিসির আলির কোনো মূল বই বা PDF ডাউনলোড নেই — অনুমোদিত সংস্করণ বা লাইব্রেরি থেকে পড়ুন। একই ধরনের রহস্য ও গা-ছমছমে পরিবেশের ফ্রি গল্প পড়তে গল্পনীড়ের রহস্য বিভাগ ঘুরে দেখতে পারেন।",
+            en: "Humayun Ahmed (1948–2012) remains in copyright, so GolpoNeer offers no full texts or PDF downloads of Misir Ali books. Please read authorised editions or library copies — and explore GolpoNeer's free Mystery shelf whenever you want eerie fiction right in your browser.",
+          },
+        ],
+      },
+    ],
+    quotes: [
+      {
+        text: {
+          bn: "পৃথিবীতে অলৌকিক বলে কিছু নেই, আছে ব্যাখ্যা না পাওয়া ঘটনা।",
+          en: "There is nothing supernatural in this world — only the unexplained.",
+        },
+        note: { bn: "মিসির আলির জীবনদর্শনের সারকথা", en: "The essence of Misir Ali's philosophy" },
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "মিসির আলি সিরিজের প্রথম বই কোনটি?", en: "What is the first Misir Ali book?" },
+        a: {
+          bn: "১৯৮৫ সালে প্রকাশিত ‘দেবী’ মিসির আলি সিরিজের প্রথম উপন্যাস।",
+          en: "Debi, published in 1985, is the first Misir Ali novel.",
+        },
+      },
+      {
+        q: { bn: "‘দেবী’র ঠিক পরের বই কোনটি?", en: "Which book directly follows Debi?" },
+        a: {
+          bn: "‘নিশীথিনী’ (১৯৮৮) হলো ‘দেবী’র সরাসরি পরবর্তী পর্ব — রানুর রহস্য এখানে আরও গভীরে এগিয়েছে।",
+          en: "Nishithini (1988) is the direct follow-up to Debi, continuing Ranu's unsettling story.",
+        },
+      },
+      {
+        q: { bn: "অল্প সময়ে মিসির আলির স্বাদ নিতে কোন বইটি পড়ব?", en: "Which book is best for a short evening read?" },
+        a: {
+          bn: "‘ভয়’ (১৯৯১) — এতে ‘চোখ’, ‘জিন-কফিল’ ও ‘সঙ্গিনী’ নামের তিনটি টানটান ছোটগল্প আছে।",
+          en: "Bhoy (1991), which collects three crisp stories: Chokh, Jin-Kofil, and Songini.",
+        },
+      },
+      {
+        q: { bn: "সব মিসির আলি বই কি ক্রম মেনে পড়তে হয়?", en: "Do I have to read every Misir Ali book in order?" },
+        a: {
+          bn: "না। কেবল ‘দেবী’ → ‘নিশীথিনী’ ক্রমটি বজায় রাখা জরুরি; বাকি বইগুলোর বেশির ভাগই স্বতন্ত্র রহস্য।",
+          en: "No — only Debi before Nishithini truly matters. Most other books stand independently.",
+        },
+      },
+      {
+        q: { bn: "গল্পনীড়ে কি মিসির আলির বই বা PDF ডাউনলোড করা যায়?", en: "Can I read or download Misir Ali PDFs on GolpoNeer?" },
+        a: {
+          bn: "না। হুমায়ূন আহমেদের লেখা কপিরাইটভুক্ত থাকায় গল্পনীড়ে কেবল এই পড়ার ক্রম ও পরিচিতি গাইড রয়েছে।",
+          en: "No. Humayun Ahmed's books remain in copyright, so GolpoNeer hosts only this guide and reading order — no full texts or PDF downloads.",
+        },
+      },
+    ],
+    cta: {
+      to: "/genres/mystery",
+      label: { bn: "রহস্য গল্প পড়ুন গল্পনীড়ে", en: "Read mystery stories on GolpoNeer" },
+    },
+    ctaHeading: {
+      bn: "রহস্যের মেজাজে আছেন? এখনই একটা গল্প পড়ুন",
+      en: "In the mood for a mystery right now?",
+    },
+    ctaBody: {
+      bn: "ক্লাসিক ও নতুন লেখকদের ফ্রি রহস্য ও অলৌকিক গল্প পড়ুন গল্পনীড়ে — অ্যাকাউন্ট ছাড়াই।",
+      en: "Browse free classic and original mystery and supernatural stories on GolpoNeer — no account required.",
+    },
+    related: [
+      { to: "/characters/misir-ali", label: { bn: "মিসির আলি চরিত্র পরিচিতি", en: "Meet Misir Ali the character" } },
+      { to: "/guides/himu-reading-order", label: { bn: "হিমু পড়ার ক্রম", en: "Himu reading order" } },
+      { to: "/characters/himu", label: { bn: "হিমু — যুক্তির বিপরীত মেরু", en: "Himu — the opposite pole" } },
+      { to: "/genres/mystery", label: { bn: "গল্পনীড়ে রহস্য গল্প খুঁজুন", en: "Explore mystery stories" } },
+    ],
+  },
+  "start-with-short-stories": {
+    slug: "start-with-short-stories",
+    path: "/guides/start-with-short-stories",
+    category: "reading",
+    badge: { bn: "পাঠক গাইড", en: "Reader guide" },
+    title: {
+      bn: "ছোটগল্প দিয়ে শুরু — পড়ার অভ্যাস গড়ার সহজ গাইড",
+      en: "Start with Short Stories — An Easy Reading Guide",
+    },
+    metaTitle: {
+      bn: "ছোটগল্প দিয়ে শুরু — বাংলা ও ইংরেজি সেরা ছোটগল্পের তালিকা",
+      en: "Start with Short Stories — Best Short Classics to Build a Reading Habit",
+    },
+    metaDescription: {
+      bn: "অল্প সময়ে পড়ার অভ্যাস গড়তে চান? পোস্টমাস্টার, কাবুলিওয়ালা, মহেশ ও The Gift of the Magi-সহ গল্পনীড়ে ফ্রি পড়ার সেরা ছোটগল্পের তালিকা।",
+      en: "Build or restart your reading habit in 10–15 minutes a day with Postmaster, Kabuliwala, Mahesh, and The Gift of the Magi — all free in your browser.",
+    },
+    hook: {
+      bn: "১০–১৫ মিনিটেই শেষ হয় এমন সেরা বাংলা ও ইংরেজি ছোটগল্প — নতুন পাঠকের জন্য।",
+      en: "Timeless Bangla and English short stories you can finish in one sitting — free on GolpoNeer.",
+    },
+    intro: [
+      {
+        bn: "অনেকদিন ধরে বই পড়া হচ্ছে না, কিংবা ৫০০ পৃষ্ঠার উপন্যাস শুরু করতেই ক্লান্তি লাগছে? তাহলে সবচেয়ে ভালো উপায় হলো ছোটগল্প দিয়ে আবার শুরু করা। একটি ভালো ছোটগল্প ১০ থেকে ১৫ মিনিটেই শেষ হয় — আর শেষ পাতায় পৌঁছে দেয় পুরো একটা জীবনের অনুভূতি।",
+        en: "Out of the reading habit, or intimidated by a 500-page novel? Short stories are the kindest way back in. A great short story finishes in ten to fifteen minutes — yet lingers like an entire life.",
+      },
+      {
+        bn: "এই গাইডের প্রতিটি গল্পই গল্পনীড়ে ব্রাউজারে সম্পূর্ণ ফ্রি পড়া যায় — কোনো অ্যাকাউন্ট বা আলাদা অ্যাপ ডাউনলোড ছাড়াই।",
+        en: "Every story listed below can be read free right in your browser on GolpoNeer — no account and no app download required.",
+      },
+    ],
+    sections: [
+      {
+        h: { bn: "১. কেন ছোটগল্প দিয়ে শুরু করবেন?", en: "1. Why start with short stories?" },
+        paras: [
+          {
+            bn: "বড় উপন্যাসে ঢুকতে সময় ও মানসিক প্রস্তুতি লাগে, কিন্তু ছোটগল্প বাসে, চায়ের বিরতিতে কিংবা ঘুমের আগে এক বসায় শেষ করা যায়। একটা গল্প শেষ করার ছোট্ট আনন্দই ধীরে ধীরে নিয়মিত পড়ার অভ্যাস তৈরি করে দেয়।",
+            en: "Long novels ask for sustained momentum; a short story fits into a tea break, a commute, or ten quiet minutes before sleep. Finishing a complete story on day one builds the confidence that turns into a lasting habit.",
+          },
+        ],
+      },
+      {
+        h: { bn: "২. প্রথম ৩টি চিরসবুজ বাংলা ছোটগল্প", en: "2. Three timeless Bangla stories to open first" },
+        paras: [
+          {
+            bn: "রবীন্দ্রনাথ ঠাকুরের ‘পোস্টমাস্টার’ — অখ্যাত উলাপুর গ্রামে শহরের এক পোস্টমাস্টার ও অনাথ বালিকা রতনের নীরব স্নেহের গল্প। মাত্র কয়েক পৃষ্ঠাতেই মানুষের মায়া ও বিচ্ছেদের সবচেয়ে গভীর সত্যটি ছুঁয়ে যায়।",
+            en: "Postmaster by Rabindranath Tagore — a quiet bond between a homesick city postmaster and an orphan village girl, Ratan. One of the purest portraits of affection and parting ever written.",
+          },
+          {
+            bn: "রবীন্দ্রনাথ ঠাকুরের ‘কাবুলিওয়ালা’ — কাবুলের ফলবিক্রেতা রহমত ও ছোট্ট মিনির অপ্রত্যাশিত বন্ধুত্ব, যার শেষে দাঁড়ালে যেকোনো পাঠকের চোখ ভিজে ওঠে।",
+            en: "Kabuliwala by Rabindranath Tagore — the unforgettable friendship between a fruit-seller from Kabul and little Mini, rooted in a father's longing.",
+          },
+          {
+            bn: "শরৎচন্দ্র চট্টোপাধ্যায়ের ‘মহেশ’ — দরিদ্র গফুর ও তার প্রিয় ষাঁড় মহেশকে ঘিরে লেখা বাংলা সাহিত্যের সবচেয়ে মর্মস্পর্শী মানবিক গল্পগুলোর একটি।",
+            en: "Mahesh by Sarat Chandra Chattopadhyay — poor Gafur and his beloved bull Mahesh in one of Bengali literature's most searing stories of poverty and dignity.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৩. মেজাজ অনুযায়ী গল্প বাছাই করুন", en: "3. Pick by mood" },
+        paras: [
+          {
+            bn: "গভীর আবেগ ও জীবনের বাস্তবতা চাইলে: রবীন্দ্রনাথ ঠাকুরের ‘ছুটি’, শরৎচন্দ্রের ‘অভাগীর স্বর্গ’ ও ‘বিলাসী’।",
+            en: "For deep emotion and human truth: Chhuti by Tagore, and Abhagir Swargo or Bilashi by Sarat Chandra.",
+          },
+          {
+            bn: "রহস্য ও গা-ছমছমে পরিবেশ চাইলে: রবীন্দ্রনাথ ঠাকুরের ‘ক্ষুধিত পাষাণ’, ‘জীবিত ও মৃত’ এবং ‘কঙ্কাল’।",
+            en: "For eerie suspense and classic chills: Hungry Stones (Kshudhita Pashan), Jibito o Mrito, and Konkal by Tagore.",
+          },
+          {
+            bn: "হালকা, মজার ও পারিবারিক গল্প চাইলে: শরৎচন্দ্রের ‘রামের সুমতি’ ও ‘লালু’। আর আজকের নতুন বাংলা লেখকদের স্বল্প পরিসরের লেখা চাইলে ঘুরে আসুন ‘কাগজের নৌকায় এক লাইন’ ও ‘বৃষ্টিভেজা সন্ধ্যায় তুমি’।",
+            en: "For lighter, affectionate family tales: Ramer Sumoti and Lalu by Sarat Chandra. For contemporary Bangla writing, open Kagojer Noukay Ek Line and Brishtibheja Sondhay Tumi.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৪. ইংরেজি বিশ্ব-ছোটগল্প দিয়ে বৈচিত্র্য", en: "4. Mix in classic English short stories" },
+        paras: [
+          {
+            bn: "গল্পনীড়ে ইংরেজিতেও চিরায়ত ছোটগল্প রয়েছে। শুরু করতে পারেন O. Henry-র ‘The Gift of the Magi’ ও ‘The Last Leaf’, Edgar Allan Poe-র ‘The Tell-Tale Heart’, Saki-র ‘The Open Window’ এবং বেগম রোকেয়ার ‘Sultana's Dream’ দিয়ে।",
+            en: "Want to switch languages between reads? Try O. Henry's The Gift of the Magi and The Last Leaf, Edgar Allan Poe's The Tell-Tale Heart, Saki's The Open Window, or Rokeya Sakhawat Hossain's Sultana's Dream — all free on GolpoNeer.",
+          },
+        ],
+      },
+      {
+        h: { bn: "৫. ছোটগল্প থেকে উপন্যাসে ধাপ", en: "5. Stepping up to novels when you are ready" },
+        paras: [
+          {
+            bn: "কয়েকটি ছোটগল্প শেষ করে যখন পড়ার ছন্দ ফিরে আসবে, তখন সহজেই হাতে নিতে পারেন শরৎচন্দ্রের ‘দেবদাস’, রবীন্দ্রনাথের ‘শেষের কবিতা’ কিংবা বিভূতিভূষণের ‘পথের পাঁচালী’।",
+            en: "Once three or four short stories feel effortless, step naturally into full novels like Devdas, Shesher Kobita, or Pather Panchali — all waiting free on GolpoNeer.",
+          },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "একদম নতুন পাঠকের জন্য প্রথম বাংলা ছোটগল্প কোনটি ভালো?", en: "Which Bangla short story is best for a complete beginner?" },
+        a: {
+          bn: "‘পোস্টমাস্টার’ বা ‘কাবুলিওয়ালা’ — দুটিই সহজ, সংক্ষিপ্ত এবং দারুণ হৃদয়স্পর্শী।",
+          en: "Postmaster or Kabuliwala — both are concise, clear, and deeply moving.",
+        },
+      },
+      {
+        q: { bn: "এই গল্পগুলো পড়তে কি অ্যাকাউন্ট বা ডাউনলোড লাগবে?", en: "Do I need an account or download to read these stories?" },
+        a: {
+          bn: "না। সব গল্পই golponeer.com-এ ব্রাউজারে সম্পূর্ণ ফ্রি পড়া যায় — কোনো অ্যাকাউন্ট বা অ্যাপ ডাউনলোড ছাড়াই।",
+          en: "No. Every story reads free directly in your browser on golponeer.com, with no account or app download needed.",
+        },
+      },
+      {
+        q: { bn: "ভূতের বা রহস্যের ছোটগল্প দিয়ে শুরু করতে চাইলে কোনটা পড়ব?", en: "What should I pick if I prefer spooky or mystery short stories?" },
+        a: {
+          bn: "বাংলায় ‘ক্ষুধিত পাষাণ’ বা ‘জীবিত ও মৃত’ এবং ইংরেজিতে ‘The Tell-Tale Heart’ অসাধারণ পছন্দ।",
+          en: "Try Kshudhita Pashan or Jibito o Mrito in Bangla, or The Tell-Tale Heart in English.",
+        },
+      },
+      {
+        q: { bn: "ছোটগল্পের পর কোন উপন্যাসে যাওয়া সহজ হবে?", en: "Which novel is easiest to read after short stories?" },
+        a: {
+          bn: "ছোট ও টানটান উপন্যাস চাইলে ‘দেবদাস’, কাব্যিক প্রেমের গল্প চাইলে ‘শেষের কবিতা’ এবং গ্রামীণ শৈশবের আখ্যান চাইলে ‘পথের পাঁচালী’।",
+          en: "Devdas for a brisk classic tragedy, Shesher Kobita for witty lyrical romance, or Pather Panchali for luminous rural storytelling.",
+        },
+      },
+      {
+        q: { bn: "প্রতিদিন কতক্ষণ পড়লে অভ্যাস গড়ে ওঠে?", en: "How long should I read each day to build the habit?" },
+        a: {
+          bn: "প্রতিদিন মাত্র ১০–১৫ মিনিট বা একটি করে ছোটগল্প পড়লেই কয়েক সপ্তাহের মধ্যে স্বাভাবিক অভ্যাস তৈরি হয়ে যায়।",
+          en: "Just 10–15 minutes — or a single short story a day — builds a comfortable rhythm within a couple of weeks.",
+        },
+      },
+    ],
+    cta: {
+      to: "/genres/short-story",
+      label: { bn: "সব ছোটগল্প দেখুন", en: "Browse all short stories" },
+    },
+    ctaHeading: {
+      bn: "আজই একটা ছোটগল্প দিয়ে শুরু করুন",
+      en: "Finish your first short story today",
+    },
+    ctaBody: {
+      bn: "গল্পনীড়ের ছোটগল্প বিভাগে বাংলা ও ইংরেজি সব ফ্রি গল্প এক জায়গায় পাবেন।",
+      en: "Explore every free Bangla and English short story in one calm shelf on GolpoNeer.",
+    },
+    related: [
+      { to: "/genres/short-story", label: { bn: "ছোটগল্প বিভাগ ঘুরে দেখুন", en: "Short stories shelf" } },
+      { to: "/books/kabuliwala", label: { bn: "কাবুলিওয়ালা — বই পরিচিতি", en: "Kabuliwala — book guide" } },
+      { to: "/authors/rabindranath-tagore", label: { bn: "রবীন্দ্রনাথ ঠাকুরের সব গল্প", en: "All Rabindranath Tagore stories" } },
+      { to: "/authors/sharat-chandra-chattopadhyay", label: { bn: "শরৎচন্দ্র চট্টোপাধ্যায়ের সব গল্প", en: "All Sarat Chandra stories" } },
+    ],
+  },
   "how-to-publish": {
     slug: "how-to-publish",
     path: "/guides/how-to-publish",
+    category: "writer",
     badge: { bn: "লেখক গাইড", en: "Writer guide" },
     title: {
       bn: "গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন",
@@ -2650,6 +3179,14 @@ export const TOPIC_GUIDES: Record<string, TopicGuide> = {
       to: "/write",
       label: { bn: "লেখা শুরু করুন", en: "Start writing" },
     },
+    ctaHeading: {
+      bn: "আপনার গল্পের জন্য প্রস্তুত?",
+      en: "Ready to share your story?",
+    },
+    ctaBody: {
+      bn: "একটি ফ্রি খসড়া দিয়ে আজই শুরু করুন।",
+      en: "Start with a free draft today.",
+    },
     related: [
       { to: "/write", label: { bn: "লেখার ড্যাশবোর্ডে যান", en: "Go to your writing dashboard" } },
       { to: "/guidelines", label: { bn: "কমিউনিটি নির্দেশিকা পড়ুন", en: "Read community guidelines" } },
@@ -2659,7 +3196,253 @@ export const TOPIC_GUIDES: Record<string, TopicGuide> = {
   },
 };
 
-export const TOPIC_GUIDE_ORDER = ["how-to-publish"];
+export const TOPIC_GUIDE_ORDER = [
+  "himu-reading-order",
+  "misir-ali-reading-order",
+  "start-with-short-stories",
+  "how-to-publish",
+];
+
+export const READING_PATHS: Record<string, ReadingPath> = {
+  "start-with-tagore": {
+    id: "start-with-tagore",
+    badge: { bn: "পড়ার পথ", en: "Reading path" },
+    title: { bn: "রবীন্দ্রনাথ দিয়ে শুরু", en: "Start with Tagore" },
+    description: {
+      bn: "ছোটগল্পের মায়া থেকে অলৌকিক রহস্য আর কালজয়ী উপন্যাস — রবীন্দ্রনাথ ঠাকুরের জগতের সহজ ধাপ।",
+      en: "Move gently from tender short stories to eerie suspense and a sparkling classic novel.",
+    },
+    steps: [
+      {
+        type: "story",
+        to: "/stories/golponeer/পোস্টমাস্টার",
+        title: { bn: "পোস্টমাস্টার", en: "Postmaster" },
+        author: { bn: "রবীন্দ্রনাথ ঠাকুর", en: "Rabindranath Tagore" },
+        note: { bn: "এক বসায় শেষ করার মতো নীরব মায়ার গল্প।", en: "A tender, brief first read about longing and affection." },
+      },
+      {
+        type: "guide",
+        kind: "book",
+        slug: "kabuliwala",
+        note: { bn: "‘কাবুলিওয়ালা’র কাহিনী, চরিত্র ও সরাসরি গল্পের লিংক।", en: "Story guide and quick link to read Kabuliwala." },
+      },
+      {
+        type: "story",
+        to: "/stories/golponeer/ক্ষুধিত-পাষাণ",
+        title: { bn: "ক্ষুধিত পাষাণ", en: "The Hungry Stones" },
+        author: { bn: "রবীন্দ্রনাথ ঠাকুর", en: "Rabindranath Tagore" },
+        note: { bn: "প্রাসাদ ও ইতিহাসের গা-ছমছমে রহস্য।", en: "Step into Tagore's haunting supernatural atmosphere." },
+      },
+      {
+        type: "story",
+        to: "/stories/golponeer/শেষের-কবিতা",
+        title: { bn: "শেষের কবিতা", en: "Shesher Kobita" },
+        author: { bn: "রবীন্দ্রনাথ ঠাকুর", en: "Rabindranath Tagore" },
+        note: { bn: "অমিত ও লাবণ্যের বুদ্ধিদীপ্ত প্রেমের উপন্যাস।", en: "Witty, lyrical romance in full classic form." },
+      },
+      {
+        type: "guide",
+        kind: "book",
+        slug: "shesher-kobita",
+        note: { bn: "পড়ার আগে বা পরে উপন্যাসটির বিশ্লেষণ দেখে নিন।", en: "Explore themes, characters, and context for Shesher Kobita." },
+      },
+    ],
+    moreLink: {
+      to: "/authors/rabindranath-tagore",
+      label: { bn: "রবীন্দ্রনাথ ঠাকুরের সব গল্প →", en: "All Tagore stories →" },
+    },
+  },
+  "sarat-essentials": {
+    id: "sarat-essentials",
+    badge: { bn: "পড়ার পথ", en: "Reading path" },
+    title: { bn: "শরৎচন্দ্রের সেরা", en: "Sarat Chandra essentials" },
+    description: {
+      bn: "মানবিক ছোটগল্প দিয়ে শুরু করে শরৎচন্দ্রের অমর উপন্যাসের গাইডে পৌঁছান।",
+      en: "Start with two searing short stories, then explore his landmark novels.",
+    },
+    steps: [
+      {
+        type: "story",
+        to: "/stories/golponeer/মহেশ",
+        title: { bn: "মহেশ", en: "Mahesh" },
+        author: { bn: "শরৎচন্দ্র চট্টোপাধ্যায়", en: "Sarat Chandra Chattopadhyay" },
+        note: { bn: "গফুর ও মহেশের মর্মস্পর্শী মানবিক গল্প।", en: "A deeply moving portrait of dignity and hardship." },
+      },
+      {
+        type: "story",
+        to: "/stories/golponeer/অভাগীর-স্বর্গ",
+        title: { bn: "অভাগীর স্বর্গ", en: "Abhagir Swargo" },
+        author: { bn: "শরৎচন্দ্র চট্টোপাধ্যায়", en: "Sarat Chandra Chattopadhyay" },
+        note: { bn: "সমাজবাস্তবতা ও মা-ছেলের নিঃশব্দ ভালোবাসা।", en: "Sharp social empathy in a single unforgettable sitting." },
+      },
+      {
+        type: "guide",
+        kind: "book",
+        slug: "devdas",
+        note: { bn: "‘দেবদাস’ পরিচিতি ও সম্পূর্ণ উপন্যাস পড়ার লিংক।", en: "Guide and direct reading link for Devdas." },
+      },
+      {
+        type: "guide",
+        kind: "book",
+        slug: "srikanta",
+        note: { bn: "‘শ্রীকান্ত’ (প্রথম পর্ব) পরিচিতি ও বিশ্লেষণ।", en: "Guide to Srikanta (Part 1) and its unforgettable cast." },
+      },
+    ],
+    moreLink: {
+      to: "/authors/sharat-chandra-chattopadhyay",
+      label: { bn: "শরৎচন্দ্রের সব গল্প →", en: "All Sarat Chandra stories →" },
+    },
+  },
+  "short-classics": {
+    id: "short-classics",
+    badge: { bn: "পড়ার পথ", en: "Reading path" },
+    title: { bn: "ছোট ক্লাসিক গল্প", en: "Short classics" },
+    description: {
+      bn: "বাংলা ও বিশ্বসাহিত্যের সেরা কয়েকটি ছোটগল্প — সবই এক বসায় পড়ার মতো।",
+      en: "Bite-sized classics in Bangla and English — finish every one in a single sitting.",
+    },
+    steps: [
+      {
+        type: "guide",
+        kind: "topic",
+        slug: "start-with-short-stories",
+        note: { bn: "পড়ার অভ্যাস গড়ার সহজ শুরু।", en: "Tips for starting with short fiction." },
+      },
+      {
+        type: "story",
+        to: "/stories/golponeer/ছুটি",
+        title: { bn: "ছুটি", en: "Chhuti" },
+        author: { bn: "রবীন্দ্রনাথ ঠাকুর", en: "Rabindranath Tagore" },
+        note: { bn: "কিশোর ফটিকের অসহায় আর্তি ও শৈশবের স্মৃতি।", en: "A poignant story of boyish restlessness and loss." },
+      },
+      {
+        type: "story",
+        to: "/stories/golponeer/bilashi",
+        title: { bn: "বিলাসী", en: "Bilashi" },
+        author: { bn: "শরৎচন্দ্র চট্টোপাধ্যায়", en: "Sarat Chandra Chattopadhyay" },
+        note: { bn: "সমাজের বাধা পেরিয়ে ভালোবাসা ও সাহসের গল্প।", en: "Defiant devotion in rural Bengal." },
+      },
+      {
+        type: "story",
+        to: "/stories/golponeer/the-gift-of-the-magi",
+        title: { bn: "The Gift of the Magi", en: "The Gift of the Magi" },
+        author: { bn: "O. Henry", en: "O. Henry" },
+        note: { bn: "ত্যাগ ও ভালোবাসার চিরচেনা বিস্ময়।", en: "A timeless tale of love and ironic sacrifice." },
+      },
+      {
+        type: "story",
+        to: "/stories/golponeer/the-tell-tale-heart",
+        title: { bn: "The Tell-Tale Heart", en: "The Tell-Tale Heart" },
+        author: { bn: "Edgar Allan Poe", en: "Edgar Allan Poe" },
+        note: { bn: "অল্প পৃষ্ঠায় স্নায়ুচাপ বাড়ানো ক্লাসিক হরর।", en: "Taut psychological suspense in just a few minutes." },
+      },
+    ],
+    moreLink: {
+      to: "/genres/short-story",
+      label: { bn: "সব ছোটগল্প দেখুন →", en: "Browse all short stories →" },
+    },
+  },
+  "new-bangla-novels": {
+    id: "new-bangla-novels",
+    badge: { bn: "পড়ার পথ", en: "Reading path" },
+    title: { bn: "নতুন বাংলা গল্প ও উপন্যাস", en: "New Bangla novels & stories" },
+    description: {
+      bn: "গল্পনীড়ের সমকালীন লেখকদের মৌলিক ধারাবাহিক ও গল্প — এখনই সম্পূর্ণ ফ্রি পড়ুন।",
+      en: "Original Bangla serials and stories by GolpoNeer writers — free to read right now.",
+    },
+    steps: [
+      {
+        type: "story",
+        to: "/stories/risad/আমানতে-খেয়াতরী",
+        title: { bn: "প্রভালয়", en: "Probhaloy" },
+        author: { bn: "Risad E Rabby", en: "Risad E Rabby" },
+        note: { bn: "চলমান মৌলিক বাংলা ধারাবাহিক।", en: "Ongoing original Bangla serial on GolpoNeer." },
+      },
+      {
+        type: "story",
+        to: "/stories/sami_chisti/প্রফেসর-ঈশান",
+        title: { bn: "প্রফেসর ঈশান", en: "Professor Ishan" },
+        author: { bn: "Sami Chisti", en: "Sami Chisti" },
+        note: { bn: "পাঠকপ্রিয় রোমান্স ও রহস্যের নতুন ধারাবাহিক।", en: "Featured ongoing Bangla story by Sami Chisti." },
+      },
+      {
+        type: "story",
+        to: "/stories/mrtufajjol/kagojer-noukay-ek-line",
+        title: { bn: "কাগজের নৌকায় এক লাইন", en: "Kagojer Noukay Ek Line" },
+        author: { bn: "MR TUFAJJOL", en: "MR TUFAJJOL" },
+        note: { bn: "সমাপ্ত ও ফিচার্ড রোমান্টিক গল্প।", en: "Featured complete romantic Bangla story." },
+      },
+      {
+        type: "story",
+        to: "/stories/mrtufajjol/brishtibheja-sondhay-tumi",
+        title: { bn: "বৃষ্টিভেজা সন্ধ্যায় তুমি", en: "Brishtibheja Sondhay Tumi" },
+        author: { bn: "MR TUFAJJOL", en: "MR TUFAJJOL" },
+        note: { bn: "বর্ষার সন্ধ্যার আবহে লেখা নতুন বাংলা গল্প।", en: "A new complete Bangla romance set on a rainy evening." },
+      },
+    ],
+    moreLink: {
+      to: "/discover?language=bn",
+      label: { bn: "সব বাংলা গল্প ঘুরে দেখুন →", en: "Discover more Bangla stories →" },
+    },
+  },
+};
+
+export const READING_PATH_ORDER = [
+  "start-with-tagore",
+  "sarat-essentials",
+  "short-classics",
+  "new-bangla-novels",
+];
+
+/** Prototype-safe lookup turning a reading-path step into display metadata. */
+export function resolveReadingPathStep(
+  step: ReadingPathStep,
+): ResolvedReadingPathStep | null {
+  if (step.type === "story") {
+    return {
+      to: step.to,
+      title: step.title,
+      meta: step.author,
+      badge: { bn: "গল্প পড়ুন", en: "Read story" },
+      isStory: true,
+      note: step.note,
+    };
+  }
+  if (step.kind === "book" && Object.hasOwn(BOOK_GUIDES, step.slug)) {
+    const g = BOOK_GUIDES[step.slug];
+    return {
+      to: `/books/${g.slug}`,
+      title: g.title,
+      meta: g.author,
+      badge: { bn: "বই গাইড", en: "Book guide" },
+      isStory: false,
+      note: step.note,
+    };
+  }
+  if (step.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, step.slug)) {
+    const g = CHARACTER_GUIDES[step.slug];
+    return {
+      to: `/characters/${g.slug}`,
+      title: g.name,
+      meta: g.creator,
+      badge: { bn: "চরিত্র গাইড", en: "Character guide" },
+      isStory: false,
+      note: step.note,
+    };
+  }
+  if (step.kind === "topic" && Object.hasOwn(TOPIC_GUIDES, step.slug)) {
+    const g = TOPIC_GUIDES[step.slug];
+    return {
+      to: g.path,
+      title: g.title,
+      meta: g.badge,
+      badge: { bn: "পাঠক গাইড", en: "Reader guide" },
+      isStory: false,
+      note: step.note,
+    };
+  }
+  return null;
+}
 
 /** Prototype-safe lookup for a story's exact matching guide, if any. */
 export function guideRefForStory(

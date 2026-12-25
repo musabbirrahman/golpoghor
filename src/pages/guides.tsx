@@ -15,6 +15,9 @@ import {
   GUIDES_HUB,
   TOPIC_GUIDES,
   TOPIC_GUIDE_ORDER,
+  READING_PATHS,
+  READING_PATH_ORDER,
+  resolveReadingPathStep,
   type BookGuide,
   type CharacterGuide,
   type GuideFact,
@@ -242,6 +245,16 @@ function resolveRelatedMeta(to: string): RelatedMeta | null {
         badge: { bn: "চরিত্র", en: "Character" },
         tone: "gold",
         hook: CHARACTER_GUIDES[slug].hook,
+      };
+    }
+  }
+  if (to.startsWith("/guides/")) {
+    const slug = to.slice("/guides/".length);
+    if (slug && !slug.includes("/") && Object.hasOwn(TOPIC_GUIDES, slug)) {
+      return {
+        badge: TOPIC_GUIDES[slug].badge,
+        tone: "gold",
+        hook: TOPIC_GUIDES[slug].hook,
       };
     }
   }
@@ -1177,7 +1190,13 @@ export function GuidesHubPage() {
   const topicCards = TOPIC_GUIDE_ORDER
     .filter((slug) => Object.hasOwn(TOPIC_GUIDES, slug))
     .map((slug) => TOPIC_GUIDES[slug]);
+  const readingTopicCards = topicCards.filter((tc) => tc.category === "reading");
+  const writerTopicCards = topicCards.filter((tc) => tc.category === "writer");
+  const readingPaths = READING_PATH_ORDER
+    .filter((id) => Object.hasOwn(READING_PATHS, id))
+    .map((id) => READING_PATHS[id]);
   const allCards = [...bookCards, ...characterCards];
+  const totalGuideCount = allCards.length + topicCards.length;
 
   usePageMeta({
     title: `${hub.metaTitle[locale]} | GolpoNeer`,
@@ -1244,8 +1263,8 @@ export function GuidesHubPage() {
               <BookIcon />
             </span>
             <span className="min-w-0 break-words">
-              {localizeDigits(String(allCards.length), locale)}{" "}
-              {locale === "bn" ? "টি গাইড" : allCards.length === 1 ? "guide" : "guides"}
+              {localizeDigits(String(totalGuideCount), locale)}{" "}
+              {locale === "bn" ? "টি গাইড" : totalGuideCount === 1 ? "guide" : "guides"}
             </span>
           </span>
           <span className="flex min-w-0 items-start gap-1.5">
@@ -1260,7 +1279,13 @@ export function GuidesHubPage() {
                 ? "টি চরিত্র"
                 : characterCards.length === 1
                   ? "character"
-                  : "characters"}
+                  : "characters"} ·{" "}
+              {localizeDigits(String(readingPaths.length), locale)}{" "}
+              {locale === "bn"
+                ? "টি পড়ার পথ"
+                : readingPaths.length === 1
+                  ? "reading path"
+                  : "reading paths"}
             </span>
           </span>
           <span className="flex min-w-0 items-start gap-1.5">
@@ -1286,6 +1311,109 @@ export function GuidesHubPage() {
           ))}
         </div>
       </section>
+
+      {readingPaths.length > 0 && (
+        <section className="mt-10" aria-labelledby="guides-reading-paths">
+          <h2 id="guides-reading-paths" className="font-serif text-2xl font-bold text-ink">
+            {locale === "bn" ? "পড়ার পথ — কোথা থেকে শুরু করবেন" : "Curated reading paths"}
+          </h2>
+          <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {readingPaths.map((path) => {
+              const steps = path.steps
+                .map(resolveReadingPathStep)
+                .filter((s): s is NonNullable<typeof s> => s !== null);
+              return (
+                <article
+                  key={path.id}
+                  className="flex min-w-0 flex-col rounded-2xl border border-ink/10 bg-white p-5 shadow-card sm:p-6"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone="river">{path.badge[locale]}</Badge>
+                  </div>
+                  <h3 className="mt-2.5 break-words font-serif text-xl font-bold leading-snug text-ink">
+                    {path.title[locale]}
+                  </h3>
+                  <p className="mt-1.5 break-words text-sm leading-relaxed text-ink-soft">
+                    {path.description[locale]}
+                  </p>
+                  <ol className="mt-4 space-y-3">
+                    {steps.map((step, idx) => (
+                      <li key={`${path.id}-${step.to}-${idx}`} className="flex min-w-0 items-start gap-3">
+                        <span
+                          className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage text-xs font-bold text-ink"
+                          aria-hidden
+                        >
+                          {localizeDigits(String(idx + 1), locale)}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <Link
+                              to={step.to}
+                              className="min-w-0 break-words font-serif text-sm font-bold text-river hover:underline sm:text-[15px]"
+                            >
+                              {step.title[locale]}
+                            </Link>
+                            <Badge tone={step.isStory ? "sage" : "gold"}>
+                              {step.badge[locale]}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-soft">
+                            {step.note[locale]}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                  {path.moreLink && (
+                    <div className="mt-auto pt-4">
+                      <div className="border-t border-ink/10 pt-3">
+                        <Link
+                          to={path.moreLink.to}
+                          className="inline-flex max-w-full break-words text-xs font-semibold text-river hover:text-river-dark hover:underline sm:text-sm"
+                        >
+                          {path.moreLink.label[locale]}
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {readingTopicCards.length > 0 && (
+        <section className="mt-10" aria-labelledby="guides-reading-orders">
+          <h2 id="guides-reading-orders" className="font-serif text-2xl font-bold text-ink">
+            {locale === "bn" ? "পড়ার গাইড ও পড়ার ক্রম" : "Reading guides & reading orders"}
+          </h2>
+          <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {readingTopicCards.map((tc) => (
+              <Link
+                key={tc.slug}
+                to={tc.path}
+                className="group flex min-w-0 flex-col rounded-2xl border border-ink/10 bg-white p-5 shadow-card transition-all hover:border-river/30 hover:shadow-lift"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="gold">{tc.badge[locale]}</Badge>
+                </div>
+                <h3 className="mt-2.5 break-words font-serif text-lg font-bold leading-snug text-ink group-hover:text-river-dark">
+                  {tc.title[locale]}
+                </h3>
+                <p className="mt-1.5 break-words text-sm leading-relaxed text-ink-soft">
+                  {tc.hook[locale]}
+                </p>
+                <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-river group-hover:underline">
+                  {locale === "bn" ? "গাইড পড়ুন →" : "Read guide →"}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="mt-10" aria-labelledby="guides-books">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1414,14 +1542,14 @@ export function GuidesHubPage() {
         </div>
       </section>
 
-      {topicCards.length > 0 && (
+      {writerTopicCards.length > 0 && (
         <section className="mt-10" aria-labelledby="guides-writers">
           <h2 id="guides-writers" className="font-serif text-2xl font-bold text-ink">
             {locale === "bn" ? "লেখকদের জন্য গাইড" : "Guides for writers"}
           </h2>
           <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {topicCards.map((tc) => (
+            {writerTopicCards.map((tc) => (
               <Link
                 key={tc.slug}
                 to={tc.path}
@@ -1531,17 +1659,24 @@ export function TopicGuidePage() {
 
         <article className="mt-6 rounded-2xl bg-white p-5 shadow-card sm:p-8">
           <Sections sections={page.sections} locale={locale} divided />
+          {page.quotes && page.quotes.length > 0 && (
+            <Quotes quotes={page.quotes} locale={locale} divided />
+          )}
           <Faq faq={page.faq} locale={locale} className="mt-8 border-t border-ink/10 pt-7" />
           {page.cta && (
             <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-gold/30 bg-paper-dark/60 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-serif text-lg font-bold text-ink">
-                  {locale === "bn" ? "আপনার গল্পের জন্য প্রস্তুত?" : "Ready to share your story?"}
+                  {page.ctaHeading
+                    ? page.ctaHeading[locale]
+                    : locale === "bn"
+                      ? "পরের ধাপ"
+                      : "Next step"}
                 </p>
                 <p className="mt-0.5 text-sm text-ink-soft">
-                  {locale === "bn"
-                    ? "একটি ফ্রি খসড়া দিয়ে আজই শুরু করুন।"
-                    : "Start with a free draft today."}
+                  {page.ctaBody
+                    ? page.ctaBody[locale]
+                    : page.hook[locale]}
                 </p>
               </div>
               <ButtonLink to={page.cta.to} size="lg" className="w-full shrink-0 sm:w-auto">

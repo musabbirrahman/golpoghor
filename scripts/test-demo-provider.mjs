@@ -2882,6 +2882,106 @@ let appealId;
   await dpC3.signOut();
 }
 
+// ======================================================= Pack D1: Sami Chisti New Writers reproduction
+{
+  const dpD1 = new DemoProvider();
+  dpD1.resetDemo();
+
+  async function publishD1Story(title, slug, opts = {}) {
+    const st = await dpD1.createStory({
+      title,
+      slug,
+      summary: "Pack D1 New Writers reproduction story",
+      language: "bn",
+      genre: "রোমান্স",
+      tags: [],
+      origin_type: opts.origin_type ?? "original",
+      original_author: opts.original_author ?? null,
+    });
+    const ch = await dpD1.createChapter(st.id, {
+      title: "অধ্যায় ১",
+      slug: "ch-1",
+      body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "পরীক্ষামূলক গল্পের প্রথম অধ্যায়।" }] }] },
+    });
+    await dpD1.updateChapter(ch.id, { status: "published" });
+    await dpD1.updateStory(st.id, { status: opts.status ?? "ongoing" });
+    return st;
+  }
+
+  const rawDb = () => JSON.parse(localStorage.getItem("golpoghor-demo-v1"));
+  const saveRawDb = (db) => {
+    localStorage.setItem("golpoghor-demo-v1", JSON.stringify(db));
+    dpD1.db = db;
+  };
+
+  // Seed account (@golponeer) + classic story (must stay excluded)
+  await dpD1.signUp({ email: "d1_seed@example.com", password: "secret12", username: "golponeer", displayName: "GolpoNeer" });
+  const seedStory = await publishD1Story("Seed Story", "d1-seed-story");
+  await dpD1.signOut();
+
+  await dpD1.signUp({ email: "d1_classic@example.com", password: "secret12", username: "d1_classic", displayName: "Classic Uploader" });
+  const classicStory = await publishD1Story("Classic Story", "d1-classic-story", { origin_type: "classic", original_author: "Old Classic Author" });
+  await dpD1.signOut();
+
+  // Three real writers: Risad (10d ago), Sami Chisti mis-marked as classic (3d ago), MR Tufajjol (2d ago)
+  await dpD1.signUp({ email: "d1_risad@example.com", password: "secret12", username: "d1_risad", displayName: "Risad E Rabby" });
+  const risadStory = await publishD1Story("প্রভালয়", "d1-probhaloy");
+  await dpD1.signOut();
+
+  await dpD1.signUp({ email: "d1_sami@example.com", password: "secret12", username: "d1_sami", displayName: "Sami Chisti" });
+  const samiStory = await publishD1Story("প্রফেসর ঈশান", "d1-professor-ishan", {
+    origin_type: "classic",
+    original_author: "Sami Chisti",
+  });
+  await dpD1.signOut();
+
+  await dpD1.signUp({ email: "d1_tufajjol@example.com", password: "secret12", username: "d1_tufajjol", displayName: "MR TUFAJJOL" });
+  const tufajjolStory = await publishD1Story("কাগজের নৌকায় এক লাইন", "d1-kagojer-noukay", { status: "complete" });
+  await dpD1.signOut();
+
+  // Match production timestamps, pd_verified, and featured_position
+  {
+    const db = rawDb();
+    const patch = (id, fn) => {
+      const s = db.stories.find((x) => x.id === id);
+      if (s) fn(s);
+    };
+    const daysAgoIso = (d) => new Date(Date.now() - d * 86400000).toISOString();
+    patch(seedStory.id, (s) => { s.published_at = daysAgoIso(1); });
+    patch(classicStory.id, (s) => { s.published_at = daysAgoIso(1); s.pd_verified = true; });
+    patch(tufajjolStory.id, (s) => { s.published_at = daysAgoIso(2); s.featured_position = 5; });
+    patch(samiStory.id, (s) => { s.published_at = daysAgoIso(3); s.pd_verified = false; s.featured_position = 6; });
+    patch(risadStory.id, (s) => { s.published_at = daysAgoIso(10); s.featured_position = 4; });
+    saveRawDb(db);
+  }
+
+  // BEFORE fix: reproduces exact live bug — only Tufajjol + Risad appear among the D1 writers; Sami excluded because origin_type='classic'
+  const beforeFix = await dpD1.listNewWriterStories(10);
+  const d1Ids = new Set([tufajjolStory.id, samiStory.id, risadStory.id]);
+  const beforeD1 = beforeFix.filter((s) => d1Ids.has(s.id));
+  check("d1: BEFORE fix reproduces Sami Chisti missing (origin_type=classic)",
+    beforeD1.length === 2 &&
+    beforeD1[0]?.id === tufajjolStory.id &&
+    beforeD1[1]?.id === risadStory.id &&
+    beforeFix.every((s) => s.id !== samiStory.id));
+
+  // Fix data marking: set Sami's story to origin_type='original', original_author=null
+  await dpD1.signIn("d1_sami@example.com", "secret12");
+  await dpD1.updateStory(samiStory.id, { origin_type: "original", original_author: null });
+  await dpD1.signOut();
+
+  // AFTER fix: Sami appears in exact debut order while seed and classic stay excluded
+  const afterFix = await dpD1.listNewWriterStories(10);
+  const afterD1 = afterFix.filter((s) => d1Ids.has(s.id));
+  check("d1: AFTER fix includes Sami Chisti in debut order (Tufajjol -> Sami -> Risad)",
+    afterD1.length === 3 &&
+    afterD1[0]?.id === tufajjolStory.id &&
+    afterD1[1]?.id === samiStory.id &&
+    afterD1[2]?.id === risadStory.id);
+  check("d1: AFTER fix still excludes golponeer seed and classic stories",
+    afterFix.every((s) => s.id !== seedStory.id && s.id !== classicStory.id));
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;

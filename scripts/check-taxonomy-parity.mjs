@@ -25,6 +25,7 @@ import {
   SUBCATEGORIES as SRC_SUBS,
   SUBCATEGORY_BN as SRC_SUB_BN,
 } from "../src/lib/subcategories.ts";
+import { BADGE_DEFS as SRC_BADGE_DEFS } from "../src/lib/badges.ts";
 
 import {
   GENRES as API_PAGE_GENRES,
@@ -33,6 +34,7 @@ import {
   SUBCATEGORIES as API_SUBS,
   SUBCATEGORY_GROUPS as API_SUB_GROUPS,
   TAG_PAGES as API_TAG_PAGES,
+  USER_BADGES as API_USER_BADGES,
 } from "../api/og-page.js";
 import { GENRES as API_STORY_GENRES } from "../api/og-story.js";
 import {
@@ -193,6 +195,26 @@ for (const k of srcTagKeys) {
   if (src.en !== api.en) fail(`TAG_PAGES["${k}"]: en differs (src "${src.en}" vs api "${api.en}")`);
 }
 
+// --- 7. USER_BADGES (author prerender mirrors awarded user badges) ---
+const srcAwardableBadges = Object.values(SRC_BADGE_DEFS).filter(
+  (b) => b.kind === "user" && b.awardedNow === true
+);
+const srcBadgeKeys = srcAwardableBadges.map((b) => b.id);
+const apiBadgeKeys = Object.keys(API_USER_BADGES);
+if (!sameSet(srcBadgeKeys, apiBadgeKeys)) {
+  const d = diffSets(srcBadgeKeys, apiBadgeKeys);
+  fail(`USER_BADGES keys differ (src/lib/badges.ts vs api/og-page.js): only in src: ${d.onlyA.join(", ") || "—"}; only in api: ${d.onlyB.join(", ") || "—"}`);
+}
+for (const b of srcAwardableBadges) {
+  const api = Object.hasOwn(API_USER_BADGES, b.id) ? API_USER_BADGES[b.id] : null;
+  if (!api) continue;
+  if (api.id !== b.id) fail(`USER_BADGES["${b.id}"]: id mismatch`);
+  if (api.priority !== b.priority) fail(`USER_BADGES["${b.id}"]: priority differs (src ${b.priority} vs api ${api.priority})`);
+  if (api.awardedNow !== true) fail(`USER_BADGES["${b.id}"]: awardedNow must be true`);
+  if (api.bn !== b.label.bn) fail(`USER_BADGES["${b.id}"]: bn differs (src "${b.label.bn}" vs api "${api.bn}")`);
+  if (api.en !== b.label.en) fail(`USER_BADGES["${b.id}"]: en differs (src "${b.label.en}" vs api "${api.en}")`);
+}
+
 // --- Report ------------------------------------------------------------
 if (failures.length > 0) {
   console.error(`Taxonomy parity FAILED (${failures.length} problem${failures.length > 1 ? "s" : ""}):`);
@@ -203,5 +225,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Taxonomy parity OK: ${srcGenreValues.length} genres, ${srcMetaKeys.length} taxonomy descriptions, ${srcMetaKeys.length} taxonomy subtitles, ${srcSubIds.length} subcategories, ${srcTagKeys.length} tag pages — src/ and api/ agree.`
+  `Taxonomy parity OK: ${srcGenreValues.length} genres, ${srcMetaKeys.length} taxonomy descriptions, ${srcMetaKeys.length} taxonomy subtitles, ${srcSubIds.length} subcategories, ${srcTagKeys.length} tag pages, ${srcBadgeKeys.length} user badges — src/ and api/ agree.`
 );

@@ -389,6 +389,41 @@ const CLASSIC_AUTHORS = {
   },
 };
 
+// User badge registry mirror of src/lib/badges.ts (BADGE_DEFS where
+// kind === "user" && awardedNow === true). Kept in sync by
+// scripts/check-taxonomy-parity.mjs (CI). Only earned badges returned
+// by public.get_user_badges are ever rendered — never defaults or
+// future un-awarded badges.
+const USER_BADGES = {
+  founder: { id: "founder", priority: 1, awardedNow: true, bn: "প্রতিষ্ঠাতা", en: "Founder" },
+  admin: { id: "admin", priority: 2, awardedNow: true, bn: "অ্যাডমিন", en: "Admin" },
+  featured_writer: { id: "featured_writer", priority: 3, awardedNow: true, bn: "ফিচার্ড লেখক", en: "Featured Writer" },
+  completed_novel: { id: "completed_novel", priority: 4, awardedNow: true, bn: "সম্পূর্ণ উপন্যাস", en: "Completed Novel" },
+  consistent_writer: { id: "consistent_writer", priority: 5, awardedNow: true, bn: "ধারাবাহিক লেখক", en: "Consistent Writer" },
+  first_100_writers: { id: "first_100_writers", priority: 6, awardedNow: true, bn: "প্রথম ১০০ লেখক", en: "First 100 Writers" },
+  translator: { id: "translator", priority: 7, awardedNow: true, bn: "অনুবাদক", en: "Translator" },
+  keepsake_maker: { id: "keepsake_maker", priority: 8, awardedNow: true, bn: "কিপসেক নির্মাতা", en: "Keepsake Maker" },
+  encourager: { id: "encourager", priority: 9, awardedNow: true, bn: "উৎসাহদাতা", en: "Encourager" },
+  first_story: { id: "first_story", priority: 10, awardedNow: true, bn: "প্রথম গল্প", en: "First Story" },
+};
+
+function resolveEarnedUserBadges(rawIds) {
+  if (!Array.isArray(rawIds)) return [];
+  const seen = new Set();
+  for (const id of rawIds) {
+    if (
+      typeof id === "string" &&
+      Object.hasOwn(USER_BADGES, id) &&
+      USER_BADGES[id].awardedNow
+    ) {
+      seen.add(id);
+    }
+  }
+  return [...seen]
+    .map((id) => USER_BADGES[id])
+    .sort((a, b) => a.priority - b.priority);
+}
+
 // Title/description wording mirrors classicAuthorTitle /
 // classicAuthorDescription in src/lib/classic-authors.ts exactly.
 function classicAuthorTitle(a) {
@@ -419,6 +454,28 @@ export default async function handler(req, res) {
           Authorization: `Bearer ${key}`,
           Accept: "application/json",
         },
+      });
+      if (!r.ok) return null;
+      const rows = await r.json();
+      return Array.isArray(rows) ? rows : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function rpc(fn, body) {
+    if (!base || !key) return null;
+    try {
+      const r = await fetch(`${base}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        signal: AbortSignal.timeout(3500),
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(body),
       });
       if (!r.ok) return null;
       const rows = await r.json();
@@ -549,9 +606,15 @@ export default async function handler(req, res) {
     const profile = profiles?.[0] ?? null;
     if (profile) {
       const display = profile.display_name || profile.username;
-      const stories = await get(
-        `stories?author_id=eq.${encodeURIComponent(profile.id)}&status=in.(ongoing,complete)&order=published_at.desc.nullslast,id.asc&select=id,title,slug,genre,author_id,published_at,origin_type,original_author,translator_name,summary,tags,subcategories,status,language,cover_path,chapters!inner(id)&chapters.status=eq.published&chapters.limit=1&limit=50`
-      );
+      const [stories, badgeRows] = await Promise.all([
+        get(
+          `stories?author_id=eq.${encodeURIComponent(profile.id)}&status=in.(ongoing,complete)&order=published_at.desc.nullslast,id.asc&select=id,title,slug,genre,author_id,published_at,origin_type,original_author,translator_name,summary,tags,subcategories,status,language,cover_path,chapters!inner(id)&chapters.status=eq.published&chapters.limit=1&limit=50`
+        ),
+        rpc("get_user_badges", { p_user_ids: [profile.id] }),
+      ]);
+      const matchedBadgeRow = (badgeRows ?? []).find((r) => r && r.user_id === profile.id);
+      const earnedBadges = resolveEarnedUserBadges(matchedBadgeRow?.badges);
+      const badgeAwards = earnedBadges.map((b) => `${b.bn} (${b.en})`);
       const genres = [...new Set((stories ?? []).map((r) => r.genre))].slice(0, 3);
       const isAuthor = (stories ?? []).length > 0;
       found = true;
@@ -576,6 +639,7 @@ export default async function handler(req, res) {
           description: profile.bio || undefined,
           ...(isAuthor ? { jobTitle: "Author" } : {}),
           ...(avatarUrl ? { image } : {}),
+          ...(badgeAwards.length > 0 ? { award: badgeAwards } : {}),
         },
         breadcrumbList([
           ["Home", "https://golponeer.com/"],
@@ -588,7 +652,7 @@ export default async function handler(req, res) {
       }
       jsonLd = { "@context": "https://schema.org", "@graph": graph };
       pageStories = stories;
-      pageData = { kind: "author", profile, avatarUrl, isAuthor };
+      pageData = { kind: "author", profile, avatarUrl, isAuthor, earnedBadges };
     } else {
       // No profile owns this username. If it is a registered classic
       // author, serve their public page instead of the generic 404:
@@ -842,11 +906,19 @@ export default async function handler(req, res) {
   async function renderPageBody() {
     const parts = [];
     if (pageData.kind === "author") {
-      const { profile, avatarUrl } = pageData;
+      const { profile, avatarUrl, earnedBadges = [] } = pageData;
       const display = profile.display_name || profile.username;
       if (avatarUrl) parts.push(`<img src="${esc(avatarUrl)}" alt="${esc(display)}">`);
       parts.push(`<h1>${esc(display)}</h1>`);
       if (profile.bio) parts.push(`<p>${esc(profile.bio)}</p>`);
+      if (earnedBadges.length > 0) {
+        const badgeItems = earnedBadges
+          .map((b) => `<li>${esc(b.bn)} (${esc(b.en)})</li>`)
+          .join("");
+        parts.push(
+          `<section aria-label="অর্জন · Achievements"><h2>অর্জন · Achievements</h2><ul>${badgeItems}</ul></section>`
+        );
+      }
       parts.push(await renderStoryList(pageStories, false));
     } else if (pageData.kind === "classic-author") {
       const { classic } = pageData;
@@ -1013,4 +1085,4 @@ ${found
 // taxonomy tables above are hand-synced copies of src/lib/ — the parity
 // script imports them to prove they still match. Vercel only uses the
 // default handler export; these add nothing to the served response.
-export { GENRES, TAXONOMY_META, TAXONOMY_SUBTITLES, SUBCATEGORIES, SUBCATEGORY_GROUPS, TAG_PAGES, CLASSIC_AUTHORS };
+export { GENRES, TAXONOMY_META, TAXONOMY_SUBTITLES, SUBCATEGORIES, SUBCATEGORY_GROUPS, TAG_PAGES, CLASSIC_AUTHORS, USER_BADGES };

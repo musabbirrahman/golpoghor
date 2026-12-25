@@ -54,6 +54,8 @@ import {
   GUIDES_HUB,
   TOPIC_GUIDES,
   TOPIC_GUIDE_ORDER,
+  READING_PATHS,
+  READING_PATH_ORDER,
 } from "./guides-data.js";
 
 const SITE = "https://golponeer.com";
@@ -136,7 +138,7 @@ function renderContent(slug) {
   const others = Object.keys(DOCS).filter((k) => k !== slug);
   parts.push(
     `<nav>${others
-      .map((k) => `<a href="${SITE}${PAGES[k].path}">${esc(DOCS[k].title.bn)}</a>`)
+      .map((k) => `<a href="${esc(`${SITE}${PAGES[k].path}`)}">${esc(DOCS[k].title.bn)}</a>`)
       .join(" · ")}</nav>`,
   );
   return parts.join("\n");
@@ -269,12 +271,20 @@ function metaDescription(text) {
   return (lastSpace > 100 ? cut.slice(0, lastSpace) : cut).trimEnd() + "…";
 }
 
-/** Percent-encode each path segment (Bangla slugs stay valid). */
+/** Percent-encode each path segment (Bangla slugs stay valid) while
+ *  preserving any ?query or #hash suffix intact. */
 function encodePath(pathname) {
-  return pathname
+  const hashIdx = pathname.indexOf("#");
+  const hash = hashIdx >= 0 ? pathname.slice(hashIdx) : "";
+  const noHash = hashIdx >= 0 ? pathname.slice(0, hashIdx) : pathname;
+  const qIdx = noHash.indexOf("?");
+  const query = qIdx >= 0 ? noHash.slice(qIdx) : "";
+  const base = qIdx >= 0 ? noHash.slice(0, qIdx) : noHash;
+  const encodedBase = base
     .split("/")
     .map((seg) => (seg ? encodeURIComponent(seg) : seg))
     .join("/");
+  return encodedBase + query + hash;
 }
 
 function guideSections(sections) {
@@ -313,13 +323,13 @@ function guideFaq(faq) {
 
 function guideCta(cta) {
   if (!cta) return [];
-  return [`<p><a href="${SITE}${encodePath(cta.to)}">${esc(cta.label.bn)}</a></p>`];
+  return [`<p><a href="${esc(`${SITE}${encodePath(cta.to)}`)}">${esc(cta.label.bn)}</a></p>`];
 }
 
 function guideRelated(related) {
   if (!related.length) return [];
   const items = related
-    .map((l) => `<li><a href="${SITE}${encodePath(l.to)}">${esc(l.label.bn)}</a></li>`)
+    .map((l) => `<li><a href="${esc(`${SITE}${encodePath(l.to)}`)}">${esc(l.label.bn)}</a></li>`)
     .join("");
   return [`<nav><h2>আরও পড়ুন</h2><ul>${items}</ul></nav>`];
 }
@@ -458,16 +468,16 @@ function resolveGuide(kind, slug) {
     const renderCard = (c, showBadge) =>
       `<li>` +
       (showBadge ? `<span>${esc(c.badge)}</span> ` : "") +
-      `<a href="${SITE}${encodePath(c.to)}">${esc(c.title)}</a>` +
+      `<a href="${esc(`${SITE}${encodePath(c.to)}`)}">${esc(c.title)}</a>` +
       ` — ${esc(c.author)}<p>${esc(c.hook)}</p></li>`;
 
     const authorItems = hub.authors.map((author) => {
       const links = author.guides
         .map(resolveRef)
         .filter(Boolean)
-        .map((g) => `<a href="${SITE}${encodePath(g.to)}">${esc(g.title)}</a>`);
+        .map((g) => `<a href="${esc(`${SITE}${encodePath(g.to)}`)}">${esc(g.title)}</a>`);
       if (author.authorPage) {
-        links.push(`<a href="${SITE}${encodePath(author.authorPage)}">লেখকের সব গল্প</a>`);
+        links.push(`<a href="${esc(`${SITE}${encodePath(author.authorPage)}`)}">লেখকের সব গল্প</a>`);
       }
       return `<div><h3>${esc(author.name.bn)}</h3><p>${links.join(" · ")}</p></div>`;
     });
@@ -475,20 +485,61 @@ function resolveGuide(kind, slug) {
     const topicCards = TOPIC_GUIDE_ORDER
       .filter((s) => Object.hasOwn(TOPIC_GUIDES, s))
       .map((s) => TOPIC_GUIDES[s]);
-    const topicItems = topicCards
-      .map((tc) => `<li><a href="${SITE}${encodePath(tc.path)}">${esc(tc.title.bn)}</a><p>${esc(tc.hook.bn)}</p></li>`)
+    const readingTopicCards = topicCards.filter((tc) => tc.category === "reading");
+    const writerTopicCards = topicCards.filter((tc) => tc.category === "writer");
+    const readingTopicItems = readingTopicCards
+      .map((tc) => `<li><a href="${esc(`${SITE}${encodePath(tc.path)}`)}">${esc(tc.title.bn)}</a><p>${esc(tc.hook.bn)}</p></li>`)
+      .join("");
+    const writerTopicItems = writerTopicCards
+      .map((tc) => `<li><a href="${esc(`${SITE}${encodePath(tc.path)}`)}">${esc(tc.title.bn)}</a><p>${esc(tc.hook.bn)}</p></li>`)
+      .join("");
+
+    const resolvePathStep = (step) => {
+      if (step.type === "story") {
+        return { to: step.to, title: step.title.bn, note: step.note.bn };
+      }
+      if (step.kind === "book" && Object.hasOwn(BOOK_GUIDES, step.slug)) {
+        const g = BOOK_GUIDES[step.slug];
+        return { to: `/books/${g.slug}`, title: g.title.bn, note: step.note.bn };
+      }
+      if (step.kind === "character" && Object.hasOwn(CHARACTER_GUIDES, step.slug)) {
+        const g = CHARACTER_GUIDES[step.slug];
+        return { to: `/characters/${g.slug}`, title: g.name.bn, note: step.note.bn };
+      }
+      if (step.kind === "topic" && Object.hasOwn(TOPIC_GUIDES, step.slug)) {
+        const g = TOPIC_GUIDES[step.slug];
+        return { to: g.path, title: g.title.bn, note: step.note.bn };
+      }
+      return null;
+    };
+    const pathBlocks = READING_PATH_ORDER
+      .filter((id) => Object.hasOwn(READING_PATHS, id))
+      .map((id) => READING_PATHS[id])
+      .map((p) => {
+        const stepsHtml = p.steps
+          .map(resolvePathStep)
+          .filter(Boolean)
+          .map((st) => `<li><a href="${esc(`${SITE}${encodePath(st.to)}`)}">${esc(st.title)}</a> — ${esc(st.note)}</li>`)
+          .join("");
+        const moreHtml = p.moreLink
+          ? `<p><a href="${esc(`${SITE}${encodePath(p.moreLink.to)}`)}">${esc(p.moreLink.label.bn)}</a></p>`
+          : "";
+        return `<div><h3>${esc(p.title.bn)}</h3><p>${esc(p.description.bn)}</p><ol>${stepsHtml}</ol>${moreHtml}</div>`;
+      })
       .join("");
 
     const parts = [
       `<h1>${esc(hub.title.bn)}</h1>`,
       `<p>${esc(hub.intro.bn)}</p>`,
       `<section><h2>জনপ্রিয় গাইড</h2><ul>${popularCards.map((c) => renderCard(c, true)).join("")}</ul></section>`,
+      ...(pathBlocks ? [`<section><h2>পড়ার পথ — কোথা থেকে শুরু করবেন</h2>${pathBlocks}</section>`] : []),
+      ...(readingTopicItems ? [`<section><h2>পড়ার গাইড ও পড়ার ক্রম</h2><ul>${readingTopicItems}</ul></section>`] : []),
       `<section><h2>বই পরিচিতি</h2><p><a href="${SITE}/books">সব বই পরিচিতি</a></p><ul>${bookCards.map((c) => renderCard(c, false)).join("")}</ul></section>`,
       `<section><h2>চরিত্র পরিচিতি</h2><p><a href="${SITE}/characters">সব চরিত্র</a></p><ul>${characterCards.map((c) => renderCard(c, false)).join("")}</ul></section>`,
       `<section><h2>লেখক অনুযায়ী</h2>${authorItems.join("")}</section>`,
       ...guideFaq(hub.faq),
-      `<section><h2>${esc(hub.writeCta.heading.bn)}</h2><p>${esc(hub.writeCta.body.bn)}</p><p><a href="${SITE}${encodePath(hub.writeCta.cta.to)}">${esc(hub.writeCta.cta.label.bn)}</a></p></section>`,
-      ...(topicItems ? [`<section><h2>লেখকদের জন্য গাইড</h2><ul>${topicItems}</ul></section>`] : []),
+      `<section><h2>${esc(hub.writeCta.heading.bn)}</h2><p>${esc(hub.writeCta.body.bn)}</p><p><a href="${esc(`${SITE}${encodePath(hub.writeCta.cta.to)}`)}">${esc(hub.writeCta.cta.label.bn)}</a></p></section>`,
+      ...(writerTopicItems ? [`<section><h2>লেখকদের জন্য গাইড</h2><ul>${writerTopicItems}</ul></section>`] : []),
     ];
     return {
       path: hub.path,
@@ -528,6 +579,7 @@ function resolveGuide(kind, slug) {
       ...guideCta(page.cta),
       ...page.intro.map((para) => `<p>${esc(para.bn)}</p>`),
       ...guideSections(page.sections),
+      ...guideQuotes(page.quotes ?? []),
       ...guideFaq(page.faq),
       ...guideRelated(page.related),
     ];
@@ -574,7 +626,7 @@ function resolveGuide(kind, slug) {
       ...page.intro.map((para) => `<p>${esc(para.bn)}</p>`),
       ...cards.map(
         (c) =>
-          `<div><h2><a href="${SITE}${c.to}">${esc(c.title)}</a></h2>` +
+          `<div><h2><a href="${esc(`${SITE}${encodePath(c.to)}`)}">${esc(c.title)}</a></h2>` +
           `<p>${esc(c.sub)}</p><p>${esc(c.blurb)}</p></div>`,
       ),
       ...guideRelated(page.related),
@@ -604,6 +656,7 @@ function resolveGuide(kind, slug) {
       `<h1>${esc(page.title.bn)}</h1>`,
       ...page.intro.map((para) => `<p>${esc(para.bn)}</p>`),
       ...guideSections(page.sections),
+      ...guideQuotes(page.quotes ?? []),
       ...guideFaq(page.faq),
       ...guideRelated(page.related),
     ];

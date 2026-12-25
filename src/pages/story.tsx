@@ -9,6 +9,7 @@ import { useApp } from "../lib/app-context";
 import { Layout } from "../components/layout";
 import { Avatar, Badge, Button, ButtonLink, EmptyState, Spinner, StatusBadge, LanguageBadge } from "../components/ui";
 import { ProfileAchievements, StoryTranslatedBadge } from "../components/badge";
+import { BADGE_DEFS, sortUserBadges } from "../lib/badges";
 import { AuthorHeroSkeleton, AuthorStoryCardSkeleton, ChapterRowSkeleton, KeepsakeCardSkeleton, MoreByAuthorSkeleton, StoryHeroSkeleton } from "../components/skeleton";
 import { Cover } from "../components/story-card";
 import { keepsakeAttribution } from "../lib/keepsake-card";
@@ -1469,6 +1470,9 @@ export function AuthorPage() {
     profile && authorBadgesQuery.data && Object.hasOwn(authorBadgesQuery.data, profile.id)
       ? authorBadgesQuery.data[profile.id]
       : [];
+  const authorBadgeAwards = sortUserBadges(authorBadges)
+    .filter((id) => Object.hasOwn(BADGE_DEFS, id) && BADGE_DEFS[id].kind === "user" && BADGE_DEFS[id].awardedNow)
+    .map((id) => `${BADGE_DEFS[id].label.bn} (${BADGE_DEFS[id].label.en})`);
 
   // Classic-author page: when no profile owns the username but it is a
   // registered classic author (lib/classic-authors.ts), the page lists
@@ -1534,6 +1538,7 @@ export function AuthorPage() {
               description: profile.bio || undefined,
               ...(isAuthor ? { jobTitle: "Author" } : {}),
               ...(avatar ? { image: avatar } : {}),
+              ...(authorBadgeAwards.length > 0 ? { award: authorBadgeAwards } : {}),
             },
             {
               "@type": "BreadcrumbList",

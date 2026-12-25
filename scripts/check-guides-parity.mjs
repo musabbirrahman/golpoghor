@@ -27,6 +27,8 @@ import {
   STORY_TO_GUIDE as SRC_STORY_TO_GUIDE,
   TOPIC_GUIDES as SRC_TOPICS,
   TOPIC_GUIDE_ORDER as SRC_TOPIC_ORDER,
+  READING_PATHS as SRC_READING_PATHS,
+  READING_PATH_ORDER as SRC_READING_PATH_ORDER,
 } from "../src/lib/guides.ts";
 import {
   APP_PAGE as API_APP,
@@ -40,6 +42,8 @@ import {
   STORY_TO_GUIDE as API_STORY_TO_GUIDE,
   TOPIC_GUIDES as API_TOPICS,
   TOPIC_GUIDE_ORDER as API_TOPIC_ORDER,
+  READING_PATHS as API_READING_PATHS,
+  READING_PATH_ORDER as API_READING_PATH_ORDER,
 } from "../api/guides-data.js";
 
 const failures = [];
@@ -65,6 +69,8 @@ compare("GUIDES_HUB", SRC_HUB, API_HUB);
 compare("STORY_TO_GUIDE", SRC_STORY_TO_GUIDE, API_STORY_TO_GUIDE);
 compare("TOPIC_GUIDES", SRC_TOPICS, API_TOPICS);
 compare("TOPIC_GUIDE_ORDER", SRC_TOPIC_ORDER, API_TOPIC_ORDER);
+compare("READING_PATHS", SRC_READING_PATHS, API_READING_PATHS);
+compare("READING_PATH_ORDER", SRC_READING_PATH_ORDER, API_READING_PATH_ORDER);
 
 // Validate every guide reference inside GUIDES_HUB (prototype-safe).
 function checkHubRef(ref, where) {
@@ -92,6 +98,13 @@ for (const [key, ref] of Object.entries(SRC_STORY_TO_GUIDE)) {
     fail(`STORY_TO_GUIDE key "${key}" must be "lowercase_username/raw_utf8_slug"`);
   }
   checkHubRef(ref, `STORY_TO_GUIDE["${key}"]`);
+  if (ref.kind === "book" && Object.hasOwn(SRC_BOOKS, ref.slug)) {
+    const wantTo = `/stories/${key}`;
+    const gotTo = SRC_BOOKS[ref.slug].readCta?.to;
+    if (gotTo !== wantTo) {
+      fail(`book guide "${ref.slug}" readCta.to is "${gotTo}" — expected "${wantTo}" to match STORY_TO_GUIDE["${key}"]`);
+    }
+  }
 }
 
 // Every guide must carry non-empty bilingual hooks for /guides hub cards.
@@ -125,7 +138,50 @@ for (const slug of SRC_TOPIC_ORDER) {
 for (const [slug, g] of Object.entries(SRC_TOPICS)) {
   if (!SRC_TOPIC_ORDER.includes(slug)) fail(`topic guide "${slug}" is missing from TOPIC_GUIDE_ORDER`);
   if (g.slug !== slug) fail(`topic guide key "${slug}" has slug "${g.slug}" — key and slug must match`);
+  if (g.path !== `/guides/${slug}`) fail(`topic guide "${slug}" has path "${g.path}" — expected "/guides/${slug}"`);
+  if (g.category !== "reading" && g.category !== "writer") fail(`topic guide "${slug}" has invalid category "${g.category}"`);
   if (!g.hook?.bn?.trim() || !g.hook?.en?.trim()) fail(`topic guide "${slug}" is missing a bilingual hook`);
+  if (!Array.isArray(g.sections) || g.sections.length === 0) fail(`topic guide "${slug}" has no sections`);
+  if (!Array.isArray(g.faq) || g.faq.length < 5) fail(`topic guide "${slug}" must have at least 5 FAQs`);
+  for (const rel of g.related ?? []) {
+    if (!rel.to?.startsWith("/")) fail(`topic guide "${slug}" related link "${rel.to}" must start with "/"`);
+  }
+}
+
+// Validate curated reading paths (prototype-safe Object.hasOwn checks).
+for (const id of SRC_READING_PATH_ORDER) {
+  if (!Object.hasOwn(SRC_READING_PATHS, id)) fail(`READING_PATH_ORDER names "${id}", which is not in READING_PATHS`);
+}
+for (const [id, p] of Object.entries(SRC_READING_PATHS)) {
+  if (!SRC_READING_PATH_ORDER.includes(id)) fail(`reading path "${id}" is missing from READING_PATH_ORDER`);
+  if (p.id !== id) fail(`reading path key "${id}" has id "${p.id}" — key and id must match`);
+  if (!p.title?.bn?.trim() || !p.title?.en?.trim()) fail(`reading path "${id}" is missing bilingual title`);
+  if (!p.description?.bn?.trim() || !p.description?.en?.trim()) fail(`reading path "${id}" is missing bilingual description`);
+  if (!Array.isArray(p.steps) || p.steps.length < 3) fail(`reading path "${id}" must have at least 3 steps`);
+  for (const step of p.steps ?? []) {
+    if (step.type === "guide") {
+      const map =
+        step.kind === "book" ? SRC_BOOKS
+        : step.kind === "character" ? SRC_CHARACTERS
+        : step.kind === "topic" ? SRC_TOPICS
+        : null;
+      if (!map || !Object.hasOwn(map, step.slug)) {
+        fail(`reading path "${id}" references missing ${step.kind} guide "${step.slug}"`);
+      }
+    } else if (step.type === "story") {
+      if (!step.to?.startsWith("/stories/")) {
+        fail(`reading path "${id}" story step "${step.to}" must start with "/stories/"`);
+      }
+      if (!step.title?.bn?.trim() || !step.title?.en?.trim()) {
+        fail(`reading path "${id}" story step "${step.to}" is missing bilingual title`);
+      }
+    } else {
+      fail(`reading path "${id}" has unknown step type`);
+    }
+  }
+  if (p.moreLink && !p.moreLink.to?.startsWith("/")) {
+    fail(`reading path "${id}" moreLink "${p.moreLink.to}" must start with "/"`);
+  }
 }
 
 for (const [slug, g] of Object.entries(SRC_BOOKS)) {
@@ -140,5 +196,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Guides parity OK: ${Object.keys(SRC_BOOKS).length} books, ${Object.keys(SRC_CHARACTERS).length} characters, all matching.`,
+  `Guides parity OK: ${Object.keys(SRC_BOOKS).length} books, ${Object.keys(SRC_CHARACTERS).length} characters, ${Object.keys(SRC_TOPICS).length} topic guides, ${Object.keys(SRC_READING_PATHS).length} reading paths, all matching.`,
 );

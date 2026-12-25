@@ -203,6 +203,23 @@ check(
   devdas.body.includes(`href="https://golponeer.com/stories/golponeer/${encodeURIComponent("দেবদাস")}"`),
 );
 
+// 5a. শেষের কবিতা guide links directly to the live story (encoded Bangla slug).
+const shesher = await call({ kind: "book", slug: "shesher-kobita" }, GB);
+check("shesher-kobita: 200", shesher.statusCode === 200);
+check(
+  "shesher-kobita: story link encoded",
+  shesher.body.includes(`href="https://golponeer.com/stories/golponeer/${encodeURIComponent("শেষের-কবিতা")}"`) &&
+    shesher.body.includes("পুরো উপন্যাসটি ফ্রি পড়ুন"),
+);
+check(
+  "shesher-kobita: On GolpoNeer fact present",
+  shesher.body.includes("পুরো উপন্যাস ফ্রি পড়া যায়"),
+);
+check(
+  "shesher-kobita: NO stale not-on-site FAQ text",
+  !shesher.body.includes("পূর্ণ পাঠ এখনো গল্পনীড়ে নেই"),
+);
+
 // 5b. Batch 1 new book guides (Googlebot) — full prerender, metadata, JSON-LD, FAQ, readCta.
 const newBookChecks = [
   {
@@ -294,6 +311,27 @@ for (const slug of ["toString", "constructor", "hasOwnProperty", "__proto__"]) {
   const prevKey = process.env.VITE_SUPABASE_ANON_KEY;
   const prevFetch = globalThis.fetch;
   const mockStories = [
+    {
+      id: "st-shesher",
+      title: "শেষের কবিতা",
+      slug: "শেষের-কবিতা",
+      summary: "রবীন্দ্রনাথ ঠাকুরের বিখ্যাত রোমান্টিক উপন্যাস।",
+      status: "complete",
+      cover_path: null,
+      language: "bn",
+      genre: "রোমান্স",
+      tags: ["ক্লাসিক", "রবীন্দ্রনাথ ঠাকুর"],
+      subcategories: [],
+      published_at: "2026-12-24T09:48:35Z",
+      updated_at: "2026-12-24T09:48:35Z",
+      origin_type: "classic",
+      original_author: "রবীন্দ্রনাথ ঠাকুর",
+      original_title: "শেষের কবিতা",
+      translator_name: null,
+      adapter_name: null,
+      edition_source: null,
+      author_id: "u-gp",
+    },
     {
       id: "st-devdas",
       title: "দেবদাস",
@@ -458,6 +496,14 @@ for (const slug of ["toString", "constructor", "hasOwnProperty", "__proto__"]) {
       return r;
     };
 
+    const shesherStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "শেষের-কবিতা" });
+    check("og-story shesher-kobita: 200", shesherStory.statusCode === 200);
+    check(
+      "og-story shesher-kobita: links /books/shesher-kobita guide",
+      shesherStory.body.includes('href="https://golponeer.com/books/shesher-kobita"') &&
+        shesherStory.body.includes("বই পরিচিতি পড়ুন: শেষের কবিতা"),
+    );
+
     const devdasStory = await callHandler(ogStoryHandler, { username: "golponeer", slug: "দেবদাস" });
     check("og-story devdas: 200", devdasStory.statusCode === 200);
     check(
@@ -595,6 +641,258 @@ check("guides hub: links /guides/how-to-publish", hub.body.includes('href="https
 for (const bad of ["nonexistent", "toString", "__proto__", "constructor"]) {
   const r = await call({ kind: "guide", slug: bad }, GB);
   check(`guide bad slug '${bad}': 404`, r.statusCode === 404);
+}
+
+// ------------------------------------------------ Pack D1: Batch 2 guides + reading paths
+const d1GuideChecks = [
+  {
+    slug: "himu-reading-order",
+    title: "হিমু পড়ার ক্রম — হুমায়ূন আহমেদের হিমু সিরিজের সেরা গাইড | GolpoNeer",
+    h1: "হিমু পড়ার ক্রম — কোন বই দিয়ে শুরু করবেন",
+    metaSnippet: "ময়ূরাক্ষী",
+    ctaHref: "https://golponeer.com/discover?language=bn",
+    mustInclude: ["ময়ূরাক্ষী", "দরজার ওপাশে", "এবং হিমু", "হিমুর দ্বিতীয় প্রহর", "PDF ডাউনলোড"],
+    hasQuote: "হিমুদের কোনো ঠিকানা থাকে না",
+  },
+  {
+    slug: "misir-ali-reading-order",
+    title: "মিসির আলি পড়ার ক্রম — দেবী, নিশীথিনী ও ভয়সহ সেরা গাইড | GolpoNeer",
+    h1: "মিসির আলি পড়ার ক্রম — দেবী থেকে শুরু করে সম্পূর্ণ গাইড",
+    metaSnippet: "দেবী",
+    ctaHref: "https://golponeer.com/genres/mystery",
+    mustInclude: ["দেবী", "নিশীথিনী", "ভয়", "হিমুর দ্বিতীয় প্রহর", "PDF ডাউনলোড"],
+    hasQuote: "পৃথিবীতে অলৌকিক বলে কিছু নেই",
+  },
+  {
+    slug: "start-with-short-stories",
+    title: "ছোটগল্প দিয়ে শুরু — বাংলা ও ইংরেজি সেরা ছোটগল্পের তালিকা | GolpoNeer",
+    h1: "ছোটগল্প দিয়ে শুরু — পড়ার অভ্যাস গড়ার সহজ গাইড",
+    metaSnippet: "পোস্টমাস্টার",
+    ctaHref: "https://golponeer.com/genres/short-story",
+    mustInclude: ["পোস্টমাস্টার", "কাবুলিওয়ালা", "মহেশ", "The Gift of the Magi", "অ্যাপ ডাউনলোড ছাড়াই"],
+    hasQuote: null,
+  },
+];
+for (const dg of d1GuideChecks) {
+  const r = await call({ kind: "guide", slug: dg.slug }, GB);
+  check(`${dg.slug}: 200`, r.statusCode === 200);
+  check(`${dg.slug}: 1h cache`, /s-maxage=3600/.test(r.headers["Cache-Control"] || ""));
+  check(`${dg.slug}: title`, r.body.includes(`<title>${dg.title}</title>`));
+  check(`${dg.slug}: canonical`, r.body.includes(`<link rel="canonical" href="https://golponeer.com/guides/${dg.slug}" />`));
+  check(`${dg.slug}: own meta description`, r.body.includes(`name="description" content="`) && r.body.includes(dg.metaSnippet));
+  check(`${dg.slug}: h1`, r.body.includes(`<h1>${dg.h1}</h1>`));
+  for (const snippet of dg.mustInclude) {
+    check(`${dg.slug}: contains "${snippet}"`, r.body.includes(snippet));
+  }
+  if (dg.hasQuote) {
+    check(`${dg.slug}: brief quote present`, r.body.includes(dg.hasQuote));
+  }
+  const faqMatches = r.body.match(/"@type":"Question"/g) || [];
+  check(`${dg.slug}: FAQ >= 5 questions`, r.body.includes("<h2>সাধারণ প্রশ্ন</h2>") && faqMatches.length >= 5, `found ${faqMatches.length}`);
+  check(`${dg.slug}: Article + BreadcrumbList + FAQPage JSON-LD`,
+    r.body.includes('"@type":"Article"') && r.body.includes('"@type":"BreadcrumbList"') && r.body.includes('"@type":"FAQPage"'));
+  check(`${dg.slug}: CTA link`, r.body.includes(`href="${dg.ctaHref}"`));
+  check(`${dg.slug}: NO bake tags`, !r.body.includes('rel="preload"') && !r.body.includes("__BAKED_FEATURED__"));
+  check(`guides hub: links /guides/${dg.slug}`, hub.body.includes(`href="https://golponeer.com/guides/${dg.slug}"`));
+
+  const br = await call({ kind: "guide", slug: dg.slug }, BROWSER);
+  check(`${dg.slug} browser UA: 200 + no-store + untouched shell`,
+    br.statusCode === 200 && br.headers["Cache-Control"] === "no-store" && !br.body.includes(`<h1>${dg.h1}</h1>`));
+}
+
+// Guides hub: curated reading paths section + all 4 paths + encoded story links
+check("guides hub: reading paths heading", hub.body.includes("<h2>পড়ার পথ — কোথা থেকে শুরু করবেন</h2>"));
+for (const pathTitle of [
+  "রবীন্দ্রনাথ দিয়ে শুরু",
+  "শরৎচন্দ্রের সেরা",
+  "ছোট ক্লাসিক গল্প",
+  "নতুন বাংলা গল্প ও উপন্যাস",
+]) {
+  check(`guides hub: reading path "${pathTitle}"`, hub.body.includes(`<h3>${pathTitle}</h3>`));
+}
+for (const storyHref of [
+  `https://golponeer.com/stories/golponeer/${encodeURIComponent("পোস্টমাস্টার")}`,
+  `https://golponeer.com/stories/golponeer/${encodeURIComponent("ক্ষুধিত-পাষাণ")}`,
+  `https://golponeer.com/stories/golponeer/${encodeURIComponent("শেষের-কবিতা")}`,
+  `https://golponeer.com/stories/golponeer/${encodeURIComponent("মহেশ")}`,
+  `https://golponeer.com/stories/golponeer/${encodeURIComponent("অভাগীর-স্বর্গ")}`,
+  `https://golponeer.com/stories/golponeer/${encodeURIComponent("ছুটি")}`,
+  "https://golponeer.com/stories/golponeer/bilashi",
+  "https://golponeer.com/stories/golponeer/the-gift-of-the-magi",
+  "https://golponeer.com/stories/golponeer/the-tell-tale-heart",
+  `https://golponeer.com/stories/risad/${encodeURIComponent("আমানতে-খেয়াতরী")}`,
+  `https://golponeer.com/stories/sami_chisti/${encodeURIComponent("প্রফেসর-ঈশান")}`,
+  "https://golponeer.com/stories/mrtufajjol/kagojer-noukay-ek-line",
+  "https://golponeer.com/stories/mrtufajjol/brishtibheja-sondhay-tumi",
+]) {
+  check(`guides hub: path link ${storyHref}`, hub.body.includes(`href="${storyHref}"`));
+}
+
+// ------------------------------------------------ Pack D1: author profile badge prerender (offline mocked fetch)
+{
+  const prevUrl = process.env.VITE_SUPABASE_URL;
+  const prevKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const prevFetch = globalThis.fetch;
+  const FB = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+  const AI_BOTS = [
+    ["OAI-SearchBot", "Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)"],
+    ["PerplexityBot", "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)"],
+    ["Claude-SearchBot", "Mozilla/5.0 (compatible; Claude-SearchBot/1.0)"],
+    ["ChatGPT-User", "Mozilla/5.0 (compatible; ChatGPT-User/1.0)"],
+  ];
+  const mockProfileEarned = {
+    id: "u-founder",
+    username: "golponeer",
+    display_name: "Musabbir Rahman",
+    bio: "Founder bio",
+    avatar_path: null,
+  };
+  const mockProfileEmpty = {
+    id: "u-newbie",
+    username: "newbie",
+    display_name: "New Reader",
+    bio: "",
+    avatar_path: null,
+  };
+  const mockProfileRpcFail = {
+    id: "u-rpcfail",
+    username: "rpcfail",
+    display_name: "RPC Fail User",
+    bio: "",
+    avatar_path: null,
+  };
+  const mockStory = {
+    id: "st-1",
+    title: "Test Story",
+    slug: "test-story",
+    genre: "ছোটগল্প",
+    author_id: "u-founder",
+    published_at: "2026-12-01T00:00:00Z",
+    origin_type: "original",
+    original_author: null,
+    translator_name: null,
+    summary: "Summary",
+    tags: [],
+    subcategories: [],
+    status: "complete",
+    language: "bn",
+    cover_path: null,
+  };
+  const mockResp = (data, status = 200) =>
+    Promise.resolve({ ok: status >= 200 && status < 300, status, json: async () => data });
+
+  try {
+    process.env.VITE_SUPABASE_URL = "https://mock.supabase.invalid";
+    process.env.VITE_SUPABASE_ANON_KEY = "mock-anon-key";
+    globalThis.fetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("/username_redirects?")) return mockResp([]);
+      if (s.includes("/profiles?username=eq.golponeer")) return mockResp([mockProfileEarned]);
+      if (s.includes("/profiles?username=eq.newbie")) return mockResp([mockProfileEmpty]);
+      if (s.includes("/profiles?username=eq.rpcfail")) return mockResp([mockProfileRpcFail]);
+      if (s.includes("/profiles?id=in.")) return mockResp([mockProfileEarned, mockProfileEmpty, mockProfileRpcFail]);
+      if (s.includes("/stories?author_id=eq.u-founder")) return mockResp([mockStory]);
+      if (s.includes("/stories?author_id=eq.")) return mockResp([]);
+      if (s.includes("/rpc/get_user_badges")) {
+        const body = init?.body ? JSON.parse(String(init.body)) : {};
+        const uid = body.p_user_ids?.[0];
+        if (uid === "u-founder") {
+          return mockResp([{
+            user_id: "u-founder",
+            badges: [
+              "first_story",
+              "founder",
+              "featured_writer",
+              "completed_novel",
+              "first_100_writers",
+              "translator",
+              "keepsake_maker",
+              "founder", // duplicate — must dedupe
+              "__proto__", // prototype key — must ignore
+              "constructor", // prototype key — must ignore
+              "readers_choice", // un-awarded future badge — must ignore
+              "translated", // story badge, not user badge — must ignore
+            ],
+          }]);
+        }
+        if (uid === "u-newbie") return mockResp([{ user_id: "u-newbie", badges: [] }]);
+        if (uid === "u-rpcfail") return mockResp({ message: "boom" }, 500);
+        return mockResp([]);
+      }
+      return mockResp([]);
+    };
+
+    const callOg = async (query, ua) => {
+      const r = mockRes();
+      await ogPageHandler(mockReq(query, ua), r);
+      return r;
+    };
+
+    const earnedExpected = [
+      "প্রতিষ্ঠাতা (Founder)",
+      "ফিচার্ড লেখক (Featured Writer)",
+      "সম্পূর্ণ উপন্যাস (Completed Novel)",
+      "প্রথম ১০০ লেখক (First 100 Writers)",
+      "অনুবাদক (Translator)",
+      "কিপসেক নির্মাতা (Keepsake Maker)",
+      "প্রথম গল্প (First Story)",
+    ];
+    const unearnedForbidden = [
+      "অ্যাডমিন", "Admin",
+      "ধারাবাহিক লেখক", "Consistent Writer",
+      "উৎসাহদাতা", "Encourager",
+      "পাঠকের পছন্দ", "Readers' Choice",
+      "সবচেয়ে প্রিয়", "Most Loved",
+      "উদীয়মান লেখক", "Rising Writer",
+      "সেরা লেখক", "Top Writer",
+      "জনপ্রিয় লেখক", "Popular Writer",
+      "অনুবাদ (Translated)",
+    ];
+
+    const authorGb = await callOg({ kind: "author", username: "golponeer" }, GB);
+    check("d1 badges GB: 200", authorGb.statusCode === 200);
+    check("d1 badges GB: Achievements heading", authorGb.body.includes("<h2>অর্জন · Achievements</h2>"));
+    const expectedListHtml = `<ul>${earnedExpected.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+    check("d1 badges GB: ALL earned badges BN+EN in exact priority order (deduped)", authorGb.body.includes(expectedListHtml));
+    for (const bad of unearnedForbidden) {
+      check(`d1 badges GB: NO unearned badge "${bad}"`, !authorGb.body.includes(bad));
+    }
+    check("d1 badges GB: Person JSON-LD award array matches earned badges",
+      authorGb.body.includes(`"award":${JSON.stringify(earnedExpected)}`));
+
+    for (const [botName, ua] of AI_BOTS) {
+      const r = await callOg({ kind: "author", username: "golponeer" }, ua);
+      check(`d1 badges ${botName}: 200 + heading + all earned badges`,
+        r.statusCode === 200 &&
+        r.body.includes("<h2>অর্জন · Achievements</h2>") &&
+        r.body.includes(expectedListHtml));
+    }
+
+    const authorEmpty = await callOg({ kind: "author", username: "newbie" }, GB);
+    check("d1 badges empty GB: 200, NO Achievements heading, NO award JSON-LD",
+      authorEmpty.statusCode === 200 &&
+      !authorEmpty.body.includes("অর্জন · Achievements") &&
+      !authorEmpty.body.includes('"award":'));
+
+    const authorRpcFail = await callOg({ kind: "author", username: "rpcfail" }, GB);
+    check("d1 badges RPC fail GB: 200, NO fake badges, NO Achievements heading",
+      authorRpcFail.statusCode === 200 &&
+      !authorRpcFail.body.includes("অর্জন · Achievements") &&
+      !authorRpcFail.body.includes("প্রতিষ্ঠাতা") &&
+      !authorRpcFail.body.includes('"award":'));
+
+    const authorFb = await callOg({ kind: "author", username: "golponeer" }, FB);
+    check("d1 badges FB social bot: head-only OG response without body Achievements section",
+      authorFb.statusCode === 200 &&
+      !authorFb.body.includes("<h2>অর্জন · Achievements</h2>") &&
+      authorFb.body.includes("Visit this page on GolpoNeer"));
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;
+    else process.env.VITE_SUPABASE_URL = prevUrl;
+    if (prevKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY;
+    else process.env.VITE_SUPABASE_ANON_KEY = prevKey;
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
