@@ -12,6 +12,7 @@ const dict = {
     discover: { bn: "ঘুরে দেখুন", en: "Discover" },
     guides: { bn: "গাইড", en: "Guides" },
     anthologies: { bn: "সংকলন", en: "Anthologies" },
+    leaderboard: { bn: "লিডারবোর্ড", en: "Leaderboard" },
     library: { bn: "লাইব্রেরি", en: "Library" },
     write: { bn: "লিখুন", en: "Write" },
     keepsakes: { bn: "কিপসেক", en: "Keepsakes" },
@@ -118,6 +119,10 @@ const dict = {
     minRead: { bn: "মিনিট", en: "min read" },
     views: { bn: "ভিউ", en: "views" },
     publishedOn: { bn: "প্রকাশিত", en: "Published" },
+    winnerBadge: { bn: "বিজয়ী", en: "Winner" },
+    winnerBadgeTitle: { bn: "সংকলন বিজয়ী গল্প", en: "Anthology winning story" },
+    featuredBadge: { bn: "ফিচার্ড", en: "Featured" },
+    featuredBadgeTitle: { bn: "গল্পনীড় নির্বাচিত ফিচার্ড গল্প", en: "Featured story on GolpoNeer" },
     updatedOn: { bn: "হালনাগাদ", en: "Updated" },
     originalTitle: { bn: "মূল শিরোনাম", en: "Original title" },
     originalAuthor: { bn: "মূল লেখক", en: "Original author" },
@@ -372,6 +377,10 @@ const dict = {
     usernameHint: {
       bn: "শুধু ছোট হাতের অক্ষর, সংখ্যা ও আন্ডারস্কোর (৩–৩০)।",
       en: "Lowercase letters, numbers and underscores only (3–30).",
+    },
+    followOfficialOptIn: {
+      bn: "গল্পনীড় (@golponeer)-কে অনুসরণ করুন — নতুন সংকলন, নির্বাচিত গল্প ও আপডেট পেতে",
+      en: "Follow @golponeer for new anthologies, curated picks, and updates",
     },
     signUpSuccess: {
       bn: "অ্যাকাউন্ট তৈরি হয়েছে! সাইন ইন করুন।",
@@ -1007,6 +1016,45 @@ const dict = {
     podiumThird: { bn: "৩য় স্থান", en: "3rd Place" },
     badgeWinCount: { bn: "মোট {count}টি সংকলনে বিজয়ী", en: "Winner of {count} anthologies" },
     shareAnthologyLabel: { bn: "শেয়ার করুন:", en: "Share:" },
+    originalOnlyHint: {
+      bn: "শুধুমাত্র আপনার নিজের মৌলিক গল্প জমা দেওয়া যাবে (ক্লাসিক বা অনুবাদ গল্প নয়)।",
+      en: "Only your own original stories are eligible (classics and translations are not eligible).",
+    },
+    onlyNonOriginalNote: {
+      bn: "আপনার প্রকাশিত গল্পগুলো ক্লাসিক বা অনুবাদ হিসেবে চিহ্নিত — সংকলনে শুধুমাত্র মৌলিক গল্প জমা দেওয়া যায়।",
+      en: "Your published stories are marked as classic or translated — only original stories can be submitted.",
+    },
+    countdownDaysHours: { bn: "{d} দিন {h} ঘণ্টা বাকি", en: "{d}d {h}h left" },
+    countdownHoursMins: { bn: "{h} ঘণ্টা {m} মিনিট বাকি", en: "{h}h {m}m left" },
+    countdownMins: { bn: "{m} মিনিট বাকি", en: "{m}m left" },
+    countdownClosed: { bn: "সময় শেষ", en: "Closed" },
+  },
+  leaderboard: {
+    title: { bn: "লেখক লিডারবোর্ড", en: "Writer Leaderboard" },
+    subtitle: {
+      bn: "গল্পনীড়ের সক্রিয় মৌলিক লেখকদের সম্মাননা তালিকা — সংকলন জয়, ফিচার্ড গল্প, অনুসারী ও পাঠকের ভালোবাসার ভিত্তিতে।",
+      en: "Celebrating active original writers on GolpoNeer — ranked by anthology wins, featured stories, followers, and reader appreciation.",
+    },
+    tabOverall: { bn: "সামগ্রিক", en: "Overall" },
+    tabAnthology: { bn: "সংকলন জয়", en: "Anthology wins" },
+    tabReads: { bn: "পাঠক ভিউ", en: "Reads" },
+    tabFollowers: { bn: "অনুসারী", en: "Followers" },
+    rank: { bn: "ক্রম", en: "Rank" },
+    stories: { bn: "গল্প", en: "stories" },
+    reads: { bn: "ভিউ", en: "views" },
+    likes: { bn: "পছন্দ", en: "likes" },
+    followers: { bn: "অনুসারী", en: "followers" },
+    wins: { bn: "জয়", en: "wins" },
+    featured: { bn: "ফিচার্ড", en: "featured" },
+    points: { bn: "পয়েন্ট", en: "pts" },
+    viewProfile: { bn: "প্রোফাইল দেখুন", en: "View profile" },
+    empty: { bn: "এখনো লিডারবোর্ডে দেখানোর মতো মৌলিক গল্প নেই।", en: "No active original writers on the leaderboard yet." },
+    note: {
+      bn: "ক্লাসিক/পাবলিক ডোমেইন সংগ্রহ এবং @golponeer অ্যাকাউন্ট লিডারবোর্ডের বাইরে রাখা হয়েছে। স্কোর = সংকলন জয় × ৫০০ + ফিচার্ড × ১২০ + অনুসারী × ১৫ + পছন্দ × ৫ + ভিউ + গল্প × ২৫।",
+      en: "Classics/public-domain uploads and @golponeer are excluded. Score = anthology wins × 500 + featured × 120 + followers × 15 + likes × 5 + views + stories × 25.",
+    },
+    shareLabel: { bn: "লিডারবোর্ড শেয়ার:", en: "Share leaderboard:" },
+    ctaFromAnthology: { bn: "লেখক লিডারবোর্ড →", en: "Writer leaderboard →" },
   },
   badges: {
     achievements: { bn: "অর্জন", en: "Achievements" },
@@ -1193,6 +1241,10 @@ const dict = {
     notOwner: {
       bn: "শুধু গল্পের লেখক এই পেজ সম্পাদনা করতে পারেন।",
       en: "Only the story's author can edit this page.",
+    },
+    anthologyOriginalOnly: {
+      bn: "সংকলন প্রতিযোগিতায় শুধুমাত্র মৌলিক গল্প জমা দেওয়া যায় (ক্লাসিক বা অনুবাদ নয়)।",
+      en: "Only original stories can be submitted to anthology contests (classics and translations are not eligible).",
     },
   },
 } as const;

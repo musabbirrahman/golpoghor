@@ -1,3 +1,5 @@
+import { matchesTransliterated } from "./transliterate.ts";
+
 /**
  * Book & character guide data — the single source of truth for the
  * /books/*, /characters/* and /app pages.
@@ -3482,11 +3484,11 @@ export interface GuideSearchResult {
 
 /** Search book guides, character guides, topic guides, and reading paths in BN or EN. */
 export function searchGuides(term: string, limit = 12): GuideSearchResult[] {
-  const q = term.trim().toLowerCase();
+  const q = term.trim();
   if (!q) return [];
   const out: GuideSearchResult[] = [];
   const matches = (fields: (string | undefined)[]) =>
-    fields.some((f) => typeof f === "string" && f.toLowerCase().includes(q));
+    fields.some((f) => typeof f === "string" && matchesTransliterated(f, q));
 
   for (const slug of BOOK_ORDER) {
     if (!Object.hasOwn(BOOK_GUIDES, slug)) continue;

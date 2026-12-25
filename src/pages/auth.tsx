@@ -105,6 +105,7 @@ export function SignupPage() {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [followOfficial, setFollowOfficial] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const turnstileRef = useRef<TurnstileHandle>(null);
@@ -125,6 +126,7 @@ export function SignupPage() {
         username,
         displayName: displayName || username,
         captchaToken,
+        followOfficial,
       });
       if (needsEmailConfirmation) {
         navigate("/login?confirm=1", { replace: true });
@@ -173,6 +175,19 @@ export function SignupPage() {
             <Label htmlFor="su-password">{t("auth", "password")}</Label>
             <Input id="su-password" type="password" required autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
+          <label
+            htmlFor="su-follow-official"
+            className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-ink/10 bg-paper/70 px-3 py-2.5 text-sm leading-snug text-ink-soft"
+          >
+            <input
+              id="su-follow-official"
+              type="checkbox"
+              checked={followOfficial}
+              onChange={(e) => setFollowOfficial(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-ink/30 accent-river"
+            />
+            <span>{t("auth", "followOfficialOptIn")}</span>
+          </label>
           <TurnstileWidget turnstileRef={turnstileRef} />
           <FieldError message={error} />
           <Button type="submit" size="lg" disabled={busy}>

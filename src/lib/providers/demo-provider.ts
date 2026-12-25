@@ -45,6 +45,7 @@ import type {
   CuratedShelf,
   KeepsakeLicence,
   UserBadgeId,
+  WriterLeaderboardEntry,
 } from "../types";
 import type {
   ChapterInput,
@@ -60,6 +61,7 @@ import {
 import { genreSlugFor, normalizeGenre, sortGenres } from "../genres";
 import { normalizeSubcategories } from "../subcategories";
 import { sortUserBadges } from "../badges";
+import { expandSearchTerms, matchesTransliterated } from "../transliterate";
 import { SEED_AUTHORS, SEED_STORIES, DEMO_PASSWORD } from "../demo-content";
 import {
   AppError,
@@ -380,7 +382,7 @@ export class DemoProvider implements DataProvider {
     };
   }
 
-  async signUp(input: { email: string; password: string; username: string; displayName: string }) {
+  async signUp(input: { email: string; password: string; username: string; displayName: string; followOfficial?: boolean }) {
     const username = input.username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,30}$/.test(username)) throw new AppError("invalidUsername", "Invalid username");
     if (input.password.length < 6) throw new AppError("weakPassword", "Password too short");
@@ -408,6 +410,20 @@ export class DemoProvider implements DataProvider {
     };
     (profile as any).notification_prefs = {};
     this.db.profiles.push(profile as any);
+    if (input.followOfficial === true) {
+      const official = this.db.profiles.find((p) => p.username.toLowerCase() === "golponeer");
+      if (
+        official &&
+        official.id !== id &&
+        !this.db.follows.some((f) => f.follower_id === id && f.author_id === official.id)
+      ) {
+        this.db.follows.push({
+          follower_id: id,
+          author_id: official.id,
+          created_at: new Date().toISOString(),
+        });
+      }
+    }
     this.db.sessionUserId = id;
     this.persist();
     this.emit();
@@ -613,10 +629,10 @@ export class DemoProvider implements DataProvider {
   }
 
   async searchAuthors(term: string): Promise<Profile[]> {
-    const clean = term.trim().toLowerCase();
+    const clean = term.trim();
     if (!clean) return [];
     return this.db.profiles
-      .filter((p) => p.username.toLowerCase().includes(clean) || p.display_name.toLowerCase().includes(clean))
+      .filter((p) => matchesTransliterated(p.username, clean) || matchesTransliterated(p.display_name, clean))
       .slice(0, 5);
   }
 
@@ -678,6 +694,9 @@ export class DemoProvider implements DataProvider {
 
   private attachCounts(stories: Story[], opts?: { publishedOnly?: boolean }): void {
     const publishedOnly = opts?.publishedOnly !== false;
+    const announcedIds = new Set(
+      this.db.anthologies.filter((a) => a.status === "announced").map((a) => a.id)
+    );
     for (const s of stories) {
       const chapters = this.db.chapters.filter(
         (c) => c.story_id === s.id && (!publishedOnly || c.status === "published")
@@ -685,6 +704,14 @@ export class DemoProvider implements DataProvider {
       s.chapter_count = chapters.length;
       s.word_count = chapters.reduce((a, c) => a + (c.word_count ?? 0), 0);
       s.like_count = this.db.likes.filter((l) => l.story_id === s.id).length;
+      const wins = this.db.anthologySubmissions.filter(
+        (sub) => sub.story_id === s.id && sub.is_winner && announcedIds.has(sub.anthology_id)
+      );
+      s.is_anthology_winner = wins.length > 0;
+      const ranks = wins
+        .map((w) => w.winner_rank)
+        .filter((r): r is number => typeof r === "number" && Number.isFinite(r));
+      s.anthology_winner_rank = ranks.length > 0 ? Math.min(...ranks) : null;
     }
   }
 
@@ -732,25 +759,29 @@ export class DemoProvider implements DataProvider {
       if (tag) rows = rows.filter((s) => s.tags.includes(tag));
     }
     if (f.q) {
-      const term = f.q.trim().toLowerCase();
+      const rawTerm = f.q.trim();
+      const term = rawTerm.toLowerCase();
       if (term) {
-        // Sub-categories match partially on the id (plus the hyphenated
-        // form, so "warm romance" finds "warm-romance"); genre matches
-        // when the term maps onto a known genre, canonicalized so legacy
-        // spellings ("Mystery") group with their canonical value.
-        const mappedGenre = normalizeGenre(term);
-        const genreKnown = genreSlugFor(mappedGenre) !== null;
+        const expanded = expandSearchTerms(rawTerm);
+        const mappedGenres = new Set<string>();
+        for (const t of expanded) {
+          const mg = normalizeGenre(t);
+          if (genreSlugFor(mg) !== null) mappedGenres.add(mg);
+        }
         const hyphenTerm = term.replace(/ /g, "-");
         rows = rows.filter((s) => {
           const author = this.db.profiles.find((p) => p.id === s.author_id);
           return (
-            s.title.toLowerCase().includes(term) ||
-            s.summary.toLowerCase().includes(term) ||
-            s.tags.some((t) => t.toLowerCase().includes(term)) ||
+            matchesTransliterated(s.title, rawTerm) ||
+            matchesTransliterated(s.summary, rawTerm) ||
+            matchesTransliterated(s.original_title, rawTerm) ||
+            matchesTransliterated(s.original_author, rawTerm) ||
+            s.tags.some((t) => matchesTransliterated(t, rawTerm)) ||
             (s.subcategories ?? []).some((id) => id.includes(term) || id.includes(hyphenTerm)) ||
-            (genreKnown && normalizeGenre(s.genre) === mappedGenre) ||
+            mappedGenres.has(normalizeGenre(s.genre)) ||
             (author &&
-              (author.username.includes(term) || author.display_name.toLowerCase().includes(term)))
+              (matchesTransliterated(author.username, rawTerm) ||
+                matchesTransliterated(author.display_name, rawTerm)))
           );
         });
       }
@@ -3362,6 +3393,83 @@ export class DemoProvider implements DataProvider {
     return rows;
   }
 
+  async listWriterLeaderboard(limit = 50): Promise<WriterLeaderboardEntry[]> {
+    const capped = Math.max(1, Math.min(Math.floor(limit), 100));
+    const announcedIds = new Set(
+      this.db.anthologies.filter((a) => a.status === "announced").map((a) => a.id)
+    );
+    const eligibleStories = this.db.stories.filter((s) => {
+      if (!this.isPublicStory(s)) return false;
+      if ((s.origin_type ?? "original") === "classic" || s.pd_verified) return false;
+      const author = this.db.profiles.find((p) => p.id === s.author_id);
+      return !!author && author.username.toLowerCase() !== "golponeer";
+    });
+    const eligibleIds = new Set(eligibleStories.map((s) => s.id));
+    const byAuthor = new Map<
+      string,
+      { profile: Profile; story_count: number; total_views: number; featured_count: number }
+    >();
+    for (const s of eligibleStories) {
+      const profile = this.db.profiles.find((p) => p.id === s.author_id);
+      if (!profile) continue;
+      const cur = byAuthor.get(s.author_id) ?? {
+        profile: { ...profile },
+        story_count: 0,
+        total_views: 0,
+        featured_count: 0,
+      };
+      cur.story_count += 1;
+      cur.total_views += Number(s.view_count ?? 0);
+      if (s.featured_position != null) cur.featured_count += 1;
+      byAuthor.set(s.author_id, cur);
+    }
+
+    const likesByAuthor = new Map<string, number>();
+    for (const l of this.db.likes) {
+      if (!eligibleIds.has(l.story_id)) continue;
+      const st = eligibleStories.find((s) => s.id === l.story_id);
+      if (st) likesByAuthor.set(st.author_id, (likesByAuthor.get(st.author_id) ?? 0) + 1);
+    }
+    const winsByAuthor = new Map<string, Set<string>>();
+    for (const sub of this.db.anthologySubmissions) {
+      if (!sub.is_winner || !announcedIds.has(sub.anthology_id) || !eligibleIds.has(sub.story_id)) continue;
+      const set = winsByAuthor.get(sub.author_id) ?? new Set<string>();
+      set.add(sub.anthology_id);
+      winsByAuthor.set(sub.author_id, set);
+    }
+
+    return [...byAuthor.values()]
+      .map((row) => {
+        const uid = row.profile.id;
+        const total_likes = likesByAuthor.get(uid) ?? 0;
+        const follower_count = this.db.follows.filter((f) => f.author_id === uid).length;
+        const anthology_wins = winsByAuthor.get(uid)?.size ?? 0;
+        const score =
+          anthology_wins * 500 +
+          row.featured_count * 120 +
+          follower_count * 15 +
+          total_likes * 5 +
+          row.total_views +
+          row.story_count * 25;
+        return {
+          ...row,
+          total_likes,
+          follower_count,
+          anthology_wins,
+          score,
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          b.anthology_wins - a.anthology_wins ||
+          b.follower_count - a.follower_count ||
+          b.story_count - a.story_count ||
+          a.profile.id.localeCompare(b.profile.id)
+      )
+      .slice(0, capped);
+  }
+
   async submitToAnthology(anthologyId: string, storyId: string, note = ""): Promise<AnthologySubmission> {
     const me = await this.requireUid();
     const anth = this.db.anthologies.find((a) => a.id === anthologyId);
@@ -3371,6 +3479,9 @@ export class DemoProvider implements DataProvider {
     const story = this.db.stories.find((s) => s.id === storyId);
     if (!story || story.author_id !== me || !this.isPublicStory(story)) {
       throw new AppError("notAllowed", "Only your own public stories can be submitted");
+    }
+    if ((story.origin_type ?? "original") !== "original" || story.pd_verified) {
+      throw new AppError("anthologyOriginalOnly", "Only original stories can be submitted to anthologies.");
     }
     if (this.db.anthologySubmissions.some((x) => x.anthology_id === anthologyId && x.story_id === storyId)) {
       throw new AppError("conflict", "Story already submitted");

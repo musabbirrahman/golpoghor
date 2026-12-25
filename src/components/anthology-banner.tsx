@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
@@ -42,6 +43,71 @@ function rankMedalStyle(rank: number | null): { bg: string; text: string; border
     text: "#15362B",
     border: "#2E6A56",
   };
+}
+
+/** Live countdown pill for open anthology contests (ticks every 60s, 15s in final hour). */
+export function AnthologyCountdown({
+  deadline,
+  tone = "banner",
+}: {
+  deadline: string;
+  tone?: "banner" | "light";
+}) {
+  const { t, locale } = useApp();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const target = Date.parse(deadline);
+    if (Number.isNaN(target)) return;
+    const msLeft = target - Date.now();
+    if (msLeft <= 0) return;
+    const intervalMs = msLeft <= 3600_000 ? 15_000 : 60_000;
+    const id = window.setInterval(() => setNowMs(Date.now()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [deadline, nowMs <= Date.parse(deadline) - 3600_000]);
+
+  const targetMs = Date.parse(deadline);
+  if (Number.isNaN(targetMs)) return null;
+  const diff = targetMs - nowMs;
+  const fmt = (n: number) => (locale === "bn" ? toBnDigits(n) : String(n));
+
+  let label: string;
+  if (diff <= 0) {
+    label = t("anthology", "countdownClosed");
+  } else {
+    const totalMins = Math.max(1, Math.floor(diff / 60_000));
+    const days = Math.floor(totalMins / 1440);
+    const hours = Math.floor((totalMins % 1440) / 60);
+    const mins = totalMins % 60;
+    if (days >= 1) {
+      label = t("anthology", "countdownDaysHours")
+        .replace("{d}", fmt(days))
+        .replace("{h}", fmt(hours));
+    } else if (hours >= 1) {
+      label = t("anthology", "countdownHoursMins")
+        .replace("{h}", fmt(hours))
+        .replace("{m}", fmt(mins));
+    } else {
+      label = t("anthology", "countdownMins").replace("{m}", fmt(mins));
+    }
+  }
+
+  return (
+    <span
+      data-anthology-countdown
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+        tone === "banner"
+          ? "border-[#FFE9A6]/55 bg-[#0E2920]/70 text-[#FFE9A6]"
+          : "border-gold/50 bg-gold-soft/70 text-[#4B3107]"
+      }`}
+    >
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <circle cx="12" cy="12" r="9" />
+        <polyline points="12 7 12 12 15.5 14" />
+      </svg>
+      <span>{label}</span>
+    </span>
+  );
 }
 
 /**
@@ -112,6 +178,7 @@ export function HomeAnthologySection() {
                   <span aria-hidden>✦</span>
                   {t("anthology", "homeOpenEyebrow")}
                 </span>
+                <AnthologyCountdown deadline={openAnthology.deadline} tone="banner" />
                 <span className="text-xs text-paper/80">
                   {t("anthology", "deadline")}: {formatDate(openAnthology.deadline, locale)}
                 </span>
@@ -175,12 +242,20 @@ export function HomeAnthologySection() {
                 {localizedField(announcedAnthology, "title", locale)}
               </h2>
             </div>
-            <Link
-              to={`/anthologies/${encodeURIComponent(announcedAnthology.slug)}`}
-              className="shrink-0 text-sm font-medium text-river hover:underline"
-            >
-              {t("anthology", "homeSeeRanking")}
-            </Link>
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <Link
+                to={`/anthologies/${encodeURIComponent(announcedAnthology.slug)}`}
+                className="text-sm font-medium text-river hover:underline"
+              >
+                {t("anthology", "homeSeeRanking")}
+              </Link>
+              <Link
+                to="/leaderboard"
+                className="text-sm font-medium text-ink-soft hover:text-river hover:underline"
+              >
+                {t("leaderboard", "ctaFromAnthology")}
+              </Link>
+            </div>
           </div>
           <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
 

@@ -1103,6 +1103,15 @@ for (const storyHref of [
           deadline: "2027-03-15T00:00:00Z", status: "open",
         }]);
       }
+      if (u.includes("/rest/v1/rpc/get_writer_leaderboard")) {
+        return jsonRes([
+          {
+            user_id: "u-top1", username: "top_writer", display_name: "শীর্ষ লেখক",
+            story_count: 5, total_views: 1200, total_likes: 90, follower_count: 40,
+            anthology_wins: 2, featured_count: 1, score: 3395,
+          },
+        ]);
+      }
       if (u.includes("/rest/v1/anthology_submissions?")) {
         return jsonRes([{
           winner_rank: 1,
@@ -1123,7 +1132,22 @@ for (const storyHref of [
     await ogPageHandler(mockReq({ kind: "anthology", slug: "draft-open-2026" }, GB), ogOpenAnthRes);
     const ogOpenAnthFb = mockRes();
     await ogPageHandler(mockReq({ kind: "anthology", slug: "draft-open-2026" }, "facebookexternalhit/1.1"), ogOpenAnthFb);
+    const ogBoardGb = mockRes();
+    await ogPageHandler(mockReq({ kind: "leaderboard" }, GB), ogBoardGb);
+    const ogBoardFb = mockRes();
+    await ogPageHandler(mockReq({ kind: "leaderboard" }, "facebookexternalhit/1.1"), ogBoardFb);
     globalThis.fetch = prevFetch3;
+
+    check("leaderboard prerender GB: 200 + canonical + ranked author link",
+      ogBoardGb.statusCode === 200 &&
+      ogBoardGb.body.includes('<link rel="canonical" href="https://golponeer.com/leaderboard" />') &&
+      ogBoardGb.body.includes("লেখক লিডারবোর্ড") &&
+      ogBoardGb.body.includes('href="https://golponeer.com/authors/top_writer"') &&
+      ogBoardGb.body.includes("শীর্ষ লেখক"));
+    check("leaderboard OG FB: 200 + title + top writer description",
+      ogBoardFb.statusCode === 200 &&
+      ogBoardFb.body.includes("লেখক লিডারবোর্ড · Writer Leaderboard | GolpoNeer") &&
+      ogBoardFb.body.includes("#1 শীর্ষ লেখক"));
 
     check("anthology champion prerender: supreme champion + winner include ×3 multiplier",
       ogChampRes.statusCode === 200 &&

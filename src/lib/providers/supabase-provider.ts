@@ -39,6 +39,7 @@ import type {
   Story,
   StoryStatus,
   UserBadgeId,
+  WriterLeaderboardEntry,
 } from "../types";
 import type {
   ChapterInput,
@@ -54,6 +55,7 @@ import {
 import { genreAliases, genreSlugFor, normalizeGenre, sortGenres } from "../genres";
 import { normalizeSubcategories } from "../subcategories";
 import { sortUserBadges } from "../badges";
+import { expandSearchTerms } from "../transliterate";
 import { AppError, countWords, docToText, readingMinutes, slugify, thumbPath, thumbSmPath, thumbXsPath } from "../utils";
 import {
   clearCachedUrls,
@@ -168,12 +170,32 @@ export class SupabaseProvider implements DataProvider {
     return () => data.subscription.unsubscribe();
   }
 
+  private async applySignupFollowOptIn(userId: string): Promise<void> {
+    try {
+      const { data: official } = await this.sb
+        .from("profiles")
+        .select("id")
+        .eq("username", "golponeer")
+        .maybeSingle();
+      const officialId = (official as { id?: string } | null)?.id;
+      if (!officialId || officialId === userId) return;
+      await this.sb
+        .from("follows")
+        .upsert(
+          { follower_id: userId, author_id: officialId },
+          { onConflict: "follower_id,author_id", ignoreDuplicates: true }
+        );
+    } catch {
+      /* non-fatal opt-in follow */
+    }
+  }
+
   /** Ensure a profile row exists for the signed-in user (first login after signup). */
   private async ensureProfile(userId: string, email: string): Promise<void> {
     const { data } = await this.sb.from("profiles").select("id").eq("id", userId).maybeSingle();
     if (data) return;
     const { data: u } = await this.sb.auth.getUser();
-    const meta = (u?.user?.user_metadata ?? {}) as Record<string, string>;
+    const meta = (u?.user?.user_metadata ?? {}) as Record<string, unknown>;
     const username =
       (meta.username as string) ||
       email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20) ||
@@ -198,9 +220,12 @@ export class SupabaseProvider implements DataProvider {
       });
       if (e2) throw toAppError(e2);
     }
+    if (meta.follow_official === true || meta.follow_official === "true") {
+      await this.applySignupFollowOptIn(userId);
+    }
   }
 
-  async signUp(input: { email: string; password: string; username: string; displayName: string; captchaToken?: string }) {
+  async signUp(input: { email: string; password: string; username: string; displayName: string; captchaToken?: string; followOfficial?: boolean }) {
     const username = input.username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,30}$/.test(username)) throw new AppError("invalidUsername", "Invalid username");
     if (input.password.length < 6) throw new AppError("weakPassword", "Password too short");
@@ -215,7 +240,11 @@ export class SupabaseProvider implements DataProvider {
       email: input.email,
       password: input.password,
       options: {
-        data: { username, display_name: input.displayName.trim() || username },
+        data: {
+          username,
+          display_name: input.displayName.trim() || username,
+          follow_official: Boolean(input.followOfficial),
+        },
         ...(input.captchaToken ? { captchaToken: input.captchaToken } : {}),
       },
     });
@@ -233,6 +262,9 @@ export class SupabaseProvider implements DataProvider {
         await this.ensureProfile(user.id, input.email);
       } catch {
         /* profile will be created on first sign-in */
+      }
+      if (input.followOfficial) {
+        await this.applySignupFollowOptIn(user.id);
       }
     }
     return { needsEmailConfirmation };
@@ -401,12 +433,15 @@ export class SupabaseProvider implements DataProvider {
   }
 
   async searchAuthors(term: string): Promise<Profile[]> {
-    const clean = term.trim().replace(/[%_,()."]/g, "");
-    if (!clean) return [];
+    const terms = expandSearchTerms(term)
+      .map((t) => t.replace(/[%_,()."]/g, "").trim())
+      .filter(Boolean);
+    if (!terms.length) return [];
+    const clauses = terms.flatMap((t) => [`username.ilike.%${t}%`, `display_name.ilike.%${t}%`]);
     const { data, error } = await this.sb
       .from("profiles")
       .select("id, username, display_name, bio, avatar_path, locale, role, created_at, updated_at")
-      .or(`username.ilike.%${clean}%,display_name.ilike.%${clean}%`)
+      .or(clauses.join(","))
       .limit(5);
     if (error) throw toAppError(error);
     return (data as Profile[]) ?? [];
@@ -472,34 +507,40 @@ export class SupabaseProvider implements DataProvider {
     // so the band filter runs after attachCounts.
     if (f.tag) q = q.contains("tags", [f.tag]);
     if (f.q) {
-      // Strip PostgREST .or() delimiters too: a comma, paren or quote in
-      // the term used to break the .or() syntax (PGRST100) and fail search.
-      const term = f.q.trim().replace(/[%_,()."]/g, "");
-      if (term) {
-        // author username match expands the search
+      // Strip PostgREST .or() delimiters and expand Roman/English queries to Bangla transliterations.
+      const terms = expandSearchTerms(f.q)
+        .map((t) => t.replace(/[%_,()."]/g, "").trim())
+        .filter(Boolean);
+      const primaryTerm = terms[0] ?? "";
+      if (terms.length) {
+        const authorClauses = terms.flatMap((t) => [`username.ilike.%${t}%`, `display_name.ilike.%${t}%`]);
         const { data: authors } = await this.sb
           .from("profiles")
           .select("id")
-          .or(`username.ilike.%${term}%,display_name.ilike.%${term}%`)
+          .or(authorClauses.join(","))
           .limit(20);
         const authorIds = (authors ?? []).map((a: any) => a.id);
-        const ors = [`title.ilike.%${term}%`, `summary.ilike.%${term}%`];
+        const ors = terms.flatMap((t) => [
+          `title.ilike.%${t}%`,
+          `summary.ilike.%${t}%`,
+          `original_title.ilike.%${t}%`,
+          `original_author.ilike.%${t}%`,
+        ]);
         if (authorIds.length) ors.push(`author_id.in.(${authorIds.join(",")})`);
-        // genre match: a term that maps onto a known genre (any spelling
-        // or alias, e.g. "horror" -> হরর) also matches that genre's
-        // stories, in all stored spellings. Unknown terms add no clause,
-        // so every clause here can only widen results, never narrow them.
-        const mappedGenre = normalizeGenre(term);
-        if (genreSlugFor(mappedGenre) !== null) {
-          for (const sp of genreAliases(mappedGenre)) ors.push(`genre.eq.${sp}`);
+        // Genre match across all expanded terms (e.g. "horror" -> হরর).
+        const genreSet = new Set<string>();
+        for (const t of terms) {
+          const mappedGenre = normalizeGenre(t);
+          if (genreSlugFor(mappedGenre) !== null) {
+            for (const sp of genreAliases(mappedGenre)) genreSet.add(sp);
+          }
         }
+        for (const sp of genreSet) ors.push(`genre.eq.${sp}`);
         // tag match: PostgREST can't ILIKE text[] columns, so a DB function
-        // finds public stories with a partially-matching tag or
-        // sub-category (demo parity).
-        // Skipped for owner-draft search (function is public-stories only).
-        if (!f.includeDrafts) {
+        // finds public stories with a partially-matching tag or sub-category.
+        if (!f.includeDrafts && primaryTerm) {
           const { data: tagIds } = await this.sb.rpc("story_ids_with_tag", {
-            p_term: term,
+            p_term: primaryTerm,
           });
           const ids = (tagIds ?? []) as string[];
           if (ids.length) ors.push(`id.in.(${ids.join(",")})`);
@@ -762,6 +803,44 @@ export class SupabaseProvider implements DataProvider {
       s.chapter_count = c?.chapter_count ?? 0;
       s.word_count = c?.word_count ?? 0;
       s.like_count = c?.like_count ?? 0;
+    }
+    // Hydrate announced anthology winner badges for story cards everywhere.
+    try {
+      const winnerMap = new Map<string, number | null>();
+      const rpc = await this.sb.rpc("get_story_anthology_winners", { p_story_ids: ids });
+      if (!rpc.error && Array.isArray(rpc.data)) {
+        for (const r of rpc.data as Array<{ story_id?: string; best_rank?: number | null }>) {
+          if (r.story_id) winnerMap.set(r.story_id, r.best_rank ?? null);
+        }
+      } else {
+        const msg = typeof rpc.error?.message === "string" ? rpc.error.message : "";
+        const missing =
+          rpc.error?.code === "PGRST202" ||
+          rpc.error?.code === "42883" ||
+          /could not find the function|does not exist/i.test(msg);
+        if (missing) {
+          const { data: wRows } = await this.sb
+            .from("anthology_submissions")
+            .select("story_id, winner_rank, anthology:anthologies!inner(status)")
+            .in("story_id", ids)
+            .eq("is_winner", true)
+            .eq("anthology.status", "announced");
+          for (const r of (wRows ?? []) as Array<{ story_id?: string; winner_rank?: number | null }>) {
+            if (!r.story_id) continue;
+            const prev = winnerMap.get(r.story_id);
+            const cur = typeof r.winner_rank === "number" ? r.winner_rank : null;
+            if (!winnerMap.has(r.story_id) || (cur != null && (prev == null || cur < prev))) {
+              winnerMap.set(r.story_id, cur);
+            }
+          }
+        }
+      }
+      for (const s of stories) {
+        s.is_anthology_winner = winnerMap.has(s.id);
+        s.anthology_winner_rank = winnerMap.get(s.id) ?? null;
+      }
+    } catch {
+      /* non-fatal winner hydration */
     }
   }
 
@@ -2328,8 +2407,99 @@ export class SupabaseProvider implements DataProvider {
     return rows;
   }
 
+  async listWriterLeaderboard(limit = 50): Promise<WriterLeaderboardEntry[]> {
+    const capped = Math.max(1, Math.min(Math.floor(limit), 100));
+    const rpc = await this.sb.rpc("get_writer_leaderboard", { p_limit: capped });
+    if (!rpc.error && Array.isArray(rpc.data)) {
+      return (rpc.data as Array<{
+        user_id: string;
+        username: string;
+        display_name: string;
+        bio: string;
+        avatar_path: string | null;
+        locale: "bn" | "en";
+        role: "reader" | "moderator" | "admin";
+        created_at: string;
+        updated_at: string;
+        story_count: number;
+        total_views: number;
+        total_likes: number;
+        follower_count: number;
+        anthology_wins: number;
+        featured_count: number;
+        score: number;
+      }>).map((r) => ({
+        profile: {
+          id: r.user_id,
+          username: r.username,
+          display_name: r.display_name,
+          bio: r.bio ?? "",
+          avatar_path: r.avatar_path ?? null,
+          locale: r.locale ?? "bn",
+          role: r.role ?? "reader",
+          created_at: r.created_at,
+          updated_at: r.updated_at,
+        },
+        story_count: Number(r.story_count ?? 0),
+        total_views: Number(r.total_views ?? 0),
+        total_likes: Number(r.total_likes ?? 0),
+        follower_count: Number(r.follower_count ?? 0),
+        anthology_wins: Number(r.anthology_wins ?? 0),
+        featured_count: Number(r.featured_count ?? 0),
+        score: Number(r.score ?? 0),
+      }));
+    }
+    // Pre-migration fallback: aggregate active public non-classic stories.
+    const { stories } = await this.listStories({ limit: 200 });
+    const byAuthor = new Map<string, { profile: Profile; story_count: number; total_views: number; total_likes: number; featured_count: number }>();
+    for (const s of stories) {
+      if (!s.author || s.author.username.toLowerCase() === "golponeer") continue;
+      if ((s.origin_type ?? "original") === "classic" || s.pd_verified) continue;
+      const cur = byAuthor.get(s.author_id) ?? {
+        profile: s.author,
+        story_count: 0,
+        total_views: 0,
+        total_likes: 0,
+        featured_count: 0,
+      };
+      cur.story_count += 1;
+      cur.total_views += Number(s.view_count ?? 0);
+      cur.total_likes += Number(s.like_count ?? 0);
+      if (s.featured_position != null) cur.featured_count += 1;
+      byAuthor.set(s.author_id, cur);
+    }
+    const winCounts = await this.getAnthologyWinCounts([...byAuthor.keys()]).catch(() => ({} as Record<string, number>));
+    return [...byAuthor.values()]
+      .map((row) => {
+        const anthology_wins = Object.hasOwn(winCounts, row.profile.id) ? winCounts[row.profile.id] : 0;
+        const score =
+          anthology_wins * 500 +
+          row.featured_count * 120 +
+          row.total_likes * 5 +
+          row.total_views +
+          row.story_count * 25;
+        return {
+          ...row,
+          follower_count: 0,
+          anthology_wins,
+          score,
+        };
+      })
+      .sort((a, b) => b.score - a.score || b.anthology_wins - a.anthology_wins || b.story_count - a.story_count)
+      .slice(0, capped);
+  }
+
   async submitToAnthology(anthologyId: string, storyId: string, note = ""): Promise<AnthologySubmission> {
     const me = await this.uid();
+    const { data: st } = await this.sb
+      .from("stories")
+      .select("origin_type, pd_verified")
+      .eq("id", storyId)
+      .maybeSingle();
+    const meta = st as { origin_type?: string | null; pd_verified?: boolean | null } | null;
+    if (meta && ((meta.origin_type ?? "original") !== "original" || meta.pd_verified === true)) {
+      throw new AppError("anthologyOriginalOnly", "Only original stories can be submitted to anthologies.");
+    }
     const { data, error } = await this.sb
       .from("anthology_submissions")
       .insert({

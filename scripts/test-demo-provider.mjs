@@ -3599,6 +3599,153 @@ let appealId;
   await dpAV.signOut();
 }
 
+// === Pack E: transliteration search, signup @golponeer opt-in, original-only anthology, winner hydration, leaderboard
+{
+  const { expandSearchTerms, matchesTransliterated } = await import("../src/lib/transliterate.ts");
+  const { searchGuides } = await import("../src/lib/guides.ts");
+
+  check("pack e translit: expandSearchTerms('Postmaster') includes পোস্টমাস্টার",
+    expandSearchTerms("Postmaster").includes("পোস্টমাস্টার"));
+  check("pack e translit: matchesTransliterated matches Postmstr/Borshar Chithi/Shesher Kobita",
+    matchesTransliterated("পোস্টমাস্টার", "Postmaster") &&
+    matchesTransliterated("বর্ষার চিঠি", "Borshar Chithi") &&
+    matchesTransliterated("শেষের কবিতা", "Shesher Kobita") &&
+    matchesTransliterated("প্রফেসর ঈশান", "profesor ishan"));
+  check("pack e translit: searchGuides('Shesher Kobita') finds শেষের কবিতা guide",
+    searchGuides("Shesher Kobita").some((g) => g.to.includes("shesher-kobita") || g.title.bn.includes("শেষের কবিতা")));
+
+  const dpE = new DemoProvider();
+  dpE.resetDemo();
+  const futureDl = new Date(Date.now() + 10 * 86400000).toISOString();
+
+  // Seed @golponeer official profile if absent (ensure demo DB is persisted first)
+  await dpE.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpE.signOut();
+  const rawSeed = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+  let official = rawSeed.profiles.find((p) => p.username === "golponeer");
+  if (!official) {
+    official = {
+      id: "official-golponeer", username: "golponeer", display_name: "গল্পনীড়", bio: "Official",
+      avatar_path: null, locale: "bn", role: "admin", created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    };
+    rawSeed.profiles.push(official);
+    globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(rawSeed));
+  }
+  const dpE2 = new DemoProvider();
+
+  // Signup opt-in follow @golponeer
+  await dpE2.signUp({ email: "pe_optin@example.com", password: "secret12", username: "pe_optin", displayName: "Opt In", followOfficial: true });
+  const optInFollowing = (await dpE2.getFollowing((await dpE2.getSession()).user.id)).some((p) => p.username === "golponeer");
+  check("pack e signup: followOfficial=true follows @golponeer", optInFollowing);
+  await dpE2.signOut();
+
+  await dpE2.signUp({ email: "pe_optout@example.com", password: "secret12", username: "pe_optout", displayName: "Opt Out", followOfficial: false });
+  const optOutFollowing = (await dpE2.getFollowing((await dpE2.getSession()).user.id)).some((p) => p.username === "golponeer");
+  check("pack e signup: followOfficial=false does NOT follow @golponeer", !optOutFollowing);
+  await dpE2.signOut();
+
+  // Search transliteration on DemoProvider (Postmaster -> পোস্টমাস্টার)
+  await dpE2.signUp({ email: "pe_writer@example.com", password: "secret12", username: "pe_writer", displayName: "নুসরাত লেখক" });
+  const wId = (await dpE2.getSession()).user.id;
+  const mkPub = async (title, slug, originType = "original") => {
+    const st = await dpE2.createStory({ title, slug, summary: title, language: "bn", genre: "ছোটগল্প", tags: [], origin_type: originType });
+    const ch = await dpE2.createChapter(st.id, { title: "অধ্যায় ১", slug: "ch-1", body: paragraphsToDoc(["গল্পের পাঠ"]) });
+    await dpE2.updateChapter(ch.id, { status: "published" });
+    await dpE2.updateStory(st.id, { status: "complete" });
+    return st;
+  };
+  const sOrig = await mkPub("মৌলিক বর্ষার চিঠি", "pe-orig", "original");
+  const sClassic = await mkPub("পোস্টমাস্টার", "pe-postmaster", "classic");
+  const sTrans = await mkPub("অনুবাদ গল্প", "pe-trans", "translation");
+  const sPd = await mkPub("পাবলিক ডোমেইন", "pe-pd", "original");
+  await dpE2.signOut();
+  {
+    const dbNow = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+    const row = dbNow.stories.find((x) => x.id === sPd.id);
+    if (row) row.pd_verified = true;
+    globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(dbNow));
+  }
+
+  // Reload to pick up pd_verified edit
+  const dpE3 = new DemoProvider();
+  const pmHits = (await dpE3.listStories({ q: "Postmaster" })).stories;
+  check("pack e search: English 'Postmaster' finds Bangla 'পোস্টমাস্টার'",
+    pmHits.some((s) => s.id === sClassic.id));
+  const borshaHits = (await dpE3.listStories({ q: "Borshar Chithi" })).stories;
+  check("pack e search: English 'Borshar Chithi' finds Bangla 'মৌলিক বর্ষার চিঠি'",
+    borshaHits.some((s) => s.id === sOrig.id));
+  const authHits = await dpE3.searchAuthors("Nusrat");
+  check("pack e search: searchAuthors('Nusrat') finds Bangla display name",
+    authHits.some((p) => p.id === wId));
+
+  // Anthology original-only enforcement
+  await dpE3.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  const anthE = await dpE3.createAnthology({
+    slug: "pe-anth-1", title_bn: "প্যাক ই সংকলন", title_en: "Pack E Anthology",
+    theme_bn: "থিম", theme_en: "Theme", prize_text_bn: "", prize_text_en: "", deadline: futureDl,
+  });
+  await dpE3.signOut();
+
+  await dpE3.signIn("pe_writer@example.com", "secret12");
+  const expectOrigErr = async (storyId, label) => {
+    let code = null;
+    try { await dpE3.submitToAnthology(anthE.id, storyId, ""); } catch (e) { code = e?.code ?? "err"; }
+    check(label, code === "anthologyOriginalOnly");
+  };
+  await expectOrigErr(sClassic.id, "pack e anthology: classic story blocked");
+  await expectOrigErr(sTrans.id, "pack e anthology: translated story blocked");
+  await expectOrigErr(sPd.id, "pack e anthology: pd_verified story blocked");
+  const subOrig = await dpE3.submitToAnthology(anthE.id, sOrig.id, "My original");
+  check("pack e anthology: original story accepted", subOrig.story_id === sOrig.id);
+
+  // Add original story to reading list & progress to verify winner badge hydration everywhere
+  await dpE3.toggleReadingList(sOrig.id);
+  await dpE3.saveProgress(sOrig.id, null, { scrollRatio: 0.4 });
+  await dpE3.signOut();
+
+  // Pick winner while unannounced -> badge must stay false
+  await dpE3.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpE3.setAnthologyWinner(subOrig.id, true, 1);
+  await dpE3.setFeaturedPosition(sOrig.id, 1);
+  await dpE3.signOut();
+
+  const beforeAnn = await dpE3.getStory(sOrig.id);
+  check("pack e winner badge: false before anthology announced", beforeAnn?.is_anthology_winner === false);
+
+  // Announce -> badge hydrated across getStory, listStories, listFeaturedStories, readingList, inProgress, finished
+  await dpE3.signIn("moderator@golpoghor.demo", "golpoghor-demo-2026");
+  await dpE3.updateAnthology(anthE.id, { status: "announced" });
+  await dpE3.signOut();
+
+  const afterAnn = await dpE3.getStory(sOrig.id);
+  const featAnn = (await dpE3.listFeaturedStories(10)).find((s) => s.id === sOrig.id);
+  await dpE3.signIn("pe_writer@example.com", "secret12");
+  const rlAnn = (await dpE3.getReadingList()).find((s) => s.id === sOrig.id);
+  const ipAnn = (await dpE3.getInProgressStories()).find((x) => x.story.id === sOrig.id)?.story;
+  await dpE3.toggleFinished(sOrig.id);
+  const finAnn = (await dpE3.getFinishedStories()).find((s) => s.id === sOrig.id);
+  await dpE3.signOut();
+
+  check("pack e winner badge: hydrated across story/featured/readingList/inProgress/finished",
+    afterAnn?.is_anthology_winner === true &&
+    afterAnn?.anthology_winner_rank === 1 &&
+    featAnn?.is_anthology_winner === true &&
+    rlAnn?.is_anthology_winner === true &&
+    ipAnn?.is_anthology_winner === true &&
+    finAnn?.is_anthology_winner === true);
+
+  // Writer leaderboard excludes @golponeer and classics, ranks pe_writer accurately
+  const board = await dpE3.listWriterLeaderboard(20);
+  const peEntry = board.find((e) => e.profile.id === wId);
+  check("pack e leaderboard: excludes @golponeer and classics, ranks pe_writer with win + featured",
+    board.every((e) => e.profile.username !== "golponeer") &&
+    !!peEntry &&
+    peEntry.anthology_wins === 1 &&
+    peEntry.featured_count === 1 &&
+    peEntry.story_count === 2 &&
+    peEntry.score === 670);
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;

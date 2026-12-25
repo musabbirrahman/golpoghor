@@ -8,6 +8,7 @@ import { Layout } from "../components/layout";
 import { Avatar, Badge, Button, ButtonLink, Card, EmptyState, Label, Spinner, Textarea } from "../components/ui";
 import { UserBadgeList } from "../components/badge";
 import { Cover, storyPath } from "../components/story-card";
+import { AnthologyCountdown } from "../components/anthology-banner";
 import { ShareBar } from "../components/share-bar";
 import { AppError, formatDate, toBnDigits } from "../lib/utils";
 import type { Anthology, AnthologyStatus, Locale } from "../lib/types";
@@ -146,13 +147,16 @@ export function AnthologiesPage() {
         <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("anthology", "title")}</h1>
         <div className="mt-2 h-0.5 w-10 bg-gold" aria-hidden />
         <p className="mt-3 max-w-2xl text-ink-soft">{t("anthology", "subtitle")}</p>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-4">
           <ShareBar
             url={canonicalUrl("/anthologies")}
             title={`${t("anthology", "title")} · GolpoNeer`}
             text={t("anthology", "subtitle")}
             label={t("anthology", "shareAnthologyLabel")}
           />
+          <Link to="/leaderboard" className="text-sm font-medium text-river hover:underline">
+            {t("leaderboard", "ctaFromAnthology")}
+          </Link>
         </div>
       </div>
 
@@ -242,9 +246,18 @@ export function AnthologyDetailPage() {
     ? submissions.filter((s) => s.author_id === session.user.id)
     : [];
   const submittedStoryIds = new Set(mySubmissions.map((s) => s.story_id));
-  const eligibleStories = (myStoriesQuery.data?.stories ?? []).filter(
-    (st) => !submittedStoryIds.has(st.id)
+  const myPublicStories = myStoriesQuery.data?.stories ?? [];
+  const eligibleStories = myPublicStories.filter(
+    (st) =>
+      !submittedStoryIds.has(st.id) &&
+      (st.origin_type ?? "original") === "original" &&
+      !st.pd_verified
   );
+  const onlyNonOriginal =
+    myPublicStories.length > 0 &&
+    myPublicStories.every(
+      (st) => (st.origin_type ?? "original") !== "original" || Boolean(st.pd_verified)
+    );
   const winnerAuthorIds = [...new Set(winners.map((w) => w.author_id).filter(Boolean))].sort();
   const winnerBadgesQuery = useQuery({
     queryKey: ["user-badges", winnerAuthorIds],
@@ -315,6 +328,7 @@ export function AnthologyDetailPage() {
       <header className="mt-4 rounded-2xl bg-white p-5 shadow-card sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={statusTone(anthology.status)}>{statusLabel(anthology.status, t)}</Badge>
+          {isOpen && <AnthologyCountdown deadline={anthology.deadline} tone="light" />}
           <span className="text-xs font-medium text-ink-faint">
             {t("anthology", "deadline")}: {formatDate(anthology.deadline, locale)}
           </span>
@@ -446,7 +460,11 @@ export function AnthologyDetailPage() {
             </div>
           ) : eligibleStories.length === 0 && mySubmissions.length === 0 ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-ink-soft">{t("anthology", "noEligibleStories")}</p>
+              <p className="text-sm text-ink-soft">
+                {onlyNonOriginal
+                  ? t("anthology", "onlyNonOriginalNote")
+                  : t("anthology", "noEligibleStories")}
+              </p>
               <ButtonLink to="/write" size="sm" variant="secondary">
                 {t("nav", "write")}
               </ButtonLink>
@@ -488,6 +506,7 @@ export function AnthologyDetailPage() {
               </div>
               {submitErr && <p className="text-sm text-clay" role="alert">{submitErr}</p>}
               {submitDone && <p className="text-sm font-medium text-river" role="status">{t("anthology", "submitted")}</p>}
+              <p className="text-xs text-ink-faint">{t("anthology", "originalOnlyHint")}</p>
               <div>
                 <Button type="submit" disabled={!selectedStoryId || submitMutation.isPending}>
                   {t("anthology", "submitBtn")}

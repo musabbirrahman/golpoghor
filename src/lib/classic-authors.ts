@@ -1,3 +1,5 @@
+import { matchesTransliterated } from "./transliterate.ts";
+
 /**
  * Classic-author registry: public author pages for classic writers who
  * have no GolpoNeer account. Their stories live under the uploader's
@@ -78,18 +80,18 @@ export function classicAuthorFor(username: string): ClassicAuthor | null {
   return Object.hasOwn(CLASSIC_AUTHORS, key) ? CLASSIC_AUTHORS[key] : null;
 }
 
-/** Search registered classic authors in BN or EN. */
+/** Search registered classic authors in BN, EN, or Roman transliteration. */
 export function searchClassicAuthors(term: string): ClassicAuthor[] {
-  const q = term.trim().toLowerCase();
+  const q = term.trim();
   if (!q) return [];
   return CLASSIC_AUTHOR_SLUGS
     .map((slug) => CLASSIC_AUTHORS[slug])
     .filter(
       (a) =>
-        a.bn.toLowerCase().includes(q) ||
-        a.en.toLowerCase().includes(q) ||
-        a.slug.toLowerCase().includes(q) ||
-        a.titleBn.toLowerCase().includes(q)
+        matchesTransliterated(a.bn, q) ||
+        matchesTransliterated(a.en, q) ||
+        matchesTransliterated(a.slug, q) ||
+        matchesTransliterated(a.titleBn, q)
     );
 }
 

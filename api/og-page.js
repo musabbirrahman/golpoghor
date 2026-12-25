@@ -945,6 +945,29 @@ export default async function handler(req, res) {
       pageStories = [];
       pageData = { kind: "anthology", anth, winners };
     }
+  } else if (kind === "leaderboard") {
+    const rows = await rpc("get_writer_leaderboard", { p_limit: 20 });
+    const list = Array.isArray(rows) ? rows : [];
+    found = true;
+    canonical = "https://golponeer.com/leaderboard";
+    title = "লেখক লিডারবোর্ড · Writer Leaderboard | GolpoNeer";
+    desc = "গল্পনীড়ের সক্রিয় মৌলিক লেখকদের সম্মাননা তালিকা — সংকলন জয়, ফিচার্ড গল্প, অনুসারী ও পাঠকের ভালোবাসার ভিত্তিতে। Top active original writers on GolpoNeer.";
+    const topLine = list
+      .slice(0, 3)
+      .map((w, i) => `#${i + 1} ${w.display_name || w.username}`)
+      .join(", ");
+    if (topLine) desc = `${desc} ${topLine}`.slice(0, 220);
+    jsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        breadcrumbList([
+          ["Home", "https://golponeer.com/"],
+          ["Writer Leaderboard", canonical],
+        ]),
+      ],
+    };
+    pageStories = [];
+    pageData = { kind: "leaderboard", list };
   }
 
   // ---- Phase 2 prerender body (search indexers only) ----
@@ -1109,6 +1132,20 @@ export default async function handler(req, res) {
               return `<li>#${esc(r)} ${link}${by ? ` — ${esc(by)}` : ""}</li>`;
             })
             .join("")}</ol></section>`
+        );
+      }
+    } else if (pageData.kind === "leaderboard") {
+      const { list } = pageData;
+      parts.push(`<h1>লেখক লিডারবোর্ড · Writer Leaderboard</h1>`);
+      parts.push(`<p>${esc(desc)}</p>`);
+      if (list.length > 0) {
+        parts.push(
+          `<ol>${list
+            .map(
+              (w, i) =>
+                `<li>#${i + 1} <a href="https://golponeer.com/authors/${encPath(w.username)}">${esc(w.display_name || w.username)}</a> — ${esc(w.story_count ?? 0)} stories</li>`
+            )
+            .join("")}</ol>`
         );
       }
     }

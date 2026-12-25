@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApp } from "../lib/app-context";
 import { toBnDigits } from "../lib/utils";
-import { Cover, storyPath } from "./story-card";
+import { Cover, StoryFeaturedBadge, StoryWinnerBadge, storyPath } from "./story-card";
 import type { ReadingProgress, Story } from "../lib/types";
 
 /**
@@ -113,6 +113,12 @@ export function ContinueReadingCard({
           <p className="mt-0.5 truncate text-xs text-ink-faint sm:text-sm">
             {story.original_author ?? story.author?.display_name}
           </p>
+          {(story.is_anthology_winner || story.featured_position != null) && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              <StoryWinnerBadge story={story} compact />
+              <StoryFeaturedBadge story={story} compact />
+            </div>
+          )}
           <p className="mt-2 truncate text-xs font-medium text-ink sm:text-sm" title={chapterLine}>
             {chapterLine}
           </p>

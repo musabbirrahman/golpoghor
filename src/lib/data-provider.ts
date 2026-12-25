@@ -41,6 +41,7 @@ import type {
   StoryStatus,
   TiptapDoc,
   UserBadgeId,
+  WriterLeaderboardEntry,
 } from "./types";
 
 export interface StoryFilters {
@@ -128,6 +129,7 @@ export interface DataProvider {
     username: string;
     displayName: string;
     captchaToken?: string;
+    followOfficial?: boolean;
   }): Promise<{ needsEmailConfirmation: boolean }>;
   signIn(email: string, password: string, captchaToken?: string): Promise<void>;
   signOut(): Promise<void>;
@@ -404,6 +406,8 @@ export interface DataProvider {
   setAnthologyWinner(submissionId: string, isWinner: boolean, rank?: number | null): Promise<void>;
   /** Public batched lookup of distinct winning anthology counts per author. */
   getAnthologyWinCounts(userIds: string[]): Promise<Record<string, number>>;
+  /** Public ranked leaderboard of active original writers. */
+  listWriterLeaderboard(limit?: number): Promise<WriterLeaderboardEntry[]>;
 
   // ----------------------------------------------------------- badges
   /** Public batched lookup of earned user badges (priority-sorted). */

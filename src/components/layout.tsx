@@ -194,13 +194,26 @@ function AccountMenu() {
       </button>
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-xl bg-white py-1 shadow-lift" role="menu">
-            <div className="border-b border-ink/10 px-4 py-2">
-              <p className="truncate text-sm font-semibold">{profile?.display_name}</p>
-              <p className="truncate text-xs text-ink-faint">@{profile?.username}</p>
-            </div>
+            {profile?.username ? (
+              <Link
+                to={`/authors/${encodeURIComponent(profile.username)}`}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="block border-b border-ink/10 px-4 py-2.5 transition-colors hover:bg-sage focus:bg-sage focus:outline-none"
+              >
+                <p className="truncate text-sm font-semibold text-ink">{profile.display_name}</p>
+                <p className="truncate text-xs text-river">@{profile.username}</p>
+              </Link>
+            ) : (
+              <div className="border-b border-ink/10 px-4 py-2">
+                <p className="truncate text-sm font-semibold">{profile?.display_name}</p>
+                <p className="truncate text-xs text-ink-faint">@{profile?.username}</p>
+              </div>
+            )}
             {[
               { to: "/inbox", label: t("notifications", "inbox") },
               { to: "/anthologies", label: t("nav", "anthologies") },
+              { to: "/leaderboard", label: t("nav", "leaderboard") },
               { to: "/library", label: t("nav", "library") },
               { to: "/write", label: t("nav", "write") },
               { to: "/settings/profile", label: t("nav", "settings") },
@@ -479,6 +492,7 @@ export function Footer() {
             { to: "/search", label: t("nav", "search") },
             { to: "/keepsakes", label: t("footer", "keepsakesShelf") },
             { to: "/anthologies", label: t("nav", "anthologies") },
+            { to: "/leaderboard", label: t("nav", "leaderboard") },
             { to: "/guides", label: t("nav", "guides") },
             { to: "/books", label: t("footer", "bookGuides") },
             { to: "/characters", label: t("footer", "characters") },

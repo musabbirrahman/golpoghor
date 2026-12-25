@@ -166,6 +166,7 @@ const files = [
   "supabase/migrations/20261225180000_reading_activity.sql",
   "supabase/migrations/20261225200000_reading_streak_badges.sql",
   "supabase/migrations/20261225220000_anthology_visibility.sql",
+  "supabase/migrations/20261225230000_pack_e.sql",
   "supabase/seed.sql",
 ];
 
@@ -472,6 +473,30 @@ for (const f of files) {
           errors.push(`${f}: ${fn} must set search_path = public`);
         if ((fn === "get_anthology_win_counts" || fn === "get_user_badges") && !/a\.status\s*=\s*'announced'/.test(m[0]))
           errors.push(`${f}: ${fn} must restrict anthology wins to a.status = 'announced'`);
+      }
+    }
+  }
+
+  // Pack E migration invariants (2026-12-25)
+  if (f.includes("25230000_pack_e")) {
+    const hnu = sql.match(/create or replace function public\.handle_new_user[\s\S]*?\$\$;/);
+    if (!hnu) errors.push(`${f}: missing handle_new_user`);
+    else {
+      if (!/security definer/i.test(hnu[0])) errors.push(`${f}: handle_new_user must be SECURITY DEFINER`);
+      if (!/set search_path = public/i.test(hnu[0])) errors.push(`${f}: handle_new_user must set search_path = public`);
+      if (!/follow_official/.test(hnu[0])) errors.push(`${f}: handle_new_user must check follow_official`);
+    }
+    const pol = sql.match(/create policy anthology_submissions_author_insert on public\.anthology_submissions[\s\S]*?;/);
+    if (!pol || !/origin_type/.test(pol[0]) || !/'original'/.test(pol[0]) || !/pd_verified/.test(pol[0])) {
+      errors.push(`${f}: anthology_submissions_author_insert must require origin_type = 'original' and pd_verified = false`);
+    }
+    for (const fn of ["get_story_anthology_winners", "get_writer_leaderboard"]) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}[\\s\\S]*?\\$\\$;`));
+      if (!m) errors.push(`${f}: missing function ${fn}`);
+      else {
+        if (!/security definer/i.test(m[0])) errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set search_path = public/i.test(m[0])) errors.push(`${f}: ${fn} must set search_path = public`);
+        if (!/a\.status\s*=\s*'announced'/.test(m[0])) errors.push(`${f}: ${fn} must require a.status = 'announced'`);
       }
     }
   }

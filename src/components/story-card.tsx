@@ -341,10 +341,80 @@ export function Cover({ story, className = "", thumb = false, small = false, eag
   );
 }
 
+export function StoryWinnerBadge({ story, compact = false }: { story: Story; compact?: boolean }) {
+  const { t, locale } = useApp();
+  if (!story.is_anthology_winner) return null;
+  const rank = story.anthology_winner_rank;
+  const showRank = !compact && typeof rank === "number" && rank >= 1 && rank <= 3;
+  const rankPrefix = showRank
+    ? `#${locale === "bn" ? ["১", "২", "৩"][rank - 1] : String(rank)} `
+    : "";
+  return (
+    <span
+      data-story-badge="winner"
+      title={t("story", "winnerBadgeTitle")}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#F0C860]/90 font-bold leading-none text-[#FFF3CC] shadow-sm ${
+        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"
+      }`}
+      style={{
+        background: "linear-gradient(135deg, #173D30 0%, #245B48 60%, #102B22 100%)",
+      }}
+    >
+      <svg
+        width={compact ? "10" : "11"}
+        height={compact ? "10" : "11"}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#F6D16C"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
+        <path d="M7 6H4.5a2 2 0 0 0 2 3.5H7M17 6h2.5a2 2 0 0 1-2 3.5H17" />
+        <path d="M12 14v4M8.5 20h7" />
+      </svg>
+      <span>{rankPrefix}{t("story", "winnerBadge")}</span>
+    </span>
+  );
+}
+
+export function StoryFeaturedBadge({ story, compact = false }: { story: Story; compact?: boolean }) {
+  const { t } = useApp();
+  if (story.featured_position == null) return null;
+  return (
+    <span
+      data-story-badge="featured"
+      title={t("story", "featuredBadgeTitle")}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#B07B1E]/60 font-bold leading-none text-[#3D2504] shadow-sm ${
+        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"
+      }`}
+      style={{
+        background: "linear-gradient(135deg, #FFF7DC 0%, #F4D27A 58%, #E1AE3E 100%)",
+      }}
+    >
+      <svg
+        width={compact ? "9" : "10"}
+        height={compact ? "9" : "10"}
+        viewBox="0 0 24 24"
+        fill="#A66D0D"
+        stroke="#6B4405"
+        strokeWidth="1.2"
+        aria-hidden
+      >
+        <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
+      </svg>
+      <span>{t("story", "featuredBadge")}</span>
+    </span>
+  );
+}
+
 export function StoryCard({ story, compact = false, eager = false, minutesBadge = false }: { story: Story; compact?: boolean; eager?: boolean; minutesBadge?: boolean }) {
   const { t, locale } = useApp();
   // Shared estimate from the story's real published word count (see utils).
   const minutes = readingMinutes(story.word_count ?? 0, story.language);
+  const hasCoverRightBadge = Boolean(story.is_anthology_winner || story.featured_position != null);
   return (
     <Link
       to={storyPath(story)}
@@ -356,6 +426,12 @@ export function StoryCard({ story, compact = false, eager = false, minutesBadge 
           <LanguageBadge language={story.language} />
           <StoryTranslatedBadge story={story} interactive={false} />
         </div>
+        {hasCoverRightBadge && (
+          <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
+            <StoryWinnerBadge story={story} compact />
+            <StoryFeaturedBadge story={story} compact />
+          </div>
+        )}
         {minutesBadge && minutes > 0 && (
           <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
             ~{minutes} {t("story", "minRead")}
@@ -405,10 +481,12 @@ export function StoryRow({ story }: { story: Story }) {
     >
       <Cover story={story} className="h-28 w-20 shrink-0 rounded-lg" thumb small />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <LanguageBadge language={story.language} />
           <StatusBadge status={story.status} />
           <StoryTranslatedBadge story={story} interactive={false} />
+          <StoryWinnerBadge story={story} />
+          <StoryFeaturedBadge story={story} />
         </div>
         <h3 className="truncate font-serif text-lg font-semibold group-hover:text-river-dark">
           {story.title}

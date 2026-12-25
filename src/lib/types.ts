@@ -148,6 +148,10 @@ export interface Story {
   publication_details?: string | null;
   /** Audit linkage only — never rendered, never a legal claim. */
   rights_evidence_ref?: string | null;
+  /** True when this story won an announced anthology contest. */
+  is_anthology_winner?: boolean;
+  /** Best rank (1, 2, 3...) across announced anthology wins for this story. */
+  anthology_winner_rank?: number | null;
   /** joined */
   author?: Profile;
   chapter_count?: number;
@@ -464,6 +468,17 @@ export interface AnthologySubmission {
   created_at: string;
   story?: Story;
   author?: Profile;
+}
+
+export interface WriterLeaderboardEntry {
+  profile: Profile;
+  story_count: number;
+  total_views: number;
+  total_likes: number;
+  follower_count: number;
+  anthology_wins: number;
+  featured_count: number;
+  score: number;
 }
 
 export interface ReadingDayEntry {

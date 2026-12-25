@@ -124,6 +124,7 @@ const router = createBrowserRouter([
       { path: "/keepsakes", lazy: () => import("./pages/keepsakes-shelf").then((m) => ({ Component: m.KeepsakesShelfPage })) },
       { path: "/anthologies", lazy: () => import("./pages/anthology").then((m) => ({ Component: m.AnthologiesPage })) },
       { path: "/anthologies/:slug", lazy: () => import("./pages/anthology").then((m) => ({ Component: m.AnthologyDetailPage })) },
+      { path: "/leaderboard", lazy: () => import("./pages/leaderboard").then((m) => ({ Component: m.LeaderboardPage })) },
       { path: "/shelves/:slug", lazy: () => import("./pages/shelf").then((m) => ({ Component: m.ShelfPage })) },
       { path: "/genres/:slug", lazy: () => import("./pages/genre").then((m) => ({ Component: m.GenrePage })) },
       { path: "/subcategories/:slug", lazy: () => import("./pages/tag").then((m) => ({ Component: m.SubcategoryPage })) },
