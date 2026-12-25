@@ -11,7 +11,7 @@ import { Avatar, Badge, Button, ButtonLink, EmptyState, Spinner, StatusBadge, La
 import { ProfileAchievements, StoryTranslatedBadge } from "../components/badge";
 import { BADGE_DEFS, sortUserBadges } from "../lib/badges";
 import { AuthorHeroSkeleton, AuthorStoryCardSkeleton, ChapterRowSkeleton, KeepsakeCardSkeleton, MoreByAuthorSkeleton, StoryHeroSkeleton } from "../components/skeleton";
-import { Cover, StoryFeaturedBadge, StoryWinnerBadge } from "../components/story-card";
+import { Cover, StoryCardTranslatedBadge, StoryFeaturedBadge, StoryWinnerBadge } from "../components/story-card";
 import { keepsakeAttribution } from "../lib/keepsake-card";
 import { KeepsakeCard, useKeepsakeLike } from "../components/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
@@ -838,8 +838,8 @@ export function StoryPage() {
             <LanguageBadge language={story.language} />
             <StatusBadge status={story.status} />
             <StoryTranslatedBadge story={story} />
-            <StoryWinnerBadge story={story} />
-            <StoryFeaturedBadge story={story} />
+            <StoryWinnerBadge story={story} mode="pill" />
+            <StoryFeaturedBadge story={story} mode="pill" />
             <Badge>{genreLabel(story.genre, locale)}</Badge>
             {story.tags.map((tag) => (
               <Link key={tag} to={`/discover?tag=${encodeURIComponent(tag)}`}>
@@ -906,8 +906,8 @@ export function StoryPage() {
             <LanguageBadge language={story.language} />
             <StatusBadge status={story.status} />
             <StoryTranslatedBadge story={story} />
-            <StoryWinnerBadge story={story} />
-            <StoryFeaturedBadge story={story} />
+            <StoryWinnerBadge story={story} mode="pill" />
+            <StoryFeaturedBadge story={story} mode="pill" />
             <Badge>{genreLabel(story.genre, locale)}</Badge>
             {story.tags.map((tag) => (
               <Link key={tag} to={`/discover?tag=${encodeURIComponent(tag)}`}>
@@ -1982,9 +1982,9 @@ export function AuthorPage() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex flex-wrap gap-1.5">
                       <StatusBadge status={s.status} />
-                      <StoryTranslatedBadge story={s} interactive={false} />
-                      <StoryWinnerBadge story={s} compact />
-                      <StoryFeaturedBadge story={s} compact />
+                      <StoryWinnerBadge story={s} mode="icon" />
+                      <StoryFeaturedBadge story={s} mode="icon" />
+                      <StoryCardTranslatedBadge story={s} mode="icon" />
                       <Badge tone="sage">{genreLabel(s.genre, locale)}</Badge>
                     </div>
                     <h3 className="mt-2 font-serif font-semibold leading-snug clamp-2">{s.title}</h3>

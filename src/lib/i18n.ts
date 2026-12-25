@@ -123,6 +123,8 @@ const dict = {
     winnerBadgeTitle: { bn: "সংকলন বিজয়ী গল্প", en: "Anthology winning story" },
     featuredBadge: { bn: "ফিচার্ড", en: "Featured" },
     featuredBadgeTitle: { bn: "গল্পনীড় নির্বাচিত ফিচার্ড গল্প", en: "Featured story on GolpoNeer" },
+    translatedBadge: { bn: "অনুবাদ", en: "Translated" },
+    translatedBadgeTitle: { bn: "অনুবাদিত গল্প", en: "Translated story" },
     updatedOn: { bn: "হালনাগাদ", en: "Updated" },
     originalTitle: { bn: "মূল শিরোনাম", en: "Original title" },
     originalAuthor: { bn: "মূল লেখক", en: "Original author" },
@@ -535,6 +537,16 @@ const dict = {
     tagNewWriters: {
       bn: "নতুন লেখকদের প্রথম প্রকাশিত গল্প।",
       en: "First published stories from our newest writers.",
+    },
+    shelfAnthology: { bn: "সংকলন প্রতিযোগিতা", en: "Anthology contests" },
+    tagAnthology: {
+      bn: "আপনার মৌলিক গল্প জমা দিন অথবা নির্বাচিত বিজয়ীদের লেখা পড়ুন।",
+      en: "Submit your original story or explore selected winners.",
+    },
+    shelfLeaderboard: { bn: "শীর্ষ লেখক", en: "Top writers" },
+    tagLeaderboard: {
+      bn: "গল্পনীড়ের সবচেয়ে সক্রিয় ও প্রশংসিত মৌলিক লেখকদের তালিকা।",
+      en: "The most active and celebrated original writers on GolpoNeer.",
     },
     tagComplete: {
       bn: "শেষ হওয়া গল্প — অপেক্ষা নেই, শেষ পর্যন্ত পড়ুন।",

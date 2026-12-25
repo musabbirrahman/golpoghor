@@ -3050,8 +3050,9 @@ export class SupabaseProvider implements DataProvider {
   }
 
   avatarUrl(path: string | null): string | null {
-    if (!path) return null;
-    return this.sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+    const clean = path?.trim();
+    if (!clean) return null;
+    return this.sb.storage.from("avatars").getPublicUrl(clean).data.publicUrl;
   }
 
   // Signed URLs are minted per call, so every <Cover> mount used to

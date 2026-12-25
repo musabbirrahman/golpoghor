@@ -333,7 +333,6 @@ export function Header() {
         <nav className={`hidden shrink-0 items-center gap-0.5 whitespace-nowrap transition-all duration-300 ease-out md:flex xl:ml-2 xl:gap-1 ${mobileSearchOpen ? "max-lg:max-w-0 max-lg:overflow-hidden max-lg:opacity-0" : "max-lg:opacity-100"}`} aria-label="Primary">
           <NavLink to="/" className={linkCls} end>{t("nav", "home")}</NavLink>
           <NavLink to="/discover" className={linkCls}>{t("nav", "discover")}</NavLink>
-          <NavLink to="/anthologies" className={linkCls}>{t("nav", "anthologies")}</NavLink>
           <NavLink to="/guides" className={linkCls}>{t("nav", "guides")}</NavLink>
           <NavLink to="/keepsakes" className={linkCls}>{t("nav", "keepsakes")}</NavLink>
           {session && <NavLink to="/library" className={linkCls}>{t("nav", "library")}</NavLink>}
@@ -394,17 +393,9 @@ export function BottomNav() {
       <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
     </svg>
   );
-  const anthologyIcon = (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
-      <path d="M7 6H4.5a2 2 0 0 0 2 3.5H7M17 6h2.5a2 2 0 0 1-2 3.5H17" />
-      <path d="M12 14v4M8.5 20h7" />
-    </svg>
-  );
   const items = [
     { to: "/", label: t("nav", "home"), icon: "⌂" },
     { to: "/discover", label: t("nav", "discover"), icon: "❦" },
-    ...(!session ? [{ to: "/anthologies", label: t("nav", "anthologies"), icon: anthologyIcon }] : []),
     { to: "/guides", label: t("nav", "guides"), icon: guidesIcon },
     { to: "/keepsakes", label: t("nav", "keepsakes"), icon: "✦" },
     ...(session

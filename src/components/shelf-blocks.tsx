@@ -4,7 +4,7 @@ import { useApp } from "../lib/app-context";
 import { subLabel } from "../lib/subcategories";
 import { readingMinutes } from "../lib/utils";
 import { StatusBadge } from "./ui";
-import { Cover, StoryCard, StoryFeaturedBadge, StoryWinnerBadge, storyPath } from "./story-card";
+import { Cover, StoryCard, StoryCardTranslatedBadge, StoryFeaturedBadge, StoryWinnerBadge, storyPath } from "./story-card";
 import type { Story } from "../lib/types";
 
 /** Shared shelf building blocks: used by Discover and by shelf pages, so a
@@ -96,10 +96,11 @@ export function VerticalShelfList({ stories }: { stories: Story[] }) {
               <h3 className="clamp-2 mt-1 font-serif text-lg font-bold leading-snug sm:text-xl">{s.title}</h3>
               <p className="mt-1 truncate text-sm text-ink-soft">{s.author?.display_name}</p>
               {s.summary && <p className="clamp-2 mt-1.5 text-sm text-ink-soft">{s.summary}</p>}
-              <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-faint">
+              <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-faint">
                 <StatusBadge status={s.status} />
-                <StoryWinnerBadge story={s} compact />
-                <StoryFeaturedBadge story={s} compact />
+                <StoryWinnerBadge story={s} mode="icon" />
+                <StoryFeaturedBadge story={s} mode="icon" />
+                <StoryCardTranslatedBadge story={s} mode="icon" />
                 <span>{s.chapter_count} {s.chapter_count === 1 ? t("story", "chapterSingular") : t("story", "chapters")}</span>
                 {minutes > 0 && <span>~{minutes} {t("story", "minRead")}</span>}
               </p>

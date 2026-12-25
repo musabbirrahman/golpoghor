@@ -216,7 +216,7 @@ export function LeaderboardPage() {
                   <div className="mt-3 flex min-w-0 items-center gap-3">
                     <Link to={`/authors/${encodeURIComponent(entry.profile.username)}`} className="shrink-0">
                       <Avatar
-                        name={entry.profile.display_name}
+                        name={entry.profile.display_name || entry.profile.username}
                         src={dp.avatarUrl(entry.profile.avatar_path)}
                         size="lg"
                       />
@@ -287,7 +287,7 @@ export function LeaderboardPage() {
                         </span>
                         <Link to={`/authors/${encodeURIComponent(entry.profile.username)}`} className="shrink-0">
                           <Avatar
-                            name={entry.profile.display_name}
+                            name={entry.profile.display_name || entry.profile.username}
                             src={dp.avatarUrl(entry.profile.avatar_path)}
                             size="header"
                           />

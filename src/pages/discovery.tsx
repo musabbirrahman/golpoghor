@@ -13,7 +13,8 @@ import { KeepsakeStripSkeleton, PanelSkeleton, ShelfHeadSkeleton, StoryCardSkele
 import { Cover, StoryCard, StoryRow, storyPath } from "../components/story-card";
 import { ContinueReadingCard } from "../components/continue-reading";
 import { GentleReadingStreak } from "../components/reading-streak";
-import { HomeAnthologySection } from "../components/anthology-banner";
+import { DiscoverAnthologySection, HomeAnthologySection } from "../components/anthology-banner";
+import { DiscoverLeaderboardSection } from "../components/discover-leaderboard";
 import { ShelfHead, ShelfIcon, ShelfRow, VerticalShelfList, shelfAccentHex } from "../components/shelf-blocks";
 import { PopularGuideCard } from "../components/guide-cards";
 import { resolveGuideCard, type HubCardData } from "../lib/guide-cards";
@@ -137,7 +138,7 @@ function StartHere({ stories }: { stories: Story[] }) {
           <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
             {rest.map((s) => (
               <div key={s.id} className="min-w-0">
-                <StoryCard story={s} compact minutesBadge />
+                <StoryCard story={s} compact minutesBadge badgeStyle="responsive" />
               </div>
             ))}
           </div>
@@ -361,7 +362,7 @@ function StoryCarousel({
             className="flex w-[calc((100%-16px)/2.15)] shrink-0 sm:w-[calc((100%-48px)/3.25)] lg:w-[calc((100%-72px)/4.25)]"
             onDragStart={(e) => e.preventDefault()}
           >
-            <StoryCard story={s} compact eager={i < 4} />
+            <StoryCard story={s} compact eager={i < 4} badgeStyle="responsive" />
           </div>
         ))}
       </div>
@@ -586,7 +587,7 @@ export function HomePage() {
         ) : bn.data?.stories.length ? (
           <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible lg:gap-6">
             {bn.data.stories.map((s) => (
-              <div key={s.id} className="flex w-36 shrink-0 sm:w-auto"><StoryCard story={s} compact /></div>
+              <div key={s.id} className="flex w-36 shrink-0 sm:w-auto"><StoryCard story={s} compact badgeStyle="responsive" /></div>
             ))}
           </div>
         ) : <EmptyState title={t("discover", "noResults")} />}
@@ -600,7 +601,7 @@ export function HomePage() {
         ) : en.data?.stories.length ? (
           <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible lg:gap-6">
             {en.data.stories.map((s) => (
-              <div key={s.id} className="flex w-36 shrink-0 sm:w-auto"><StoryCard story={s} compact /></div>
+              <div key={s.id} className="flex w-36 shrink-0 sm:w-auto"><StoryCard story={s} compact badgeStyle="responsive" /></div>
             ))}
           </div>
         ) : <EmptyState title={t("discover", "noResults")} />}
@@ -614,7 +615,7 @@ export function HomePage() {
         ) : moreRotated.length ? (
           <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible lg:gap-6">
             {moreRotated.map((s) => (
-              <div key={s.id} className="flex w-36 shrink-0 sm:w-auto"><StoryCard story={s} compact /></div>
+              <div key={s.id} className="flex w-36 shrink-0 sm:w-auto"><StoryCard story={s} compact badgeStyle="responsive" /></div>
             ))}
           </div>
         ) : <EmptyState title={t("discover", "noResults")} />}
@@ -1273,12 +1274,14 @@ export function DiscoverPage() {
               <ShelfRow stories={featured} />
             </section>
           )}
+          <DiscoverAnthologySection />
           {newWriters.length > 0 && (
             <section className="mt-12 border-t border-ink/10 pt-10">
               <ShelfHead icon={<NewWriterIcon />} name={t("home", "newWriters")} tagline={t("discover", "tagNewWriters")} accent="#285C4B" />
               <ShelfRow stories={newWriters} />
             </section>
           )}
+          <DiscoverLeaderboardSection />
           {horror.length > 0 && <GenrePanel stories={horror} genre="হরর" arts={HORROR_ARTS} subOrder={HORROR_SUB_ORDER} baseRgb="16,13,11" />}
           {complete.length > 0 && (
             <section className="mt-12 border-t border-ink/10 pt-10">

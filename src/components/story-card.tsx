@@ -5,8 +5,19 @@ import { useApp } from "../lib/app-context";
 import { genreLabel } from "../lib/genres";
 import { formatDate, readingMinutes, timeAgo } from "../lib/utils";
 import { Badge, LanguageBadge, StatusBadge } from "./ui";
-import { StoryTranslatedBadge } from "./badge";
 import { subLabel } from "../lib/subcategories";
+
+export type CardBadgeMode = "icon" | "responsive" | "pill";
+
+function cardBadgeClass(mode: CardBadgeMode, baseColorCls: string): string {
+  if (mode === "icon") {
+    return `inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border shadow-sm ${baseColorCls}`;
+  }
+  if (mode === "responsive") {
+    return `inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border shadow-sm lg:h-auto lg:w-auto lg:gap-1 lg:px-2 lg:py-0.5 lg:text-[11px] lg:font-bold lg:leading-none ${baseColorCls}`;
+  }
+  return `inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold leading-none shadow-sm ${baseColorCls}`;
+}
 
 /** Capped #tag row: full cards show a few, compact cards show none (the
     caller decides by rendering or omitting this). Overflow counts as +N. */
@@ -341,28 +352,35 @@ export function Cover({ story, className = "", thumb = false, small = false, eag
   );
 }
 
-export function StoryWinnerBadge({ story, compact = false }: { story: Story; compact?: boolean }) {
+export function StoryWinnerBadge({
+  story,
+  mode = "icon",
+}: {
+  story: Story;
+  mode?: CardBadgeMode;
+}) {
   const { t, locale } = useApp();
   if (!story.is_anthology_winner) return null;
   const rank = story.anthology_winner_rank;
-  const showRank = !compact && typeof rank === "number" && rank >= 1 && rank <= 3;
-  const rankPrefix = showRank
-    ? `#${locale === "bn" ? ["১", "২", "৩"][rank - 1] : String(rank)} `
-    : "";
+  const hasRank = typeof rank === "number" && rank >= 1 && rank <= 3;
+  const rankNum = hasRank ? (locale === "bn" ? ["১", "২", "৩"][rank - 1] : String(rank)) : "";
+  const rankPrefix = hasRank ? `#${rankNum} ` : "";
+  const label = `${rankPrefix}${t("story", "winnerBadge")}`;
+  const fullLabel = `${rankPrefix}${t("story", "winnerBadge")} · ${t("story", "winnerBadgeTitle")}`;
   return (
     <span
       data-story-badge="winner"
-      title={t("story", "winnerBadgeTitle")}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#F0C860]/90 font-bold leading-none text-[#FFF3CC] shadow-sm ${
-        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"
-      }`}
+      role="img"
+      title={fullLabel}
+      aria-label={fullLabel}
+      className={cardBadgeClass(mode, "border-[#F0C860]/90 text-[#FFF3CC]")}
       style={{
         background: "linear-gradient(135deg, #173D30 0%, #245B48 60%, #102B22 100%)",
       }}
     >
       <svg
-        width={compact ? "10" : "11"}
-        height={compact ? "10" : "11"}
+        width="12"
+        height="12"
         viewBox="0 0 24 24"
         fill="none"
         stroke="#F6D16C"
@@ -370,51 +388,123 @@ export function StoryWinnerBadge({ story, compact = false }: { story: Story; com
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden
+        className="shrink-0"
       >
         <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" />
         <path d="M7 6H4.5a2 2 0 0 0 2 3.5H7M17 6h2.5a2 2 0 0 1-2 3.5H17" />
         <path d="M12 14v4M8.5 20h7" />
       </svg>
-      <span>{rankPrefix}{t("story", "winnerBadge")}</span>
+      {mode === "pill" && <span>{label}</span>}
+      {mode === "responsive" && <span className="hidden lg:inline">{label}</span>}
     </span>
   );
 }
 
-export function StoryFeaturedBadge({ story, compact = false }: { story: Story; compact?: boolean }) {
+export function StoryFeaturedBadge({
+  story,
+  mode = "icon",
+}: {
+  story: Story;
+  mode?: CardBadgeMode;
+}) {
   const { t } = useApp();
   if (story.featured_position == null) return null;
+  const label = t("story", "featuredBadge");
+  const fullLabel = `${label} · ${t("story", "featuredBadgeTitle")}`;
   return (
     <span
       data-story-badge="featured"
-      title={t("story", "featuredBadgeTitle")}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#B07B1E]/60 font-bold leading-none text-[#3D2504] shadow-sm ${
-        compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"
-      }`}
+      role="img"
+      title={fullLabel}
+      aria-label={fullLabel}
+      className={cardBadgeClass(mode, "border-[#B07B1E]/70 text-[#3D2504]")}
       style={{
         background: "linear-gradient(135deg, #FFF7DC 0%, #F4D27A 58%, #E1AE3E 100%)",
       }}
     >
       <svg
-        width={compact ? "9" : "10"}
-        height={compact ? "9" : "10"}
+        width="11"
+        height="11"
         viewBox="0 0 24 24"
         fill="#A66D0D"
         stroke="#6B4405"
         strokeWidth="1.2"
         aria-hidden
+        className="shrink-0"
       >
         <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
       </svg>
-      <span>{t("story", "featuredBadge")}</span>
+      {mode === "pill" && <span>{label}</span>}
+      {mode === "responsive" && <span className="hidden lg:inline">{label}</span>}
     </span>
   );
 }
 
-export function StoryCard({ story, compact = false, eager = false, minutesBadge = false }: { story: Story; compact?: boolean; eager?: boolean; minutesBadge?: boolean }) {
+export function StoryCardTranslatedBadge({
+  story,
+  mode = "icon",
+}: {
+  story: Pick<Story, "origin_type">;
+  mode?: CardBadgeMode;
+}) {
+  const { t } = useApp();
+  if (story.origin_type !== "translation") return null;
+  const label = t("story", "translatedBadge");
+  const fullLabel = `${label} · ${t("story", "translatedBadgeTitle")}`;
+  return (
+    <span
+      data-story-badge="translated"
+      role="img"
+      title={fullLabel}
+      aria-label={fullLabel}
+      className={cardBadgeClass(mode, "border-[#9BB2EE]/85 text-[#EEF3FF]")}
+      style={{
+        background: "linear-gradient(135deg, #27386A 0%, #3F5799 58%, #1C274C 100%)",
+      }}
+    >
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+        className="shrink-0"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3.5 9h17M3.5 15h17" />
+        <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+      </svg>
+      {mode === "pill" && <span>{label}</span>}
+      {mode === "responsive" && <span className="hidden lg:inline">{label}</span>}
+    </span>
+  );
+}
+
+export function StoryCard({
+  story,
+  compact = false,
+  eager = false,
+  minutesBadge = false,
+  badgeStyle = "icon",
+}: {
+  story: Story;
+  compact?: boolean;
+  eager?: boolean;
+  minutesBadge?: boolean;
+  badgeStyle?: "icon" | "responsive";
+}) {
   const { t, locale } = useApp();
   // Shared estimate from the story's real published word count (see utils).
   const minutes = readingMinutes(story.word_count ?? 0, story.language);
-  const hasCoverRightBadge = Boolean(story.is_anthology_winner || story.featured_position != null);
+  const hasCoverRightBadge = Boolean(
+    story.is_anthology_winner ||
+      story.featured_position != null ||
+      story.origin_type === "translation"
+  );
   return (
     <Link
       to={storyPath(story)}
@@ -422,14 +512,14 @@ export function StoryCard({ story, compact = false, eager = false, minutesBadge 
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-river-soft">
         <Cover story={story} className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]" thumb small eager={eager} />
-        <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
+        <div className="absolute left-2 top-2">
           <LanguageBadge language={story.language} />
-          <StoryTranslatedBadge story={story} interactive={false} />
         </div>
         {hasCoverRightBadge && (
           <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
-            <StoryWinnerBadge story={story} compact />
-            <StoryFeaturedBadge story={story} compact />
+            <StoryWinnerBadge story={story} mode={badgeStyle} />
+            <StoryFeaturedBadge story={story} mode={badgeStyle} />
+            <StoryCardTranslatedBadge story={story} mode={badgeStyle} />
           </div>
         )}
         {minutesBadge && minutes > 0 && (
@@ -484,9 +574,9 @@ export function StoryRow({ story }: { story: Story }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <LanguageBadge language={story.language} />
           <StatusBadge status={story.status} />
-          <StoryTranslatedBadge story={story} interactive={false} />
-          <StoryWinnerBadge story={story} />
-          <StoryFeaturedBadge story={story} />
+          <StoryWinnerBadge story={story} mode="icon" />
+          <StoryFeaturedBadge story={story} mode="icon" />
+          <StoryCardTranslatedBadge story={story} mode="icon" />
         </div>
         <h3 className="truncate font-serif text-lg font-semibold group-hover:text-river-dark">
           {story.title}

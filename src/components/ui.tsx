@@ -290,8 +290,36 @@ export function Modal({
   );
 }
 
+function avatarInitials(raw: string): string {
+  const clean = raw.trim();
+  if (!clean) return "?";
+  const words = clean.split(/\s+/).filter(Boolean);
+  const isAscii = /^[\x20-\x7E]+$/.test(clean);
+  if (isAscii) {
+    if (words.length >= 2) {
+      return `${words[0].charAt(0)}${words[1].charAt(0)}`.toUpperCase();
+    }
+    return words[0].charAt(0).toUpperCase();
+  }
+  // Unicode/Bangla-safe first grapheme cluster
+  try {
+    if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+      const seg = new Intl.Segmenter("bn", { granularity: "grapheme" });
+      const first = seg.segment(clean)[Symbol.iterator]().next();
+      if (!first.done && first.value.segment) return first.value.segment;
+    }
+  } catch {
+    /* fallback below */
+  }
+  const chars = Array.from(clean);
+  return chars[0] || "?";
+}
+
 export function Avatar({ name, size = "md", src }: { name: string; size?: "sm" | "header" | "md" | "lg" | "xl"; src?: string | null }) {
+  const cleanSrc = src?.trim() || null;
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const sizes = {
     sm: "h-8 w-8 text-xs",
     header: "h-9 w-9 text-sm",
@@ -300,31 +328,44 @@ export function Avatar({ name, size = "md", src }: { name: string; size?: "sm" |
     xl: "h-28 w-28 text-3xl sm:h-36 sm:w-36 sm:text-4xl lg:h-44 lg:w-44 lg:text-5xl",
   };
   const sizeCls = Object.hasOwn(sizes, size) ? sizes[size] : sizes.md;
-  const initial = name.trim().charAt(0).toUpperCase() || "?";
-  const showImg = !!src && failedSrc !== src;
-  if (showImg) {
-    return (
-      <img
-        src={src}
-        alt=""
-        aria-hidden
-        onError={() => setFailedSrc(src)}
-        className={`shrink-0 rounded-full object-cover ${sizeCls}`}
-      />
-    );
-  }
+  const initials = avatarInitials(name);
+  const showImg = !!cleanSrc && failedSrc !== cleanSrc;
+  const imgLoaded = showImg && loadedSrc === cleanSrc;
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!cleanSrc || !img || !img.complete) return;
+    if (img.naturalWidth > 0) setLoadedSrc(cleanSrc);
+    else setFailedSrc(cleanSrc);
+  }, [cleanSrc]);
+
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-full bg-river font-serif font-semibold text-paper ${sizeCls}`}
+      className={`relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-river font-serif font-semibold text-paper ${sizeCls}`}
       aria-hidden
     >
-      {initial}
+      <span>{initials}</span>
+      {showImg && (
+        <img
+          ref={imgRef}
+          src={cleanSrc}
+          alt=""
+          aria-hidden
+          onLoad={() => setLoadedSrc(cleanSrc)}
+          onError={() => setFailedSrc(cleanSrc)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-150 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
     </div>
   );
 }
 
 export function LanguageBadge({ language }: { language: "bn" | "en" }) {
-  return <Badge tone="river">{language === "bn" ? "বাংলা" : "English"}</Badge>;
+  return (
+    <span data-lang-badge className="inline-flex shrink-0">
+      <Badge tone="river">{language === "bn" ? "বাংলা" : "English"}</Badge>
+    </span>
+  );
 }
 
 export function StatusBadge({ status }: { status: string }) {
