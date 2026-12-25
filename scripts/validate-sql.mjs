@@ -397,6 +397,24 @@ for (const f of files) {
     }
   }
 
+  // Reading activity migration invariants (2026-12-25)
+  if (f.includes("25180000_reading_activity")) {
+    const fnMatch = sql.match(/create or replace function public\.get_my_reading_activity[\s\S]*?\$\$;/);
+    if (!fnMatch) errors.push(`${f}: missing get_my_reading_activity`);
+    else {
+      if (!/security definer/i.test(fnMatch[0]))
+        errors.push(`${f}: get_my_reading_activity must be SECURITY DEFINER`);
+      if (!/set search_path = public/i.test(fnMatch[0]))
+        errors.push(`${f}: get_my_reading_activity must set search_path = public`);
+      if (!/auth\.uid\(\)/.test(fnMatch[0]))
+        errors.push(`${f}: get_my_reading_activity must scope to auth.uid()`);
+    }
+    if (!/revoke all on function public\.get_my_reading_activity\(integer\) from public, anon/i.test(sql))
+      errors.push(`${f}: get_my_reading_activity must revoke from public, anon`);
+    if (!/grant execute on function public\.get_my_reading_activity\(integer\) to authenticated/i.test(sql))
+      errors.push(`${f}: get_my_reading_activity must grant execute to authenticated`);
+  }
+
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after
   // verifying on real PostgreSQL 16 that to_tsvector('simple', ...) is
   // STABLE and array_to_string() is not IMMUTABLE. Fail if either creeps

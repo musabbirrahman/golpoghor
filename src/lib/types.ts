@@ -453,6 +453,24 @@ export interface AnthologySubmission {
   author?: Profile;
 }
 
+export interface ReadingDayEntry {
+  storyId: string;
+  storyTitle: string;
+  storySlug: string;
+  authorUsername: string;
+  chapterId: string | null;
+  chapterTitle: string | null;
+  chapterSlug: string | null;
+  minutes: number;
+  seconds: number;
+}
+
+export interface ReadingDayActivity {
+  date: string;
+  minutes: number;
+  entries: ReadingDayEntry[];
+}
+
 export interface AuthUser {
   id: string;
   email: string;

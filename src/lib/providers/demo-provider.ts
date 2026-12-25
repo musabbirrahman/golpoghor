@@ -30,6 +30,8 @@ import type {
   NotificationType,
   Profile,
   PublicKeepsake,
+  ReadingDayActivity,
+  ReadingDayEntry,
   ReadingPosition,
   ReadingProgress,
   Report,
@@ -3093,6 +3095,78 @@ export class DemoProvider implements DataProvider {
       if (p.user_id === me && d >= cutoff && d <= today) days.add(d);
     }
     return [...days].sort();
+  }
+
+  async getMyReadingActivity(days = 30): Promise<ReadingDayActivity[]> {
+    const me = this.sessionSync()?.user.id;
+    if (!me) return [];
+    const safeDays = Math.max(1, Math.min(60, Math.floor(days)));
+    const today = this.utcToday();
+    const cutoff = new Date(Date.now() - (safeDays - 1) * 86400000).toISOString().slice(0, 10);
+    const byDate = new Map<string, ReadingDayEntry[]>();
+    const cvStoryDates = new Set<string>();
+
+    const pushEntry = (date: string, entry: ReadingDayEntry) => {
+      const list = byDate.get(date) ?? [];
+      list.push(entry);
+      byDate.set(date, list);
+    };
+
+    for (const v of this.db.chapterViews) {
+      if (v.viewer_id !== me || v.viewed_on < cutoff || v.viewed_on > today) continue;
+      const ch = this.db.chapters.find((c) => c.id === v.chapter_id);
+      if (!ch) continue;
+      const st = this.db.stories.find((s) => s.id === ch.story_id);
+      if (!st || (!this.isPublicStory(st) && st.author_id !== me)) continue;
+      const author = this.db.profiles.find((p) => p.id === st.author_id);
+      const seconds = Math.max(0, Math.floor(v.active_seconds ?? 0));
+      cvStoryDates.add(`${v.viewed_on}::${st.id}`);
+      pushEntry(v.viewed_on, {
+        storyId: st.id,
+        storyTitle: st.title,
+        storySlug: st.slug,
+        authorUsername: author?.username ?? "",
+        chapterId: ch.id,
+        chapterTitle: ch.title,
+        chapterSlug: ch.slug,
+        seconds,
+        minutes: seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : 1,
+      });
+    }
+
+    for (const p of this.db.progress) {
+      if (p.user_id !== me) continue;
+      const date = p.updated_at.slice(0, 10);
+      if (date < cutoff || date > today) continue;
+      if (cvStoryDates.has(`${date}::${p.story_id}`)) continue;
+      const st = this.db.stories.find((s) => s.id === p.story_id);
+      if (!st || (!this.isPublicStory(st) && st.author_id !== me)) continue;
+      const ch = p.chapter_id ? this.db.chapters.find((c) => c.id === p.chapter_id) : undefined;
+      const author = this.db.profiles.find((prof) => prof.id === st.author_id);
+      pushEntry(date, {
+        storyId: st.id,
+        storyTitle: st.title,
+        storySlug: st.slug,
+        authorUsername: author?.username ?? "",
+        chapterId: ch?.id ?? null,
+        chapterTitle: ch?.title ?? null,
+        chapterSlug: ch?.slug ?? null,
+        seconds: 0,
+        minutes: 1,
+      });
+    }
+
+    return [...byDate.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([date, entries]) => {
+        entries.sort((a, b) => b.seconds - a.seconds || a.storyTitle.localeCompare(b.storyTitle));
+        const totalSeconds = entries.reduce((sum, e) => sum + e.seconds, 0);
+        const minutes =
+          totalSeconds >= 60
+            ? Math.round(totalSeconds / 60)
+            : Math.max(1, entries.reduce((sum, e) => sum + e.minutes, 0));
+        return { date, minutes, entries };
+      });
   }
 
   // ----------------------------------------------------------- anthologies

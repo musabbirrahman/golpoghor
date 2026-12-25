@@ -26,6 +26,8 @@ import type {
   NotificationType,
   Profile,
   PublicKeepsake,
+  ReadingDayActivity,
+  ReadingDayEntry,
   ReadingPosition,
   ReadingProgress,
   Report,
@@ -2146,6 +2148,57 @@ export class SupabaseProvider implements DataProvider {
     return data
       .map((r: { read_day?: string }) => String(r.read_day ?? "").slice(0, 10))
       .filter((d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  }
+
+  async getMyReadingActivity(days = 30): Promise<ReadingDayActivity[]> {
+    const session = await this.getSession();
+    if (!session) return [];
+    const safeDays = Math.max(1, Math.min(60, Math.floor(days)));
+    const { data, error } = await this.sb.rpc("get_my_reading_activity", { p_days: safeDays });
+    if (error || !Array.isArray(data)) return [];
+    const byDate = new Map<string, ReadingDayEntry[]>();
+    for (const row of data as Array<{
+      read_day?: string;
+      story_id?: string;
+      story_title?: string;
+      story_slug?: string;
+      author_username?: string;
+      chapter_id?: string | null;
+      chapter_title?: string | null;
+      chapter_slug?: string | null;
+      active_seconds?: number;
+    }>) {
+      const date = String(row.read_day ?? "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !row.story_id || !row.story_title) continue;
+      const seconds =
+        typeof row.active_seconds === "number" && Number.isFinite(row.active_seconds) && row.active_seconds > 0
+          ? Math.floor(row.active_seconds)
+          : 0;
+      const entry: ReadingDayEntry = {
+        storyId: row.story_id,
+        storyTitle: row.story_title,
+        storySlug: row.story_slug ?? "",
+        authorUsername: row.author_username ?? "",
+        chapterId: row.chapter_id ?? null,
+        chapterTitle: row.chapter_title ?? null,
+        chapterSlug: row.chapter_slug ?? null,
+        seconds,
+        minutes: seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : 1,
+      };
+      const list = byDate.get(date) ?? [];
+      list.push(entry);
+      byDate.set(date, list);
+    }
+    return [...byDate.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([date, entries]) => {
+        const totalSeconds = entries.reduce((sum, e) => sum + e.seconds, 0);
+        const minutes =
+          totalSeconds >= 60
+            ? Math.round(totalSeconds / 60)
+            : Math.max(1, entries.reduce((sum, e) => sum + e.minutes, 0));
+        return { date, minutes, entries };
+      });
   }
 
   // ----------------------------------------------------------- anthologies

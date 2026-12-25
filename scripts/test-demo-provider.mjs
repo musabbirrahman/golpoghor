@@ -3234,6 +3234,72 @@ let appealId;
   const streakMerged = mergeWeekReadingDays([todayStr, yestStr], [todayStr, "2020-01-01"]);
   check("d2 streak: merge deduplicates days and bounds to 7-day window",
     streakMerged.days.length === 7 && streakMerged.count === 2);
+
+  // --- Rich reading streak upgrade: local log, gentle yesterday continuation, DemoProvider activity isolation
+  const { recordReadingSession, getLocalReadingActivity, buildReadingStreakSummary } = await import("../src/lib/reading-streak.ts");
+  const streakUser = "streak-test-user";
+  const now = new Date("2026-12-25T15:00:00Z");
+  const d1 = new Date(now.getTime() - 86400000); // yesterday (Dec 24)
+  const d2 = new Date(now.getTime() - 2 * 86400000); // 2 days ago (Dec 23)
+  recordReadingSession(streakUser, {
+    storyId: "s-1", storyTitle: "কপালকুণ্ডলা", storySlug: "kopalkundala",
+    authorUsername: "golponeer", chapterId: "c-1", chapterTitle: "অধ্যায় ১",
+    chapterSlug: "ch-1", secondsDelta: 180,
+  }, d1);
+  recordReadingSession(streakUser, {
+    storyId: "s-1", storyTitle: "কপালকুণ্ডলা", storySlug: "kopalkundala",
+    authorUsername: "golponeer", chapterId: "c-1", chapterTitle: "অধ্যায় ১",
+    chapterSlug: "ch-1", secondsDelta: 120,
+  }, d1);
+  recordReadingSession(streakUser, {
+    storyId: "s-2", storyTitle: "শেষের কবিতা", storySlug: "shesher-kobita",
+    authorUsername: "golponeer", chapterId: "c-2", chapterTitle: "প্রথম অধ্যায়",
+    chapterSlug: "ch-1", secondsDelta: 240,
+  }, d2);
+
+  const localAct = getLocalReadingActivity(streakUser, 30, now);
+  check("streak upgrade: local activity accumulates dwell seconds across repeated updates",
+    localAct.length === 2 &&
+    localAct[0].entries[0].seconds === 300 &&
+    localAct[0].minutes === 5);
+
+  const gentleSummary = buildReadingStreakSummary(localAct, [], [], now);
+  check("streak upgrade: gentle streak continues from yesterday when today not yet read",
+    gentleSummary.readToday === false &&
+    gentleSummary.currentStreakDays === 2 &&
+    gentleSummary.daysThisWeek === 2 &&
+    gentleSummary.minutesThisWeek === 9);
+
+  // Deduplication when server reports same story/chapter with higher dwell seconds
+  const serverDup = [{
+    date: d1.toISOString().slice(0, 10),
+    minutes: 8,
+    entries: [{
+      storyId: "s-1", storyTitle: "কপালকুণ্ডলা", storySlug: "kopalkundala",
+      authorUsername: "golponeer", chapterId: "c-1", chapterTitle: "অধ্যায় ১",
+      chapterSlug: "ch-1", seconds: 480, minutes: 8,
+    }],
+  }];
+  const mergedSummary = buildReadingStreakSummary(localAct, serverDup, [], now);
+  check("streak upgrade: merges local+server using max seconds without double-counting",
+    mergedSummary.minutesThisWeek === 12 &&
+    mergedSummary.days.find((d) => d.date === d1.toISOString().slice(0, 10))?.entries.length === 1);
+
+  // DemoProvider getMyReadingActivity scoped to current user only
+  await dpD2.signIn("d2_reader@example.com", "secret12");
+  await dpD2.recordChapterView(wCh.id);
+  await dpD2.recordChapterDwell(wCh.id, 60);
+  const readerAct = await dpD2.getMyReadingActivity(7);
+  check("streak upgrade: DemoProvider getMyReadingActivity returns story/chapter + dwell minutes",
+    readerAct.length >= 1 &&
+    readerAct[0].entries.some((e) => e.storyId === wPub.id && e.chapterId === wCh.id && e.seconds >= 60));
+  await dpD2.signOut();
+
+  await dpD2.signIn("d2_idle@example.com", "secret12");
+  const idleAct = await dpD2.getMyReadingActivity(7);
+  check("streak upgrade: DemoProvider getMyReadingActivity isolates users (idle sees empty)",
+    idleAct.length === 0);
+  await dpD2.signOut();
 }
 
 console.log("");

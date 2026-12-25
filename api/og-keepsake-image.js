@@ -1,142 +1,468 @@
 /**
- * Dynamic OG image endpoint for public Keepsakes (/api/og-keepsake-image?slug=...).
+ * Dynamic 1200x630 Keepsake Quote Card OG image endpoint (/api/og-keepsake-image?slug=...).
  *
- * Revocation-safe: reads ONLY the restricted public projection `keepsakes_public`.
- * If the keepsake is private, restricted, deleted, or its source story is hidden,
- * this endpoint returns 404 with `Cache-Control: no-store`.
+ * Uses @napi-rs/canvas (Skia + HarfBuzz) with bundled static Bengali + Latin TTF
+ * fonts so conjuncts, matras, and quotes shape cleanly on both Windows and Vercel Linux.
  *
- * For cover-backed keepsakes with a valid public cover_path, it proxies the public
- * `cover-thumbs` image directly (short 60s cache). For template-styled keepsakes
- * (or when no cover exists), it generates a valid 1200x630 PNG styled in that
- * template's exact palette gradient, double frame, and gold accent bar — zero
- * external dependencies (pure Node `node:zlib`).
+ * Revocation-safe: reads ONLY `keepsakes_public`. If the keepsake is private,
+ * restricted, deleted, or its source story is hidden, returns 404 with no-store.
+ * NEVER returns the raw unrendered story cover.
  */
 
-import { deflateSync } from "node:zlib";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
 
-const COVER_PATH_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]+$/i;
+const W = 1200;
+const H = 630;
+const COVER_PATH_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]+$/i;
 
-/** Template palettes (RGB start, end, border, accent) mirrored from src/lib/keepsake-card.ts. */
+/** Template palettes mirrored from src/lib/keepsake-card.ts. */
 const TEMPLATE_PALETTES = {
-  "classic-paper": { bg1: [249, 244, 232], bg2: [236, 224, 198], border: [194, 138, 66], accent: [148, 102, 42] },
-  midnight: { bg1: [16, 24, 34], bg2: [29, 44, 60], border: [198, 158, 92], accent: [226, 190, 116] },
-  "quiet-garden": { bg1: [232, 240, 233], bg2: [198, 217, 203], border: [66, 110, 86], accent: [40, 92, 75] },
-  "old-letters": { bg1: [244, 234, 213], bg2: [222, 201, 165], border: [148, 106, 62], accent: [110, 74, 38] },
-  "modern-ink": { bg1: [24, 26, 28], bg2: [44, 48, 52], border: [204, 174, 120], accent: [228, 196, 138] },
-  neer: { bg1: [234, 242, 238], bg2: [196, 218, 208], border: [40, 92, 75], accent: [194, 138, 66] },
-  "ink-wash": { bg1: [232, 236, 239], bg2: [188, 201, 210], border: [72, 92, 108], accent: [158, 116, 64] },
-  "botanical-deep": { bg1: [16, 44, 36], bg2: [30, 74, 58], border: [198, 164, 98], accent: [226, 194, 124] },
-  "maroon-atelier": { bg1: [64, 22, 30], bg2: [108, 38, 48], border: [212, 172, 106], accent: [238, 202, 136] },
-  "starlit-night": { bg1: [14, 20, 44], bg2: [30, 40, 78], border: [198, 176, 120], accent: [234, 212, 146] },
+  "classic-paper": {
+    bg: "#f9f3e6",
+    bgEnd: "#efe4cd",
+    overlayTop: "rgba(249,243,230,0.86)",
+    overlayBottom: "rgba(239,228,205,0.93)",
+    frame: "rgba(176,127,46,0.34)",
+    ink: "#262018",
+    faint: "rgba(38,32,24,0.72)",
+    accent: "#b07f2e",
+    rule: "rgba(38,32,24,0.22)",
+    isDark: false,
+  },
+  midnight: {
+    bg: "#1f2926",
+    bgEnd: "#121816",
+    overlayTop: "rgba(18,24,22,0.76)",
+    overlayBottom: "rgba(12,17,16,0.90)",
+    frame: "rgba(217,164,65,0.38)",
+    ink: "#f2ece0",
+    faint: "rgba(242,236,224,0.74)",
+    accent: "#d9a441",
+    rule: "rgba(242,236,224,0.24)",
+    isDark: true,
+  },
+  "quiet-garden": {
+    bg: "#ecf2e8",
+    bgEnd: "#dce6d6",
+    overlayTop: "rgba(236,242,232,0.86)",
+    overlayBottom: "rgba(220,230,214,0.93)",
+    frame: "rgba(74,110,64,0.32)",
+    ink: "#223022",
+    faint: "rgba(34,48,34,0.72)",
+    accent: "#527848",
+    rule: "rgba(34,48,34,0.22)",
+    isDark: false,
+  },
+  "old-letters": {
+    bg: "#f2ead6",
+    bgEnd: "#e3d4b6",
+    overlayTop: "rgba(242,234,214,0.86)",
+    overlayBottom: "rgba(227,212,182,0.94)",
+    frame: "rgba(138,90,43,0.34)",
+    ink: "#3c2e1d",
+    faint: "rgba(60,46,29,0.72)",
+    accent: "#8a5a2b",
+    rule: "rgba(60,46,29,0.22)",
+    isDark: false,
+  },
+  "modern-ink": {
+    bg: "#faf9f7",
+    bgEnd: "#eee8df",
+    overlayTop: "rgba(250,249,247,0.88)",
+    overlayBottom: "rgba(238,232,223,0.95)",
+    frame: "rgba(138,44,44,0.28)",
+    ink: "#1c1c1c",
+    faint: "rgba(28,28,28,0.68)",
+    accent: "#9e3b33",
+    rule: "rgba(28,28,28,0.20)",
+    isDark: false,
+  },
+  neer: {
+    bg: "#264c40",
+    bgEnd: "#17322a",
+    overlayTop: "rgba(26,54,45,0.76)",
+    overlayBottom: "rgba(15,34,28,0.90)",
+    frame: "rgba(224,180,92,0.40)",
+    ink: "#f4eee1",
+    faint: "rgba(244,238,225,0.74)",
+    accent: "#e0b45c",
+    rule: "rgba(244,238,225,0.24)",
+    isDark: true,
+  },
+  "ink-wash": {
+    bg: "#f6f4ef",
+    bgEnd: "#e4e6e5",
+    overlayTop: "rgba(246,244,239,0.86)",
+    overlayBottom: "rgba(228,230,229,0.93)",
+    frame: "rgba(49,64,74,0.30)",
+    ink: "#1f272c",
+    faint: "rgba(31,39,44,0.70)",
+    accent: "#476070",
+    rule: "rgba(31,39,44,0.22)",
+    isDark: false,
+  },
+  "botanical-deep": {
+    bg: "#1f3d32",
+    bgEnd: "#13261f",
+    overlayTop: "rgba(24,48,39,0.78)",
+    overlayBottom: "rgba(14,31,25,0.92)",
+    frame: "rgba(198,169,108,0.38)",
+    ink: "#f3efe4",
+    faint: "rgba(243,239,228,0.74)",
+    accent: "#c9aa6e",
+    rule: "rgba(243,239,228,0.24)",
+    isDark: true,
+  },
+  "maroon-atelier": {
+    bg: "#4a2227",
+    bgEnd: "#2c1317",
+    overlayTop: "rgba(62,27,32,0.78)",
+    overlayBottom: "rgba(36,15,19,0.92)",
+    frame: "rgba(218,176,104,0.40)",
+    ink: "#f6eee2",
+    faint: "rgba(246,238,226,0.74)",
+    accent: "#dab068",
+    rule: "rgba(246,238,226,0.24)",
+    isDark: true,
+  },
+  "starlit-night": {
+    bg: "#1b2438",
+    bgEnd: "#0f1523",
+    overlayTop: "rgba(22,30,48,0.78)",
+    overlayBottom: "rgba(12,18,30,0.92)",
+    frame: "rgba(226,195,126,0.34)",
+    ink: "#f2efe6",
+    faint: "rgba(242,239,230,0.72)",
+    accent: "#e2c37e",
+    rule: "rgba(242,239,230,0.22)",
+    isDark: true,
+  },
 };
 
-const CRC_TABLE = new Uint32Array(256);
-for (let n = 0; n < 256; n++) {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-  CRC_TABLE[n] = c >>> 0;
+const __dir = path.dirname(fileURLToPath(import.meta.url));
+let fontsRegistered = false;
+
+function resolveFontFile(filename) {
+  const candidates = [
+    path.join(__dir, "fonts", filename),
+    path.join(process.cwd(), "api", "fonts", filename),
+  ];
+  return candidates.find((p) => existsSync(p)) || null;
 }
 
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+function ensureFonts() {
+  if (fontsRegistered) return;
+  const specs = [
+    ["NotoSerifBengali-Regular.ttf", "NotoSerifBengali"],
+    ["NotoSerifBengali-Bold.ttf", "NotoSerifBengali"],
+    ["NotoSansBengali-Regular.ttf", "NotoSansBengali"],
+    ["NotoSansBengali-SemiBold.ttf", "NotoSansBengali"],
+    // Distinct family aliases guarantee exact weight selection across Skia builds.
+    ["NotoSerifBengali-Bold.ttf", "NotoSerifBengaliBold"],
+    ["NotoSansBengali-SemiBold.ttf", "NotoSansBengaliSemiBold"],
+  ];
+  for (const [file, family] of specs) {
+    const p = resolveFontFile(file);
+    if (p) GlobalFonts.registerFromPath(p, family);
   }
-  return (c ^ 0xffffffff) >>> 0;
+  fontsRegistered = true;
 }
 
-function pngChunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length, 0);
-  const typeBuf = Buffer.from(type, "ascii");
-  const crcBuf = Buffer.alloc(4);
-  const combined = Buffer.concat([typeBuf, data]);
-  crcBuf.writeUInt32BE(crc32(combined), 0);
-  return Buffer.concat([len, combined, crcBuf]);
+function drawProceduralArt(ctx, template) {
+  if (template === "ink-wash") {
+    ctx.save();
+    const w1 = ctx.createRadialGradient(990, 130, 20, 990, 130, 320);
+    w1.addColorStop(0, "rgba(56,76,90,0.16)");
+    w1.addColorStop(1, "rgba(76,94,106,0)");
+    ctx.fillStyle = w1;
+    ctx.fillRect(0, 0, W, H);
+    const w2 = ctx.createRadialGradient(180, 460, 20, 180, 460, 340);
+    w2.addColorStop(0, "rgba(44,58,68,0.14)");
+    w2.addColorStop(1, "rgba(68,82,92,0)");
+    ctx.fillStyle = w2;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  } else if (template === "botanical-deep") {
+    ctx.save();
+    const glow = ctx.createRadialGradient(W / 2, H / 2 - 40, 30, W / 2, H / 2 - 40, 520);
+    glow.addColorStop(0, "rgba(74,122,96,0.24)");
+    glow.addColorStop(1, "rgba(19,38,31,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(201,170,110,0.28)";
+    ctx.fillStyle = "rgba(201,170,110,0.11)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(1160, 36);
+    ctx.quadraticCurveTo(1060, 120, 975, 205);
+    ctx.stroke();
+    const leaf = (cx, cy, rx, ry, ang) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+    leaf(1090, 94, 28, 10, -0.5);
+    leaf(1040, 126, 25, 9, -1.1);
+    leaf(1018, 174, 24, 9, -0.35);
+    ctx.restore();
+  } else if (template === "maroon-atelier") {
+    ctx.save();
+    const glow = ctx.createRadialGradient(W / 2, 260, 20, W / 2, 260, 540);
+    glow.addColorStop(0, "rgba(148,72,78,0.26)");
+    glow.addColorStop(1, "rgba(44,19,23,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(218,176,104,0.32)";
+    ctx.lineWidth = 1.6;
+    const diamond = (x, y, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + r, y);
+      ctx.lineTo(x, y + r);
+      ctx.lineTo(x - r, y);
+      ctx.closePath();
+      ctx.stroke();
+    };
+    diamond(1110, 82, 20);
+    diamond(1110, 82, 9);
+    diamond(90, 82, 16);
+    diamond(W / 2, 56, 7);
+    ctx.restore();
+  } else if (template === "starlit-night") {
+    ctx.save();
+    const n1 = ctx.createRadialGradient(960, 120, 20, 960, 120, 380);
+    n1.addColorStop(0, "rgba(74,98,148,0.32)");
+    n1.addColorStop(1, "rgba(15,21,35,0)");
+    ctx.fillStyle = n1;
+    ctx.fillRect(0, 0, W, H);
+    const stars = [
+      [140, 84, 2.0, 0.72], [290, 68, 1.4, 0.48], [460, 96, 1.6, 0.52],
+      [740, 74, 1.8, 0.60], [920, 92, 2.4, 0.80], [1070, 130, 1.6, 0.58],
+      [110, 240, 1.5, 0.42], [1120, 290, 1.7, 0.46], [160, 410, 1.5, 0.40],
+      [1040, 420, 2.0, 0.60],
+    ];
+    for (const [x, y, r, a] of stars) {
+      ctx.fillStyle = `rgba(244,234,202,${a})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 }
 
-function renderTemplatePng(templateId) {
-  const pal = Object.hasOwn(TEMPLATE_PALETTES, templateId)
-    ? TEMPLATE_PALETTES[templateId]
-    : TEMPLATE_PALETTES["classic-paper"];
-  const width = 1200;
-  const height = 630;
-  const stride = 1 + width * 3;
-  const raw = Buffer.alloc(stride * height);
+function truncateLine(ctx, text, maxWidth) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  if (ctx.measureText(clean).width <= maxWidth) return clean;
+  let out = clean;
+  while (out.length > 1 && ctx.measureText(out + "…").width > maxWidth) {
+    out = out.slice(0, -1).trimEnd();
+  }
+  return out + "…";
+}
 
-  const outer = 34;
-  const inner = 48;
-  const barW = 140;
-  const barH = 6;
-  const barX0 = Math.floor((width - barW) / 2);
-  const barX1 = barX0 + barW;
-  const barY0 = Math.floor(height / 2) - 3;
-  const barY1 = barY0 + barH;
+function wrapQuoteLines(ctx, text, maxWidth, maxLines) {
+  const paragraphs = String(text || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((p) => p.replace(/\s+/g, " ").trim())
+    .filter((p) => p.length > 0);
+  const lines = [];
+  let truncated = false;
 
-  // Inner subtle card box
-  const cardX0 = 140;
-  const cardX1 = width - 140;
-  const cardY0 = 96;
-  const cardY1 = height - 96;
-
-  for (let y = 0; y < height; y++) {
-    const rowOff = y * stride;
-    raw[rowOff] = 0; // filter type 0 (None)
-    const ty = y / (height - 1);
-    for (let x = 0; x < width; x++) {
-      const tx = x / (width - 1);
-      const t = 0.45 * tx + 0.55 * ty;
-      let r = Math.round(pal.bg1[0] + (pal.bg2[0] - pal.bg1[0]) * t);
-      let g = Math.round(pal.bg1[1] + (pal.bg2[1] - pal.bg1[1]) * t);
-      let b = Math.round(pal.bg1[2] + (pal.bg2[2] - pal.bg1[2]) * t);
-
-      const onOuter =
-        (x >= outer && x < width - outer && (y === outer || y === outer + 1 || y === height - outer - 1 || y === height - outer - 2)) ||
-        (y >= outer && y < height - outer && (x === outer || x === outer + 1 || x === width - outer - 1 || x === width - outer - 2));
-      const onInner =
-        (x >= inner && x < width - inner && (y === inner || y === height - inner - 1)) ||
-        (y >= inner && y < height - inner && (x === inner || x === width - inner - 1));
-      const onCardFrame =
-        (x >= cardX0 && x <= cardX1 && (y === cardY0 || y === cardY1)) ||
-        (y >= cardY0 && y <= cardY1 && (x === cardX0 || x === cardX1));
-      const onAccentBar = x >= barX0 && x <= barX1 && y >= barY0 && y <= barY1;
-      const onDiamond =
-        Math.abs(x - width / 2) + Math.abs(y - (cardY0 + 36)) <= 10 ||
-        Math.abs(x - width / 2) + Math.abs(y - (cardY1 - 36)) <= 10;
-
-      if (onOuter || onInner) {
-        r = pal.border[0];
-        g = pal.border[1];
-        b = pal.border[2];
-      } else if (onAccentBar || onDiamond) {
-        r = pal.accent[0];
-        g = pal.accent[1];
-        b = pal.accent[2];
-      } else if (onCardFrame) {
-        r = Math.round(r * 0.6 + pal.border[0] * 0.4);
-        g = Math.round(g * 0.6 + pal.border[1] * 0.4);
-        b = Math.round(b * 0.6 + pal.border[2] * 0.4);
+  outer: for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
+    const words = paragraphs[pIdx].split(" ");
+    let current = "";
+    for (let wIdx = 0; wIdx < words.length; wIdx++) {
+      const word = words[wIdx];
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else if (current) {
+        lines.push(current);
+        current = word;
+        if (lines.length === maxLines) {
+          truncated = true;
+          break outer;
+        }
+      } else {
+        // Single very long token: break by characters.
+        let chunk = "";
+        for (const ch of word) {
+          if (ctx.measureText(chunk + ch).width <= maxWidth) chunk += ch;
+          else {
+            lines.push(chunk);
+            chunk = ch;
+            if (lines.length === maxLines) {
+              truncated = true;
+              break outer;
+            }
+          }
+        }
+        current = chunk;
       }
-
-      const px = rowOff + 1 + x * 3;
-      raw[px] = r;
-      raw[px + 1] = g;
-      raw[px + 2] = b;
+    }
+    if (current) {
+      lines.push(current);
+      if (lines.length === maxLines) {
+        if (pIdx < paragraphs.length - 1) truncated = true;
+        break;
+      }
     }
   }
 
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 2; // RGB
-  ihdr[10] = 0; // compression
-  ihdr[11] = 0; // filter
-  ihdr[12] = 0; // interlace
+  if (truncated && lines.length > 0) {
+    lines[lines.length - 1] = truncateLine(ctx, lines[lines.length - 1] + "…", maxWidth);
+  }
+  return lines;
+}
 
-  const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  const idat = deflateSync(raw, { level: 6 });
-  return Buffer.concat([sig, pngChunk("IHDR", ihdr), pngChunk("IDAT", idat), pngChunk("IEND", Buffer.alloc(0))]);
+function pickQuoteStyle(len) {
+  if (len <= 70) return { fontSize: 48, lineHeight: 1.50, maxLines: 4 };
+  if (len <= 150) return { fontSize: 38, lineHeight: 1.52, maxLines: 5 };
+  if (len <= 260) return { fontSize: 32, lineHeight: 1.50, maxLines: 6 };
+  return { fontSize: 27, lineHeight: 1.48, maxLines: 7 };
+}
+
+/**
+ * Render a complete 1200x630 keepsake quote card PNG.
+ * Uses blurred cover background with tonal veil when coverBuffer is provided,
+ * otherwise uses the keepsake's exact template gradient + procedural art.
+ */
+async function renderKeepsakeOgPng(keepsake, coverBuffer = null) {
+  ensureFonts();
+  const templateId = String(keepsake?.template || "classic-paper");
+  const pal = Object.hasOwn(TEMPLATE_PALETTES, templateId)
+    ? TEMPLATE_PALETTES[templateId]
+    : TEMPLATE_PALETTES["classic-paper"];
+
+  const canvas = createCanvas(W, H);
+  const ctx = canvas.getContext("2d");
+
+  // 1. Background
+  let drewCover = false;
+  if (keepsake?.bg_style !== "template" && coverBuffer && coverBuffer.length > 0) {
+    try {
+      const img = await loadImage(coverBuffer);
+      const scale = Math.max(W / img.width, H / img.height) * 1.08;
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = (W - dw) / 2;
+      const dy = (H - dh) / 2;
+      ctx.save();
+      ctx.filter = "blur(16px)";
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+      ctx.filter = "none";
+
+      const veil = ctx.createLinearGradient(0, 0, 0, H);
+      veil.addColorStop(0, pal.overlayTop);
+      veil.addColorStop(1, pal.overlayBottom);
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, 0, W, H);
+      drewCover = true;
+    } catch {
+      drewCover = false;
+    }
+  }
+
+  if (!drewCover) {
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, pal.bg);
+    grad.addColorStop(1, pal.bgEnd);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    drawProceduralArt(ctx, templateId);
+  }
+
+  // 2. Double ornamental frame
+  ctx.strokeStyle = pal.frame;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 28, W - 56, H - 56);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(40, 40, W - 80, H - 80);
+
+  // 3. Decorative opening quote mark
+  ctx.save();
+  ctx.fillStyle = pal.accent;
+  ctx.globalAlpha = 0.65;
+  ctx.font = '104px "NotoSerifBengaliBold", "NotoSerifBengali", Georgia, serif';
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText("“", 72, 46);
+  ctx.restore();
+
+  // 4. Hero quote text (vertically centered between y=112 and y=456)
+  const excerpt = String(keepsake?.excerpt || "").trim();
+  const qStyle = pickQuoteStyle(excerpt.length);
+  const maxQuoteWidth = 980;
+  ctx.fillStyle = pal.ink;
+  ctx.font = `${qStyle.fontSize}px "NotoSerifBengali", Georgia, serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const lines = wrapQuoteLines(ctx, excerpt, maxQuoteWidth, qStyle.maxLines);
+  const lineH = Math.round(qStyle.fontSize * qStyle.lineHeight);
+  const blockH = lines.length * lineH;
+  const zoneTop = 104;
+  const zoneBottom = 462;
+  const startY = Math.round((zoneTop + zoneBottom - blockH) / 2 + lineH / 2);
+  for (let i = 0; i < lines.length; i++) {
+    ctx.fillText(lines[i], W / 2, startY + i * lineH);
+  }
+
+  // 5. Pinned footer divider
+  const ruleY = 486;
+  ctx.strokeStyle = pal.rule;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(76, ruleY);
+  ctx.lineTo(W - 76, ruleY);
+  ctx.stroke();
+
+  // 6. Left footer attribution: Story title + Author · Kept by <keeper>
+  const storyTitle = String(keepsake?.source_title || "").trim();
+  const author = String(
+    keepsake?.source_original_author || keepsake?.source_author_name || ""
+  ).trim();
+  const keeper = String(keepsake?.keeper_name || "").trim();
+  const metaParts = [author, keeper ? `Kept by ${keeper}` : ""].filter(Boolean);
+  const metaLine = metaParts.join(" · ");
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  if (storyTitle) {
+    ctx.fillStyle = pal.ink;
+    ctx.font = '26px "NotoSansBengaliSemiBold", "NotoSansBengali", sans-serif';
+    ctx.fillText(truncateLine(ctx, storyTitle, 740), 76, 510);
+  }
+  if (metaLine) {
+    ctx.fillStyle = pal.faint;
+    ctx.font = '20px "NotoSansBengali", sans-serif';
+    ctx.fillText(truncateLine(ctx, metaLine, 740), 76, storyTitle ? 548 : 526);
+  }
+
+  // 7. Right footer brand mark
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = pal.accent;
+  ctx.font = '22px "NotoSansBengaliSemiBold", "NotoSansBengali", sans-serif';
+  ctx.fillText("গল্পনীড় · GolpoNeer", W - 76, 512);
+  ctx.fillStyle = pal.faint;
+  ctx.font = '16px "NotoSansBengali", sans-serif';
+  ctx.fillText("golponeer.com", W - 76, 548);
+
+  return canvas.encode("png");
 }
 
 function coverThumbUrl(base, cp) {
@@ -184,7 +510,8 @@ export default async function handler(req, res) {
     return;
   }
 
-  // If this keepsake uses a cover background and the source story exposes a valid public cover_path, proxy its thumbnail.
+  // Optional blurred cover backdrop (never sent raw — always rendered underneath the quote).
+  let coverBuffer = null;
   if (k.bg_style !== "template" && k.source_author_username && k.source_slug && base && key) {
     try {
       const storyRes = await fetch(
@@ -197,30 +524,30 @@ export default async function handler(req, res) {
       if (storyRes.ok) {
         const stories = await storyRes.json();
         const match = Array.isArray(stories)
-          ? stories.find((s) => s?.author?.username?.toLowerCase() === String(k.source_author_username).toLowerCase())
+          ? stories.find(
+              (s) =>
+                s?.author?.username?.toLowerCase() ===
+                String(k.source_author_username).toLowerCase()
+            )
           : null;
         const thumbUrl = coverThumbUrl(base, match?.cover_path);
         if (thumbUrl) {
           const imgRes = await fetch(thumbUrl, { signal: AbortSignal.timeout(3500) });
           const ct = String(imgRes.headers.get("content-type") || "").toLowerCase();
           if (imgRes.ok && /^image\/(jpeg|png|webp)/.test(ct)) {
-            const buf = Buffer.from(await imgRes.arrayBuffer());
-            res.setHeader("Content-Type", ct);
-            res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");
-            res.status(200).send(buf);
-            return;
+            coverBuffer = Buffer.from(await imgRes.arrayBuffer());
           }
         }
       }
     } catch {
-      // Fall through cleanly to the styled template PNG below.
+      coverBuffer = null;
     }
   }
 
-  const png = renderTemplatePng(String(k.template || "classic-paper"));
+  const png = await renderKeepsakeOgPng(k, coverBuffer);
   res.setHeader("Content-Type", "image/png");
   res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");
   res.status(200).send(png);
 }
 
-export { TEMPLATE_PALETTES, renderTemplatePng };
+export { TEMPLATE_PALETTES, renderKeepsakeOgPng };

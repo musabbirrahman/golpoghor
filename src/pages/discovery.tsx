@@ -457,7 +457,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {!!session && <GentleReadingStreak compact />}
+      <GentleReadingStreak compact />
 
       {!!session && (inProgress.data?.length ?? 0) > 0 && (
         <Shelf

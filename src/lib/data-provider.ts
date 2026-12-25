@@ -27,6 +27,7 @@ import type {
   OriginType,
   Profile,
   PublicKeepsake,
+  ReadingDayActivity,
   ReadingPosition,
   ReadingProgress,
   Report,
@@ -385,6 +386,8 @@ export interface DataProvider {
   ensureWriterWeeklyDigest(): Promise<boolean>;
   /** Pack D2: caller's own reading days (YYYY-MM-DD, UTC) in the trailing 7 days. */
   getMyReadingDaysThisWeek(): Promise<string[]>;
+  /** Caller's own per-day story/chapter reading log and dwell minutes (trailing `days`, max 60). */
+  getMyReadingActivity(days?: number): Promise<ReadingDayActivity[]>;
 
   // ----------------------------------------------------------- anthologies
   listAnthologies(): Promise<Anthology[]>;

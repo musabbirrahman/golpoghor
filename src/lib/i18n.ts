@@ -874,10 +874,34 @@ const dict = {
       bn: "প্রতিটি ছোট পাঠই আনন্দের। কোনো তাড়া নেই।",
       en: "Every quiet moment with a story counts. Zero pressure.",
     },
+    continueGentleNote: {
+      bn: "আপনার ধারা শান্তভাবে চলছে — সময় হলে আজ একটু পড়ুন।",
+      en: "Your streak is going gently — read whenever you feel like it today.",
+    },
     fullWeekNote: {
       bn: "দারুণ একটি শান্ত সপ্তাহ কেটেছে আপনার বইয়ের সাথে!",
       en: "What a calm, lovely week spent with stories!",
     },
+    streakOneDayBadge: { bn: "১ দিনের ধারা", en: "1-day streak" },
+    streakDaysBadge: { bn: "{count} দিনের ধারা", en: "{count}-day streak" },
+    minutesThisWeek: { bn: "{min} মিনিট পাঠ", en: "{min} min read" },
+    minShort: { bn: "{min} মি.", en: "{min}m" },
+    minutesFull: { bn: "{min} মিনিট", en: "{min} min" },
+    todayLabel: { bn: "আজ", en: "Today" },
+    clickDayHint: {
+      bn: "কী পড়েছেন দেখতে যেকোনো দিনে ট্যাপ করুন",
+      en: "Tap any day to see what you read",
+    },
+    dayReadHeading: { bn: "{day} — যা পড়েছেন", en: "{day} — what you read" },
+    restDayNote: {
+      bn: "{day} ছিল বিশ্রামের দিন — কোনো তাড়া নেই, নিজের গতিতেই পড়ুন।",
+      en: "{day} was a quiet rest day — no rush, read at your own pace.",
+    },
+    generalReadNote: {
+      bn: "এই দিনে গল্পের সাথে সময় কাটিয়েছেন।",
+      en: "You spent time reading stories on this day.",
+    },
+    chapterPrefix: { bn: "অধ্যায়:", en: "Chapter:" },
     ariaLabel: { bn: "গত ৭ দিনের পাঠ", en: "Reading days in the last 7 days" },
   },
   anthology: {

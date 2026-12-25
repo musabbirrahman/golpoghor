@@ -12,7 +12,7 @@ import { ReportDialog } from "../components/report-dialog";
 import { PENDING_KEEP_KEY, QuoteStudio, type PendingKeepsake } from "../components/quote-studio";
 import { normalizeExcerpt } from "../lib/keepsake-card";
 import { readingMinutes, getAnonViewerId } from "../lib/utils";
-import { recordReadingDay } from "../lib/reading-streak";
+import { recordReadingSession } from "../lib/reading-streak";
 import { usePageMeta, SHELL_TITLE } from "../lib/page-meta";
 import type { Chapter, ReadingPosition, ReadingProgress, TiptapDoc, TiptapNode } from "../lib/types";
 
@@ -628,7 +628,16 @@ export function ReaderPage() {
     const anonId = session ? undefined : getAnonViewerId();
     dp.recordStoryView(story.id, anonId).catch(() => {});
     dp.recordChapterView(chapter.id, anonId).catch(() => {});
-    recordReadingDay(session?.user.id);
+    recordReadingSession(session?.user.id, {
+      storyId: story.id,
+      storyTitle: story.title,
+      storySlug: story.slug,
+      authorUsername: story.author?.username ?? "",
+      chapterId: chapter.id,
+      chapterTitle: chapter.title,
+      chapterSlug: chapter.slug,
+      secondsDelta: 0,
+    });
   }, [story?.id, chapter?.id, chapter?.status, session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Phase 2 dwell: measure active reading seconds for this chapter.
@@ -658,6 +667,16 @@ export function ReaderPage() {
       if (accum <= 0) return;
       const toSend = Math.min(accum, 60);
       accum = 0;
+      recordReadingSession(session?.user.id, {
+        storyId: story.id,
+        storyTitle: story.title,
+        storySlug: story.slug,
+        authorUsername: story.author?.username ?? "",
+        chapterId: chapter.id,
+        chapterTitle: chapter.title,
+        chapterSlug: chapter.slug,
+        secondsDelta: toSend,
+      });
       dp.recordChapterDwell(chapterId, toSend, anonId).catch(() => {
         if (!cancelled) accum = Math.min(accum + toSend, 60);
       });

@@ -911,6 +911,7 @@ for (const storyHref of [
     source_title: "বর্ষার চিঠি",
     source_author_name: "নুসরাত রহমান",
     source_original_author: null,
+    keeper_name: "মুসাব্বির",
     source_author_username: "nusrat_rahman",
     source_slug: "borshar-chithi",
   };
@@ -968,32 +969,52 @@ for (const storyHref of [
     };
 
     const ogPub = await callKeepsakeOg("tpl-demo");
-    check("d2 keepsake OG public: 200 + dynamic image URL + 1200x630 meta",
+    check("d2 keepsake OG public: quote as og:title/twitter:title + story/author/keeper in description + 1200x630 PNG URL",
       ogPub.statusCode === 200 &&
-      ogPub.body.includes('property="og:image" content="https://golponeer.com/api/og-keepsake-image?slug=tpl-demo"') &&
-      ogPub.body.includes('name="twitter:image" content="https://golponeer.com/api/og-keepsake-image?slug=tpl-demo"') &&
+      ogPub.body.includes('property="og:title" content="“মেঘের আড়ালে রোদ।”"') &&
+      ogPub.body.includes('name="twitter:title" content="“মেঘের আড়ালে রোদ।”"') &&
+      ogPub.body.includes('property="og:description" content="বর্ষার চিঠি · নুসরাত রহমান · Kept by মুসাব্বির | GolpoNeer"') &&
+      ogPub.body.includes('name="twitter:description" content="বর্ষার চিঠি · নুসরাত রহমান · Kept by মুসাব্বির | GolpoNeer"') &&
+      ogPub.body.includes('property="og:image" content="https://golponeer.com/api/og-keepsake-image?slug=tpl-demo&amp;v=2"') &&
+      ogPub.body.includes('name="twitter:image" content="https://golponeer.com/api/og-keepsake-image?slug=tpl-demo&amp;v=2"') &&
+      ogPub.body.includes('property="og:image:type" content="image/png"') &&
       ogPub.body.includes('property="og:image:width" content="1200"') &&
       ogPub.body.includes('property="og:image:height" content="630"'));
 
     const ogRev = await callKeepsakeOg("revoked");
-    check("d2 keepsake OG revoked: 404 + generic og-cover.jpg",
+    check("d2 keepsake OG revoked: 404 + no-store + generic og-cover.jpg + zero leak",
       ogRev.statusCode === 404 &&
-      ogRev.body.includes("https://golponeer.com/og-cover.jpg"));
+      ogRev.headers["Cache-Control"] === "no-store" &&
+      ogRev.body.includes("https://golponeer.com/og-cover.jpg") &&
+      !ogRev.body.includes("মেঘের আড়ালে রোদ") &&
+      !ogRev.body.includes("বর্ষার চিঠি") &&
+      !ogRev.body.includes("মুসাব্বির"));
+
+    const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const readPngDims = (buf) => ({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) });
 
     const imgTpl = await callKeepsakeImg("tpl-demo");
-    const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-    check("d2 keepsake img template: 200 + image/png + PNG magic bytes",
+    const tplDims = Buffer.isBuffer(imgTpl.body) && imgTpl.body.length > 24 ? readPngDims(imgTpl.body) : { w: 0, h: 0 };
+    check("d2 keepsake img template: 200 + image/png + 1200x630 PNG (>10KB)",
       imgTpl.statusCode === 200 &&
       imgTpl.headers["Content-Type"] === "image/png" &&
       Buffer.isBuffer(imgTpl.body) &&
-      imgTpl.body.subarray(0, 8).equals(pngMagic));
+      imgTpl.body.subarray(0, 8).equals(pngMagic) &&
+      tplDims.w === 1200 &&
+      tplDims.h === 630 &&
+      imgTpl.body.length > 10000);
 
     const imgCov = await callKeepsakeImg("cov-demo");
-    check("d2 keepsake img cover: 200 + proxies image bytes",
+    const covDims = Buffer.isBuffer(imgCov.body) && imgCov.body.length > 24 ? readPngDims(imgCov.body) : { w: 0, h: 0 };
+    check("d2 keepsake img cover: 200 + rendered 1200x630 PNG (never raw JPEG)",
       imgCov.statusCode === 200 &&
-      imgCov.headers["Content-Type"] === "image/jpeg" &&
+      imgCov.headers["Content-Type"] === "image/png" &&
       Buffer.isBuffer(imgCov.body) &&
-      imgCov.body.equals(fakeJpeg));
+      imgCov.body.subarray(0, 8).equals(pngMagic) &&
+      !imgCov.body.equals(fakeJpeg) &&
+      covDims.w === 1200 &&
+      covDims.h === 630 &&
+      imgCov.body.length > 10000);
 
     const imgRev = await callKeepsakeImg("revoked");
     check("d2 keepsake img revoked: 404 + no-store",
