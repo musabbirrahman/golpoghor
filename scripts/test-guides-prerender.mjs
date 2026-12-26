@@ -763,6 +763,13 @@ for (const storyHref of [
     bio: "",
     avatar_path: null,
   };
+  const mockProfileOther = {
+    id: "u-other",
+    username: "other_author",
+    display_name: "Other Writer",
+    bio: "Other bio",
+    avatar_path: null,
+  };
   const mockStory = {
     id: "st-1",
     title: "Test Story",
@@ -780,6 +787,13 @@ for (const storyHref of [
     language: "bn",
     cover_path: null,
   };
+  const mockStoryOther = {
+    ...mockStory,
+    id: "st-2",
+    title: "Other Story",
+    slug: "other-story",
+    author_id: "u-other",
+  };
   const mockResp = (data, status = 200) =>
     Promise.resolve({ ok: status >= 200 && status < 300, status, json: async () => data });
 
@@ -792,8 +806,10 @@ for (const storyHref of [
       if (s.includes("/profiles?username=eq.golponeer")) return mockResp([mockProfileEarned]);
       if (s.includes("/profiles?username=eq.newbie")) return mockResp([mockProfileEmpty]);
       if (s.includes("/profiles?username=eq.rpcfail")) return mockResp([mockProfileRpcFail]);
-      if (s.includes("/profiles?id=in.")) return mockResp([mockProfileEarned, mockProfileEmpty, mockProfileRpcFail]);
+      if (s.includes("/profiles?username=eq.other_author")) return mockResp([mockProfileOther]);
+      if (s.includes("/profiles?id=in.")) return mockResp([mockProfileEarned, mockProfileEmpty, mockProfileRpcFail, mockProfileOther]);
       if (s.includes("/stories?author_id=eq.u-founder")) return mockResp([mockStory]);
+      if (s.includes("/stories?author_id=eq.u-other")) return mockResp([mockStoryOther]);
       if (s.includes("/stories?author_id=eq.")) return mockResp([]);
       if (s.includes("/rpc/get_user_badges")) {
         const body = init?.body ? JSON.parse(String(init.body)) : {};
@@ -818,6 +834,7 @@ for (const storyHref of [
           }]);
         }
         if (uid === "u-newbie") return mockResp([{ user_id: "u-newbie", badges: [] }]);
+        if (uid === "u-other") return mockResp([{ user_id: "u-other", badges: ["first_story"] }]);
         if (uid === "u-rpcfail") return mockResp({ message: "boom" }, 500);
         return mockResp([]);
       }
@@ -888,6 +905,90 @@ for (const storyHref of [
       authorFb.statusCode === 200 &&
       !authorFb.body.includes("<h2>অর্জন · Achievements</h2>") &&
       authorFb.body.includes("Visit this page on GolpoNeer"));
+
+    // Founder Person schema identity link (Item 2) + Medium URL check (Item 3)
+    const extractJsonLdBlocks = (html) => {
+      const blocks = [];
+      const re = /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+      let m;
+      while ((m = re.exec(html)) !== null) {
+        blocks.push({ raw: m[1].trim(), data: JSON.parse(m[1]) });
+      }
+      return blocks;
+    };
+    const findAuthorBlock = (html) =>
+      extractJsonLdBlocks(html).find(
+        (b) =>
+          Array.isArray(b.data?.["@graph"]) &&
+          b.data["@graph"].some(
+            (node) =>
+              node?.["@type"] === "Person" &&
+              typeof node.url === "string" &&
+              node.url.startsWith("https://golponeer.com/authors/")
+          )
+      );
+    const findOrgBlock = (html) =>
+      extractJsonLdBlocks(html).find(
+        (b) =>
+          Array.isArray(b.data?.["@graph"]) &&
+          b.data["@graph"].some((node) => node?.["@type"] === "Organization")
+      );
+    const expectedFounderSameAs = JSON.stringify([
+      "https://musabbirrahman.dev",
+      "https://musabbirrahman.me",
+    ]);
+
+    const founderGbBlock = findAuthorBlock(authorGb.body);
+    const founderGbPerson = founderGbBlock?.data["@graph"].find((n) => n["@type"] === "Person");
+    check("founder identity GB: @id + both sameAs once each + award intact + no .tech",
+      founderGbPerson?.["@id"] === "https://musabbirrahman.dev/#person" &&
+      Array.isArray(founderGbPerson?.sameAs) &&
+      JSON.stringify(founderGbPerson.sameAs) === expectedFounderSameAs &&
+      JSON.stringify(founderGbPerson.award) === JSON.stringify(earnedExpected) &&
+      !authorGb.body.includes("musabbirrahman.tech"));
+
+    const founderFbBlock = findAuthorBlock(authorFb.body);
+    const founderFbPerson = founderFbBlock?.data["@graph"].find((n) => n["@type"] === "Person");
+    check("founder identity FB: @id + both sameAs once each + award intact",
+      founderFbPerson?.["@id"] === "https://musabbirrahman.dev/#person" &&
+      Array.isArray(founderFbPerson?.sameAs) &&
+      JSON.stringify(founderFbPerson.sameAs) === expectedFounderSameAs &&
+      JSON.stringify(founderFbPerson.award) === JSON.stringify(earnedExpected));
+
+    const orgBlock = findOrgBlock(authorGb.body);
+    const orgNode = orgBlock?.data["@graph"].find((n) => n["@type"] === "Organization");
+    check("item 3 shell Organization.founder.sameAs: uses musabbirrahman.medium.com",
+      Array.isArray(orgNode?.founder?.sameAs) &&
+      orgNode.founder.sameAs.includes("https://musabbirrahman.medium.com") &&
+      !orgNode.founder.sameAs.includes("https://medium.com/@musabbirrahman") &&
+      !authorGb.body.includes("https://medium.com/@musabbirrahman"));
+
+    const emptyBlock = findAuthorBlock(authorEmpty.body);
+    const emptyPerson = emptyBlock?.data["@graph"].find((n) => n["@type"] === "Person");
+    const expectedEmptyJson =
+      '{"@context":"https://schema.org","@graph":[{"@type":"Person","name":"New Reader","url":"https://golponeer.com/authors/newbie"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://golponeer.com/"},{"@type":"ListItem","position":2,"name":"New Reader","item":"https://golponeer.com/authors/newbie"}]}]}';
+    check("non-founder empty GB: no @id, no sameAs, byte-identical JSON-LD",
+      emptyPerson &&
+      !("@id" in emptyPerson) &&
+      !("sameAs" in emptyPerson) &&
+      emptyBlock.raw === expectedEmptyJson);
+
+    const rpcFailBlock = findAuthorBlock(authorRpcFail.body);
+    const rpcFailPerson = rpcFailBlock?.data["@graph"].find((n) => n["@type"] === "Person");
+    check("non-founder rpcfail GB: no @id, no sameAs",
+      rpcFailPerson && !("@id" in rpcFailPerson) && !("sameAs" in rpcFailPerson));
+
+    const authorOther = await callOg({ kind: "author", username: "other_author" }, GB);
+    const otherBlock = findAuthorBlock(authorOther.body);
+    const otherPerson = otherBlock?.data["@graph"].find((n) => n["@type"] === "Person");
+    const expectedOtherPersonJson =
+      '{"@type":"Person","name":"Other Writer","url":"https://golponeer.com/authors/other_author","description":"Other bio","jobTitle":"Author","award":["প্রথম গল্প (First Story)"]}';
+    check("non-founder with story + badge GB: no @id, no sameAs, byte-identical Person JSON-LD",
+      authorOther.statusCode === 200 &&
+      otherPerson &&
+      !("@id" in otherPerson) &&
+      !("sameAs" in otherPerson) &&
+      JSON.stringify(otherPerson) === expectedOtherPersonJson);
   } finally {
     globalThis.fetch = prevFetch;
     if (prevUrl === undefined) delete process.env.VITE_SUPABASE_URL;

@@ -1556,6 +1556,8 @@ export function AuthorPage() {
     description: profile ? authorDescription : showClassic ? classicDescription : undefined,
     path: `/authors/${showClassic && classic ? classic.slug : username}`,
   });
+  const isFounder = profile?.username === "golponeer";
+
   useJsonLd(
     profile
       ? JSON.stringify({
@@ -1563,12 +1565,21 @@ export function AuthorPage() {
           "@graph": [
             {
               "@type": "Person",
+              ...(isFounder ? { "@id": "https://musabbirrahman.dev/#person" } : {}),
               name: profile.display_name,
               url: `https://golponeer.com/authors/${profile.username}`,
               description: profile.bio || undefined,
               ...(isAuthor ? { jobTitle: "Author" } : {}),
               ...(avatar ? { image: avatar } : {}),
               ...(authorBadgeAwards.length > 0 ? { award: authorBadgeAwards } : {}),
+              ...(isFounder
+                ? {
+                    sameAs: [
+                      "https://musabbirrahman.dev",
+                      "https://musabbirrahman.me",
+                    ],
+                  }
+                : {}),
             },
             {
               "@type": "BreadcrumbList",

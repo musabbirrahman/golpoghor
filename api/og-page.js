@@ -389,6 +389,13 @@ const CLASSIC_AUTHORS = {
   },
 };
 
+const FOUNDER_USERNAME = "golponeer";
+const FOUNDER_PERSON_ID = "https://musabbirrahman.dev/#person";
+const FOUNDER_SAME_AS = [
+  "https://musabbirrahman.dev",
+  "https://musabbirrahman.me",
+];
+
 // User badge registry mirror of src/lib/badges.ts (BADGE_DEFS where
 // kind === "user" && awardedNow === true). Kept in sync by
 // scripts/check-taxonomy-parity.mjs (CI). Only earned badges returned
@@ -656,15 +663,18 @@ export default async function handler(req, res) {
       const avatarUrl = publicAvatarUrl(profile.avatar_path);
       if (avatarUrl) image = avatarUrl;
       canonical = `https://golponeer.com/authors/${encPath(profile.username)}`;
+      const isFounder = profile.username === FOUNDER_USERNAME;
       const graph = [
         {
           "@type": "Person",
+          ...(isFounder ? { "@id": FOUNDER_PERSON_ID } : {}),
           name: display,
           url: canonical,
           description: profile.bio || undefined,
           ...(isAuthor ? { jobTitle: "Author" } : {}),
           ...(avatarUrl ? { image } : {}),
           ...(badgeAwards.length > 0 ? { award: badgeAwards } : {}),
+          ...(isFounder ? { sameAs: FOUNDER_SAME_AS } : {}),
         },
         breadcrumbList([
           ["Home", "https://golponeer.com/"],
