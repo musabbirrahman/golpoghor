@@ -507,3 +507,158 @@ export interface AuthUser {
 export interface Session {
   user: AuthUser;
 }
+
+// ------------------------------------------------ payments (tips + support)
+
+export type PaymentKind = "tip" | "support";
+export type PaymentSubmissionStatus = "pending" | "approved" | "rejected" | "reversed";
+export type AuthorEarningEntryType = "credit" | "reversal";
+
+export interface PublicPaymentSettings {
+  /** False when the migration has not been run yet (42P01/42883/PGRST202/PGRST205). */
+  configured: boolean;
+  payments_enabled: boolean;
+  /** Always null whenever payments_enabled is false. */
+  bkash_number: string | null;
+  guest_submissions_enabled: boolean;
+}
+
+export interface SitePaymentSettings {
+  configured: boolean;
+  bkash_number: string | null;
+  payments_enabled: boolean;
+  guest_submissions_enabled: boolean;
+  updated_at?: string | null;
+}
+
+export interface AuthorPayoutSettings {
+  configured: boolean;
+  author_id: string;
+  bkash_number: string | null;
+  tips_enabled: boolean;
+  terms_accepted_at: string | null;
+  updated_at: string | null;
+}
+
+export interface PaymentSubmissionInput {
+  kind: PaymentKind;
+  amount_taka: number;
+  trx_id: string;
+  sender_last4: string;
+  author_id?: string | null;
+  story_id?: string | null;
+  display_name?: string;
+  is_anonymous?: boolean;
+  message?: string;
+}
+
+export interface PaymentSubmissionReceipt {
+  submission_id: string;
+  trx_id: string;
+  status: PaymentSubmissionStatus;
+  amount_taka: number;
+  kind: PaymentKind;
+  created_at: string;
+}
+
+export interface ReaderContribution {
+  id: string;
+  kind: PaymentKind;
+  author_id: string | null;
+  author_name: string | null;
+  author_username: string | null;
+  story_title_snapshot: string | null;
+  amount_taka: number;
+  trx_id: string;
+  status: PaymentSubmissionStatus;
+  reject_reason: string;
+  created_at: string;
+  reviewed_at: string | null;
+}
+
+export interface AuthorEarningsSummary {
+  configured: boolean;
+  pending_gross_taka: number;
+  pending_net_taka: number;
+  held_taka: number;
+  available_taka: number;
+  total_paid_out_taka: number;
+  total_earned_taka: number;
+}
+
+export interface AuthorTipHistoryItem {
+  id: string;
+  story_id: string | null;
+  story_title_snapshot: string | null;
+  gross_taka: number;
+  author_net_taka: number;
+  /** Authors never receive rejected rows. */
+  status: "pending" | "approved" | "reversed";
+  display_name: string;
+  is_anonymous: boolean;
+  message: string;
+  created_at: string;
+  reviewed_at: string | null;
+  available_at: string | null;
+}
+
+export interface AuthorPayout {
+  id: string;
+  author_id: string;
+  author_username?: string;
+  amount_taka: number;
+  payout_trx_id: string;
+  paid_by: string;
+  paid_at: string;
+  note: string;
+  created_at: string;
+}
+
+export interface AuthorEarningEntry {
+  id: string;
+  submission_id: string;
+  entry_type: AuthorEarningEntryType;
+  reverses_earning_id: string | null;
+  author_id: string;
+  author_username?: string;
+  gross_taka: number;
+  fee_taka: number;
+  net_taka: number;
+  available_at: string;
+  created_at: string;
+}
+
+export interface AdminPaymentSubmission {
+  id: string;
+  kind: PaymentKind;
+  author_id: string | null;
+  author_name: string | null;
+  author_username: string | null;
+  story_id: string | null;
+  story_title_snapshot: string | null;
+  reader_id: string | null;
+  reader_username: string | null;
+  display_name: string;
+  is_anonymous: boolean;
+  message: string;
+  amount_taka: number;
+  trx_id: string;
+  sender_last4: string;
+  status: PaymentSubmissionStatus;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  reject_reason: string;
+  created_at: string;
+}
+
+export interface AdminAuthorBalance {
+  author_id: string;
+  username: string;
+  display_name: string;
+  tips_enabled: boolean;
+  bkash_number: string | null;
+  available_taka: number;
+  held_taka: number;
+  total_paid_out_taka: number;
+  pending_net_taka: number;
+}

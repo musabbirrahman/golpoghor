@@ -67,6 +67,15 @@ export const SEED_AUTHORS: SeedAuthor[] = [
     locale: "bn",
     role: "moderator",
   },
+  {
+    id: "44444444-4444-4444-8444-444444444444",
+    email: "admin@golpoghor.demo",
+    username: "golpoghor_admin",
+    display_name: "GolpoNeer Admin",
+    bio: "Platform administrator account for local demo testing.",
+    locale: "en",
+    role: "admin",
+  },
 ];
 
 export const SEED_STORIES: (SeedStory & { author_username: string })[] = [

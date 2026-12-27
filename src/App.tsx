@@ -112,6 +112,7 @@ const router = createBrowserRouter([
       { path: "/contact", element: <LegalPage slug="contact" /> },
       { path: "/licence", element: <LegalPage slug="licence" /> },
       { path: "/keepsakes-policy", element: <LegalPage slug="keepsakes" /> },
+      { path: "/support", lazy: () => import("./pages/support").then((m) => ({ Component: m.SupportPage })) },
       // Book & character guides at the inherited URLs (see lib/guides.ts).
       { path: "/guides", element: <GuidesHubPage /> },
       { path: "/guides/:slug", element: <TopicGuidePage /> },

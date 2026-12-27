@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { useApp } from "../lib/app-context";
 import { NotificationBell } from "./notifications";
 import { SearchSuggestions } from "./search-suggestions";
+import { SupportGolpoNeerBlock, usePublicPaymentSettings } from "./support-payment";
 import { Avatar } from "./ui";
 
 /**
@@ -445,6 +446,10 @@ export function DemoBanner() {
 export function Footer() {
   const { t } = useApp();
   const { pathname } = useLocation();
+  const paymentSettingsQuery = usePublicPaymentSettings();
+  const paymentsEnabled = Boolean(
+    paymentSettingsQuery.data?.payments_enabled && paymentSettingsQuery.data?.bkash_number,
+  );
   // The old 112px mobile bottom padding only existed to clear the
   // fixed bottom nav. Reader routes hide the nav, so they get the
   // desktop 40px; other pages keep 80px — still clears the 53px nav
@@ -475,6 +480,7 @@ export function Footer() {
               <span className="font-serif text-xl font-bold tracking-tight">{t("brand", "brand")}</span>
             </p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-faint">{t("brand", "tagline")}</p>
+            <SupportGolpoNeerBlock variant="footer" className="mt-3" />
           </div>
 
           {col(t("footer", "explore"), [
@@ -523,6 +529,9 @@ export function Footer() {
             <Link to="/licence" className={linkCls}>{t("footer", "licence")}</Link>
             <Link to="/keepsakes-policy" className={linkCls}>{t("footer", "keepsakesPolicy")}</Link>
             <Link to="/contact" className={linkCls}>{t("footer", "contact")}</Link>
+            {paymentsEnabled && (
+              <Link to="/support" className={linkCls}>{t("footer", "support")}</Link>
+            )}
             <a href="https://www.facebook.com/golponeerofficial" target="_blank" rel="noreferrer" className={linkCls}>Facebook</a>
           </nav>
         </div>

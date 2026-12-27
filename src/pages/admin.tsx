@@ -6,6 +6,7 @@ import { usePageMeta } from "../lib/page-meta";
 import { Layout } from "../components/layout";
 import { Avatar, Badge, Button, ButtonLink, Card, Dropdown, EmptyState, Input, Label, Modal, Spinner, Textarea } from "../components/ui";
 import { SentMessagesList } from "../components/sent-messages";
+import { AdminPaymentsTab } from "../components/admin-payments";
 import { AuditListSkeleton, FeaturedListSkeleton, MetricCardSkeleton, ReportCardSkeleton, ShelfEditorSkeleton } from "../components/skeleton";
 import { AppError, formatDate, timeAgo } from "../lib/utils";
 import type { AnthologyStatus, Appeal, CuratedShelf, Report, ReportTarget, ShelfLayout, Story } from "../lib/types";
@@ -1263,8 +1264,8 @@ function AnthologiesTab() {
 
 export function AdminPage() {
   usePageMeta({ robots: "noindex" });
-  const { t, locale, dp } = useApp();
-  const [tab, setTab] = useState<"queue" | "appeals" | "resolved" | "audit" | "metrics" | "featured" | "shelves" | "anthologies" | "message">("queue");
+  const { t, locale, dp, isAdmin } = useApp();
+  const [tab, setTab] = useState<"queue" | "appeals" | "resolved" | "audit" | "metrics" | "featured" | "shelves" | "anthologies" | "message" | "payments">("queue");
 
   const reportsQuery = useQuery({ queryKey: ["reports"], queryFn: () => dp.listReports() });
   const metricsQuery = useQuery({
@@ -1327,6 +1328,11 @@ export function AdminPage() {
           <button role="tab" aria-selected={tab === "message"} className={tabBtn(tab === "message")} onClick={() => setTab("message")}>
             {t("moderation", "message")}
           </button>
+          {isAdmin && (
+            <button role="tab" aria-selected={tab === "payments"} className={tabBtn(tab === "payments")} onClick={() => setTab("payments")}>
+              {t("moderation", "payments")}
+            </button>
+          )}
         </div>
 
         <div className="mt-6">
@@ -1375,6 +1381,8 @@ export function AdminPage() {
             <AnthologiesTab />
           ) : tab === "message" ? (
             <MessageTab />
+          ) : tab === "payments" ? (
+            <AdminPaymentsTab />
           ) : tab !== "audit" ? (
             reportsQuery.isLoading ? (
               <div className="flex flex-col gap-4">

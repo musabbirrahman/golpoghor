@@ -5,6 +5,8 @@
  */
 import type {
   AdminMetrics,
+  AdminAuthorBalance,
+  AdminPaymentSubmission,
   Anthology,
   AnthologyInput,
   AnthologyStatus,
@@ -13,6 +15,11 @@ import type {
   AppealStatus,
   AppealTarget,
   AppNotification,
+  AuthorEarningEntry,
+  AuthorEarningsSummary,
+  AuthorPayout,
+  AuthorPayoutSettings,
+  AuthorTipHistoryItem,
   AuthUser,
   Chapter,
   ChapterListItem,
@@ -25,8 +32,13 @@ import type {
   ModerationEvent,
   NotificationPrefs,
   OriginType,
+  PaymentSubmissionInput,
+  PaymentSubmissionReceipt,
+  PaymentSubmissionStatus,
   Profile,
   PublicKeepsake,
+  PublicPaymentSettings,
+  ReaderContribution,
   ReadingDayActivity,
   ReadingPosition,
   ReadingProgress,
@@ -36,6 +48,7 @@ import type {
   SentMessage,
   Session,
   ShelfLayout,
+  SitePaymentSettings,
   Story,
   StoryLanguage,
   StoryStatus,
@@ -412,6 +425,56 @@ export interface DataProvider {
   // ----------------------------------------------------------- badges
   /** Public batched lookup of earned user badges (priority-sorted). */
   getUserBadges(userIds: string[]): Promise<Record<string, UserBadgeId[]>>;
+
+  // ------------------------------------------------ payments (tips + support)
+  /** Public safe read: returns bkash_number = null whenever payments_enabled = false. */
+  getPublicPaymentSettings(): Promise<PublicPaymentSettings>;
+  /** Public safe check: never returns the author's payout bKash number. */
+  checkAuthorTipEligibility(authorId: string): Promise<{ author_id: string; eligible: boolean }>;
+  /** Submit a tip or Support GolpoNeer payment reference for manual verification. */
+  submitPaymentSubmission(input: PaymentSubmissionInput): Promise<PaymentSubmissionReceipt>;
+  /** Signed-in reader's own contributions. */
+  getMyContributions(): Promise<ReaderContribution[]>;
+  /** Author's own private payout settings (owner/admin only). */
+  getMyPayoutSettings(): Promise<AuthorPayoutSettings | null>;
+  /** Update signed-in author's payout bKash number and opt-in toggle. */
+  updateMyPayoutSettings(input: { tips_enabled: boolean; bkash_number: string | null }): Promise<AuthorPayoutSettings>;
+  /** Author's own derived earnings summary (pending not counted yet). */
+  getMyAuthorEarningsSummary(): Promise<AuthorEarningsSummary>;
+  /** Author's own tip history (pending/approved/reversed only; never trx_id, last4, or rejected rows). */
+  getMyAuthorTipHistory(): Promise<AuthorTipHistoryItem[]>;
+  /** Author's own payout history. */
+  getMyAuthorPayouts(): Promise<AuthorPayout[]>;
+  /** Admin only: read full site payment settings (including disabled receiving number). */
+  adminGetSitePaymentSettings(): Promise<SitePaymentSettings>;
+  /** Admin only: update site receiving bKash number, enabled toggle, and guest submission toggle. */
+  adminUpdateSitePaymentSettings(input: {
+    bkash_number: string | null;
+    payments_enabled: boolean;
+    guest_submissions_enabled?: boolean;
+  }): Promise<SitePaymentSettings>;
+  /** Admin only: list payment submissions for review. */
+  adminListPaymentSubmissions(status?: PaymentSubmissionStatus | null): Promise<AdminPaymentSubmission[]>;
+  /** Admin only: approve pending submission after verifying exact amount received. */
+  adminApprovePaymentSubmission(submissionId: string, confirmedAmountTaka: number): Promise<void>;
+  /** Admin only: reject pending submission with reason. */
+  adminRejectPaymentSubmission(submissionId: string, reason: string): Promise<void>;
+  /** Admin only: reverse an approved submission (writes negative ledger entry). */
+  adminReversePaymentSubmission(submissionId: string, reason?: string): Promise<void>;
+  /** Admin only: record an author payout (>= 500 and <= available balance). */
+  adminRecordAuthorPayout(input: {
+    author_id: string;
+    amount_taka: number;
+    payout_trx_id: string;
+    paid_at?: string;
+    note?: string;
+  }): Promise<AuthorPayout>;
+  /** Admin only: list author balances with admin-only payout bKash numbers. */
+  adminListAuthorBalances(): Promise<AdminAuthorBalance[]>;
+  /** Admin only: list immutable earnings ledger entries (for CSV export). */
+  adminListAuthorEarnings(): Promise<AuthorEarningEntry[]>;
+  /** Admin only: list author payout records (for CSV export). */
+  adminListAuthorPayouts(): Promise<AuthorPayout[]>;
 
   // ----------------------------------------------------------- storage
   uploadCover(file: File): Promise<string>;

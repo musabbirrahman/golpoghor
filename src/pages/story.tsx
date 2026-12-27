@@ -17,6 +17,7 @@ import { KeepsakeCard, useKeepsakeLike } from "../components/keepsake-card";
 import { ReportDialog } from "../components/report-dialog";
 import { CommentSection } from "../components/comments";
 import { AuthorShareCard, ShareBar } from "../components/share-bar";
+import { AuthorTipBlock, SupportGolpoNeerBlock } from "../components/support-payment";
 import { canonicalUrl } from "../lib/share";
 import { AppError, formatDate, getAnonViewerId, readingMinutes, timeAgo } from "../lib/utils";
 import { usePageMeta, useJsonLd, SHELL_TITLE } from "../lib/page-meta";
@@ -1292,6 +1293,16 @@ export function StoryPage() {
             </section>
           )}
 
+          {(story.origin_type ?? "original") === "original" && !story.pd_verified && (
+            <AuthorTipBlock
+              authorId={story.author_id}
+              authorUsername={story.author?.username}
+              authorDisplayName={story.author?.display_name ?? username}
+              storyId={story.id}
+              storyTitle={story.title}
+            />
+          )}
+
           {(story.status === "ongoing" || story.status === "complete") && chapters.length > 0 && (
             <CommentSection
               storyId={story.id}
@@ -1886,6 +1897,17 @@ export function AuthorPage() {
       )}
 
       <ProfileAchievements badges={authorBadges} anthologyWins={authorAnthologyWins} />
+
+      {profile.username.toLowerCase() === "golponeer" ? (
+        <SupportGolpoNeerBlock showLearnMore className="mt-5" />
+      ) : (
+        <AuthorTipBlock
+          authorId={profile.id}
+          authorUsername={profile.username}
+          authorDisplayName={profile.display_name}
+          className="mt-5"
+        />
+      )}
 
       <AuthorShareCard
         profile={profile}

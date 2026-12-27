@@ -167,6 +167,7 @@ const files = [
   "supabase/migrations/20261225200000_reading_streak_badges.sql",
   "supabase/migrations/20261225220000_anthology_visibility.sql",
   "supabase/migrations/20261225230000_pack_e.sql",
+  "supabase/migrations/20261227120000_payments_tips_support.sql",
   "supabase/seed.sql",
 ];
 
@@ -499,6 +500,91 @@ for (const f of files) {
         if (!/a\.status\s*=\s*'announced'/.test(m[0])) errors.push(`${f}: ${fn} must require a.status = 'announced'`);
       }
     }
+  }
+
+  // Payments: Author Tips + Support GolpoNeer invariants (2026-12-27)
+  if (f.includes("27120000_payments_tips_support")) {
+    for (const tbl of [
+      "site_payment_settings",
+      "author_payout_settings",
+      "payment_submissions",
+      "author_earnings",
+      "author_payouts",
+    ]) {
+      if (!new RegExp(`create table if not exists public\\.${tbl}\\b`).test(sql))
+        errors.push(`${f}: missing table ${tbl}`);
+      if (!new RegExp(`alter table public\\.${tbl}\\s+enable row level security`).test(sql))
+        errors.push(`${f}: ${tbl} must ENABLE ROW LEVEL SECURITY`);
+    }
+    if (!/revoke all on public\.site_payment_settings,\s*public\.author_payout_settings,\s*public\.payment_submissions,\s*public\.author_earnings,\s*public\.author_payouts\s+from public,\s*anon,\s*authenticated;/i.test(sql))
+      errors.push(`${f}: must revoke all privileges on all 5 payment tables from public, anon, authenticated`);
+    if (!/grant select on public\.site_payment_settings,\s*public\.author_payout_settings,\s*public\.author_payouts\s+to authenticated;/i.test(sql))
+      errors.push(`${f}: must grant select only on site_payment_settings, author_payout_settings, author_payouts to authenticated`);
+    for (const trigFn of ["prevent_author_earnings_mutation", "prevent_author_payouts_mutation"]) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${trigFn}\\b[\\s\\S]*?\\$\\$;`));
+      if (!m || !/set search_path = public, pg_temp/i.test(m[0]))
+        errors.push(`${f}: ${trigFn} must set search_path = public, pg_temp`);
+    }
+    if (!/payment_submissions_active_trx_uidx/.test(sql) || !/where status in \('pending', 'approved'\)/i.test(sql))
+      errors.push(`${f}: missing partial unique index on active trx_id`);
+    if (!/author_earnings_one_credit_per_sub_uidx/.test(sql) || !/author_earnings_one_reversal_uidx/.test(sql))
+      errors.push(`${f}: missing author_earnings uniqueness indexes`);
+    if (!/author_payouts_trx_uidx/.test(sql))
+      errors.push(`${f}: missing unique payout_trx_id index`);
+    if (/create policy payment_submissions_author/i.test(sql))
+      errors.push(`${f}: authors must never have direct SELECT policy on payment_submissions`);
+    for (const fn of [
+      "get_public_payment_settings",
+      "check_author_tip_eligibility",
+      "submit_payment_submission",
+      "get_my_contributions",
+      "update_my_payout_settings",
+      "get_my_author_tip_history",
+      "get_my_author_earnings_summary",
+      "admin_update_site_payment_settings",
+      "admin_list_payment_submissions",
+      "admin_approve_payment_submission",
+      "admin_reject_payment_submission",
+      "admin_reverse_payment_submission",
+      "admin_record_author_payout",
+      "admin_list_author_balances",
+      "admin_list_author_earnings",
+      "admin_list_author_payouts",
+    ]) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}\\b[\\s\\S]*?\\$\\$;`));
+      if (!m) errors.push(`${f}: missing function ${fn}`);
+      else {
+        if (!/security definer/i.test(m[0])) errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set search_path = public, pg_temp/i.test(m[0])) errors.push(`${f}: ${fn} must set search_path = public, pg_temp`);
+      }
+      if (!new RegExp(`revoke all on function public\\.${fn}\\b[^;]*from public`, "i").test(sql))
+        errors.push(`${f}: ${fn} must revoke execute from public`);
+    }
+    const eligFn = sql.match(/create or replace function public\.check_author_tip_eligibility\b[\s\S]*?\$\$;/);
+    if (!eligFn || !/coalesce\(st\.pd_verified,\s*false\)\s*=\s*false/i.test(eligFn[0]))
+      errors.push(`${f}: check_author_tip_eligibility must exclude pd_verified stories`);
+    const submitFn = sql.match(/create or replace function public\.submit_payment_submission\b[\s\S]*?\$\$;/);
+    if (
+      !submitFn ||
+      !/coalesce\(v_story_rec\.pd_verified,\s*false\)\s*=\s*true/i.test(submitFn[0]) ||
+      !/coalesce\(st\.pd_verified,\s*false\)\s*=\s*false/i.test(submitFn[0])
+    ) {
+      errors.push(`${f}: submit_payment_submission must exclude pd_verified stories in both story and author branches`);
+    }
+    if (
+      !submitFn ||
+      !/golponeer_pay_rate_reader/i.test(submitFn[0]) ||
+      !/golponeer_pay_rate_last4/i.test(submitFn[0])
+    ) {
+      errors.push(`${f}: submit_payment_submission must acquire advisory locks for reader and sender_last4 rate limits`);
+    }
+    const adminSettingsFn = sql.match(/create or replace function public\.admin_update_site_payment_settings\b[\s\S]*?\$\$;/);
+    if (!adminSettingsFn || !/if\s+coalesce\(p_guest_submissions_enabled,\s*false\)\s+then[\s\S]*?GUEST_SUBMISSIONS_DISABLED/i.test(adminSettingsFn[0]))
+      errors.push(`${f}: admin_update_site_payment_settings must reject enabling guest submissions`);
+    if ((sql.match(/pg_advisory_xact_lock/g) || []).length < 4)
+      errors.push(`${f}: submit rate limits, reverse, and record_payout must all acquire advisory locks`);
+    if (!/guest_submissions_enabled\s+boolean\s+not null\s+default\s+false/i.test(sql))
+      errors.push(`${f}: guest_submissions_enabled must default to false (no server-side Turnstile verifier)`);
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

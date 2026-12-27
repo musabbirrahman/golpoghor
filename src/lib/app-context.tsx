@@ -19,6 +19,7 @@ interface AppContextValue {
   session: Session | null;
   profile: Profile | null;
   isModerator: boolean;
+  isAdmin: boolean;
   sessionLoading: boolean;
   refreshSession: () => void;
   locale: Locale;
@@ -107,6 +108,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       profile: profileQuery.data ?? null,
       isModerator:
         profileQuery.data?.role === "moderator" || profileQuery.data?.role === "admin",
+      isAdmin: profileQuery.data?.role === "admin",
       sessionLoading: sessionQuery.isLoading,
       refreshSession,
       locale,

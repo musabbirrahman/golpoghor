@@ -9,6 +9,7 @@ import type { NotificationPrefs } from "../lib/types";
 import { MyKeepsakesSection } from "../components/my-keepsakes";
 import { ContinueReadingCard } from "../components/continue-reading";
 import { GentleReadingStreak } from "../components/reading-streak";
+import { SettingsPaymentsSection } from "../components/settings-payments";
 import { Layout } from "../components/layout";
 import { Avatar, Button, ButtonLink, EmptyState, Spinner, fieldBase } from "../components/ui";
 import { ContinueCardSkeleton, FollowingRowSkeleton, StoryCardSkeleton } from "../components/skeleton";
@@ -299,6 +300,8 @@ export function SettingsPage() {
           </form>
 
           <NotificationPrefsCard />
+
+          <SettingsPaymentsSection />
 
           <AccountCard />
         </div>

@@ -6,6 +6,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   AdminMetrics,
+  AdminAuthorBalance,
+  AdminPaymentSubmission,
   Anthology,
   AnthologyInput,
   AnthologyStatus,
@@ -14,6 +16,11 @@ import type {
   AppealStatus,
   AppealTarget,
   AppNotification,
+  AuthorEarningEntry,
+  AuthorEarningsSummary,
+  AuthorPayout,
+  AuthorPayoutSettings,
+  AuthorTipHistoryItem,
   Chapter,
   ChapterListItem,
   Comment,
@@ -24,8 +31,13 @@ import type {
   ModerationEvent,
   NotificationPrefs,
   NotificationType,
+  PaymentSubmissionInput,
+  PaymentSubmissionReceipt,
+  PaymentSubmissionStatus,
   Profile,
   PublicKeepsake,
+  PublicPaymentSettings,
+  ReaderContribution,
   ReadingDayActivity,
   ReadingDayEntry,
   ReadingPosition,
@@ -36,6 +48,7 @@ import type {
   SentMessage,
   Session,
   ShelfLayout,
+  SitePaymentSettings,
   Story,
   StoryStatus,
   UserBadgeId,
@@ -52,6 +65,7 @@ import {
   KEEPSAKE_TEMPLATES,
   resolveNotificationPrefs,
 } from "../data-provider";
+import { isMissingPaymentsSchemaError } from "../payments";
 import { genreAliases, genreSlugFor, normalizeGenre, sortGenres } from "../genres";
 import { normalizeSubcategories } from "../subcategories";
 import { sortUserBadges } from "../badges";
@@ -106,6 +120,48 @@ function mapPublicKeepsake(r: any): PublicKeepsake {
 
 const AUTHOR_JOIN = "author:profiles!stories_author_id_fkey(*)";
 const STORY_JOIN = `*, ${AUTHOR_JOIN}`;
+
+function mapPaymentError(e: any): AppError {
+  if (isMissingPaymentsSchemaError(e)) {
+    return new AppError("paymentsNotConfigured", "Payments are not set up yet.");
+  }
+  const msg = String(e?.message ?? "Unknown error");
+  const known = [
+    ["DUPLICATE_TRX_ID", "duplicateTrxId"],
+    ["SELF_TIP_NOT_ALLOWED", "selfTipNotAllowed"],
+    ["PLATFORM_TIP_NOT_ALLOWED", "platformTipNotAllowed"],
+    ["AUTHOR_TIPS_DISABLED", "authorTipsDisabled"],
+    ["STORY_NOT_ELIGIBLE", "storyNotEligibleForTip"],
+    ["AUTHOR_NOT_ELIGIBLE", "authorNotEligibleForTip"],
+    ["INVALID_BKASH_NUMBER", "invalidBkashNumber"],
+    ["BKASH_NUMBER_REQUIRED", "bkashNumberRequired"],
+    ["INVALID_TRX_ID", "invalidTrxId"],
+    ["INVALID_SENDER_LAST4", "invalidSenderLast4"],
+    ["INVALID_AMOUNT", "invalidPaymentAmount"],
+    ["RATE_LIMITED_READER", "rateLimitedReaderPayment"],
+    ["RATE_LIMITED_LAST4", "rateLimitedLast4Payment"],
+    ["PENDING_QUEUE_FULL", "pendingQueueFull"],
+    ["GUEST_SUBMISSIONS_DISABLED", "guestSubmissionsDisabled"],
+    ["PAYMENTS_DISABLED", "paymentsDisabled"],
+    ["ADMIN_ONLY", "adminOnly"],
+    ["AMOUNT_MISMATCH", "paymentAmountMismatch"],
+    ["REJECT_REASON_REQUIRED", "rejectReasonRequired"],
+    ["INVALID_STATUS_TRANSITION", "invalidPaymentTransition"],
+    ["REVERSAL_WOULD_OVERDRAW", "reversalWouldOverdraw"],
+    ["PAYOUT_BELOW_MINIMUM", "payoutBelowMinimum"],
+    ["PAYOUT_EXCEEDS_AVAILABLE", "payoutExceedsAvailable"],
+    ["DUPLICATE_PAYOUT_TRX_ID", "duplicatePayoutTrxId"],
+    ["SIGN_IN_REQUIRED", "signInRequired"],
+    ["INVALID_INPUT", "invalidInput"],
+    ["INVALID_KIND", "invalidInput"],
+    ["INVALID_TARGET", "invalidInput"],
+    ["NOT_FOUND", "notFound"],
+  ] as const;
+  for (const [needle, code] of known) {
+    if (msg.includes(needle)) return new AppError(code, msg);
+  }
+  return toAppError(e);
+}
 
 function mapStory(row: any): Story {
   const { author, ...rest } = row ?? {};
@@ -3522,6 +3578,422 @@ export class SupabaseProvider implements DataProvider {
     const { data, error } = await this.sb.storage.from("covers").createSignedUrl(path, 3600);
     if (error) throw toAppError(error);
     return data.signedUrl;
+  }
+
+  // ------------------------------------------------ payments (tips + support)
+  async getPublicPaymentSettings(): Promise<PublicPaymentSettings> {
+    const { data, error } = await this.sb.rpc("get_public_payment_settings");
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) {
+        return {
+          configured: false,
+          payments_enabled: false,
+          bkash_number: null,
+          guest_submissions_enabled: false,
+        };
+      }
+      throw mapPaymentError(error);
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    const enabled = Boolean(row?.payments_enabled && row?.bkash_number);
+    return {
+      configured: true,
+      payments_enabled: enabled,
+      bkash_number: enabled ? String(row.bkash_number) : null,
+      guest_submissions_enabled: Boolean(row?.guest_submissions_enabled),
+    };
+  }
+
+  async checkAuthorTipEligibility(authorId: string): Promise<{ author_id: string; eligible: boolean }> {
+    const { data, error } = await this.sb.rpc("check_author_tip_eligibility", {
+      p_author_id: authorId,
+    });
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) {
+        return { author_id: authorId, eligible: false };
+      }
+      throw mapPaymentError(error);
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      author_id: String(row?.author_id ?? authorId),
+      eligible: Boolean(row?.eligible),
+    };
+  }
+
+  async submitPaymentSubmission(input: PaymentSubmissionInput): Promise<PaymentSubmissionReceipt> {
+    const { data, error } = await this.sb.rpc("submit_payment_submission", {
+      p_kind: input.kind,
+      p_amount_taka: input.amount_taka,
+      p_trx_id: input.trx_id,
+      p_sender_last4: input.sender_last4,
+      p_author_id: input.kind === "tip" ? (input.author_id ?? null) : null,
+      p_story_id: input.kind === "tip" ? (input.story_id ?? null) : null,
+      p_display_name: input.is_anonymous ? "" : (input.display_name ?? ""),
+      p_is_anonymous: Boolean(input.is_anonymous),
+      p_message: input.message ?? "",
+    });
+    if (error) throw mapPaymentError(error);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      submission_id: String(row.submission_id),
+      trx_id: String(row.trx_id),
+      status: row.status,
+      amount_taka: Number(row.amount_taka),
+      kind: row.kind,
+      created_at: String(row.created_at),
+    };
+  }
+
+  async getMyContributions(): Promise<ReaderContribution[]> {
+    const { data, error } = await this.sb.rpc("get_my_contributions");
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) return [];
+      throw mapPaymentError(error);
+    }
+    return ((data ?? []) as any[]).map((r) => ({
+      id: String(r.id),
+      kind: r.kind,
+      author_id: r.author_id ?? null,
+      author_name: r.author_name ?? null,
+      author_username: r.author_username ?? null,
+      story_title_snapshot: r.story_title_snapshot ?? null,
+      amount_taka: Number(r.amount_taka),
+      trx_id: String(r.trx_id),
+      status: r.status,
+      reject_reason: String(r.reject_reason ?? ""),
+      created_at: String(r.created_at),
+      reviewed_at: r.reviewed_at ?? null,
+    }));
+  }
+
+  async getMyPayoutSettings(): Promise<AuthorPayoutSettings | null> {
+    const me = await this.uid();
+    const { data, error } = await this.sb
+      .from("author_payout_settings")
+      .select("author_id, bkash_number, tips_enabled, terms_accepted_at, updated_at")
+      .eq("author_id", me)
+      .maybeSingle();
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) {
+        return {
+          configured: false,
+          author_id: me,
+          bkash_number: null,
+          tips_enabled: false,
+          terms_accepted_at: null,
+          updated_at: null,
+        };
+      }
+      throw mapPaymentError(error);
+    }
+    if (!data) {
+      return {
+        configured: true,
+        author_id: me,
+        bkash_number: null,
+        tips_enabled: false,
+        terms_accepted_at: null,
+        updated_at: null,
+      };
+    }
+    return {
+      configured: true,
+      author_id: String(data.author_id),
+      bkash_number: data.bkash_number ?? null,
+      tips_enabled: Boolean(data.tips_enabled),
+      terms_accepted_at: data.terms_accepted_at ?? null,
+      updated_at: data.updated_at ?? null,
+    };
+  }
+
+  async updateMyPayoutSettings(input: {
+    tips_enabled: boolean;
+    bkash_number: string | null;
+  }): Promise<AuthorPayoutSettings> {
+    const { data, error } = await this.sb.rpc("update_my_payout_settings", {
+      p_tips_enabled: input.tips_enabled,
+      p_bkash_number: input.bkash_number,
+    });
+    if (error) throw mapPaymentError(error);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      configured: true,
+      author_id: String(row.author_id),
+      bkash_number: row.bkash_number ?? null,
+      tips_enabled: Boolean(row.tips_enabled),
+      terms_accepted_at: row.terms_accepted_at ?? null,
+      updated_at: row.updated_at ?? null,
+    };
+  }
+
+  async getMyAuthorEarningsSummary(): Promise<AuthorEarningsSummary> {
+    const { data, error } = await this.sb.rpc("get_my_author_earnings_summary");
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) {
+        return {
+          configured: false,
+          pending_gross_taka: 0,
+          pending_net_taka: 0,
+          held_taka: 0,
+          available_taka: 0,
+          total_paid_out_taka: 0,
+          total_earned_taka: 0,
+        };
+      }
+      throw mapPaymentError(error);
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      configured: true,
+      pending_gross_taka: Number(row?.pending_gross_taka ?? 0),
+      pending_net_taka: Number(row?.pending_net_taka ?? 0),
+      held_taka: Number(row?.held_taka ?? 0),
+      available_taka: Number(row?.available_taka ?? 0),
+      total_paid_out_taka: Number(row?.total_paid_out_taka ?? 0),
+      total_earned_taka: Number(row?.total_earned_taka ?? 0),
+    };
+  }
+
+  async getMyAuthorTipHistory(): Promise<AuthorTipHistoryItem[]> {
+    const { data, error } = await this.sb.rpc("get_my_author_tip_history");
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) return [];
+      throw mapPaymentError(error);
+    }
+    return ((data ?? []) as any[]).map((r) => ({
+      id: String(r.id),
+      story_id: r.story_id ?? null,
+      story_title_snapshot: r.story_title_snapshot ?? null,
+      gross_taka: Number(r.gross_taka),
+      author_net_taka: Number(r.author_net_taka),
+      status: r.status,
+      display_name: String(r.display_name ?? ""),
+      is_anonymous: Boolean(r.is_anonymous),
+      message: String(r.message ?? ""),
+      created_at: String(r.created_at),
+      reviewed_at: r.reviewed_at ?? null,
+      available_at: r.available_at ?? null,
+    }));
+  }
+
+  async getMyAuthorPayouts(): Promise<AuthorPayout[]> {
+    const me = await this.uid();
+    const { data, error } = await this.sb
+      .from("author_payouts")
+      .select("id, author_id, amount_taka, payout_trx_id, paid_by, paid_at, note, created_at")
+      .eq("author_id", me)
+      .order("paid_at", { ascending: false });
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) return [];
+      throw mapPaymentError(error);
+    }
+    return ((data ?? []) as any[]).map((r) => ({
+      id: String(r.id),
+      author_id: String(r.author_id),
+      amount_taka: Number(r.amount_taka),
+      payout_trx_id: String(r.payout_trx_id),
+      paid_by: String(r.paid_by),
+      paid_at: String(r.paid_at),
+      note: String(r.note ?? ""),
+      created_at: String(r.created_at),
+    }));
+  }
+
+  async adminGetSitePaymentSettings(): Promise<SitePaymentSettings> {
+    const { data, error } = await this.sb
+      .from("site_payment_settings")
+      .select("bkash_number, payments_enabled, guest_submissions_enabled, updated_at")
+      .eq("id", true)
+      .maybeSingle();
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) {
+        return {
+          configured: false,
+          bkash_number: null,
+          payments_enabled: false,
+          guest_submissions_enabled: false,
+          updated_at: null,
+        };
+      }
+      throw mapPaymentError(error);
+    }
+    return {
+      configured: true,
+      bkash_number: data?.bkash_number ?? null,
+      payments_enabled: Boolean(data?.payments_enabled),
+      guest_submissions_enabled: Boolean(data?.guest_submissions_enabled),
+      updated_at: data?.updated_at ?? null,
+    };
+  }
+
+  async adminUpdateSitePaymentSettings(input: {
+    bkash_number: string | null;
+    payments_enabled: boolean;
+    guest_submissions_enabled?: boolean;
+  }): Promise<SitePaymentSettings> {
+    const { data, error } = await this.sb.rpc("admin_update_site_payment_settings", {
+      p_bkash_number: input.bkash_number,
+      p_payments_enabled: input.payments_enabled,
+      p_guest_submissions_enabled: Boolean(input.guest_submissions_enabled),
+    });
+    if (error) throw mapPaymentError(error);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      configured: true,
+      bkash_number: row?.bkash_number ?? null,
+      payments_enabled: Boolean(row?.payments_enabled),
+      guest_submissions_enabled: Boolean(row?.guest_submissions_enabled),
+      updated_at: row?.updated_at ?? null,
+    };
+  }
+
+  async adminListPaymentSubmissions(
+    status?: PaymentSubmissionStatus | null,
+  ): Promise<AdminPaymentSubmission[]> {
+    const { data, error } = await this.sb.rpc("admin_list_payment_submissions", {
+      p_status: status ?? null,
+    });
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) return [];
+      throw mapPaymentError(error);
+    }
+    return ((data ?? []) as any[]).map((r) => ({
+      id: String(r.id),
+      kind: r.kind,
+      author_id: r.author_id ?? null,
+      author_name: r.author_name ?? null,
+      author_username: r.author_username ?? null,
+      story_id: r.story_id ?? null,
+      story_title_snapshot: r.story_title_snapshot ?? null,
+      reader_id: r.reader_id ?? null,
+      reader_username: r.reader_username ?? null,
+      display_name: String(r.display_name ?? ""),
+      is_anonymous: Boolean(r.is_anonymous),
+      message: String(r.message ?? ""),
+      amount_taka: Number(r.amount_taka),
+      trx_id: String(r.trx_id),
+      sender_last4: String(r.sender_last4),
+      status: r.status,
+      reviewed_by: r.reviewed_by ?? null,
+      reviewed_at: r.reviewed_at ?? null,
+      reject_reason: String(r.reject_reason ?? ""),
+      created_at: String(r.created_at),
+    }));
+  }
+
+  async adminApprovePaymentSubmission(
+    submissionId: string,
+    confirmedAmountTaka: number,
+  ): Promise<void> {
+    const { error } = await this.sb.rpc("admin_approve_payment_submission", {
+      p_submission_id: submissionId,
+      p_confirmed_amount_taka: confirmedAmountTaka,
+    });
+    if (error) throw mapPaymentError(error);
+  }
+
+  async adminRejectPaymentSubmission(submissionId: string, reason: string): Promise<void> {
+    const { error } = await this.sb.rpc("admin_reject_payment_submission", {
+      p_submission_id: submissionId,
+      p_reason: reason,
+    });
+    if (error) throw mapPaymentError(error);
+  }
+
+  async adminReversePaymentSubmission(submissionId: string, reason = ""): Promise<void> {
+    const { error } = await this.sb.rpc("admin_reverse_payment_submission", {
+      p_submission_id: submissionId,
+      p_reason: reason,
+    });
+    if (error) throw mapPaymentError(error);
+  }
+
+  async adminRecordAuthorPayout(input: {
+    author_id: string;
+    amount_taka: number;
+    payout_trx_id: string;
+    paid_at?: string;
+    note?: string;
+  }): Promise<AuthorPayout> {
+    const { data, error } = await this.sb.rpc("admin_record_author_payout", {
+      p_author_id: input.author_id,
+      p_amount_taka: input.amount_taka,
+      p_payout_trx_id: input.payout_trx_id,
+      p_paid_at: input.paid_at ?? new Date().toISOString(),
+      p_note: input.note ?? "",
+    });
+    if (error) throw mapPaymentError(error);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      id: String(row.id),
+      author_id: String(row.author_id),
+      amount_taka: Number(row.amount_taka),
+      payout_trx_id: String(row.payout_trx_id),
+      paid_by: String(row.paid_by),
+      paid_at: String(row.paid_at),
+      note: String(row.note ?? ""),
+      created_at: String(row.created_at),
+    };
+  }
+
+  async adminListAuthorBalances(): Promise<AdminAuthorBalance[]> {
+    const { data, error } = await this.sb.rpc("admin_list_author_balances");
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) return [];
+      throw mapPaymentError(error);
+    }
+    return ((data ?? []) as any[]).map((r) => ({
+      author_id: String(r.author_id),
+      username: String(r.username),
+      display_name: String(r.display_name),
+      tips_enabled: Boolean(r.tips_enabled),
+      bkash_number: r.bkash_number ?? null,
+      available_taka: Number(r.available_taka ?? 0),
+      held_taka: Number(r.held_taka ?? 0),
+      total_paid_out_taka: Number(r.total_paid_out_taka ?? 0),
+      pending_net_taka: Number(r.pending_net_taka ?? 0),
+    }));
+  }
+
+  async adminListAuthorEarnings(): Promise<AuthorEarningEntry[]> {
+    const { data, error } = await this.sb.rpc("admin_list_author_earnings");
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) return [];
+      throw mapPaymentError(error);
+    }
+    return ((data ?? []) as any[]).map((r) => ({
+      id: String(r.id),
+      submission_id: String(r.submission_id),
+      entry_type: r.entry_type,
+      reverses_earning_id: r.reverses_earning_id ?? null,
+      author_id: String(r.author_id),
+      author_username: r.author_username ?? undefined,
+      gross_taka: Number(r.gross_taka),
+      fee_taka: Number(r.fee_taka),
+      net_taka: Number(r.net_taka),
+      available_at: String(r.available_at),
+      created_at: String(r.created_at),
+    }));
+  }
+
+  async adminListAuthorPayouts(): Promise<AuthorPayout[]> {
+    const { data, error } = await this.sb.rpc("admin_list_author_payouts");
+    if (error) {
+      if (isMissingPaymentsSchemaError(error)) return [];
+      throw mapPaymentError(error);
+    }
+    return ((data ?? []) as any[]).map((r) => ({
+      id: String(r.id),
+      author_id: String(r.author_id),
+      author_username: r.author_username ?? undefined,
+      amount_taka: Number(r.amount_taka),
+      payout_trx_id: String(r.payout_trx_id),
+      paid_by: String(r.paid_by),
+      paid_at: String(r.paid_at),
+      note: String(r.note ?? ""),
+      created_at: String(r.created_at),
+    }));
   }
 }
 

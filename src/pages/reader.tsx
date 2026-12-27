@@ -7,6 +7,7 @@ import { useApp } from "../lib/app-context";
 import { Layout } from "../components/layout";
 import { ButtonLink, EmptyState, Spinner } from "../components/ui";
 import { CommentSection } from "../components/comments";
+import { AuthorTipBlock, SupportGolpoNeerBlock } from "../components/support-payment";
 import { ReaderChapterSkeleton } from "../components/skeleton";
 import { ReportDialog } from "../components/report-dialog";
 import { PENDING_KEEP_KEY, QuoteStudio, type PendingKeepsake } from "../components/quote-studio";
@@ -975,6 +976,24 @@ export function ReaderPage() {
           <p className="mx-3 sm:mx-0 mt-6 rounded-xl bg-sage px-4 py-3 text-center text-sm text-ink-soft">
             {t("reader", "storyEnd")}
           </p>
+        )}
+
+        {!next && (story.origin_type ?? "original") === "original" && !story.pd_verified && (
+          <AuthorTipBlock
+            authorId={story.author_id}
+            authorUsername={story.author?.username}
+            authorDisplayName={story.author?.display_name ?? username}
+            storyId={story.id}
+            storyTitle={story.title}
+            className="mx-3 sm:mx-0 mt-4"
+          />
+        )}
+
+        {!next && (story.origin_type === "classic" || Boolean(story.pd_verified)) && story.status === "complete" && (
+          <SupportGolpoNeerBlock
+            variant="classic-end"
+            className="mx-3 sm:mx-0 mt-4"
+          />
         )}
         </div>
 

@@ -9,27 +9,39 @@
  * in the browser. Never use this provider with real user data.
  */
 import type {
+  AdminAuthorBalance,
+  AdminMetrics,
+  AdminPaymentSubmission,
   Anthology,
   AnthologyInput,
   AnthologyStatus,
   AnthologySubmission,
-  UsernameRedirect,
-  StorySlugRedirect,
-  AdminMetrics,
   Appeal,
   AppealStatus,
   AppealTarget,
   AppNotification,
+  AuthorEarningEntry,
+  AuthorEarningsSummary,
+  AuthorPayout,
+  AuthorPayoutSettings,
+  AuthorTipHistoryItem,
   Chapter,
   ChapterListItem,
   Comment,
+  CuratedShelf,
   Keepsake,
+  KeepsakeLicence,
   KeepsakeTemplate,
   ModerationEvent,
   NotificationPrefs,
   NotificationType,
+  PaymentSubmissionInput,
+  PaymentSubmissionReceipt,
+  PaymentSubmissionStatus,
   Profile,
   PublicKeepsake,
+  PublicPaymentSettings,
+  ReaderContribution,
   ReadingDayActivity,
   ReadingDayEntry,
   ReadingPosition,
@@ -40,11 +52,12 @@ import type {
   SentMessage,
   Session,
   ShelfLayout,
+  SitePaymentSettings,
   Story,
+  StorySlugRedirect,
   StoryStatus,
-  CuratedShelf,
-  KeepsakeLicence,
   UserBadgeId,
+  UsernameRedirect,
   WriterLeaderboardEntry,
 } from "../types";
 import type {
@@ -72,6 +85,27 @@ import {
   readingMinutes,
   slugify,
 } from "../utils";
+import {
+  DEMO_BKASH_NUMBER,
+  HOLD_DAYS,
+  MAX_TIP_TAKA,
+  MIN_PAYOUT_TAKA,
+  MIN_TIP_TAKA,
+  PAYMENT_DISPLAY_NAME_MAX,
+  PAYMENT_MESSAGE_MAX,
+  PAYOUT_NOTE_MAX,
+  PLATFORM_ACCOUNT_USERNAME,
+  RATE_LIMIT_GUEST_PENDING_QUEUE_CAP,
+  RATE_LIMIT_LAST4_PENDING_PER_HOUR,
+  RATE_LIMIT_READER_PENDING_PER_HOUR,
+  REJECT_REASON_MAX,
+  computeTipSplit,
+  deriveAuthorBalances,
+  isValidBkashNumber,
+  isValidSenderLast4,
+  isValidTrxId,
+  normalizeTrxId,
+} from "../payments";
 
 const LS_KEY = "golpoghor-demo-v1";
 
@@ -112,6 +146,41 @@ interface DemoDB {
   /** Pack D2 anthology contests. */
   anthologies: Anthology[];
   anthologySubmissions: AnthologySubmission[];
+  /** Author Tips + Support GolpoNeer (demo parity). */
+  sitePaymentSettings: {
+    bkash_number: string | null;
+    payments_enabled: boolean;
+    guest_submissions_enabled: boolean;
+    updated_at: string | null;
+  };
+  authorPayoutSettings: {
+    author_id: string;
+    bkash_number: string | null;
+    tips_enabled: boolean;
+    terms_accepted_at: string | null;
+    updated_at: string;
+  }[];
+  paymentSubmissions: {
+    id: string;
+    kind: "tip" | "support";
+    author_id: string | null;
+    story_id: string | null;
+    story_title_snapshot: string | null;
+    reader_id: string | null;
+    display_name: string;
+    is_anonymous: boolean;
+    message: string;
+    amount_taka: number;
+    trx_id: string;
+    sender_last4: string;
+    status: PaymentSubmissionStatus;
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+    reject_reason: string;
+    created_at: string;
+  }[];
+  authorEarnings: AuthorEarningEntry[];
+  authorPayouts: AuthorPayout[];
   sessionUserId: string | null;
 }
 
@@ -247,6 +316,143 @@ function seed(): DemoDB {
       },
     ],
     anthologySubmissions: [],
+    sitePaymentSettings: {
+      bkash_number: DEMO_BKASH_NUMBER,
+      payments_enabled: true,
+      guest_submissions_enabled: false,
+      updated_at: daysAgo(1),
+    },
+    authorPayoutSettings: [
+      {
+        author_id: "11111111-1111-4111-8111-111111111111", // nusrat_rahman
+        bkash_number: DEMO_BKASH_NUMBER,
+        tips_enabled: true,
+        terms_accepted_at: daysAgo(20),
+        updated_at: daysAgo(20),
+      },
+    ],
+    paymentSubmissions: (() => {
+      const nusratId = "11111111-1111-4111-8111-111111111111";
+      const tanvirId = "22222222-2222-4222-8222-222222222222";
+      const adminId = "44444444-4444-4444-8444-444444444444";
+      const borsha = stories.find((s) => s.slug === "borshar-chithi");
+      return [
+        {
+          id: "demo-pay-sub-1",
+          kind: "tip" as const,
+          author_id: nusratId,
+          story_id: borsha?.id ?? null,
+          story_title_snapshot: borsha?.title ?? "বর্ষার চিঠি",
+          reader_id: tanvirId,
+          display_name: "Tanvir Ahmed",
+          is_anonymous: false,
+          message: "দারুণ গল্প! পরের অধ্যায়ের অপেক্ষায়।",
+          amount_taka: 1000,
+          trx_id: "DEMO1000AA",
+          sender_last4: "4321",
+          status: "approved" as const,
+          reviewed_by: adminId,
+          reviewed_at: daysAgo(12),
+          reject_reason: "",
+          created_at: daysAgo(12),
+        },
+        {
+          id: "demo-pay-sub-2",
+          kind: "tip" as const,
+          author_id: nusratId,
+          story_id: null,
+          story_title_snapshot: null,
+          reader_id: null,
+          display_name: "Anonymous",
+          is_anonymous: true,
+          message: "",
+          amount_taka: 100,
+          trx_id: "DEMO0100BB",
+          sender_last4: "7788",
+          status: "approved" as const,
+          reviewed_by: adminId,
+          reviewed_at: daysAgo(2),
+          reject_reason: "",
+          created_at: daysAgo(2),
+        },
+        {
+          id: "demo-pay-sub-3",
+          kind: "tip" as const,
+          author_id: nusratId,
+          story_id: borsha?.id ?? null,
+          story_title_snapshot: borsha?.title ?? "বর্ষার চিঠি",
+          reader_id: tanvirId,
+          display_name: "Tanvir Ahmed",
+          is_anonymous: false,
+          message: "বর্ষার আবহটা অসাধারণ।",
+          amount_taka: 50,
+          trx_id: "DEMO0050CC",
+          sender_last4: "1122",
+          status: "pending" as const,
+          reviewed_by: null,
+          reviewed_at: null,
+          reject_reason: "",
+          created_at: daysAgo(0),
+        },
+        {
+          id: "demo-pay-sub-4",
+          kind: "support" as const,
+          author_id: null,
+          story_id: null,
+          story_title_snapshot: null,
+          reader_id: tanvirId,
+          display_name: "Tanvir Ahmed",
+          is_anonymous: false,
+          message: "Keep GolpoNeer open for everyone.",
+          amount_taka: 250,
+          trx_id: "DEMO0250DD",
+          sender_last4: "5566",
+          status: "pending" as const,
+          reviewed_by: null,
+          reviewed_at: null,
+          reject_reason: "",
+          created_at: daysAgo(0),
+        },
+      ];
+    })(),
+    authorEarnings: [
+      {
+        id: "demo-earn-1",
+        submission_id: "demo-pay-sub-1",
+        entry_type: "credit",
+        reverses_earning_id: null,
+        author_id: "11111111-1111-4111-8111-111111111111",
+        gross_taka: 1000,
+        fee_taka: 100,
+        net_taka: 900,
+        available_at: daysAgo(5), // past 7-day hold (approved 12d ago)
+        created_at: daysAgo(12),
+      },
+      {
+        id: "demo-earn-2",
+        submission_id: "demo-pay-sub-2",
+        entry_type: "credit",
+        reverses_earning_id: null,
+        author_id: "11111111-1111-4111-8111-111111111111",
+        gross_taka: 100,
+        fee_taka: 10,
+        net_taka: 90,
+        available_at: new Date(Date.now() + 5 * 86400000).toISOString(), // still in 7-day hold
+        created_at: daysAgo(2),
+      },
+    ],
+    authorPayouts: [
+      {
+        id: "demo-payout-1",
+        author_id: "11111111-1111-4111-8111-111111111111",
+        amount_taka: 500,
+        payout_trx_id: "DEMOPAY500",
+        paid_by: "44444444-4444-4444-8444-444444444444",
+        paid_at: daysAgo(3),
+        note: "Demo payout",
+        created_at: daysAgo(3),
+      },
+    ],
     sessionUserId: null,
   };
 }
@@ -318,6 +524,16 @@ export class DemoProvider implements DataProvider {
           db.shelf_items ??= [];
           db.anthologies ??= [];
           db.anthologySubmissions ??= [];
+          db.sitePaymentSettings ??= {
+            bkash_number: DEMO_BKASH_NUMBER,
+            payments_enabled: true,
+            guest_submissions_enabled: false,
+            updated_at: null,
+          };
+          db.authorPayoutSettings ??= [];
+          db.paymentSubmissions ??= [];
+          db.authorEarnings ??= [];
+          db.authorPayouts ??= [];
           db.finished ??= [];
           db.finishedChapters ??= [];
           db.commentLikes ??= [];
@@ -4014,5 +4230,630 @@ export class DemoProvider implements DataProvider {
     this.thumbXsStore.set(story.cover_path, story.cover_path);
     this.thumbXsDone.add(story.cover_path);
     return "created";
+  }
+
+  // ------------------------------------------------ payments (tips + support)
+  private requireAdmin(userId: string): Profile {
+    const p = this.db.profiles.find((x) => x.id === userId);
+    if (!p || p.role !== "admin") {
+      throw new AppError("adminOnly", "Only admins may perform this action.");
+    }
+    return p;
+  }
+
+  private authorHasPublishedOriginal(authorId: string): boolean {
+    return this.db.stories.some(
+      (s) =>
+        s.author_id === authorId &&
+        (s.status === "ongoing" || s.status === "complete") &&
+        (s.origin_type ?? "original") === "original" &&
+        !s.pd_verified &&
+        this.db.chapters.some((c) => c.story_id === s.id && c.status === "published"),
+    );
+  }
+
+  async getPublicPaymentSettings(): Promise<PublicPaymentSettings> {
+    const s = this.db.sitePaymentSettings;
+    const enabled = Boolean(s.payments_enabled && s.bkash_number);
+    return {
+      configured: true,
+      payments_enabled: enabled,
+      bkash_number: enabled ? s.bkash_number : null,
+      guest_submissions_enabled: Boolean(s.guest_submissions_enabled),
+    };
+  }
+
+  async checkAuthorTipEligibility(authorId: string): Promise<{ author_id: string; eligible: boolean }> {
+    const s = this.db.sitePaymentSettings;
+    if (!s.payments_enabled || !s.bkash_number) {
+      return { author_id: authorId, eligible: false };
+    }
+    const profile = this.db.profiles.find((p) => p.id === authorId);
+    if (!profile || profile.username.toLowerCase() === PLATFORM_ACCOUNT_USERNAME) {
+      return { author_id: authorId, eligible: false };
+    }
+    const aps = this.db.authorPayoutSettings.find((x) => x.author_id === authorId);
+    const hasValidDemoOrReal =
+      aps?.bkash_number === DEMO_BKASH_NUMBER ||
+      (aps?.bkash_number != null && isValidBkashNumber(aps.bkash_number));
+    if (!aps || !aps.tips_enabled || !hasValidDemoOrReal) {
+      return { author_id: authorId, eligible: false };
+    }
+    return { author_id: authorId, eligible: this.authorHasPublishedOriginal(authorId) };
+  }
+
+  async submitPaymentSubmission(input: PaymentSubmissionInput): Promise<PaymentSubmissionReceipt> {
+    const site = this.db.sitePaymentSettings;
+    if (!site.payments_enabled || !site.bkash_number) {
+      throw new AppError("paymentsDisabled", "Payments are not enabled yet.");
+    }
+    const callerId = this.sessionSync()?.user.id ?? null;
+    if (!callerId && !site.guest_submissions_enabled) {
+      throw new AppError("guestSubmissionsDisabled", "Please sign in to submit a payment.");
+    }
+    if (input.kind !== "tip" && input.kind !== "support") {
+      throw new AppError("invalidInput", "Invalid payment kind.");
+    }
+    if (
+      typeof input.amount_taka !== "number" ||
+      !Number.isInteger(input.amount_taka) ||
+      input.amount_taka < MIN_TIP_TAKA ||
+      input.amount_taka > MAX_TIP_TAKA
+    ) {
+      throw new AppError("invalidPaymentAmount", "Amount must be an integer between 20 and 5000.");
+    }
+    const trx = normalizeTrxId(input.trx_id ?? "");
+    if (!isValidTrxId(trx)) {
+      throw new AppError("invalidTrxId", "Invalid TrxID.");
+    }
+    const last4 = (input.sender_last4 ?? "").trim();
+    if (!isValidSenderLast4(last4)) {
+      throw new AppError("invalidSenderLast4", "Last 4 digits must be exactly 4 digits.");
+    }
+    const name = (input.display_name ?? "").trim();
+    const message = (input.message ?? "").trim();
+    if (name.length > PAYMENT_DISPLAY_NAME_MAX || message.length > PAYMENT_MESSAGE_MAX) {
+      throw new AppError("invalidInput", "Display name or message is too long.");
+    }
+
+    const hourAgo = Date.now() - 3600_000;
+    if (callerId) {
+      const readerCount = this.db.paymentSubmissions.filter(
+        (ps) =>
+          ps.reader_id === callerId &&
+          ps.status === "pending" &&
+          new Date(ps.created_at).getTime() > hourAgo,
+      ).length;
+      if (readerCount >= RATE_LIMIT_READER_PENDING_PER_HOUR) {
+        throw new AppError("rateLimitedReaderPayment", "Too many pending submissions in the last hour.");
+      }
+    } else {
+      const totalPending = this.db.paymentSubmissions.filter((ps) => ps.status === "pending").length;
+      if (totalPending >= RATE_LIMIT_GUEST_PENDING_QUEUE_CAP) {
+        throw new AppError("pendingQueueFull", "Guest queue is temporarily full.");
+      }
+    }
+    const last4Count = this.db.paymentSubmissions.filter(
+      (ps) =>
+        ps.sender_last4 === last4 &&
+        ps.status === "pending" &&
+        new Date(ps.created_at).getTime() > hourAgo,
+    ).length;
+    if (last4Count >= RATE_LIMIT_LAST4_PENDING_PER_HOUR) {
+      throw new AppError("rateLimitedLast4Payment", "Too many pending submissions from this number suffix.");
+    }
+
+    let storyTitleSnapshot: string | null = null;
+    if (input.kind === "support") {
+      if (input.author_id || input.story_id) {
+        throw new AppError("invalidInput", "Support GolpoNeer cannot specify an author or story.");
+      }
+    } else {
+      if (!input.author_id) {
+        throw new AppError("authorNotEligibleForTip", "Author is required.");
+      }
+      if (callerId && callerId === input.author_id) {
+        throw new AppError("selfTipNotAllowed", "Authors cannot tip themselves.");
+      }
+      const author = this.db.profiles.find((p) => p.id === input.author_id);
+      if (!author) {
+        throw new AppError("authorNotEligibleForTip", "Author not found.");
+      }
+      if (author.username.toLowerCase() === PLATFORM_ACCOUNT_USERNAME) {
+        throw new AppError("platformTipNotAllowed", "The golponeer account cannot receive tips.");
+      }
+      const aps = this.db.authorPayoutSettings.find((x) => x.author_id === author.id);
+      const validNum =
+        aps?.bkash_number === DEMO_BKASH_NUMBER ||
+        (aps?.bkash_number != null && isValidBkashNumber(aps.bkash_number));
+      if (!aps || !aps.tips_enabled || !validNum) {
+        throw new AppError("authorTipsDisabled", "This author is not currently accepting tips.");
+      }
+      if (input.story_id) {
+        const st = this.db.stories.find((s) => s.id === input.story_id);
+        const isPublic =
+          !!st &&
+          (st.status === "ongoing" || st.status === "complete") &&
+          this.db.chapters.some((c) => c.story_id === st.id && c.status === "published");
+        if (
+          !st ||
+          st.author_id !== author.id ||
+          !isPublic ||
+          (st.origin_type ?? "original") !== "original" ||
+          Boolean(st.pd_verified)
+        ) {
+          throw new AppError("storyNotEligibleForTip", "Tips are only allowed on published original stories.");
+        }
+        storyTitleSnapshot = st.title;
+      } else if (!this.authorHasPublishedOriginal(author.id)) {
+        throw new AppError("authorNotEligibleForTip", "Author has no published original stories.");
+      }
+    }
+
+    const activeDup = this.db.paymentSubmissions.some(
+      (ps) => ps.trx_id === trx && (ps.status === "pending" || ps.status === "approved"),
+    );
+    if (activeDup) {
+      throw new AppError("duplicateTrxId", "This TrxID is already pending or approved.");
+    }
+
+    const row = {
+      id: uuid(),
+      kind: input.kind,
+      author_id: input.kind === "tip" ? (input.author_id ?? null) : null,
+      story_id: input.kind === "tip" ? (input.story_id ?? null) : null,
+      story_title_snapshot: input.kind === "tip" ? storyTitleSnapshot : null,
+      reader_id: callerId,
+      display_name: input.is_anonymous ? "" : name,
+      is_anonymous: Boolean(input.is_anonymous),
+      message,
+      amount_taka: input.amount_taka,
+      trx_id: trx,
+      sender_last4: last4,
+      status: "pending" as const,
+      reviewed_by: null,
+      reviewed_at: null,
+      reject_reason: "",
+      created_at: new Date().toISOString(),
+    };
+    this.db.paymentSubmissions.unshift(row);
+    this.persist();
+    return {
+      submission_id: row.id,
+      trx_id: row.trx_id,
+      status: row.status,
+      amount_taka: row.amount_taka,
+      kind: row.kind,
+      created_at: row.created_at,
+    };
+  }
+
+  async getMyContributions(): Promise<ReaderContribution[]> {
+    const me = await this.requireUid();
+    return this.db.paymentSubmissions
+      .filter((ps) => ps.reader_id === me)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((ps) => {
+        const author = ps.author_id ? this.db.profiles.find((p) => p.id === ps.author_id) : undefined;
+        return {
+          id: ps.id,
+          kind: ps.kind,
+          author_id: ps.author_id,
+          author_name: author?.display_name ?? null,
+          author_username: author?.username ?? null,
+          story_title_snapshot: ps.story_title_snapshot,
+          amount_taka: ps.amount_taka,
+          trx_id: ps.trx_id,
+          status: ps.status,
+          reject_reason: ps.reject_reason,
+          created_at: ps.created_at,
+          reviewed_at: ps.reviewed_at,
+        };
+      });
+  }
+
+  async getMyPayoutSettings(): Promise<AuthorPayoutSettings | null> {
+    const me = await this.requireUid();
+    const row = this.db.authorPayoutSettings.find((x) => x.author_id === me);
+    if (!row) {
+      return {
+        configured: true,
+        author_id: me,
+        bkash_number: null,
+        tips_enabled: false,
+        terms_accepted_at: null,
+        updated_at: null,
+      };
+    }
+    return { configured: true, ...row };
+  }
+
+  async updateMyPayoutSettings(input: {
+    tips_enabled: boolean;
+    bkash_number: string | null;
+  }): Promise<AuthorPayoutSettings> {
+    const me = await this.requireUid();
+    const profile = this.db.profiles.find((p) => p.id === me);
+    if (profile?.username.toLowerCase() === PLATFORM_ACCOUNT_USERNAME) {
+      throw new AppError("platformTipNotAllowed", "The golponeer account cannot enable author tips.");
+    }
+    const existing = this.db.authorPayoutSettings.find((x) => x.author_id === me);
+    const num = input.bkash_number?.trim() || null;
+    if (num !== null && num !== DEMO_BKASH_NUMBER && !isValidBkashNumber(num)) {
+      throw new AppError("invalidBkashNumber", "Invalid bKash number.");
+    }
+    if (num === DEMO_BKASH_NUMBER && existing?.bkash_number !== DEMO_BKASH_NUMBER) {
+      throw new AppError("invalidBkashNumber", "Invalid bKash number.");
+    }
+    if (input.tips_enabled && !num) {
+      throw new AppError("bkashNumberRequired", "A payout bKash number is required.");
+    }
+    const now = new Date().toISOString();
+    if (existing) {
+      existing.bkash_number = num;
+      existing.tips_enabled = input.tips_enabled;
+      if (input.tips_enabled && !existing.terms_accepted_at) existing.terms_accepted_at = now;
+      existing.updated_at = now;
+      this.persist();
+      return { configured: true, ...existing };
+    }
+    const created = {
+      author_id: me,
+      bkash_number: num,
+      tips_enabled: input.tips_enabled,
+      terms_accepted_at: input.tips_enabled ? now : null,
+      updated_at: now,
+    };
+    this.db.authorPayoutSettings.push(created);
+    this.persist();
+    return { configured: true, ...created };
+  }
+
+  async getMyAuthorEarningsSummary(): Promise<AuthorEarningsSummary> {
+    const me = await this.requireUid();
+    const pending = this.db.paymentSubmissions.filter(
+      (ps) => ps.kind === "tip" && ps.author_id === me && ps.status === "pending",
+    );
+    const pendingGross = pending.reduce((sum, ps) => sum + ps.amount_taka, 0);
+    const pendingNet = pending.reduce((sum, ps) => sum + computeTipSplit(ps.amount_taka).authorNetTaka, 0);
+    const earnings = this.db.authorEarnings.filter((e) => e.author_id === me);
+    const payouts = this.db.authorPayouts.filter((p) => p.author_id === me);
+    const derived = deriveAuthorBalances(earnings, payouts);
+    return {
+      configured: true,
+      pending_gross_taka: pendingGross,
+      pending_net_taka: pendingNet,
+      held_taka: derived.heldTaka,
+      available_taka: derived.availableTaka,
+      total_paid_out_taka: derived.totalPaidOutTaka,
+      total_earned_taka: derived.totalNetEarnedTaka,
+    };
+  }
+
+  async getMyAuthorTipHistory(): Promise<AuthorTipHistoryItem[]> {
+    const me = await this.requireUid();
+    return this.db.paymentSubmissions
+      .filter(
+        (ps) =>
+          ps.kind === "tip" &&
+          ps.author_id === me &&
+          (ps.status === "pending" || ps.status === "approved" || ps.status === "reversed"),
+      )
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((ps) => {
+        const credit = this.db.authorEarnings.find(
+          (e) => e.submission_id === ps.id && e.entry_type === "credit",
+        );
+        return {
+          id: ps.id,
+          story_id: ps.story_id,
+          story_title_snapshot: ps.story_title_snapshot,
+          gross_taka: ps.amount_taka,
+          author_net_taka: computeTipSplit(ps.amount_taka).authorNetTaka,
+          status: ps.status as "pending" | "approved" | "reversed",
+          display_name: ps.is_anonymous ? "" : ps.display_name,
+          is_anonymous: ps.is_anonymous,
+          message: ps.message,
+          created_at: ps.created_at,
+          reviewed_at: ps.reviewed_at,
+          available_at: credit?.available_at ?? null,
+        };
+      });
+  }
+
+  async getMyAuthorPayouts(): Promise<AuthorPayout[]> {
+    const me = await this.requireUid();
+    return this.db.authorPayouts
+      .filter((p) => p.author_id === me)
+      .sort((a, b) => b.paid_at.localeCompare(a.paid_at))
+      .map((p) => ({ ...p }));
+  }
+
+  async adminGetSitePaymentSettings(): Promise<SitePaymentSettings> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    return { configured: true, ...this.db.sitePaymentSettings };
+  }
+
+  async adminUpdateSitePaymentSettings(input: {
+    bkash_number: string | null;
+    payments_enabled: boolean;
+    guest_submissions_enabled?: boolean;
+  }): Promise<SitePaymentSettings> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    const num = input.bkash_number?.trim() || null;
+    const keepingDemoSeed =
+      num === DEMO_BKASH_NUMBER && this.db.sitePaymentSettings.bkash_number === DEMO_BKASH_NUMBER;
+    if (num !== null && !keepingDemoSeed && !isValidBkashNumber(num)) {
+      throw new AppError("invalidBkashNumber", "Invalid bKash number.");
+    }
+    if (input.payments_enabled && !num) {
+      throw new AppError("bkashNumberRequired", "A receiving bKash number is required.");
+    }
+    if (input.guest_submissions_enabled) {
+      throw new AppError(
+        "guestSubmissionsDisabled",
+        "Guest submissions require server-side Turnstile verification first.",
+      );
+    }
+    this.db.sitePaymentSettings = {
+      bkash_number: num,
+      payments_enabled: input.payments_enabled,
+      guest_submissions_enabled: false,
+      updated_at: new Date().toISOString(),
+    };
+    this.persist();
+    return { configured: true, ...this.db.sitePaymentSettings };
+  }
+
+  async adminListPaymentSubmissions(
+    status?: PaymentSubmissionStatus | null,
+  ): Promise<AdminPaymentSubmission[]> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    return this.db.paymentSubmissions
+      .filter((ps) => !status || ps.status === status)
+      .sort((a, b) => {
+        if (a.status === "pending" && b.status !== "pending") return -1;
+        if (a.status !== "pending" && b.status === "pending") return 1;
+        return b.created_at.localeCompare(a.created_at);
+      })
+      .map((ps) => {
+        const author = ps.author_id ? this.db.profiles.find((p) => p.id === ps.author_id) : undefined;
+        const reader = ps.reader_id ? this.db.profiles.find((p) => p.id === ps.reader_id) : undefined;
+        return {
+          ...ps,
+          author_name: author?.display_name ?? null,
+          author_username: author?.username ?? null,
+          reader_username: reader?.username ?? null,
+        };
+      });
+  }
+
+  async adminApprovePaymentSubmission(
+    submissionId: string,
+    confirmedAmountTaka: number,
+  ): Promise<void> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    const sub = this.db.paymentSubmissions.find((ps) => ps.id === submissionId);
+    if (!sub) throw new AppError("notFound", "Submission not found.");
+    if (sub.status !== "pending") {
+      throw new AppError("invalidPaymentTransition", "Only pending submissions can be approved.");
+    }
+    if (confirmedAmountTaka !== sub.amount_taka) {
+      throw new AppError("paymentAmountMismatch", "Confirmed amount does not match submitted amount.");
+    }
+    const now = new Date().toISOString();
+    sub.status = "approved";
+    sub.reviewed_by = me;
+    sub.reviewed_at = now;
+    if (sub.kind === "tip" && sub.author_id) {
+      const existsCredit = this.db.authorEarnings.some(
+        (e) => e.submission_id === sub.id && e.entry_type === "credit",
+      );
+      if (existsCredit) {
+        throw new AppError("invalidPaymentTransition", "Submission already credited.");
+      }
+      const split = computeTipSplit(sub.amount_taka);
+      this.db.authorEarnings.unshift({
+        id: uuid(),
+        submission_id: sub.id,
+        entry_type: "credit",
+        reverses_earning_id: null,
+        author_id: sub.author_id,
+        gross_taka: split.grossTaka,
+        fee_taka: split.platformFeeTaka,
+        net_taka: split.authorNetTaka,
+        available_at: new Date(Date.now() + HOLD_DAYS * 86400_000).toISOString(),
+        created_at: now,
+      });
+    }
+    this.persist();
+  }
+
+  async adminRejectPaymentSubmission(submissionId: string, reason: string): Promise<void> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    const trimmed = reason.trim();
+    if (!trimmed) throw new AppError("rejectReasonRequired", "Rejection reason is required.");
+    if (trimmed.length > REJECT_REASON_MAX) throw new AppError("invalidInput", "Reason too long.");
+    const sub = this.db.paymentSubmissions.find((ps) => ps.id === submissionId);
+    if (!sub) throw new AppError("notFound", "Submission not found.");
+    if (sub.status !== "pending") {
+      throw new AppError("invalidPaymentTransition", "Only pending submissions can be rejected.");
+    }
+    sub.status = "rejected";
+    sub.reviewed_by = me;
+    sub.reviewed_at = new Date().toISOString();
+    sub.reject_reason = trimmed;
+    this.persist();
+  }
+
+  async adminReversePaymentSubmission(submissionId: string, reason = ""): Promise<void> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    const sub = this.db.paymentSubmissions.find((ps) => ps.id === submissionId);
+    if (!sub) throw new AppError("notFound", "Submission not found.");
+    if (sub.status !== "approved") {
+      throw new AppError("invalidPaymentTransition", "Only approved submissions can be reversed.");
+    }
+    const trimmed = reason.trim();
+    if (trimmed.length > REJECT_REASON_MAX) throw new AppError("invalidInput", "Reason too long.");
+    if (sub.kind === "tip" && sub.author_id) {
+      const credit = this.db.authorEarnings.find(
+        (e) => e.submission_id === sub.id && e.entry_type === "credit",
+      );
+      if (!credit) throw new AppError("notFound", "Original credit entry not found.");
+      const alreadyReversed = this.db.authorEarnings.some(
+        (e) => e.reverses_earning_id === credit.id,
+      );
+      if (alreadyReversed) {
+        throw new AppError("invalidPaymentTransition", "Tip already reversed.");
+      }
+      const nowMs = Date.now();
+      if (new Date(credit.available_at).getTime() <= nowMs) {
+        const balances = deriveAuthorBalances(
+          this.db.authorEarnings.filter((e) => e.author_id === sub.author_id),
+          this.db.authorPayouts.filter((p) => p.author_id === sub.author_id),
+          nowMs,
+        );
+        if (balances.availableTaka - credit.net_taka < 0) {
+          throw new AppError(
+            "reversalWouldOverdraw",
+            "Reversing this available tip would make the author's available balance negative.",
+          );
+        }
+      }
+      this.db.authorEarnings.unshift({
+        id: uuid(),
+        submission_id: sub.id,
+        entry_type: "reversal",
+        reverses_earning_id: credit.id,
+        author_id: sub.author_id,
+        gross_taka: -credit.gross_taka,
+        fee_taka: -credit.fee_taka,
+        net_taka: -credit.net_taka,
+        available_at: credit.available_at,
+        created_at: new Date(nowMs).toISOString(),
+      });
+    }
+    sub.status = "reversed";
+    sub.reviewed_by = me;
+    sub.reviewed_at = new Date().toISOString();
+    if (trimmed) sub.reject_reason = trimmed;
+    this.persist();
+  }
+
+  async adminRecordAuthorPayout(input: {
+    author_id: string;
+    amount_taka: number;
+    payout_trx_id: string;
+    paid_at?: string;
+    note?: string;
+  }): Promise<AuthorPayout> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    if (
+      typeof input.amount_taka !== "number" ||
+      !Number.isInteger(input.amount_taka) ||
+      input.amount_taka < MIN_PAYOUT_TAKA
+    ) {
+      throw new AppError("payoutBelowMinimum", "Minimum payout is 500 taka.");
+    }
+    const trx = normalizeTrxId(input.payout_trx_id ?? "");
+    if (!isValidTrxId(trx)) {
+      throw new AppError("invalidTrxId", "Invalid payout TrxID.");
+    }
+    const note = (input.note ?? "").trim();
+    if (note.length > PAYOUT_NOTE_MAX) throw new AppError("invalidInput", "Note too long.");
+    const balances = deriveAuthorBalances(
+      this.db.authorEarnings.filter((e) => e.author_id === input.author_id),
+      this.db.authorPayouts.filter((p) => p.author_id === input.author_id),
+    );
+    if (input.amount_taka > balances.availableTaka) {
+      throw new AppError("payoutExceedsAvailable", "Payout exceeds available balance.");
+    }
+    if (this.db.authorPayouts.some((p) => p.payout_trx_id === trx)) {
+      throw new AppError("duplicatePayoutTrxId", "This payout TrxID has already been recorded.");
+    }
+    const now = new Date().toISOString();
+    const row: AuthorPayout = {
+      id: uuid(),
+      author_id: input.author_id,
+      amount_taka: input.amount_taka,
+      payout_trx_id: trx,
+      paid_by: me,
+      paid_at: input.paid_at ?? now,
+      note,
+      created_at: now,
+    };
+    this.db.authorPayouts.unshift(row);
+    this.persist();
+    return { ...row };
+  }
+
+  async adminListAuthorBalances(): Promise<AdminAuthorBalance[]> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    const ids = new Set<string>();
+    for (const s of this.db.authorPayoutSettings) ids.add(s.author_id);
+    for (const e of this.db.authorEarnings) ids.add(e.author_id);
+    for (const p of this.db.authorPayouts) ids.add(p.author_id);
+    for (const ps of this.db.paymentSubmissions) {
+      if (ps.author_id) ids.add(ps.author_id);
+    }
+    const out: AdminAuthorBalance[] = [];
+    for (const id of ids) {
+      const profile = this.db.profiles.find((p) => p.id === id);
+      if (!profile) continue;
+      const aps = this.db.authorPayoutSettings.find((x) => x.author_id === id);
+      const balances = deriveAuthorBalances(
+        this.db.authorEarnings.filter((e) => e.author_id === id),
+        this.db.authorPayouts.filter((p) => p.author_id === id),
+      );
+      const pendingNet = this.db.paymentSubmissions
+        .filter((ps) => ps.kind === "tip" && ps.author_id === id && ps.status === "pending")
+        .reduce((sum, ps) => sum + computeTipSplit(ps.amount_taka).authorNetTaka, 0);
+      out.push({
+        author_id: id,
+        username: profile.username,
+        display_name: profile.display_name,
+        tips_enabled: Boolean(aps?.tips_enabled),
+        bkash_number: aps?.bkash_number ?? null,
+        available_taka: balances.availableTaka,
+        held_taka: balances.heldTaka,
+        total_paid_out_taka: balances.totalPaidOutTaka,
+        pending_net_taka: pendingNet,
+      });
+    }
+    return out.sort(
+      (a, b) => b.available_taka - a.available_taka || a.username.localeCompare(b.username),
+    );
+  }
+
+  async adminListAuthorEarnings(): Promise<AuthorEarningEntry[]> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    return this.db.authorEarnings
+      .slice()
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((e) => ({
+        ...e,
+        author_username: this.db.profiles.find((p) => p.id === e.author_id)?.username,
+      }));
+  }
+
+  async adminListAuthorPayouts(): Promise<AuthorPayout[]> {
+    const me = await this.requireUid();
+    this.requireAdmin(me);
+    return this.db.authorPayouts
+      .slice()
+      .sort((a, b) => b.paid_at.localeCompare(a.paid_at))
+      .map((p) => ({
+        ...p,
+        author_username: this.db.profiles.find((pr) => pr.id === p.author_id)?.username,
+      }));
   }
 }

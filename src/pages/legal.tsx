@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useApp } from "../lib/app-context";
 import { Layout } from "../components/layout";
+import { SupportGolpoNeerBlock } from "../components/support-payment";
 import { usePageMeta, useJsonLd } from "../lib/page-meta";
 
 import { DOCS, EMAIL } from "../lib/legal-docs";
@@ -107,6 +108,9 @@ export function LegalPage({ slug }: { slug: keyof typeof DOCS }) {
             </section>
           )}
         </div>
+        {slug === "about" && (
+          <SupportGolpoNeerBlock showLearnMore className="mt-6" />
+        )}
         <nav className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-river" aria-label="Legal">
           {others.map((k) => (
             <Link key={k} to={k === "keepsakes" ? "/keepsakes-policy" : `/${k}`} className="hover:underline">
