@@ -169,6 +169,7 @@ const files = [
   "supabase/migrations/20261225230000_pack_e.sql",
   "supabase/migrations/20261227120000_payments_tips_support.sql",
   "supabase/migrations/20261227150000_payment_notifications.sql",
+  "supabase/migrations/20261227180000_payout_settings_ambiguity_fix.sql",
   "supabase/seed.sql",
 ];
 
@@ -718,6 +719,72 @@ for (const f of files) {
     }
   }
 
+  // Payout settings ambiguity fix invariants (2026-12-27)
+  if (f.includes("27180000_payout_settings_ambiguity_fix")) {
+    const codeOnly = sql.replace(/--[^\n]*/g, "");
+    const fnNames = [...codeOnly.matchAll(/create\s+or\s+replace\s+function\s+public\.(\w+)/gi)].map((m) =>
+      m[1].toLowerCase(),
+    );
+    const expectedFns = ["update_my_payout_settings", "admin_record_author_payout"];
+    if (fnNames.length !== 2 || !expectedFns.every((n) => fnNames.includes(n))) {
+      errors.push(`${f}: expected exactly [${expectedFns.join(", ")}], found [${fnNames.join(", ")}]`);
+    }
+    if (/\bcreate\s+table\b|\balter\s+table\b|\bsite_payment_settings\b/i.test(codeOnly)) {
+      errors.push(`${f}: migration must be strictly scoped to the two affected RPCs (no table DDL or site_payment_settings changes)`);
+    }
+    for (const fn of expectedFns) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}\\b[\\s\\S]*?\\$\\$;`));
+      if (!m) {
+        errors.push(`${f}: missing function ${fn}`);
+      } else {
+        if (!/security definer/i.test(m[0])) errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set search_path = public, pg_temp/i.test(m[0]))
+          errors.push(`${f}: ${fn} must set search_path = public, pg_temp`);
+        if (!/as\s*\$\$\s*(?:--[^\n]*\n\s*)*#variable_conflict\s+use_column\b[\s\S]*?\bdeclare\b/i.test(m[0]))
+          errors.push(`${f}: ${fn} must set #variable_conflict use_column before declare`);
+      }
+      if (!new RegExp(`revoke all on function public\\.${fn}\\b[^;]*from public`, "i").test(sql))
+        errors.push(`${f}: ${fn} must revoke execute from public`);
+      if (!new RegExp(`grant execute on function public\\.${fn}\\b[^;]*to authenticated`, "i").test(sql))
+        errors.push(`${f}: ${fn} must grant execute to authenticated`);
+    }
+    const updFn = sql.match(/create or replace function public\.update_my_payout_settings\b[\s\S]*?\$\$;/);
+    if (updFn) {
+      for (const code of ["SIGN_IN_REQUIRED", "PLATFORM_TIP_NOT_ALLOWED", "INVALID_BKASH_NUMBER", "BKASH_NUMBER_REQUIRED"]) {
+        if (!updFn[0].includes(code))
+          errors.push(`${f}: update_my_payout_settings missing error code ${code}`);
+      }
+      if (!/when excluded\.tips_enabled and public\.author_payout_settings\.terms_accepted_at is null then now\(\)/i.test(updFn[0])) {
+        errors.push(`${f}: update_my_payout_settings must preserve terms_accepted_at`);
+      }
+    }
+    const payFn = sql.match(/create or replace function public\.admin_record_author_payout\b[\s\S]*?\$\$;/);
+    if (payFn) {
+      if (!/perform 1 from public\.author_payout_settings aps where aps\.author_id = p_author_id for update;/i.test(payFn[0])) {
+        errors.push(`${f}: admin_record_author_payout must qualify aps.author_id = p_author_id`);
+      }
+      if (!/pg_advisory_xact_lock/i.test(payFn[0])) {
+        errors.push(`${f}: admin_record_author_payout must acquire advisory lock`);
+      }
+      for (const code of ["ADMIN_ONLY", "PAYOUT_BELOW_MINIMUM", "INVALID_TRX_ID", "PAYOUT_EXCEEDS_AVAILABLE", "DUPLICATE_PAYOUT_TRX_ID"]) {
+        if (!payFn[0].includes(code))
+          errors.push(`${f}: admin_record_author_payout missing error code ${code}`);
+      }
+      if (!/'payout_recorded'/.test(payFn[0])) {
+        errors.push(`${f}: admin_record_author_payout must preserve payout_recorded notification insert`);
+      }
+      if (!/exception when others then\s+raise warning 'payment notification insert failed \(%\): %', SQLSTATE, SQLERRM;/i.test(payFn[0])) {
+        errors.push(`${f}: admin_record_author_payout must preserve isolated notification exception handler`);
+      }
+      for (const match of payFn[0].matchAll(/jsonb_build_object\(([\s\S]*?)\)/gi)) {
+        for (const forbidden of ["trx_id", "sender_last4", "bkash_number", "payout_trx_id", "reader_id", "reader_username"]) {
+          if (new RegExp(`\\b${forbidden}\\b`, "i").test(match[1]))
+            errors.push(`${f}: forbidden sensitive key '${forbidden}' found in payout_recorded notification data`);
+        }
+      }
+    }
+  }
+
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after
   // verifying on real PostgreSQL 16 that to_tsvector('simple', ...) is
   // STABLE and array_to_string() is not IMMUTABLE. Fail if either creeps
@@ -738,4 +805,214 @@ for (const f of files) {
     console.log("OK  ", f);
   }
 }
+
+// Cross-migration invariant: PL/pgSQL functions with RETURNS TABLE (...)
+// implicitly declare each output column name as an OUT variable in scope
+// inside the function body. Under PostgreSQL's default
+// plpgsql.variable_conflict = error, unqualified references to those names in
+// ON CONFLICT (...), WHERE/AND/OR/HAVING predicates, or UPDATE ... SET RHS
+// raise SQLSTATE 42702 (column reference is ambiguous -> HTTP 400).
+function readBalancedParens(str, openIdx) {
+  let depth = 0;
+  let i = openIdx;
+  let inLine = false;
+  let inBlock = false;
+  let inStr = false;
+  while (i < str.length) {
+    const c = str[i];
+    const n2 = str.slice(i, i + 2);
+    if (inLine) {
+      if (c === "\n") inLine = false;
+      i++;
+      continue;
+    }
+    if (inBlock) {
+      if (n2 === "*/") {
+        i += 2;
+        inBlock = false;
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (inStr) {
+      if (c === "'") {
+        if (str[i + 1] === "'") i += 2;
+        else {
+          i++;
+          inStr = false;
+        }
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (n2 === "--") {
+      inLine = true;
+      i += 2;
+      continue;
+    }
+    if (n2 === "/*") {
+      inBlock = true;
+      i += 2;
+      continue;
+    }
+    if (c === "'") {
+      inStr = true;
+      i++;
+      continue;
+    }
+    if (c === "(") depth++;
+    else if (c === ")") {
+      depth--;
+      if (depth === 0) return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
+function stripSqlComments(sql) {
+  return sql.replace(/--[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+}
+
+function stripSqlCommentsAndStrings(sql) {
+  let out = "";
+  let i = 0;
+  while (i < sql.length) {
+    const c = sql[i];
+    const n2 = sql.slice(i, i + 2);
+    if (n2 === "--") {
+      while (i < sql.length && sql[i] !== "\n") i++;
+      continue;
+    }
+    if (n2 === "/*") {
+      i += 2;
+      while (i < sql.length && sql.slice(i, i + 2) !== "*/") i++;
+      i += 2;
+      continue;
+    }
+    if (c === "'") {
+      out += "''";
+      i++;
+      while (i < sql.length) {
+        if (sql[i] === "'") {
+          if (sql[i + 1] === "'") i += 2;
+          else {
+            i++;
+            break;
+          }
+        } else {
+          i++;
+        }
+      }
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+function checkPlpgsqlReturnsTableAmbiguity(fileList) {
+  const latest = new Map();
+  const fnHeadRe = /create\s+or\s+replace\s+function\s+public\.(\w+)\s*\(/gi;
+
+  for (const f of fileList) {
+    if (!f.startsWith("supabase/migrations/")) continue;
+    const sql = readFileSync(join(root, f), "utf8");
+    fnHeadRe.lastIndex = 0;
+    let m;
+    while ((m = fnHeadRe.exec(sql)) !== null) {
+      const name = m[1].toLowerCase();
+      const argsOpen = m.index + m[0].length - 1;
+      const argsClose = readBalancedParens(sql, argsOpen);
+      if (argsClose === -1) continue;
+      const bodyStartDollar = sql.indexOf("$$", argsClose + 1);
+      if (bodyStartDollar === -1) continue;
+      const bodyEndDollar = sql.indexOf("$$", bodyStartDollar + 2);
+      if (bodyEndDollar === -1) continue;
+      const stmtSemi = sql.indexOf(";", bodyEndDollar + 2);
+      const headerPre = sql.slice(argsClose + 1, bodyStartDollar);
+      const headerPost = sql.slice(bodyEndDollar + 2, stmtSemi === -1 ? sql.length : stmtSemi);
+      const meta = `${stripSqlComments(headerPre)} ${stripSqlComments(headerPost)}`;
+      const isPlpgsql = /\blanguage\s+plpgsql\b/i.test(meta);
+      const rtMatch = stripSqlComments(headerPre).match(/\breturns\s+table\s*\(/i);
+      if (!rtMatch) {
+        latest.delete(name);
+        continue;
+      }
+      const rawPre = headerPre;
+      const rawRtMatch = rawPre.match(/\breturns\s+table\s*\(/i);
+      if (!rawRtMatch) {
+        latest.delete(name);
+        continue;
+      }
+      const rtOpen = rawRtMatch.index + rawRtMatch[0].length - 1;
+      const rtClose = readBalancedParens(rawPre, rtOpen);
+      if (rtClose === -1) continue;
+      const outCols = stripSqlComments(rawPre.slice(rtOpen + 1, rtClose))
+        .split(",")
+        .map((part) => part.trim().split(/\s+/)[0]?.toLowerCase())
+        .filter(Boolean);
+      const body = sql.slice(bodyStartDollar + 2, bodyEndDollar);
+      latest.set(name, { file: f, isPlpgsql, outCols, body });
+      fnHeadRe.lastIndex = stmtSemi === -1 ? bodyEndDollar + 2 : stmtSemi + 1;
+    }
+  }
+
+  const ambErrors = [];
+  const skipSetRhs = new Set([
+    "null", "true", "false", "default", "excluded", "now", "coalesce", "case", "when", "then", "else", "end",
+  ]);
+  for (const [name, info] of latest) {
+    if (!info.isPlpgsql || !info.outCols.length) continue;
+    const noComments = stripSqlComments(info.body);
+    const preamble = noComments.split(/\b(?:declare|begin)\b/i)[0] ?? "";
+    if (/#variable_conflict\s+use_column\b/i.test(preamble)) continue;
+
+    const code = stripSqlCommentsAndStrings(info.body);
+    const outSet = new Set(info.outCols);
+
+    for (const cm of code.matchAll(/\bon\s+conflict\s*\(([^)]+)\)/gi)) {
+      const elems = cm[1].split(",").map((x) => x.trim().toLowerCase());
+      for (const el of elems) {
+        if (outSet.has(el)) {
+          ambErrors.push(`${info.file}: ${name}() has ambiguous ON CONFLICT (${el}) colliding with RETURNS TABLE OUT variable`);
+        }
+      }
+    }
+
+    for (const wm of code.matchAll(/\b(?:where|and|or|having)\s+(?!not\b|exists\b)([a-z_][a-z0-9_]*)\s*(?:=|<>|!=|<|>|<=|>=|\bis\b|\bin\b|\blike\b|\bilike\b|~)/gi)) {
+      const ident = wm[1].toLowerCase();
+      if (outSet.has(ident)) {
+        const prevChar = wm.index > 0 ? code[wm.index - 1] : "";
+        if (prevChar === ".") continue;
+        ambErrors.push(`${info.file}: ${name}() has ambiguous predicate "${wm[0].trim()}" colliding with RETURNS TABLE OUT variable '${ident}'`);
+      }
+    }
+
+    for (const sm of code.matchAll(/\bset\s+([\s\S]*?)(?:\bwhere\b|\breturning\b|;)/gi)) {
+      const setClause = sm[1];
+      for (const assign of setClause.matchAll(/=\s*([a-z_][a-z0-9_]*)(?!\s*[.(])/gi)) {
+        const rhs = assign[1].toLowerCase();
+        if (skipSetRhs.has(rhs)) continue;
+        if (outSet.has(rhs)) {
+          ambErrors.push(`${info.file}: ${name}() has ambiguous SET RHS "${assign[0].trim()}" colliding with RETURNS TABLE OUT variable '${rhs}'`);
+        }
+      }
+    }
+  }
+  return ambErrors;
+}
+
+const ambiguityErrors = checkPlpgsqlReturnsTableAmbiguity(files);
+if (ambiguityErrors.length) {
+  failed = true;
+  console.log("FAIL plpgsql-returns-table-ambiguity");
+  ambiguityErrors.forEach((e) => console.log("  -", e));
+} else {
+  console.log("OK   plpgsql-returns-table-ambiguity");
+}
+
 process.exit(failed ? 1 : 0);
