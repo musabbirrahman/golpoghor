@@ -29,7 +29,13 @@ export type NotificationType =
   | "writer_milestone"
   | "writer_weekly_digest"
   | "anthology_open"
-  | "anthology_winners";
+  | "anthology_winners"
+  | "payment_approved"
+  | "payment_rejected"
+  | "payment_reversed"
+  | "tip_received"
+  | "tip_reversed"
+  | "payout_recorded";
 
 export type UserBadgeId =
   | "founder"
@@ -410,7 +416,7 @@ export interface AppNotification {
   user_id: string;
   sender_id?: string | null;
   type: NotificationType;
-  data: Record<string, string>;
+  data: Record<string, string | number | boolean | null | undefined>;
   link: string | null;
   is_read: boolean;
   created_at: string;

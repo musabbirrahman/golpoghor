@@ -21,10 +21,12 @@ globalThis.localStorage = {
 };
 globalThis.window = globalThis;
 
-const [{ DemoProvider }, payments] = await Promise.all([
+const [{ DemoProvider }, payments, notifMod] = await Promise.all([
   import("../src/lib/providers/demo-provider.ts"),
   import("../src/lib/payments.ts"),
+  import("../src/lib/notifications.ts"),
 ]);
+const { notificationText } = notifMod;
 
 const {
   DEMO_BKASH_NUMBER,
@@ -756,6 +758,337 @@ for (const [label, email] of [
     }),
     "pendingQueueFull",
   );
+}
+
+// ================================================================ 3. Payment notifications
+{
+  const FORBIDDEN_KEYS = ["trx_id", "sender_last4", "bkash_number", "payout_trx_id", "reader_id", "reader_username"];
+  const readNotifs = () => {
+    const db = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+    return db.notifications ?? [];
+  };
+  const paymentTypes = new Set([
+    "payment_approved",
+    "payment_rejected",
+    "payment_reversed",
+    "tip_received",
+    "tip_reversed",
+    "payout_recorded",
+  ]);
+  const getPayNotifs = () => readNotifs().filter((n) => paymentTypes.has(n.type));
+
+  const dpN = new DemoProvider();
+  dpN.resetDemo();
+  const storiesN = (await dpN.listStories({ limit: 20 })).stories;
+  const borshaN = storiesN.find((s) => s.slug === "borshar-chithi");
+  const nusratN = await dpN.getProfileByUsername("nusrat_rahman");
+  const tanvirN = await dpN.getProfileByUsername("tanvir_ahmed");
+
+  // 1) Submitting pending tip/support emits ZERO notifications (author silent on submit/pending)
+  await dpN.signIn("tanvir@golpoghor.demo", "golpoghor-demo-2026");
+  const namedTip = await dpN.submitPaymentSubmission({
+    kind: "tip",
+    author_id: nusratN.id,
+    story_id: borshaN.id,
+    amount_taka: 100,
+    trx_id: "NOTIFTP01",
+    sender_last4: "1122",
+    display_name: "Tanvir Ahmed",
+    is_anonymous: false,
+    message: "Loved the ending!",
+  });
+  const anonTip = await dpN.submitPaymentSubmission({
+    kind: "tip",
+    author_id: nusratN.id,
+    story_id: borshaN.id,
+    amount_taka: 50,
+    trx_id: "NOTIFTP02",
+    sender_last4: "1123",
+    display_name: "Should Not Leak",
+    is_anonymous: true,
+    message: "Keep writing!",
+  });
+  const rejTip = await dpN.submitPaymentSubmission({
+    kind: "tip",
+    author_id: nusratN.id,
+    story_id: borshaN.id,
+    amount_taka: 200,
+    trx_id: "NOTIFTP03",
+    sender_last4: "1124",
+    message: "Fake pending tip",
+  });
+  await dpN.signOut();
+  check("no payment notifications emitted on submit/pending", getPayNotifs().length === 0, `got ${getPayNotifs().length}`);
+
+  // 2) Rejecting a tip notifies ONLY the reader, never the author; double-reject emits no duplicate
+  await dpN.signIn("admin@golpoghor.demo", "golpoghor-demo-2026");
+  await dpN.adminRejectPaymentSubmission(rejTip.submission_id, "TrxID not found");
+  await expectErrorCode(
+    "double-reject rejected with no extra notification",
+    () => dpN.adminRejectPaymentSubmission(rejTip.submission_id, "Again"),
+    "invalidPaymentTransition",
+  );
+  await dpN.signOut();
+
+  // Submit support after rejection frees a pending slot under the 5/hr rate limit
+  await dpN.signIn("tanvir@golpoghor.demo", "golpoghor-demo-2026");
+  const supSub = await dpN.submitPaymentSubmission({
+    kind: "support",
+    amount_taka: 1000,
+    trx_id: "NOTIFSP01",
+    sender_last4: "1125",
+  });
+  await dpN.signOut();
+  await dpN.signIn("admin@golpoghor.demo", "golpoghor-demo-2026");
+  const afterReject = getPayNotifs();
+  check(
+    "reject notifies reader only (zero author notification)",
+    afterReject.length === 1 &&
+      afterReject[0].type === "payment_rejected" &&
+      afterReject[0].user_id === tanvirN.id &&
+      afterReject[0].sender_id === null &&
+      afterReject[0].link === "/settings/profile" &&
+      afterReject[0].data.kind === "tip" &&
+      afterReject[0].data.amount_taka === 200 &&
+      afterReject[0].data.reason === "TrxID not found",
+    JSON.stringify(afterReject),
+  );
+
+  // 3) Approving named tip notifies reader (payment_approved) + author (tip_received) once each
+  await dpN.adminApprovePaymentSubmission(namedTip.submission_id, 100);
+  await expectErrorCode(
+    "double-approve tip rejected with no duplicate notification",
+    () => dpN.adminApprovePaymentSubmission(namedTip.submission_id, 100),
+    "invalidPaymentTransition",
+  );
+  const afterNamed = getPayNotifs();
+  const rAppr = afterNamed.filter((n) => n.type === "payment_approved" && n.user_id === tanvirN.id);
+  const aRecv = afterNamed.filter((n) => n.type === "tip_received" && n.user_id === nusratN.id);
+  check(
+    "approve named tip creates exactly 1 payment_approved for reader with author_name",
+    rAppr.length === 1 &&
+      rAppr[0].data.kind === "tip" &&
+      rAppr[0].data.amount_taka === 100 &&
+      rAppr[0].data.author_name === nusratN.display_name &&
+      rAppr[0].sender_id === null &&
+      rAppr[0].link === "/settings/profile",
+    JSON.stringify(rAppr),
+  );
+  check(
+    "approve named tip creates exactly 1 tip_received for author with exact net_amount_taka",
+    aRecv.length === 1 &&
+      aRecv[0].data.amount_taka === 100 &&
+      aRecv[0].data.net_amount_taka === 90 &&
+      aRecv[0].data.is_anonymous === false &&
+      aRecv[0].data.reader_name === "Tanvir Ahmed" &&
+      aRecv[0].data.story_title === borshaN.title &&
+      aRecv[0].data.message === "Loved the ending!" &&
+      aRecv[0].sender_id === null &&
+      aRecv[0].link === "/settings/profile",
+    JSON.stringify(aRecv),
+  );
+
+  // 4) Approving anonymous tip MUST omit reader_name and render "A reader" / "একজন পাঠক"
+  await dpN.adminApprovePaymentSubmission(anonTip.submission_id, 50);
+  const anonRecv = getPayNotifs().filter((n) => n.type === "tip_received" && n.data.amount_taka === 50);
+  check(
+    "anonymous tip_received omits reader_name and sets is_anonymous=true",
+    anonRecv.length === 1 &&
+      anonRecv[0].data.is_anonymous === true &&
+      !("reader_name" in anonRecv[0].data) &&
+      anonRecv[0].data.net_amount_taka === 45,
+    JSON.stringify(anonRecv),
+  );
+  const anonEn = notificationText("en", anonRecv[0]);
+  const anonBn = notificationText("bn", anonRecv[0]);
+  check(
+    "anonymous tip renders 'A reader' / 'একজন পাঠক' and never leaks display name",
+    anonEn.body.includes("A reader") &&
+      anonBn.body.includes("একজন পাঠক") &&
+      !anonEn.body.includes("Should Not Leak") &&
+      !anonBn.body.includes("Should Not Leak"),
+    `${anonEn.body} | ${anonBn.body}`,
+  );
+
+  // 5) Approving support notifies reader ONLY (no author_name, no tip_received)
+  const tipCountBeforeSupport = getPayNotifs().filter((n) => n.type === "tip_received").length;
+  await dpN.adminApprovePaymentSubmission(supSub.submission_id, 1000);
+  const supAppr = getPayNotifs().filter((n) => n.type === "payment_approved" && n.data.kind === "support");
+  check(
+    "approve support notifies reader only without author_name",
+    supAppr.length === 1 &&
+      supAppr[0].user_id === tanvirN.id &&
+      !("author_name" in supAppr[0].data) &&
+      getPayNotifs().filter((n) => n.type === "tip_received").length === tipCountBeforeSupport,
+    JSON.stringify(supAppr),
+  );
+
+  // 6) Reversing approved tip notifies reader (payment_reversed) + author (tip_reversed) once each
+  await dpN.adminReversePaymentSubmission(namedTip.submission_id, "Bank chargeback");
+  await expectErrorCode(
+    "double-reverse tip rejected with no duplicate notification",
+    () => dpN.adminReversePaymentSubmission(namedTip.submission_id, "Again"),
+    "invalidPaymentTransition",
+  );
+  const revReader = getPayNotifs().filter((n) => n.type === "payment_reversed" && n.data.kind === "tip");
+  const revAuthor = getPayNotifs().filter((n) => n.type === "tip_reversed");
+  check(
+    "reverse tip creates exactly 1 payment_reversed for reader",
+    revReader.length === 1 &&
+      revReader[0].user_id === tanvirN.id &&
+      revReader[0].data.amount_taka === 100 &&
+      revReader[0].data.reason === "Bank chargeback" &&
+      revReader[0].sender_id === null,
+    JSON.stringify(revReader),
+  );
+  check(
+    "reverse tip creates exactly 1 tip_reversed for author with exact net_amount_taka and no reader identity",
+    revAuthor.length === 1 &&
+      revAuthor[0].user_id === nusratN.id &&
+      revAuthor[0].data.amount_taka === 100 &&
+      revAuthor[0].data.net_amount_taka === 90 &&
+      revAuthor[0].data.reason === "Bank chargeback" &&
+      !("reader_name" in revAuthor[0].data) &&
+      !("is_anonymous" in revAuthor[0].data) &&
+      revAuthor[0].sender_id === null,
+    JSON.stringify(revAuthor),
+  );
+
+  // 7) Reversing support notifies reader ONLY (no tip_reversed)
+  const tipRevBefore = getPayNotifs().filter((n) => n.type === "tip_reversed").length;
+  await dpN.adminReversePaymentSubmission(supSub.submission_id, "Duplicate payment");
+  const revSup = getPayNotifs().filter((n) => n.type === "payment_reversed" && n.data.kind === "support");
+  check(
+    "reverse support notifies reader only (no tip_reversed)",
+    revSup.length === 1 && getPayNotifs().filter((n) => n.type === "tip_reversed").length === tipRevBefore,
+    JSON.stringify(revSup),
+  );
+
+  // 8) Payout recorded notifies author once; duplicate payout fails with no extra notification
+  const rawN = JSON.parse(globalThis.localStorage.getItem("golpoghor-demo-v1"));
+  rawN.authorEarnings.push({
+    id: "demo-earn-notif-payout",
+    submission_id: "demo-pay-sub-1",
+    entry_type: "credit",
+    reverses_earning_id: null,
+    author_id: nusratN.id,
+    gross_taka: 667,
+    fee_taka: 67,
+    net_taka: 600,
+    available_at: new Date(Date.now() - 86400_000).toISOString(),
+    created_at: new Date(Date.now() - 8 * 86400_000).toISOString(),
+  });
+  globalThis.localStorage.setItem("golpoghor-demo-v1", JSON.stringify(rawN));
+  const dpNP = new DemoProvider();
+  await dpNP.signIn("admin@golpoghor.demo", "golpoghor-demo-2026");
+  await dpNP.adminRecordAuthorPayout({
+    author_id: nusratN.id,
+    amount_taka: 500,
+    payout_trx_id: "NOTIFPAY01",
+    note: "Monthly payout",
+  });
+  await expectErrorCode(
+    "duplicate payout rejected with no duplicate notification",
+    () => dpNP.adminRecordAuthorPayout({
+      author_id: nusratN.id,
+      amount_taka: 500,
+      payout_trx_id: "NOTIFPAY01",
+    }),
+    "duplicatePayoutTrxId",
+  );
+  const allPayNotifs = getPayNotifs();
+  const payoutNotifs = allPayNotifs.filter((n) => n.type === "payout_recorded");
+  check(
+    "payout_recorded created exactly once for author with only amount_taka",
+    payoutNotifs.length === 1 &&
+      payoutNotifs[0].user_id === nusratN.id &&
+      payoutNotifs[0].data.amount_taka === 500 &&
+      Object.keys(payoutNotifs[0].data).length === 1 &&
+      payoutNotifs[0].sender_id === null &&
+      payoutNotifs[0].link === "/settings/profile",
+    JSON.stringify(payoutNotifs),
+  );
+
+  // 9) Zero forbidden sensitive keys or non-null sender_id in ANY payment notification
+  const leaked = allPayNotifs.filter((n) =>
+    n.sender_id !== null ||
+    n.link !== "/settings/profile" ||
+    FORBIDDEN_KEYS.some((k) => k in (n.data ?? {})),
+  );
+  check(
+    "no payment notification contains sensitive keys or non-null sender_id",
+    leaked.length === 0,
+    leaked.length ? JSON.stringify(leaked) : `${allPayNotifs.length} rows clean`,
+  );
+
+  // 10) Exact localized rendering checks (BN + EN, Bangla digits, fallbacks, empty reason, long message truncation)
+  const mk = (type, data) => ({
+    id: "t",
+    user_id: "u",
+    sender_id: null,
+    type,
+    data,
+    link: "/settings/profile",
+    is_read: false,
+    created_at: new Date().toISOString(),
+  });
+  const enTipNoAuthor = notificationText("en", mk("payment_approved", { kind: "tip", amount_taka: 1000 }));
+  const bnTipNoAuthor = notificationText("bn", mk("payment_approved", { kind: "tip", amount_taka: 1000 }));
+  check(
+    "payment_approved (tip) fallback author + Bangla digits",
+    enTipNoAuthor.title === "Your tip was verified" &&
+      enTipNoAuthor.body === "Your ৳1,000 tip to the author has been verified. Thank you for supporting a writer." &&
+      bnTipNoAuthor.title === "আপনার টিপ যাচাই হয়েছে" &&
+      bnTipNoAuthor.body === "লেখক-কে দেওয়া আপনার ৳১,০০০ টিপ যাচাই হয়েছে। একজন লেখককে উৎসাহিত করার জন্য ধন্যবাদ।",
+    `${enTipNoAuthor.body} | ${bnTipNoAuthor.body}`,
+  );
+  const enSup = notificationText("en", mk("payment_approved", { kind: "support", amount_taka: 250 }));
+  const bnSup = notificationText("bn", mk("payment_approved", { kind: "support", amount_taka: 250 }));
+  check(
+    "payment_approved (support) exact copy BN+EN",
+    enSup.body === "Your ৳250 support for GolpoNeer has been verified. Thank you for keeping stories free." &&
+      bnSup.body === "গল্পনীড়ের জন্য আপনার ৳২৫০ সহায়তা যাচাই হয়েছে। গল্প সবার জন্য উন্মুক্ত রাখতে সাহায্য করার জন্য ধন্যবাদ।",
+  );
+  const enRejNoReason = notificationText("en", mk("payment_rejected", { kind: "support", amount_taka: 50 }));
+  const bnRejNoReason = notificationText("bn", mk("payment_rejected", { kind: "support", amount_taka: 50, reason: "" }));
+  check(
+    "payment_rejected omits ': {reason}' when empty/null",
+    enRejNoReason.body === "Your ৳50 payment could not be verified. Please check the TrxID and amount and submit again, or contact golponeer.app@gmail.com." &&
+      bnRejNoReason.body === "আপনার ৳৫০ পেমেন্টটি যাচাই করা যায়নি। অনুগ্রহ করে TrxID ও পরিমাণ মিলিয়ে আবার জমা দিন, অথবা golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+    `${enRejNoReason.body} | ${bnRejNoReason.body}`,
+  );
+  const enRevNoReason = notificationText("en", mk("payment_reversed", { kind: "tip", amount_taka: 100 }));
+  const bnTipRevNoReason = notificationText("bn", mk("tip_reversed", { amount_taka: 100, net_amount_taka: 90 }));
+  check(
+    "payment_reversed & tip_reversed omit ': {reason}' when empty/null",
+    enRevNoReason.body === "Your verified ৳100 payment was reversed. Contact golponeer.app@gmail.com if this looks wrong." &&
+      bnTipRevNoReason.body === "যাচাইকৃত ৳১০০ টিপটি বাতিল করা হয়েছে। আপনার আয় থেকে ৳৯০ বাদ দেওয়া হয়েছে। এটি ভুল মনে হলে golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+  );
+  const longMsg = "গ".repeat(200);
+  const enLongTip = notificationText("en", mk("tip_received", {
+    amount_taka: 100,
+    net_amount_taka: 90,
+    is_anonymous: true,
+    reader_name: "Must Be Ignored",
+    story_title: "Borshar Chithi",
+    message: longMsg,
+  }));
+  const bnPayout = notificationText("bn", mk("payout_recorded", { amount_taka: 500 }));
+  check(
+    "tip_received enforces anonymous even if reader_name present + truncates long message + payout BN copy",
+    enLongTip.body.startsWith('A reader tipped you ৳100 on "Borshar Chithi". You earned ৳90 after GolpoNeer\'s 10% share. "') &&
+      enLongTip.body.endsWith('…"') &&
+      !enLongTip.body.includes("Must Be Ignored") &&
+      bnPayout.body === "গল্পনীড় বিকাশের মাধ্যমে আপনার ৳৫০০ পেআউট পাঠিয়েছে।",
+    enLongTip.body,
+  );
+  // Check forbidden overpromise words across all 6 BN strings
+  const allBn = [
+    bnTipNoAuthor, bnSup, bnRejNoReason, bnTipRevNoReason, bnPayout,
+    notificationText("bn", mk("tip_received", { amount_taka: 100, net_amount_taka: 90, is_anonymous: false, reader_name: "তানভীর", story_title: "বর্ষার চিঠি", message: "দারুণ!" })),
+    notificationText("bn", mk("payment_reversed", { kind: "support", amount_taka: 50, reason: "ভুল" })),
+  ].map((x) => `${x.title} ${x.body}`).join(" ");
+  check("no 'সরাসরি' or 'রিফান্ড' overpromises in BN notification copy", !allBn.includes("সরাসরি") && !allBn.includes("রিফান্ড"));
 }
 
 console.log(`\nSummary: ${results.filter((r) => r.status === "PASS").length}/${results.length} passed.`);

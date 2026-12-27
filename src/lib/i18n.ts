@@ -889,6 +889,63 @@ const dict = {
       bn: "আপনার গল্প «{storyTitle}» «{title}» সংকলনে বিজয়ী নির্বাচিত হয়েছে!",
       en: "Your story “{storyTitle}” was selected as a winner in “{title}”!",
     },
+    paymentApprovedTipTitle: { bn: "আপনার টিপ যাচাই হয়েছে", en: "Your tip was verified" },
+    paymentApprovedTipBody: {
+      bn: "{author}-কে দেওয়া আপনার ৳{amount} টিপ যাচাই হয়েছে। একজন লেখককে উৎসাহিত করার জন্য ধন্যবাদ।",
+      en: "Your ৳{amount} tip to {author} has been verified. Thank you for supporting a writer.",
+    },
+    paymentApprovedTipAuthorFallback: { bn: "লেখক", en: "the author" },
+    paymentApprovedSupportTitle: { bn: "আপনার সহায়তা যাচাই হয়েছে", en: "Your support was verified" },
+    paymentApprovedSupportBody: {
+      bn: "গল্পনীড়ের জন্য আপনার ৳{amount} সহায়তা যাচাই হয়েছে। গল্প সবার জন্য উন্মুক্ত রাখতে সাহায্য করার জন্য ধন্যবাদ।",
+      en: "Your ৳{amount} support for GolpoNeer has been verified. Thank you for keeping stories free.",
+    },
+    paymentRejectedTitle: { bn: "আপনার পেমেন্ট যাচাই করা যায়নি", en: "We could not verify your payment" },
+    paymentRejectedBody: {
+      bn: "আপনার ৳{amount} পেমেন্টটি যাচাই করা যায়নি: {reason}। অনুগ্রহ করে TrxID ও পরিমাণ মিলিয়ে আবার জমা দিন, অথবা golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+      en: "Your ৳{amount} payment could not be verified: {reason}. Please check the TrxID and amount and submit again, or contact golponeer.app@gmail.com.",
+    },
+    paymentRejectedNoReasonBody: {
+      bn: "আপনার ৳{amount} পেমেন্টটি যাচাই করা যায়নি। অনুগ্রহ করে TrxID ও পরিমাণ মিলিয়ে আবার জমা দিন, অথবা golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+      en: "Your ৳{amount} payment could not be verified. Please check the TrxID and amount and submit again, or contact golponeer.app@gmail.com.",
+    },
+    paymentReversedTitle: { bn: "আপনার পেমেন্ট বাতিল করা হয়েছে", en: "Your payment was reversed" },
+    paymentReversedBody: {
+      bn: "আপনার যাচাইকৃত ৳{amount} পেমেন্টটি বাতিল করা হয়েছে: {reason}। এটি ভুল মনে হলে golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+      en: "Your verified ৳{amount} payment was reversed: {reason}. Contact golponeer.app@gmail.com if this looks wrong.",
+    },
+    paymentReversedNoReasonBody: {
+      bn: "আপনার যাচাইকৃত ৳{amount} পেমেন্টটি বাতিল করা হয়েছে। এটি ভুল মনে হলে golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+      en: "Your verified ৳{amount} payment was reversed. Contact golponeer.app@gmail.com if this looks wrong.",
+    },
+    tipReceivedTitle: { bn: "আপনি একটি টিপ পেয়েছেন", en: "You received a tip" },
+    tipReceivedReaderFallback: { bn: "একজন পাঠক", en: "A reader" },
+    tipReceivedLead: {
+      bn: "{reader} আপনাকে ৳{amount} টিপ দিয়েছেন",
+      en: "{reader} tipped you ৳{amount}",
+    },
+    tipReceivedStorySuffix: {
+      bn: " (\"{story_title}\" গল্পের জন্য)",
+      en: " on \"{story_title}\"",
+    },
+    tipReceivedEarnedSuffix: {
+      bn: "। গল্পনীড়ের ১০% অংশ বাদে আপনি ৳{net} পেয়েছেন।",
+      en: ". You earned ৳{net} after GolpoNeer's 10% share.",
+    },
+    tipReversedTitle: { bn: "একটি টিপ বাতিল করা হয়েছে", en: "A tip was reversed" },
+    tipReversedBody: {
+      bn: "যাচাইকৃত ৳{amount} টিপটি বাতিল করা হয়েছে: {reason}। আপনার আয় থেকে ৳{net} বাদ দেওয়া হয়েছে। এটি ভুল মনে হলে golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+      en: "A verified ৳{amount} tip was reversed: {reason}. ৳{net} was removed from your earnings. Contact golponeer.app@gmail.com if this looks wrong.",
+    },
+    tipReversedNoReasonBody: {
+      bn: "যাচাইকৃত ৳{amount} টিপটি বাতিল করা হয়েছে। আপনার আয় থেকে ৳{net} বাদ দেওয়া হয়েছে। এটি ভুল মনে হলে golponeer.app@gmail.com-এ যোগাযোগ করুন।",
+      en: "A verified ৳{amount} tip was reversed. ৳{net} was removed from your earnings. Contact golponeer.app@gmail.com if this looks wrong.",
+    },
+    payoutRecordedTitle: { bn: "আপনার পেআউট পাঠানো হয়েছে", en: "Your payout was sent" },
+    payoutRecordedBody: {
+      bn: "গল্পনীড় বিকাশের মাধ্যমে আপনার ৳{amount} পেআউট পাঠিয়েছে।",
+      en: "GolpoNeer sent your ৳{amount} payout via bKash.",
+    },
   },
   share: {
     share: { bn: "শেয়ার", en: "Share" },

@@ -2749,7 +2749,7 @@ export class DemoProvider implements DataProvider {
   private pushNotification(
     userId: string,
     type: NotificationType,
-    data: Record<string, string>,
+    data: Record<string, string | number | boolean | null | undefined>,
     link: string | null,
     senderId: string | null = null
   ): void {
@@ -3263,8 +3263,8 @@ export class DemoProvider implements DataProvider {
           id: n.id,
           recipient_id: n.user_id,
           sender_id: me,
-          title: n.data.title ?? "",
-          body: n.data.body ?? "",
+          title: String(n.data.title ?? ""),
+          body: String(n.data.body ?? ""),
           link: n.link ?? null,
           created_at: n.created_at,
           recipient: rec
@@ -4649,6 +4649,7 @@ export class DemoProvider implements DataProvider {
     sub.status = "approved";
     sub.reviewed_by = me;
     sub.reviewed_at = now;
+    let tipNetTaka = 0;
     if (sub.kind === "tip" && sub.author_id) {
       const existsCredit = this.db.authorEarnings.some(
         (e) => e.submission_id === sub.id && e.entry_type === "credit",
@@ -4657,6 +4658,7 @@ export class DemoProvider implements DataProvider {
         throw new AppError("invalidPaymentTransition", "Submission already credited.");
       }
       const split = computeTipSplit(sub.amount_taka);
+      tipNetTaka = split.authorNetTaka;
       this.db.authorEarnings.unshift({
         id: uuid(),
         submission_id: sub.id,
@@ -4669,6 +4671,35 @@ export class DemoProvider implements DataProvider {
         available_at: new Date(Date.now() + HOLD_DAYS * 86400_000).toISOString(),
         created_at: now,
       });
+    }
+    if (sub.reader_id) {
+      const approvedData: Record<string, string | number | boolean | null | undefined> = {
+        kind: sub.kind,
+        amount_taka: sub.amount_taka,
+      };
+      if (sub.kind === "tip" && sub.author_id) {
+        const authorName = this.db.profiles.find((p) => p.id === sub.author_id)?.display_name?.trim();
+        if (authorName) approvedData.author_name = authorName;
+      }
+      this.pushNotification(sub.reader_id, "payment_approved", approvedData, "/settings/profile", null);
+    }
+    if (sub.kind === "tip" && sub.author_id) {
+      const isAnon = Boolean(sub.is_anonymous);
+      const readerProfileName = sub.reader_id
+        ? this.db.profiles.find((p) => p.id === sub.reader_id)?.display_name?.trim() ?? ""
+        : "";
+      const readerName = isAnon ? null : sub.display_name.trim() || readerProfileName || null;
+      const msg = sub.message.trim();
+      const storyTitle = (sub.story_title_snapshot ?? "").trim();
+      const tipData: Record<string, string | number | boolean | null | undefined> = {
+        amount_taka: sub.amount_taka,
+        net_amount_taka: tipNetTaka,
+        is_anonymous: isAnon,
+      };
+      if (readerName) tipData.reader_name = readerName;
+      if (msg) tipData.message = msg;
+      if (storyTitle) tipData.story_title = storyTitle;
+      this.pushNotification(sub.author_id, "tip_received", tipData, "/settings/profile", null);
     }
     this.persist();
   }
@@ -4688,6 +4719,14 @@ export class DemoProvider implements DataProvider {
     sub.reviewed_by = me;
     sub.reviewed_at = new Date().toISOString();
     sub.reject_reason = trimmed;
+    if (sub.reader_id) {
+      const rejectData: Record<string, string | number | boolean | null | undefined> = {
+        kind: sub.kind,
+        amount_taka: sub.amount_taka,
+      };
+      if (trimmed) rejectData.reason = trimmed;
+      this.pushNotification(sub.reader_id, "payment_rejected", rejectData, "/settings/profile", null);
+    }
     this.persist();
   }
 
@@ -4701,6 +4740,7 @@ export class DemoProvider implements DataProvider {
     }
     const trimmed = reason.trim();
     if (trimmed.length > REJECT_REASON_MAX) throw new AppError("invalidInput", "Reason too long.");
+    let reversedNetTaka = 0;
     if (sub.kind === "tip" && sub.author_id) {
       const credit = this.db.authorEarnings.find(
         (e) => e.submission_id === sub.id && e.entry_type === "credit",
@@ -4726,6 +4766,7 @@ export class DemoProvider implements DataProvider {
           );
         }
       }
+      reversedNetTaka = credit.net_taka;
       this.db.authorEarnings.unshift({
         id: uuid(),
         submission_id: sub.id,
@@ -4743,6 +4784,22 @@ export class DemoProvider implements DataProvider {
     sub.reviewed_by = me;
     sub.reviewed_at = new Date().toISOString();
     if (trimmed) sub.reject_reason = trimmed;
+    if (sub.reader_id) {
+      const reverseData: Record<string, string | number | boolean | null | undefined> = {
+        kind: sub.kind,
+        amount_taka: sub.amount_taka,
+      };
+      if (trimmed) reverseData.reason = trimmed;
+      this.pushNotification(sub.reader_id, "payment_reversed", reverseData, "/settings/profile", null);
+    }
+    if (sub.kind === "tip" && sub.author_id) {
+      const tipRevData: Record<string, string | number | boolean | null | undefined> = {
+        amount_taka: sub.amount_taka,
+        net_amount_taka: reversedNetTaka,
+      };
+      if (trimmed) tipRevData.reason = trimmed;
+      this.pushNotification(sub.author_id, "tip_reversed", tipRevData, "/settings/profile", null);
+    }
     this.persist();
   }
 
@@ -4790,6 +4847,15 @@ export class DemoProvider implements DataProvider {
       created_at: now,
     };
     this.db.authorPayouts.unshift(row);
+    if (row.author_id) {
+      this.pushNotification(
+        row.author_id,
+        "payout_recorded",
+        { amount_taka: row.amount_taka },
+        "/settings/profile",
+        null,
+      );
+    }
     this.persist();
     return { ...row };
   }

@@ -168,6 +168,7 @@ const files = [
   "supabase/migrations/20261225220000_anthology_visibility.sql",
   "supabase/migrations/20261225230000_pack_e.sql",
   "supabase/migrations/20261227120000_payments_tips_support.sql",
+  "supabase/migrations/20261227150000_payment_notifications.sql",
   "supabase/seed.sql",
 ];
 
@@ -585,6 +586,136 @@ for (const f of files) {
       errors.push(`${f}: submit rate limits, reverse, and record_payout must all acquire advisory locks`);
     if (!/guest_submissions_enabled\s+boolean\s+not null\s+default\s+false/i.test(sql))
       errors.push(`${f}: guest_submissions_enabled must default to false (no server-side Turnstile verifier)`);
+  }
+
+  // Payment notifications migration invariants (2026-12-27)
+  if (f.includes("27150000_payment_notifications")) {
+    const existingTypes = [
+      "new_chapter", "report_received", "report_update",
+      "content_hidden", "content_restored",
+      "appeal_submitted", "appeal_decision",
+      "admin_message", "story_featured",
+      "comment_new", "comment_reply", "comment_loved",
+      "new_follower", "new_story",
+      "keepsake_liked",
+      "writer_milestone", "writer_weekly_digest",
+      "anthology_open", "anthology_winners",
+    ];
+    const newTypes = [
+      "payment_approved",
+      "payment_rejected",
+      "payment_reversed",
+      "tip_received",
+      "tip_reversed",
+      "payout_recorded",
+    ];
+    const checkMatch = sql.match(/add constraint notifications_type_check\s+check\s*\(([\s\S]*?)\);/i);
+    if (!checkMatch) {
+      errors.push(`${f}: missing notifications_type_check constraint extension`);
+    } else {
+      for (const nt of [...existingTypes, ...newTypes]) {
+        if (!checkMatch[1].includes(`'${nt}'`))
+          errors.push(`${f}: notifications_type_check missing '${nt}'`);
+      }
+    }
+
+    const insertMatches = [
+      ...sql.matchAll(/insert into public\.notifications\s*\(([^)]+)\)\s*values\s*\(([\s\S]*?)\);/gi),
+    ];
+    if (insertMatches.length !== 6) {
+      errors.push(`${f}: expected exactly 6 inserts into public.notifications, found ${insertMatches.length}`);
+    }
+    for (const nt of newTypes) {
+      if (!insertMatches.some((m) => m[2].includes(`'${nt}'`)))
+        errors.push(`${f}: missing public.notifications insert for '${nt}'`);
+    }
+    for (const m of insertMatches) {
+      const cols = m[1].toLowerCase().replace(/\s+/g, "");
+      if (cols !== "user_id,sender_id,type,data,link")
+        errors.push(`${f}: notification insert must target (user_id, sender_id, type, data, link), got (${m[1]})`);
+      if (!/,\s*null\s*,\s*'(payment_approved|payment_rejected|payment_reversed|tip_received|tip_reversed|payout_recorded)'/i.test(m[2]))
+        errors.push(`${f}: notification insert must set sender_id = null`);
+      if (!/'\/settings\/profile'/.test(m[2]))
+        errors.push(`${f}: notification insert must link to '/settings/profile'`);
+    }
+
+    const dataBlocks = [];
+    for (const match of sql.matchAll(/jsonb_build_object\(/gi)) {
+      let d = 1;
+      let pos = match.index + match[0].length;
+      const start = pos;
+      while (pos < sql.length && d > 0) {
+        if (sql[pos] === "'") {
+          pos++;
+          while (pos < sql.length) {
+            if (sql[pos] === "'") {
+              if (sql[pos + 1] === "'") pos += 2;
+              else { pos++; break; }
+            } else pos++;
+          }
+          continue;
+        }
+        if (sql[pos] === "(") d++;
+        else if (sql[pos] === ")") d--;
+        pos++;
+      }
+      dataBlocks.push(sql.slice(start, pos - 1));
+    }
+    if (dataBlocks.length < 6)
+      errors.push(`${f}: expected jsonb_build_object data payload for each notification insert`);
+    for (const blk of dataBlocks) {
+      for (const forbidden of ["trx_id", "sender_last4", "bkash_number", "payout_trx_id", "reader_id", "reader_username"]) {
+        if (new RegExp(`\\b${forbidden}\\b`, "i").test(blk))
+          errors.push(`${f}: forbidden sensitive key '${forbidden}' found in notification data`);
+      }
+    }
+
+    const excCount = (sql.match(/exception when others then\s+raise warning 'payment notification insert failed \(%\): %', SQLSTATE, SQLERRM;/gi) || []).length;
+    if (excCount !== 6)
+      errors.push(`${f}: expected 6 isolated EXCEPTION WHEN OTHERS subtransaction blocks, found ${excCount}`);
+
+    if (/notify_user\s*\(/i.test(sql.replace(/--[^\n]*/g, "")))
+      errors.push(`${f}: payment notifications must never route through notify_user()`);
+
+    const rpcNames = [
+      "admin_approve_payment_submission",
+      "admin_reject_payment_submission",
+      "admin_reverse_payment_submission",
+      "admin_record_author_payout",
+    ];
+    for (const fn of rpcNames) {
+      const m = sql.match(new RegExp(`create or replace function public\\.${fn}\\b[\\s\\S]*?\\$\\$;`));
+      if (!m) {
+        errors.push(`${f}: missing function ${fn}`);
+      } else {
+        if (!/security definer/i.test(m[0])) errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set search_path = public, pg_temp/i.test(m[0])) errors.push(`${f}: ${fn} must set search_path = public, pg_temp`);
+      }
+      if (!new RegExp(`revoke all on function public\\.${fn}\\b[^;]*from public`, "i").test(sql))
+        errors.push(`${f}: ${fn} must revoke execute from public`);
+    }
+
+    const approveFn = sql.match(/create or replace function public\.admin_approve_payment_submission\b[\s\S]*?\$\$;/);
+    if (approveFn) {
+      if (!/if\s+v_sub\.kind\s*=\s*'tip'\s+and\s+v_sub\.author_id\s+is\s+not\s+null\s+then[\s\S]*?'tip_received'[\s\S]*?'net_amount_taka',\s*v_net/i.test(approveFn[0]))
+        errors.push(`${f}: tip_received must be inserted only when kind = 'tip' and reuse v_net`);
+      if (!/if\s+not\s+v_sub\.is_anonymous\s+then/i.test(approveFn[0]) || !/case\s+when\s+v_sub\.is_anonymous\s+then\s+null\s+else\s+v_reader_name\s+end/i.test(approveFn[0]))
+        errors.push(`${f}: tip_received must omit/null reader_name when is_anonymous is true`);
+    }
+    const rejectFn = sql.match(/create or replace function public\.admin_reject_payment_submission\b[\s\S]*?\$\$;/);
+    if (rejectFn) {
+      if (!/'payment_rejected'/.test(rejectFn[0]) || /tip_received|tip_reversed|payout_recorded|v_sub\.author_id/i.test(rejectFn[0]))
+        errors.push(`${f}: admin_reject_payment_submission must notify only the reader via payment_rejected`);
+    }
+    const reverseFn = sql.match(/create or replace function public\.admin_reverse_payment_submission\b[\s\S]*?\$\$;/);
+    if (reverseFn) {
+      if (!/if\s+v_sub\.kind\s*=\s*'tip'\s+and\s+v_sub\.author_id\s+is\s+not\s+null\s+then[\s\S]*?'tip_reversed'[\s\S]*?'net_amount_taka',\s*v_credit\.net_taka/i.test(reverseFn[0]))
+        errors.push(`${f}: tip_reversed must be inserted only when kind = 'tip' and reuse v_credit.net_taka`);
+    }
+    const payoutFn = sql.match(/create or replace function public\.admin_record_author_payout\b[\s\S]*?\$\$;/);
+    if (payoutFn && !/'payout_recorded'/.test(payoutFn[0])) {
+      errors.push(`${f}: admin_record_author_payout must insert payout_recorded`);
+    }
   }
 
   // schema: the 42P17-prone GIN indexes were removed (2026-10-16) after

@@ -15,11 +15,37 @@ function fmtNum(val: string | undefined, locale: Locale): string {
   return locale === "bn" ? toBnDigits(raw) : raw;
 }
 
+function fmtAmount(val: string | number | boolean | null | undefined, locale: Locale): string {
+  const n = typeof val === "number" ? val : typeof val === "string" && val.trim() !== "" ? Number(val) : NaN;
+  const formatted = Number.isFinite(n) ? n.toLocaleString("en-US") : "0";
+  return locale === "bn" ? toBnDigits(formatted) : formatted;
+}
+
+function strVal(val: string | number | boolean | null | undefined): string {
+  if (val === null || val === undefined) return "";
+  return String(val).trim();
+}
+
+function truncateMessage(msg: string, max = 140): string {
+  const chars = Array.from(msg);
+  if (chars.length <= max) return msg;
+  return `${chars.slice(0, max - 1).join("").trimEnd()}…`;
+}
+
+function toStringData(raw: Record<string, string | number | boolean | null | undefined>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (v !== null && v !== undefined) out[k] = String(v);
+  }
+  return out;
+}
+
 export function notificationText(
   locale: Locale,
   n: AppNotification
 ): { title: string; body: string } {
-  const d = n.data;
+  const raw = n.data;
+  const d = toStringData(raw);
   const tr = (section: "notifications" | "moderation" | "appeals", key: string) =>
     t(locale, section, key);
   switch (n.type) {
@@ -163,6 +189,84 @@ export function notificationText(
       return {
         title: tr("notifications", "anthologyWinnersTitle"),
         body: fill(tr("notifications", "anthologyWinnersBody"), { title }),
+      };
+    }
+    case "payment_approved": {
+      const amount = fmtAmount(raw.amount_taka, locale);
+      if (raw.kind === "tip") {
+        const author =
+          strVal(raw.author_name) || tr("notifications", "paymentApprovedTipAuthorFallback");
+        return {
+          title: tr("notifications", "paymentApprovedTipTitle"),
+          body: fill(tr("notifications", "paymentApprovedTipBody"), { amount, author }),
+        };
+      }
+      return {
+        title: tr("notifications", "paymentApprovedSupportTitle"),
+        body: fill(tr("notifications", "paymentApprovedSupportBody"), { amount }),
+      };
+    }
+    case "payment_rejected": {
+      const amount = fmtAmount(raw.amount_taka, locale);
+      const reason = strVal(raw.reason);
+      return {
+        title: tr("notifications", "paymentRejectedTitle"),
+        body: fill(
+          tr("notifications", reason ? "paymentRejectedBody" : "paymentRejectedNoReasonBody"),
+          { amount, reason }
+        ),
+      };
+    }
+    case "payment_reversed": {
+      const amount = fmtAmount(raw.amount_taka, locale);
+      const reason = strVal(raw.reason);
+      return {
+        title: tr("notifications", "paymentReversedTitle"),
+        body: fill(
+          tr("notifications", reason ? "paymentReversedBody" : "paymentReversedNoReasonBody"),
+          { amount, reason }
+        ),
+      };
+    }
+    case "tip_received": {
+      const isAnon = raw.is_anonymous === true || raw.is_anonymous === "true";
+      const reader = isAnon
+        ? tr("notifications", "tipReceivedReaderFallback")
+        : strVal(raw.reader_name) || tr("notifications", "tipReceivedReaderFallback");
+      const amount = fmtAmount(raw.amount_taka, locale);
+      const net = fmtAmount(raw.net_amount_taka, locale);
+      const storyTitle = strVal(raw.story_title);
+      const message = strVal(raw.message);
+      let body = fill(tr("notifications", "tipReceivedLead"), { reader, amount });
+      if (storyTitle) {
+        body += fill(tr("notifications", "tipReceivedStorySuffix"), { story_title: storyTitle });
+      }
+      body += fill(tr("notifications", "tipReceivedEarnedSuffix"), { net });
+      if (message) {
+        body += ` "${truncateMessage(message)}"`;
+      }
+      return {
+        title: tr("notifications", "tipReceivedTitle"),
+        body,
+      };
+    }
+    case "tip_reversed": {
+      const amount = fmtAmount(raw.amount_taka, locale);
+      const net = fmtAmount(raw.net_amount_taka, locale);
+      const reason = strVal(raw.reason);
+      return {
+        title: tr("notifications", "tipReversedTitle"),
+        body: fill(
+          tr("notifications", reason ? "tipReversedBody" : "tipReversedNoReasonBody"),
+          { amount, net, reason }
+        ),
+      };
+    }
+    case "payout_recorded": {
+      const amount = fmtAmount(raw.amount_taka, locale);
+      return {
+        title: tr("notifications", "payoutRecordedTitle"),
+        body: fill(tr("notifications", "payoutRecordedBody"), { amount }),
       };
     }
   }

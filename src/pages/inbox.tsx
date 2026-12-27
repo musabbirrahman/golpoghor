@@ -47,6 +47,12 @@ const TYPE_TONE: Record<AppNotification["type"], "gold" | "clay" | "sage" | "riv
   writer_weekly_digest: "river",
   anthology_open: "river",
   anthology_winners: "gold",
+  payment_approved: "river",
+  payment_rejected: "clay",
+  payment_reversed: "clay",
+  tip_received: "gold",
+  tip_reversed: "clay",
+  payout_recorded: "river",
 };
 
 function NotificationRow({ n }: { n: AppNotification }) {
@@ -77,7 +83,7 @@ function NotificationRow({ n }: { n: AppNotification }) {
           <Badge tone={tone}>{title}</Badge>
           <span className="ml-auto text-xs text-ink-faint">{timeAgo(n.created_at, locale)}</span>
         </div>
-        <p className="mt-1 text-sm text-ink-soft">{body}</p>
+        <p className="mt-1 break-words text-sm text-ink-soft">{body}</p>
       </div>
     </div>
   );
