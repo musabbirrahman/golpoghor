@@ -14,6 +14,7 @@ import { PENDING_KEEP_KEY, QuoteStudio, type PendingKeepsake } from "../componen
 import { normalizeExcerpt } from "../lib/keepsake-card";
 import { readingMinutes, getAnonViewerId } from "../lib/utils";
 import { recordReadingSession } from "../lib/reading-streak";
+import { recordPwaChapterRead } from "../lib/pwa";
 import { usePageMeta, SHELL_TITLE } from "../lib/page-meta";
 import type { Chapter, ReadingPosition, ReadingProgress, TiptapDoc, TiptapNode } from "../lib/types";
 
@@ -639,6 +640,7 @@ export function ReaderPage() {
       chapterSlug: chapter.slug,
       secondsDelta: 0,
     });
+    recordPwaChapterRead();
   }, [story?.id, chapter?.id, chapter?.status, session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Phase 2 dwell: measure active reading seconds for this chapter.

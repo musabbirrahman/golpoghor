@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#285C4B" />
+    <title>অফলাইন · Offline — GolpoNeer</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background-color: #F7F3E9;
+        color: #26332F;
+        font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      .card {
+        width: 100%;
+        max-width: 28rem;
+        background-color: #FFFFFF;
+        border: 1px solid rgba(38, 51, 47, 0.12);
+        border-radius: 1rem;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 1px 2px rgba(38, 51, 47, 0.06), 0 4px 16px rgba(38, 51, 47, 0.08);
+      }
+      .accent {
+        width: 2.5rem;
+        height: 3px;
+        margin: 0 auto 1rem;
+        border-radius: 999px;
+        background-color: #C28A42;
+      }
+      .brand {
+        font-family: Georgia, "Noto Serif Bengali", serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #285C4B;
+        letter-spacing: 0.01em;
+        margin: 0 0 0.5rem;
+      }
+      h1 {
+        font-family: Georgia, "Noto Serif Bengali", serif;
+        font-size: 1.4rem;
+        line-height: 1.35;
+        margin: 0 0 0.75rem;
+        color: #26332F;
+      }
+      .msg-bn {
+        margin: 0 0 0.75rem;
+        color: #4A5A54;
+        font-size: 0.95rem;
+      }
+      .msg-en {
+        margin: 0 0 1.5rem;
+        color: #4A5A54;
+        font-size: 0.9rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(38, 51, 47, 0.1);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+        align-items: center;
+      }
+      .btn {
+        display: inline-block;
+        padding: 0.65rem 1.25rem;
+        border-radius: 0.5rem;
+        background-color: #285C4B;
+        color: #FFFFFF;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn:hover, .btn:focus-visible { background-color: #1E4639; }
+      .link {
+        display: inline-block;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        color: #285C4B;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .link:hover, .link:focus-visible { color: #1E4639; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <p class="brand">GolpoNeer — গল্পনীড়</p>
+      <div class="accent" aria-hidden="true"></div>
+      <h1>আপনি এখন অফলাইনে আছেন</h1>
+      <p class="msg-bn">
+        গল্প ও অধ্যায় লোড করতে ইন্টারনেট সংযোগ প্রয়োজন। সংযোগ ফিরে এলে আবার চেষ্টা করুন।
+      </p>
+      <p class="msg-en" lang="en">
+        <strong>You are offline.</strong> An internet connection is needed to load stories and chapters. Please reconnect and try again.
+      </p>
+      <div class="actions">
+        <a class="btn" href="">আবার চেষ্টা করুন · Try again</a>
+        <a class="link" href="/">হোমে যান · Home</a>
+      </div>
+    </main>
+  </body>
+</html>

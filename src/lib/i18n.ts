@@ -1422,6 +1422,18 @@ const dict = {
     },
     inbox: { bn: "ইনবক্স", en: "Inbox" },
   },
+  pwa: {
+    title: {
+      bn: "হোম স্ক্রিনে গল্পনীড় রাখুন",
+      en: "Keep GolpoNeer on your home screen",
+    },
+    body: {
+      bn: "অ্যাপ স্টোর ছাড়াই এক ট্যাপে পড়ুন ও লিখুন।",
+      en: "Open to read or write in one tap — no app store needed.",
+    },
+    install: { bn: "হোম স্ক্রিনে যোগ করুন", en: "Add to home screen" },
+    dismiss: { bn: "এখন নয়", en: "Not now" },
+  },
   errors: {
     generic: {
       bn: "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",

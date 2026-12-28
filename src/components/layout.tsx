@@ -4,6 +4,7 @@ import { useApp } from "../lib/app-context";
 import { NotificationBell } from "./notifications";
 import { SearchSuggestions } from "./search-suggestions";
 import { SupportGolpoNeerBlock, usePublicPaymentSettings } from "./support-payment";
+import { PwaInstallPrompt } from "./pwa-install-prompt";
 import { Avatar } from "./ui";
 
 /**
@@ -473,6 +474,7 @@ export function Footer() {
   return (
     <footer className="mt-10 border-t border-ink/10 bg-paper-dark/40 md:mt-16">
       <div className={`mx-auto max-w-6xl px-4 pt-10 md:py-10 ${isReader ? "pb-10" : "pb-20"}`}>
+        <PwaInstallPrompt />
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-10">
           <div className="col-span-2 lg:col-span-1">
             <p className="flex items-center gap-2">
