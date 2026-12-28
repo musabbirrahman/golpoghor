@@ -1438,6 +1438,8 @@ const dict = {
     saveAction: { bn: "অফলাইনে রাখুন", en: "Save offline" },
     saving: { bn: "সংরক্ষণ হচ্ছে…", en: "Saving…" },
     savedOnDevice: { bn: "এই ডিভাইসে সংরক্ষিত", en: "Saved on this device" },
+    savedShort: { bn: "সংরক্ষিত", en: "Saved" },
+    removeSavedAria: { bn: "অফলাইন কপি সরান", en: "Remove saved offline copy" },
     remove: { bn: "সরান", en: "Remove" },
     removeStory: { bn: "গল্পের সব সরান", en: "Remove story" },
     removeAll: { bn: "সব মুছুন", en: "Remove all" },

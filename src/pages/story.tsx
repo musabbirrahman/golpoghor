@@ -28,15 +28,22 @@ import {
 } from "../lib/classic-authors";
 import { guideRefForStory, guidesForClassicAuthor } from "../lib/guides";
 import {
+  getOfflineChapterCount,
   getOnlineSnapshot,
+  getSavedChaptersByStoryId,
   getSavedChaptersByStoryRoute,
+  isEligibleForOfflineSave,
   isNetworkError,
+  OFFLINE_CHAPTER_CAP,
+  OfflineStorageError,
+  removeOfflineChapter,
+  saveChapterOffline,
   subscribeOfflineChanges,
   subscribeOnlineStatus,
   type OfflineChapterRecord,
 } from "../lib/offline-db";
-import { OfflineFallbackCover } from "../components/offline-ui";
-import type { TiptapNode } from "../lib/types";
+import { OfflineDeviceNotice, OfflineFallbackCover } from "../components/offline-ui";
+import type { Chapter, ChapterListItem, TiptapNode } from "../lib/types";
 
 // Long chapter lists collapse: only the first page shows until the
 // reader asks for all of them (keeps 30–46-chapter stories from
@@ -47,6 +54,30 @@ function BookmarkIcon({ filled }: { filled: boolean }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+function OfflineSaveIcon({ saved, busy }: { saved: boolean; busy: boolean }) {
+  if (busy) {
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="animate-spin" aria-hidden>
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </svg>
+    );
+  }
+  if (saved) {
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M20 6L9 17l-5-5" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+      <line x1="12" y1="7" x2="12" y2="13" />
+      <line x1="9" y1="10" x2="15" y2="10" />
     </svg>
   );
 }
@@ -148,6 +179,9 @@ export function StoryPage() {
   const online = useSyncExternalStore(subscribeOnlineStatus, getOnlineSnapshot, () => true);
   const [offlineChapters, setOfflineChapters] = useState<OfflineChapterRecord[]>([]);
   const [offlineLoaded, setOfflineLoaded] = useState(false);
+  const [offlineBusyIds, setOfflineBusyIds] = useState<Set<string>>(() => new Set());
+  const [offlineListError, setOfflineListError] = useState<{ code: string; message: string } | null>(null);
+  const [showFirstSaveNotice, setShowFirstSaveNotice] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const summaryRef = useRef<HTMLParagraphElement | null>(null);
@@ -167,11 +201,21 @@ export function StoryPage() {
   const liveNetworkFailed =
     (!online && dp.kind === "supabase") || isNetworkError(storyQuery.error);
 
+  const activeStoryId = story?.id ?? null;
+
+  useEffect(() => {
+    setOfflineListError(null);
+    setShowFirstSaveNotice(false);
+    setOfflineBusyIds(new Set());
+  }, [username, slug, activeStoryId]);
+
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       try {
-        const list = await getSavedChaptersByStoryRoute(username, slug);
+        const list = activeStoryId
+          ? await getSavedChaptersByStoryId(activeStoryId)
+          : await getSavedChaptersByStoryRoute(username, slug);
         if (!cancelled) setOfflineChapters(list);
       } catch {
         if (!cancelled) setOfflineChapters([]);
@@ -184,7 +228,7 @@ export function StoryPage() {
     return subscribeOfflineChanges(() => {
       load();
     });
-  }, [username, slug]);
+  }, [username, slug, activeStoryId]);
 
   // Share: the phone's native sheet where available, otherwise copy
   // the story link and confirm it. A dismissed sheet (AbortError)
@@ -747,6 +791,78 @@ export function StoryPage() {
   }
 
   const chapters = chaptersQuery.data ?? [];
+  const publishedChapters = chapters.filter((ch) => ch.status === "published");
+  const savedChapterIds = new Set(offlineChapters.map((r) => r.chapterId));
+
+  const handleToggleChapterOffline = async (ch: ChapterListItem, publishedOrdinal: number) => {
+    if (!story || !online || offlineBusyIds.has(ch.id)) return;
+    setOfflineBusyIds((prev) => {
+      const next = new Set(prev);
+      next.add(ch.id);
+      return next;
+    });
+    setOfflineListError(null);
+    try {
+      if (savedChapterIds.has(ch.id)) {
+        await removeOfflineChapter(ch.id);
+        setOfflineChapters((prev) => prev.filter((r) => r.chapterId !== ch.id));
+        return;
+      }
+      if (!isEligibleForOfflineSave(story, ch)) {
+        setOfflineListError({ code: "ineligible", message: t("offline", "ineligible") });
+        return;
+      }
+      // Pre-check device cap before any network fetch (zero Supabase egress at cap).
+      const count = await getOfflineChapterCount();
+      if (count >= OFFLINE_CHAPTER_CAP) {
+        setOfflineListError({ code: "capReached", message: t("offline", "capReached") });
+        return;
+      }
+      let fullChapter: Chapter | null;
+      try {
+        fullChapter = await dp.getChapterBySlug(story.id, ch.slug, { publishedOnly: true });
+      } catch {
+        setOfflineListError({ code: "network", message: t("offline", "saveFailed") });
+        return;
+      }
+      if (!fullChapter || !isEligibleForOfflineSave(story, fullChapter)) {
+        setOfflineListError({ code: "ineligible", message: t("offline", "ineligible") });
+        return;
+      }
+      const { record, isFirstSave } = await saveChapterOffline({
+        story,
+        chapter: fullChapter,
+        chapterNumber: publishedOrdinal,
+      });
+      setOfflineChapters((prev) => {
+        const filtered = prev.filter((r) => r.chapterId !== record.chapterId);
+        return [...filtered, record].sort((a, b) => a.chapterNumber - b.chapterNumber);
+      });
+      if (isFirstSave) setShowFirstSaveNotice(true);
+    } catch (err) {
+      if (err instanceof OfflineStorageError) {
+        const msgKey =
+          err.code === "capReached"
+            ? "capReached"
+            : err.code === "quotaExceeded"
+              ? "quotaExceeded"
+              : err.code === "unavailable"
+                ? "storageUnavailable"
+                : err.code === "ineligible"
+                  ? "ineligible"
+                  : "saveFailed";
+        setOfflineListError({ code: err.code, message: t("offline", msgKey) });
+      } else {
+        setOfflineListError({ code: "unknown", message: t("offline", "saveFailed") });
+      }
+    } finally {
+      setOfflineBusyIds((prev) => {
+        const next = new Set(prev);
+        next.delete(ch.id);
+        return next;
+      });
+    }
+  };
   const progress = progressQuery.data;
   const resumeChapter = progress?.chapter_id
     ? chapters.find((c) => c.id === progress.chapter_id) ?? chapters[0]
@@ -1264,6 +1380,26 @@ export function StoryPage() {
                 </div>
               </div>
             )}
+            {offlineListError && (
+              <div
+                role="status"
+                data-testid="story-offline-error"
+                className="mt-3 rounded-xl border border-clay/30 bg-clay-soft/50 px-4 py-2.5 text-xs leading-relaxed text-clay"
+              >
+                {offlineListError.message}{" "}
+                {(offlineListError.code === "capReached" || offlineListError.code === "quotaExceeded") && (
+                  <Link to="/library/offline" className="font-medium text-river underline">
+                    {t("offline", "manageSaved")}
+                  </Link>
+                )}
+              </div>
+            )}
+            {showFirstSaveNotice && (
+              <OfflineDeviceNotice
+                onDismiss={() => setShowFirstSaveNotice(false)}
+                className="mt-3"
+              />
+            )}
             {chaptersQuery.isLoading ? (
               <ol className="mt-4 divide-y divide-ink/10 rounded-xl bg-white shadow-card">
                 {[0, 1, 2, 3, 4].map((i) => <ChapterRowSkeleton key={i} />)}
@@ -1271,10 +1407,20 @@ export function StoryPage() {
             ) : chapters.length ? (
               <>
               <ol className="mt-4 divide-y divide-ink/10 rounded-xl bg-white shadow-card">
-                {(contentsExpanded ? chapters : chapters.slice(0, CONTENTS_PAGE_SIZE)).map((c, i) => (
+                {(contentsExpanded ? chapters : chapters.slice(0, CONTENTS_PAGE_SIZE)).map((c, i) => {
+                  const canSaveRow = online && isEligibleForOfflineSave(story, c);
+                  const isSavedRow = savedChapterIds.has(c.id);
+                  const isBusyRow = offlineBusyIds.has(c.id);
+                  const publishedOrdinal = publishedChapters.findIndex((p) => p.id === c.id) + 1;
+                  const rowAriaLabel = isBusyRow
+                    ? t("offline", "saving")
+                    : isSavedRow
+                      ? t("offline", "removeSavedAria")
+                      : t("offline", "saveAction");
+                  return (
                   <li key={c.id} id={`contents-chapter-${i}`} className="scroll-mt-24">
                     <div className="flex items-center gap-1 pr-2">
-                    <Link to={chapterStartUrl(c)} className="flex min-w-0 flex-1 items-center gap-4 px-4 py-3.5 transition-colors hover:bg-sage/40">
+                    <Link to={chapterStartUrl(c)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3.5 transition-colors hover:bg-sage/40 sm:gap-4 sm:px-4">
                       <span className="w-8 shrink-0 text-center font-serif text-lg text-ink-faint">{i + 1}</span>
                       <div className="min-w-0 flex-1">
                         <span className="block truncate font-bold">{c.title}</span>
@@ -1294,6 +1440,28 @@ export function StoryPage() {
                       )}
                       <span aria-hidden className="text-ink-faint">→</span>
                     </Link>
+                    {canSaveRow && publishedOrdinal > 0 && (
+                      <button
+                        type="button"
+                        data-testid={isSavedRow ? "chapter-row-saved-btn" : "chapter-row-save-btn"}
+                        data-chapter-id={c.id}
+                        aria-label={rowAriaLabel}
+                        title={rowAriaLabel}
+                        aria-pressed={isSavedRow}
+                        disabled={isBusyRow}
+                        onClick={() => handleToggleChapterOffline(c, publishedOrdinal)}
+                        className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors disabled:opacity-60 sm:px-2.5 ${
+                          isSavedRow
+                            ? "border-river/25 bg-river-soft text-river-dark hover:border-clay/40 hover:bg-clay-soft/50 hover:text-clay"
+                            : "border-ink/15 bg-white text-ink-soft hover:border-river hover:bg-sage hover:text-river"
+                        }`}
+                      >
+                        <OfflineSaveIcon saved={isSavedRow} busy={isBusyRow} />
+                        <span className="hidden whitespace-nowrap sm:inline">
+                          {isBusyRow ? t("offline", "saving") : isSavedRow ? t("offline", "savedShort") : t("offline", "saveAction")}
+                        </span>
+                      </button>
+                    )}
                     {session && finishedChaptersQuery.data && (
                       <button
                         type="button"
@@ -1309,7 +1477,8 @@ export function StoryPage() {
                     )}
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ol>
               {chapters.length > CONTENTS_PAGE_SIZE && (
                 <div className="mt-3 flex justify-center">
