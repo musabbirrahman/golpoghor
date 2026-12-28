@@ -19,6 +19,7 @@ import { StoryPage, AuthorPage } from "./pages/story";
 import { ReaderPage } from "./pages/reader";
 import { LoginPage, SignupPage, ResetPasswordPage, SetPasswordPage } from "./pages/auth";
 import { InboxPage } from "./pages/inbox";
+import { OfflineLibraryPage } from "./pages/offline-library";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -97,6 +98,7 @@ const router = createBrowserRouter([
       // reading loop ships a smaller first bundle.
       { path: "/library", lazy: () => import("./pages/library").then((m) => ({ Component: m.LibraryPage })) },
       { path: "/library/keepsakes", lazy: () => import("./pages/library").then((m) => ({ Component: m.LibraryKeepsakesPage })) },
+      { path: "/library/offline", element: <OfflineLibraryPage /> },
       { path: "/inbox", element: <InboxPage /> },
       { path: "/write", lazy: () => import("./pages/write").then((m) => ({ Component: m.WriteDashboard })) },
       { path: "/write/stories/new", lazy: () => import("./pages/write").then((m) => ({ Component: m.StoryFormPage })) },

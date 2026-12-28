@@ -214,6 +214,15 @@ export interface ChapterListItem {
   updated_at: string;
 }
 
+/** Minimal public metadata returned by batched offline-library freshness checks. */
+export interface PublicChapterMetadata {
+  id: string;
+  updated_at: string;
+  title: string;
+  slug: string;
+  story_id: string;
+}
+
 export interface TiptapDoc {
   type: "doc";
   content: TiptapNode[];

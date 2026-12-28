@@ -1434,6 +1434,84 @@ const dict = {
     install: { bn: "হোম স্ক্রিনে যোগ করুন", en: "Add to home screen" },
     dismiss: { bn: "এখন নয়", en: "Not now" },
   },
+  offline: {
+    saveAction: { bn: "অফলাইনে রাখুন", en: "Save offline" },
+    saving: { bn: "সংরক্ষণ হচ্ছে…", en: "Saving…" },
+    savedOnDevice: { bn: "এই ডিভাইসে সংরক্ষিত", en: "Saved on this device" },
+    remove: { bn: "সরান", en: "Remove" },
+    removeStory: { bn: "গল্পের সব সরান", en: "Remove story" },
+    removeAll: { bn: "সব মুছুন", en: "Remove all" },
+    removeAllConfirm: {
+      bn: "এই ডিভাইস থেকে সংরক্ষিত সব অধ্যায় মুছে ফেলবেন?",
+      en: "Remove all chapters saved on this device?",
+    },
+    confirmRemoveAll: { bn: "হ্যাঁ, সব মুছুন", en: "Yes, remove all" },
+    readingOfflineCopy: { bn: "অফলাইন কপি পড়ছেন", en: "Reading offline copy" },
+    offlineStoryBanner: {
+      bn: "অফলাইন — এই ডিভাইসে সংরক্ষিত অধ্যায়গুলো দেখানো হচ্ছে",
+      en: "Offline — showing chapters saved on this device",
+    },
+    libraryTitle: { bn: "অফলাইনে সংরক্ষিত অধ্যায়", en: "Saved offline chapters" },
+    libraryNav: { bn: "অফলাইন লাইব্রেরি", en: "Offline library" },
+    librarySubtitle: {
+      bn: "সংযোগ না থাকলেও এই ডিভাইসে রাখা অধ্যায়গুলো পড়তে পারবেন।",
+      en: "Read chapters you saved on this device even without an internet connection.",
+    },
+    libraryEmptyTitle: {
+      bn: "এখনো কোনো অধ্যায় অফলাইনে রাখা হয়নি",
+      en: "No chapters saved offline yet",
+    },
+    libraryEmptyHint: {
+      bn: "যেকোনো প্রকাশিত অধ্যায় পড়ার সময় ‘অফলাইনে রাখুন’ চাপলে সেটি এখানে জমা হবে (সর্বোচ্চ ৩০টি অধ্যায়)।",
+      en: "Tap ‘Save offline’ while reading any published chapter to keep it on this device (up to 30 chapters).",
+    },
+    manageSaved: { bn: "অফলাইন লাইব্রেরি দেখুন", en: "Manage saved chapters" },
+    chaptersCount: { bn: "{count} / ৩০ অধ্যায়", en: "{count} / 30 chapters" },
+    storageUsed: { bn: "ব্যবহৃত জায়গা: {size}", en: "Storage used: {size}" },
+    deviceNotice: {
+      bn: "সংরক্ষিত অধ্যায়গুলো শুধু এই ব্রাউজার ও ডিভাইসেই থাকে — এই ডিভাইস ব্যবহারকারী যে কেউ এগুলো পড়তে পারবেন। সাইন আউট করলে এগুলো মুছে যায় না, তবে ব্রাউজারের ডেটা মুছলে বা অপারেটিং সিস্টেম/Safari স্টোরেজ পরিষ্কার করলে মুছে যেতে পারে।",
+      en: "Saved chapters stay in this browser on this device and are visible to anyone using this device. Signing out does not remove them, but clearing browser data or OS/Safari storage cleanup can remove them.",
+    },
+    capReached: {
+      bn: "এই ডিভাইসে সর্বোচ্চ ৩০টি অধ্যায় অফলাইনে রাখা যায়। নতুন অধ্যায় রাখতে আগে একটি সরান।",
+      en: "You can save up to 30 chapters offline on this device. Remove one first to save another.",
+    },
+    quotaExceeded: {
+      bn: "এই ডিভাইসে পর্যাপ্ত জায়গা নেই। অন্য কিছু সংরক্ষিত অধ্যায় সরিয়ে আবার চেষ্টা করুন।",
+      en: "Not enough storage space on this device. Remove a saved chapter or free up space and try again.",
+    },
+    storageUnavailable: {
+      bn: "এই ব্রাউজারে (যেমন প্রাইভেট মোডে) অফলাইন সংরক্ষণ চালু নেই।",
+      en: "Offline storage isn't available in this browser (for example in private browsing mode).",
+    },
+    ineligible: {
+      bn: "শুধু প্রকাশিত গল্পের প্রকাশিত অধ্যায়ই অফলাইনে রাখা যায়।",
+      en: "Only published chapters of public stories can be saved offline.",
+    },
+    saveFailed: {
+      bn: "অধ্যায়টি অফলাইনে রাখা যায়নি। আবার চেষ্টা করুন।",
+      en: "Couldn't save this chapter offline. Please try again.",
+    },
+    unsavedChapterTitle: {
+      bn: "এই অধ্যায়টি অফলাইনে সংরক্ষিত নেই",
+      en: "This chapter isn't saved offline",
+    },
+    unsavedChapterHint: {
+      bn: "ইন্টারনেট সংযোগ ফিরে এলে এটি পড়তে পারবেন, অথবা এই ডিভাইসে সংরক্ষিত অধ্যায়গুলো খুলুন।",
+      en: "Reconnect to read it, or open chapters saved on this device.",
+    },
+    unsavedStoryTitle: {
+      bn: "এই গল্পের কোনো অধ্যায় অফলাইনে নেই",
+      en: "No chapters of this story are saved offline",
+    },
+    cleanupNotice: {
+      bn: "প্রকাশিত না থাকায় {count}টি সংরক্ষিত অধ্যায় এই ডিভাইস থেকে সরানো হয়েছে।",
+      en: "{count} saved chapter(s) were removed from this device because they are no longer published.",
+    },
+    savedChapterSingular: { bn: "টি সংরক্ষিত অধ্যায়", en: "saved chapter" },
+    savedChapterPlural: { bn: "টি সংরক্ষিত অধ্যায়", en: "saved chapters" },
+    openStory: { bn: "গল্পের তালিকা", en: "Story chapters" },
+  },
   errors: {
     generic: {
       bn: "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",

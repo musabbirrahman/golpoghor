@@ -75,6 +75,14 @@ export function LibraryPage() {
       <Layout>
         <h1 className="mt-6 font-serif text-3xl font-bold">{t("library", "title")}</h1>
 
+        <Link
+          to="/library/offline"
+          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink/10 bg-sage/60 px-4 py-3 text-sm transition-colors hover:bg-sage"
+        >
+          <span className="font-medium text-ink">{t("offline", "libraryTitle")}</span>
+          <span className="text-xs font-medium text-river">{t("offline", "manageSaved")} →</span>
+        </Link>
+
         <GentleReadingStreak />
 
         <section className="mt-8">

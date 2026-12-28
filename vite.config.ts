@@ -1,3 +1,6 @@
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -112,7 +115,81 @@ function bakeHome(): Plugin {
   }
 }
 
+function offlinePrecache(): Plugin {
+  let outDir = path.resolve('dist')
+  let precacheAssets: string[] = []
+  let buildVersion = 'v1'
+
+  return {
+    name: 'golponeer-offline-precache',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    generateBundle(_opts, bundle) {
+      const assets = new Set<string>()
+      const visited = new Set<string>()
+
+      const visitChunk = (fileName: string) => {
+        if (visited.has(fileName)) return
+        visited.add(fileName)
+        const item = bundle[fileName]
+        if (!item || item.type !== 'chunk') return
+        assets.add('/' + item.fileName.replace(/^\/+/, ''))
+        if (item.viteMetadata?.importedCss) {
+          for (const css of item.viteMetadata.importedCss) {
+            assets.add('/' + css.replace(/^\/+/, ''))
+          }
+        }
+        for (const imp of item.imports) {
+          visitChunk(imp)
+        }
+      }
+
+      for (const item of Object.values(bundle)) {
+        if (item.type === 'chunk' && item.isEntry) {
+          visitChunk(item.fileName)
+        }
+      }
+
+      const htmlItem = bundle['index.html']
+      if (htmlItem && htmlItem.type === 'asset') {
+        const html = typeof htmlItem.source === 'string'
+          ? htmlItem.source
+          : Buffer.from(htmlItem.source).toString('utf8')
+        for (const m of html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)) {
+          assets.add(m[1])
+        }
+      }
+
+      precacheAssets = [...assets].filter((p) => p.startsWith('/assets/')).sort()
+      buildVersion = crypto
+        .createHash('sha256')
+        .update(JSON.stringify(precacheAssets))
+        .digest('hex')
+        .slice(0, 12)
+    },
+    closeBundle() {
+      const distSw = path.join(outDir, 'sw.js')
+      const sourcePath = fs.existsSync(distSw) ? distSw : path.resolve('public/sw.js')
+      if (!fs.existsSync(sourcePath)) return
+      const raw = fs.readFileSync(sourcePath, 'utf8')
+      const stamped = raw
+        .replace(
+          /\/\*__SW_BUILD_VERSION__\*\/\s*"[^"]*"/,
+          `/*__SW_BUILD_VERSION__*/ ${JSON.stringify(buildVersion)}`,
+        )
+        .replace(
+          /\/\*__SW_PRECACHE_ASSETS__\*\/\s*\[[\s\S]*?\]/,
+          `/*__SW_PRECACHE_ASSETS__*/ ${JSON.stringify(precacheAssets)}`,
+        )
+      fs.writeFileSync(distSw, stamped, 'utf8')
+      console.log(`[offline-precache] stamped sw.js (v=${buildVersion}, assets=${precacheAssets.length})`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), bakeHome()],
+  plugins: [react(), bakeHome(), offlinePrecache()],
 })

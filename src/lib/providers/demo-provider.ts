@@ -39,6 +39,7 @@ import type {
   PaymentSubmissionReceipt,
   PaymentSubmissionStatus,
   Profile,
+  PublicChapterMetadata,
   PublicKeepsake,
   PublicPaymentSettings,
   ReaderContribution,
@@ -1485,6 +1486,26 @@ export class DemoProvider implements DataProvider {
         created_at: c.created_at,
         updated_at: c.updated_at,
       }));
+  }
+
+  async getPublicChaptersMetadata(ids: string[]): Promise<PublicChapterMetadata[]> {
+    const unique = new Set(ids.filter((id) => typeof id === "string" && id.trim().length > 0));
+    if (unique.size === 0) return [];
+    const storiesById = new Map(this.db.stories.map((s) => [s.id, s]));
+    const out: PublicChapterMetadata[] = [];
+    for (const c of this.db.chapters) {
+      if (!unique.has(c.id) || c.status !== "published") continue;
+      const st = storiesById.get(c.story_id);
+      if (!st || (st.status !== "ongoing" && st.status !== "complete")) continue;
+      out.push({
+        id: c.id,
+        updated_at: c.updated_at,
+        title: c.title,
+        slug: c.slug,
+        story_id: c.story_id,
+      });
+    }
+    return out;
   }
 
   async getChapterBySlug(storyId: string, slug: string, opts?: { publishedOnly?: boolean }): Promise<Chapter | null> {

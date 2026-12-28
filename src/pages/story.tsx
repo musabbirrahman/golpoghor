@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useUsernameRedirect } from "../lib/use-username-redirect";
 import { useStorySlugRedirect } from "../lib/use-story-slug-redirect";
@@ -27,6 +27,15 @@ import {
   classicAuthorDescription,
 } from "../lib/classic-authors";
 import { guideRefForStory, guidesForClassicAuthor } from "../lib/guides";
+import {
+  getOnlineSnapshot,
+  getSavedChaptersByStoryRoute,
+  isNetworkError,
+  subscribeOfflineChanges,
+  subscribeOnlineStatus,
+  type OfflineChapterRecord,
+} from "../lib/offline-db";
+import { OfflineFallbackCover } from "../components/offline-ui";
 import type { TiptapNode } from "../lib/types";
 
 // Long chapter lists collapse: only the first page shows until the
@@ -136,6 +145,9 @@ export function StoryPage() {
   };
   const { t, locale, dp, session } = useApp();
   const queryClient = useQueryClient();
+  const online = useSyncExternalStore(subscribeOnlineStatus, getOnlineSnapshot, () => true);
+  const [offlineChapters, setOfflineChapters] = useState<OfflineChapterRecord[]>([]);
+  const [offlineLoaded, setOfflineLoaded] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const summaryRef = useRef<HTMLParagraphElement | null>(null);
@@ -148,8 +160,31 @@ export function StoryPage() {
   const storyQuery = useQuery({
     queryKey: ["story", username, slug],
     queryFn: () => dp.getStoryBySlug(username, slug),
+    enabled: online || dp.kind === "demo",
+    retry: (count, err) => !isNetworkError(err) && count < 1,
   });
   const story = storyQuery.data;
+  const liveNetworkFailed =
+    (!online && dp.kind === "supabase") || isNetworkError(storyQuery.error);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const list = await getSavedChaptersByStoryRoute(username, slug);
+        if (!cancelled) setOfflineChapters(list);
+      } catch {
+        if (!cancelled) setOfflineChapters([]);
+      } finally {
+        if (!cancelled) setOfflineLoaded(true);
+      }
+    };
+    setOfflineLoaded(false);
+    load();
+    return subscribeOfflineChanges(() => {
+      load();
+    });
+  }, [username, slug]);
 
   // Share: the phone's native sheet where available, otherwise copy
   // the story link and confirm it. A dismissed sheet (AbortError)
@@ -468,13 +503,13 @@ export function StoryPage() {
 
   const storyRedirectPending = useUsernameRedirect(
     username,
-    !storyQuery.isLoading && !story,
+    !liveNetworkFailed && !storyQuery.isLoading && !story,
     (next) => `/stories/${next}/${slug}`
   );
   const slugRedirectPending = useStorySlugRedirect(
     username,
     slug,
-    !storyQuery.isLoading && !story && !storyRedirectPending,
+    !liveNetworkFailed && !storyQuery.isLoading && !story && !storyRedirectPending,
     (nextUser, nextSlug) => `/stories/${nextUser}/${nextSlug}`
   );
   // The summary toggle resets when the story changes (client-side
@@ -622,6 +657,82 @@ export function StoryPage() {
     document.addEventListener("pointerdown", hide);
     return () => document.removeEventListener("pointerdown", hide);
   }, [statusBarVisible, statusDismissKey]);
+  if (liveNetworkFailed && !story) {
+    if (!offlineLoaded) return <Layout><StoryHeroSkeleton /></Layout>;
+    if (offlineChapters.length > 0) {
+      const first = offlineChapters[0];
+      return (
+        <Layout>
+          <div data-testid="offline-story-view" className="mx-auto mt-6 max-w-3xl">
+            <p className="mb-4 rounded-xl border border-gold/40 bg-gold-soft/40 px-4 py-2.5 text-sm font-medium text-ink">
+              {t("offline", "offlineStoryBanner")}
+            </p>
+            <section className="rounded-2xl bg-white p-5 shadow-card sm:p-8">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <div className="mx-auto w-32 shrink-0 sm:mx-0 sm:w-40">
+                  <OfflineFallbackCover
+                    title={first.storyTitle}
+                    author={first.authorDisplayName}
+                    language={first.language}
+                  />
+                </div>
+                <div className="min-w-0 flex-1 text-center sm:text-left">
+                  <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+                    <LanguageBadge language={first.language} />
+                  </div>
+                  <h1 className="mt-2 font-serif text-3xl font-bold text-ink">{first.storyTitle}</h1>
+                  <p className="mt-1 text-sm text-ink-soft">
+                    {t("story", "by")} {first.authorDisplayName}
+                  </p>
+                  <div className="mt-4">
+                    <ButtonLink to="/library/offline" size="sm" variant="secondary">
+                      {t("offline", "manageSaved")}
+                    </ButtonLink>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section className="mt-6 rounded-2xl bg-white p-5 shadow-card sm:p-6">
+              <h2 className="font-serif text-xl font-bold text-ink">{t("offline", "libraryTitle")}</h2>
+              <div className="mb-4 mt-2 h-0.5 w-10 bg-gold" aria-hidden />
+              <ol className="divide-y divide-ink/10">
+                {offlineChapters.map((c) => (
+                  <li key={c.chapterId}>
+                    <Link
+                      to={`/stories/${encodeURIComponent(c.authorUsername)}/${encodeURIComponent(c.storySlug)}/${encodeURIComponent(c.chapterSlug)}`}
+                      className="flex items-baseline gap-3 py-3 text-sm hover:text-river"
+                    >
+                      <span className="shrink-0 font-medium text-ink-faint">{c.chapterNumber}.</span>
+                      <span className="min-w-0 flex-1 font-medium text-ink">{c.chapterTitle}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </Layout>
+      );
+    }
+    return (
+      <Layout>
+        <div data-testid="offline-unsaved-story" className="mx-auto mt-10 max-w-md rounded-2xl border border-ink/10 bg-white p-6 text-center shadow-card">
+          <div className="mx-auto mb-3 h-0.5 w-10 bg-gold" aria-hidden />
+          <h1 className="font-serif text-xl font-bold text-ink">{t("offline", "unsavedStoryTitle")}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("offline", "unsavedChapterHint")}</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <ButtonLink to="/library/offline">{t("offline", "libraryTitle")}</ButtonLink>
+            <button
+              type="button"
+              onClick={() => storyQuery.refetch()}
+              className="rounded-lg border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-sage"
+            >
+              {t("common", "retry")}
+            </button>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
   if (storyQuery.isLoading) return <Layout><StoryHeroSkeleton /></Layout>;
   if (!story) {
     if (storyRedirectPending || slugRedirectPending) return <Layout><Spinner /></Layout>;

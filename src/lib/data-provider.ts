@@ -36,6 +36,7 @@ import type {
   PaymentSubmissionReceipt,
   PaymentSubmissionStatus,
   Profile,
+  PublicChapterMetadata,
   PublicKeepsake,
   PublicPaymentSettings,
   ReaderContribution,
@@ -230,6 +231,8 @@ export interface DataProvider {
   /** publishedOnly=false is owner-only (dashboard, editor). Lists are light
    *  (V4-04): metadata only, never chapter bodies. */
   listChapters(storyId: string, opts?: { publishedOnly?: boolean }): Promise<ChapterListItem[]>;
+  /** Batched public-only chapter metadata check for offline library freshness (chunked by 50). */
+  getPublicChaptersMetadata(ids: string[]): Promise<PublicChapterMetadata[]>;
   getChapterBySlug(storyId: string, slug: string, opts?: { publishedOnly?: boolean }): Promise<Chapter | null>;
   getChapter(id: string): Promise<Chapter | null>;
   createChapter(storyId: string, input: ChapterInput): Promise<Chapter>;

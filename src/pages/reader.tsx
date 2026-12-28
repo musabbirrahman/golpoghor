@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useUsernameRedirect } from "../lib/use-username-redirect";
 import { useStorySlugRedirect } from "../lib/use-story-slug-redirect";
@@ -15,6 +15,23 @@ import { normalizeExcerpt } from "../lib/keepsake-card";
 import { readingMinutes, getAnonViewerId } from "../lib/utils";
 import { recordReadingSession } from "../lib/reading-streak";
 import { recordPwaChapterRead } from "../lib/pwa";
+import {
+  computePrevNextFromSaved,
+  getOfflineChapterByRoute,
+  getOnlineSnapshot,
+  getSavedChaptersByStoryId,
+  getSavedChaptersByStoryRoute,
+  isEligibleForOfflineSave,
+  isNetworkError,
+  OfflineStorageError,
+  removeOfflineChapter,
+  saveChapterOffline,
+  subscribeOfflineChanges,
+  subscribeOnlineStatus,
+  syncSavedChapterIfPresent,
+  type OfflineChapterRecord,
+} from "../lib/offline-db";
+import { OfflineDeviceNotice } from "../components/offline-ui";
 import { usePageMeta, SHELL_TITLE } from "../lib/page-meta";
 import type { Chapter, ReadingPosition, ReadingProgress, TiptapDoc, TiptapNode } from "../lib/types";
 
@@ -270,6 +287,13 @@ export function ReaderPage() {
   const restart = searchParams.get("restart") === "1";
   const { t, dp, session, isModerator } = useApp();
   const queryClient = useQueryClient();
+  const online = useSyncExternalStore(subscribeOnlineStatus, getOnlineSnapshot, () => true);
+  const [offlineRecord, setOfflineRecord] = useState<OfflineChapterRecord | null>(null);
+  const [offlineStoryChapters, setOfflineStoryChapters] = useState<OfflineChapterRecord[]>([]);
+  const [offlineLoaded, setOfflineLoaded] = useState(false);
+  const [offlineBusy, setOfflineBusy] = useState(false);
+  const [offlineError, setOfflineError] = useState<{ code: string; message: string } | null>(null);
+  const [showFirstSaveNotice, setShowFirstSaveNotice] = useState(false);
   const [prefs, setPrefsState] = useState(loadPrefs);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // The bar is not permanent: it slides away while scrolling down
@@ -356,8 +380,41 @@ export function ReaderPage() {
   const storyQuery = useQuery({
     queryKey: ["story", username, slug],
     queryFn: () => dp.getStoryBySlug(username, slug),
+    enabled: online || dp.kind === "demo",
+    retry: (count, err) => !isNetworkError(err) && count < 1,
   });
   const story = storyQuery.data;
+
+  // Load device-local offline record for this route and keep synced across tabs.
+  useEffect(() => {
+    let cancelled = false;
+    const loadOffline = async () => {
+      try {
+        const rec = await getOfflineChapterByRoute(username, slug, chapterSlug);
+        const list = rec
+          ? await getSavedChaptersByStoryId(rec.storyId)
+          : await getSavedChaptersByStoryRoute(username, slug);
+        if (!cancelled) {
+          setOfflineRecord(rec);
+          setOfflineStoryChapters(list);
+        }
+      } catch {
+        if (!cancelled) {
+          setOfflineRecord(null);
+          setOfflineStoryChapters([]);
+        }
+      } finally {
+        if (!cancelled) setOfflineLoaded(true);
+      }
+    };
+    setOfflineLoaded(false);
+    setOfflineError(null);
+    setShowFirstSaveNotice(false);
+    loadOffline();
+    return subscribeOfflineChanges(() => {
+      loadOffline();
+    });
+  }, [username, slug, chapterSlug]);
 
   // Owners and moderators may open hidden chapters (queue links,
   // previews); ordinary readers still see published chapters only.
@@ -367,7 +424,8 @@ export function ReaderPage() {
   const chaptersQuery = useQuery({
     queryKey: ["chapters", story?.id, canViewHidden ? "all" : "published"],
     queryFn: () => dp.listChapters(story!.id, { publishedOnly: !canViewHidden }),
-    enabled: !!story,
+    enabled: !!story && (online || dp.kind === "demo"),
+    retry: (count, err) => !isNetworkError(err) && count < 1,
   });
   // Prev/Next stay on published chapters: for authors/moderators the
   // query returns all statuses, and an unfiltered list would offer a
@@ -388,9 +446,32 @@ export function ReaderPage() {
   const chapterQuery = useQuery({
     queryKey: ["chapter", story?.id, chapterSlug, canViewHidden ? "all" : "published"],
     queryFn: () => dp.getChapterBySlug(story!.id, chapterSlug, { publishedOnly: !canViewHidden }),
-    enabled: !!story && !!chapterMeta,
+    enabled: !!story && !!chapterMeta && (online || dp.kind === "demo"),
+    retry: (count, err) => !isNetworkError(err) && count < 1,
   });
   const chapter: Chapter | undefined = chapterQuery.data ?? undefined;
+
+  const liveNetworkFailed =
+    (!online && dp.kind === "supabase") ||
+    isNetworkError(storyQuery.error) ||
+    isNetworkError(chaptersQuery.error) ||
+    isNetworkError(chapterQuery.error);
+  const usingOfflineCopy = liveNetworkFailed && !!offlineRecord;
+
+  // Silently refresh metadata & content in IndexedDB when online and this chapter is already saved.
+  useEffect(() => {
+    if (!online || liveNetworkFailed || !story || !chapter) return;
+    if (!isEligibleForOfflineSave(story, chapter)) return;
+    syncSavedChapterIfPresent(story, chapter, Math.max(1, index + 1)).catch(() => {});
+  }, [online, liveNetworkFailed, story, chapter, index]);
+
+  const offlineNav = useMemo(
+    () =>
+      offlineRecord
+        ? computePrevNextFromSaved(offlineStoryChapters, offlineRecord.chapterId)
+        : { prev: null, next: null },
+    [offlineStoryChapters, offlineRecord],
+  );
 
   const storyPath = `/stories/${username}/${slug}`;
   const chapterUrl = (c: { slug: string }) => `${storyPath}/${c.slug}`;
@@ -399,7 +480,9 @@ export function ReaderPage() {
     title:
       story && chapter
         ? `${chapter.title} — ${story.title} | GolpoNeer`
-        : SHELL_TITLE,
+        : offlineRecord && usingOfflineCopy
+          ? `${offlineRecord.chapterTitle} — ${offlineRecord.storyTitle} | GolpoNeer`
+          : SHELL_TITLE,
     description: story?.summary,
     path: story && chapter ? `${storyPath}/${chapter.slug}` : storyPath,
   });
@@ -408,7 +491,7 @@ export function ReaderPage() {
   const progressQuery = useQuery({
     queryKey: ["progress", story?.id],
     queryFn: () => dp.getProgress(story!.id),
-    enabled: !!story && !!session,
+    enabled: !!story && !!session && online && !usingOfflineCopy,
   });
 
   /** How far through the CHAPTER the reader is (0 at its top, 1 when its
@@ -456,7 +539,7 @@ export function ReaderPage() {
    *  Also refreshes the shared progress cache so the story page's
    *  Continue/Start button reflects the save immediately. */
   const saveNow = (cap: number) => {
-    if (!story || !chapter || !session || !readyRef.current) return;
+    if (!story || !chapter || !session || !readyRef.current || !online || usingOfflineCopy) return;
     const pos = lastPositionRef.current;
     if (!pos) return;
     const ratio = Math.min(cap, pos.scrollRatio);
@@ -485,7 +568,7 @@ export function ReaderPage() {
    *  unmark it by hand in Contents (accidental scrolls). Draft previews
    *  never auto-mark. */
   const markIfAtEnd = (ratio: number, allowEndMark = true) => {
-    if (!story || !chapter || !session) return;
+    if (!story || !chapter || !session || !online || usingOfflineCopy) return;
     if (chapter.status !== "published") return;
     // At teardown the end-mark ref may already point at the NEXT chapter
     // (refs update before effect cleanup runs), so cleanup passes
@@ -623,7 +706,7 @@ export function ReaderPage() {
   // (dedup + exclusions in provider). Signed-out visitors count too, via
   // a random per-browser id — no IP address, no identity.
   useEffect(() => {
-    if (!story || !chapter) return;
+    if (!story || !chapter || !online || usingOfflineCopy) return;
     if (session && session.user.id === story.author_id) return;
     if (story.status !== "ongoing" && story.status !== "complete") return;
     if (chapter.status !== "published") return;
@@ -641,7 +724,7 @@ export function ReaderPage() {
       secondsDelta: 0,
     });
     recordPwaChapterRead();
-  }, [story?.id, chapter?.id, chapter?.status, session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [story?.id, chapter?.id, chapter?.status, session?.user.id, online, usingOfflineCopy]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Phase 2 dwell: measure active reading seconds for this chapter.
   // Active = tab visible + scroll/touch/keypress within the last 60s.
@@ -654,7 +737,7 @@ export function ReaderPage() {
   // restore after cleanup, so a failed flush can never restore its
   // seconds into the next chapter's tracker.
   useEffect(() => {
-    if (!story || !chapter) return;
+    if (!story || !chapter || !online || usingOfflineCopy) return;
     if (session && session.user.id === story.author_id) return;
     if (story.status !== "ongoing" && story.status !== "complete") return;
     if (chapter.status !== "published") return;
@@ -840,15 +923,232 @@ export function ReaderPage() {
 
   const storyRedirectPending = useUsernameRedirect(
     username,
-    !storyQuery.isLoading && !story,
+    !liveNetworkFailed && !usingOfflineCopy && !storyQuery.isLoading && !story,
     (next) => `/stories/${next}/${slug}/${chapterSlug}`
   );
   const slugRedirectPending = useStorySlugRedirect(
     username,
     slug,
-    !storyQuery.isLoading && !story && !storyRedirectPending,
+    !liveNetworkFailed && !usingOfflineCopy && !storyQuery.isLoading && !story && !storyRedirectPending,
     (nextUser, nextSlug) => `/stories/${nextUser}/${nextSlug}/${chapterSlug}${window.location.search}`
   );
+
+  const handleSaveOffline = async () => {
+    if (!story || !chapter || offlineBusy) return;
+    setOfflineBusy(true);
+    setOfflineError(null);
+    try {
+      const { record, isFirstSave } = await saveChapterOffline({
+        story,
+        chapter,
+        chapterNumber: Math.max(1, index + 1),
+      });
+      setOfflineRecord(record);
+      const list = await getSavedChaptersByStoryId(story.id);
+      setOfflineStoryChapters(list);
+      if (isFirstSave) setShowFirstSaveNotice(true);
+    } catch (err) {
+      if (err instanceof OfflineStorageError) {
+        const msgKey =
+          err.code === "capReached"
+            ? "capReached"
+            : err.code === "quotaExceeded"
+              ? "quotaExceeded"
+              : err.code === "unavailable"
+                ? "storageUnavailable"
+                : err.code === "ineligible"
+                  ? "ineligible"
+                  : "saveFailed";
+        setOfflineError({ code: err.code, message: t("offline", msgKey) });
+      } else {
+        setOfflineError({ code: "unknown", message: t("offline", "saveFailed") });
+      }
+    } finally {
+      setOfflineBusy(false);
+    }
+  };
+
+  const handleRemoveOffline = async () => {
+    const targetId = offlineRecord?.chapterId ?? chapter?.id;
+    if (!targetId || offlineBusy) return;
+    setOfflineBusy(true);
+    setOfflineError(null);
+    try {
+      await removeOfflineChapter(targetId);
+      setOfflineRecord(null);
+      setShowFirstSaveNotice(false);
+    } catch {
+      setOfflineError({ code: "unavailable", message: t("offline", "storageUnavailable") });
+    } finally {
+      setOfflineBusy(false);
+    }
+  };
+
+  if (usingOfflineCopy && offlineRecord) {
+    const oPrev = offlineNav.prev;
+    const oNext = offlineNav.next;
+    return (
+      <Layout>
+        <div className={`-mx-4 min-h-screen ${wrapPadCls} pt-4 pb-8 bg-paper`}>
+          <div className="fixed inset-x-0 top-0 z-50 h-1 bg-ink/10" aria-hidden="true">
+            <div ref={progressBarRef} className="h-full bg-gold" style={{ width: "0%" }} />
+          </div>
+
+          <div className={`sticky top-3 z-40 mx-3 sm:mx-auto flex max-w-3xl items-center gap-2 rounded-2xl border border-ink/10 bg-sage px-2 py-1.5 shadow-lift transition-all duration-300 ${barHidden && !settingsOpen && !chapterMenuOpen ? "-translate-y-[130%] opacity-0 pointer-events-none" : ""}`}>
+            <Link
+              to={storyPath}
+              state={{ fromReader: true }}
+              aria-label={t("common", "back")}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/10 bg-white text-ink shadow-sm"
+            >
+              <ChevronLeftIcon className="h-[18px] w-[18px]" />
+            </Link>
+            <span className="hidden min-w-0 flex-1 truncate font-medium sm:block">{offlineRecord.storyTitle}</span>
+            <div ref={chapterMenuRef} className="relative min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => setChapterMenuOpen((v) => !v)}
+                aria-haspopup="listbox"
+                aria-expanded={chapterMenuOpen}
+                className="flex w-full items-center gap-2 rounded-lg border border-ink/15 bg-white px-2.5 py-1.5 text-left text-sm font-medium"
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  {t("story", "chapter")} {offlineRecord.chapterNumber}: {offlineRecord.chapterTitle}
+                </span>
+                <ChevronDownIcon className={`h-[18px] w-[18px] shrink-0 transition-transform ${chapterMenuOpen ? "rotate-180" : ""}`} />
+              </button>
+              {chapterMenuOpen && (
+                <div role="listbox" aria-label={t("story", "chapter")} className="absolute left-0 right-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-ink/10 bg-white p-1 shadow-lift">
+                  {offlineStoryChapters.map((c) => {
+                    const current = c.chapterId === offlineRecord.chapterId;
+                    return (
+                      <button
+                        key={c.chapterId}
+                        type="button"
+                        role="option"
+                        aria-selected={current}
+                        onClick={() => {
+                          setChapterMenuOpen(false);
+                          if (!current) navigate(`${storyPath}/${encodeURIComponent(c.chapterSlug)}`);
+                        }}
+                        className={`flex w-full items-baseline gap-2 rounded-lg px-3 py-2 text-left text-sm ${current ? "bg-sage font-semibold text-river" : "hover:bg-sage"}`}
+                      >
+                        <span className="shrink-0 text-ink-faint">{c.chapterNumber}.</span>
+                        <span className="min-w-0 flex-1 truncate">{c.chapterTitle}</span>
+                        {current && <span className="shrink-0">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <ReaderSettings prefs={prefs} setPrefs={setPrefs} open={settingsOpen} onOpenChange={setSettingsOpen} />
+          </div>
+
+          <div className={`mx-auto mt-6 ${widthCls}`}>
+            <article ref={articleRef} className={`rounded-none sm:rounded-2xl py-8 shadow-card sm:px-10 sm:py-12 ${artPadCls} ${cardCls}`}>
+              <header className="mb-8 text-center">
+                <p
+                  data-testid="offline-copy-indicator"
+                  className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold-soft/50 px-3 py-1 text-xs font-medium text-ink"
+                >
+                  {t("offline", "readingOfflineCopy")}
+                </p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-60">
+                  {t("story", "chapter")} {offlineRecord.chapterNumber} · {offlineRecord.storyTitle}
+                </p>
+                <h1 className="mt-2 font-serif text-3xl font-bold sm:text-4xl">{offlineRecord.chapterTitle}</h1>
+                <p className="mt-2 text-sm opacity-60">
+                  {t("story", "by")} {offlineRecord.authorDisplayName}
+                </p>
+                <div className="mx-auto mt-4 flex items-center justify-center gap-2 text-gold" aria-hidden="true">
+                  <span className="h-px w-12 bg-gold" />
+                  <span>❦</span>
+                  <span className="h-px w-12 bg-gold" />
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <span
+                    data-testid="offline-saved-badge"
+                    className="inline-flex items-center gap-1 rounded-full border border-river/20 bg-river-soft px-3 py-1 text-xs font-medium text-river-dark"
+                  >
+                    ✓ {t("offline", "savedOnDevice")}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="offline-remove-btn"
+                    disabled={offlineBusy}
+                    onClick={handleRemoveOffline}
+                    className="rounded-lg border border-ink/15 bg-white px-2.5 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-clay/40 hover:bg-clay-soft/50 hover:text-clay disabled:opacity-50"
+                  >
+                    {t("offline", "remove")}
+                  </button>
+                </div>
+                {offlineError && (
+                  <p role="status" className="mt-3 text-xs text-clay">
+                    {offlineError.message}
+                  </p>
+                )}
+              </header>
+
+              <div ref={bodyRef} style={{ fontSize: `${prefs.fontSize}px`, lineHeight: prefs.lineHeight }}>
+                <ChapterBody doc={offlineRecord.content} />
+              </div>
+
+              <footer className="mt-10 border-t border-current/10 pt-6 text-center opacity-80">
+                <p ref={endMarkRef} className="font-serif italic">❦ {t("reader", "endOfChapter")} ❦</p>
+                <Link to="/library/offline" className="mt-3 inline-block text-xs underline hover:opacity-100">
+                  {t("offline", "manageSaved")}
+                </Link>
+              </footer>
+            </article>
+
+            <nav className="mx-3 sm:mx-0 mt-6 grid gap-3 sm:grid-cols-2" aria-label={t("reader", "contents")}>
+              {oPrev ? (
+                <Link to={`${storyPath}/${encodeURIComponent(oPrev.chapterSlug)}`} className="rounded-xl bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
+                  <span className="block text-xs font-medium text-ink-faint">{t("reader", "previous")}</span>
+                  <span className="mt-1 block truncate font-semibold">← {oPrev.chapterTitle}</span>
+                </Link>
+              ) : <span />}
+              {oNext ? (
+                <Link to={`${storyPath}/${encodeURIComponent(oNext.chapterSlug)}`} className="rounded-xl bg-gold-soft p-4 text-right shadow-card transition-shadow hover:shadow-lift">
+                  <span className="block text-xs font-medium text-ink-faint">{t("reader", "next")}</span>
+                  <span className="mt-1 block truncate font-semibold">{oNext.chapterTitle} →</span>
+                </Link>
+              ) : <span />}
+            </nav>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (liveNetworkFailed) {
+    if (!offlineLoaded) return <Layout><ReaderChapterSkeleton /></Layout>;
+    return (
+      <Layout>
+        <div data-testid="offline-unsaved-chapter" className="mx-auto mt-10 max-w-md rounded-2xl border border-ink/10 bg-white p-6 text-center shadow-card">
+          <div className="mx-auto mb-3 h-0.5 w-10 bg-gold" aria-hidden />
+          <h1 className="font-serif text-xl font-bold text-ink">{t("offline", "unsavedChapterTitle")}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("offline", "unsavedChapterHint")}</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <ButtonLink to="/library/offline">{t("offline", "libraryTitle")}</ButtonLink>
+            <button
+              type="button"
+              onClick={() => {
+                storyQuery.refetch();
+                chaptersQuery.refetch();
+                chapterQuery.refetch();
+              }}
+              className="rounded-lg border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-sage"
+            >
+              {t("common", "retry")}
+            </button>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
   if (storyQuery.isLoading || chaptersQuery.isLoading || chapterQuery.isLoading) return <Layout><ReaderChapterSkeleton /></Layout>;
   if (!story || !chapter) {
     if (!story && (storyRedirectPending || slugRedirectPending)) return <Layout><Spinner /></Layout>;
@@ -858,6 +1158,9 @@ export function ReaderPage() {
       </Layout>
     );
   }
+
+  const canSaveOffline = isEligibleForOfflineSave(story, chapter);
+  const isChapterSaved = !!offlineRecord && offlineRecord.chapterId === chapter.id;
 
   return (
     <Layout>
@@ -940,6 +1243,57 @@ export function ReaderPage() {
               <span>❦</span>
               <span className="h-px w-12 bg-gold" />
             </div>
+            {canSaveOffline && (
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {isChapterSaved ? (
+                    <>
+                      <span
+                        data-testid="offline-saved-badge"
+                        className="inline-flex items-center gap-1 rounded-full border border-river/20 bg-river-soft px-3 py-1 text-xs font-medium text-river-dark"
+                      >
+                        ✓ {t("offline", "savedOnDevice")}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="offline-remove-btn"
+                        disabled={offlineBusy}
+                        onClick={handleRemoveOffline}
+                        className="rounded-lg border border-ink/15 bg-white px-2.5 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-clay/40 hover:bg-clay-soft/50 hover:text-clay disabled:opacity-50"
+                      >
+                        {t("offline", "remove")}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="offline-save-btn"
+                      disabled={offlineBusy}
+                      onClick={handleSaveOffline}
+                      className="rounded-lg border border-ink/15 bg-white px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-river hover:bg-sage disabled:opacity-50"
+                    >
+                      {offlineBusy ? t("offline", "saving") : t("offline", "saveAction")}
+                    </button>
+                  )}
+                </div>
+                {offlineError && (
+                  <p role="status" data-testid="offline-save-error" className="max-w-sm text-center text-xs text-clay">
+                    {offlineError.message}{" "}
+                    {(offlineError.code === "capReached" || offlineError.code === "quotaExceeded") && (
+                      <Link to="/library/offline" className="font-medium text-river underline">
+                        {t("offline", "manageSaved")}
+                      </Link>
+                    )}
+                  </p>
+                )}
+                {showFirstSaveNotice && (
+                  <OfflineDeviceNotice
+                    onDismiss={() => setShowFirstSaveNotice(false)}
+                    className="mt-1 max-w-md text-left"
+                  />
+                )}
+              </div>
+            )}
           </header>
 
           <div ref={bodyRef} style={{ fontSize: `${prefs.fontSize}px`, lineHeight: prefs.lineHeight }}>

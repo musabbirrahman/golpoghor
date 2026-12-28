@@ -66,6 +66,12 @@
       }
       .actions {
         display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+      }
+      .row {
+        display: flex;
         flex-wrap: wrap;
         gap: 0.75rem;
         justify-content: center;
@@ -73,7 +79,7 @@
       }
       .btn {
         display: inline-block;
-        padding: 0.65rem 1.25rem;
+        padding: 0.7rem 1.25rem;
         border-radius: 0.5rem;
         background-color: #285C4B;
         color: #FFFFFF;
@@ -82,12 +88,23 @@
         text-decoration: none;
       }
       .btn:hover, .btn:focus-visible { background-color: #1E4639; }
+      .btn-secondary {
+        display: inline-block;
+        padding: 0.65rem 1.15rem;
+        border-radius: 0.5rem;
+        background-color: #E3EDE7;
+        color: #1E4639;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn-secondary:hover, .btn-secondary:focus-visible { background-color: #D5E0D5; }
       .link {
         display: inline-block;
-        padding: 0.5rem 0.75rem;
+        padding: 0.45rem 0.65rem;
         border-radius: 0.5rem;
         color: #285C4B;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         font-weight: 500;
         text-decoration: underline;
         text-underline-offset: 3px;
@@ -101,14 +118,17 @@
       <div class="accent" aria-hidden="true"></div>
       <h1>আপনি এখন অফলাইনে আছেন</h1>
       <p class="msg-bn">
-        গল্প ও অধ্যায় লোড করতে ইন্টারনেট সংযোগ প্রয়োজন। সংযোগ ফিরে এলে আবার চেষ্টা করুন।
+        নতুন গল্প লোড করতে ইন্টারনেট সংযোগ প্রয়োজন। তবে এই ডিভাইসে সংরক্ষিত অধ্যায়গুলো অফলাইনে পড়তে পারবেন।
       </p>
       <p class="msg-en" lang="en">
-        <strong>You are offline.</strong> An internet connection is needed to load stories and chapters. Please reconnect and try again.
+        <strong>You are offline.</strong> An internet connection is needed to load new stories. You can still read chapters saved on this device.
       </p>
       <div class="actions">
-        <a class="btn" href="">আবার চেষ্টা করুন · Try again</a>
-        <a class="link" href="/">হোমে যান · Home</a>
+        <a class="btn" href="/library/offline">অফলাইনে সংরক্ষিত অধ্যায় · Saved offline chapters</a>
+        <div class="row">
+          <a class="btn-secondary" href="">আবার চেষ্টা করুন · Try again</a>
+          <a class="link" href="/">হোমে যান · Home</a>
+        </div>
       </div>
     </main>
   </body>

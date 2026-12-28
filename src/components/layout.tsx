@@ -217,6 +217,7 @@ function AccountMenu() {
               { to: "/anthologies", label: t("nav", "anthologies") },
               { to: "/leaderboard", label: t("nav", "leaderboard") },
               { to: "/library", label: t("nav", "library") },
+              { to: "/library/offline", label: t("offline", "libraryNav") },
               { to: "/write", label: t("nav", "write") },
               { to: "/settings/profile", label: t("nav", "settings") },
               ...(isModerator ? [{ to: "/admin/reports", label: t("nav", "admin") }] : []),
@@ -499,6 +500,7 @@ export function Footer() {
 
           {col(t("footer", "readWrite"), [
             { to: "/library", label: t("nav", "library") },
+            { to: "/library/offline", label: t("offline", "libraryNav") },
             { to: "/write", label: t("nav", "write") },
             { to: "/inbox", label: t("notifications", "inbox") },
           ])}

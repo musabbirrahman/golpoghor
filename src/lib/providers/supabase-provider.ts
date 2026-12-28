@@ -35,6 +35,7 @@ import type {
   PaymentSubmissionReceipt,
   PaymentSubmissionStatus,
   Profile,
+  PublicChapterMetadata,
   PublicKeepsake,
   PublicPaymentSettings,
   ReaderContribution,
@@ -1107,6 +1108,43 @@ export class SupabaseProvider implements DataProvider {
     const { data, error } = await q;
     if (error) throw toAppError(error);
     return (data ?? []) as ChapterListItem[];
+  }
+
+  async getPublicChaptersMetadata(ids: string[]): Promise<PublicChapterMetadata[]> {
+    const unique = [...new Set(ids.filter((id) => typeof id === "string" && id.trim().length > 0))];
+    if (unique.length === 0) return [];
+    const out: PublicChapterMetadata[] = [];
+    for (let i = 0; i < unique.length; i += 50) {
+      const chunk = unique.slice(i, i + 50);
+      const { data, error } = await this.sb
+        .from("chapters")
+        .select("id, updated_at, title, slug, story_id, status, story:stories!chapters_story_id_fkey(status)")
+        .in("id", chunk)
+        .eq("status", "published");
+      if (error) throw toAppError(error);
+      for (const row of (data ?? []) as Array<{
+        id: string;
+        updated_at: string;
+        title: string;
+        slug: string;
+        story_id: string;
+        status: string;
+        story?: { status?: string } | Array<{ status?: string }> | null;
+      }>) {
+        if (row.status !== "published") continue;
+        const st = Array.isArray(row.story) ? row.story[0] : row.story;
+        const storyStatus = st?.status;
+        if (storyStatus !== "ongoing" && storyStatus !== "complete") continue;
+        out.push({
+          id: row.id,
+          updated_at: row.updated_at,
+          title: row.title,
+          slug: row.slug,
+          story_id: row.story_id,
+        });
+      }
+    }
+    return out;
   }
 
   async getChapterBySlug(storyId: string, slug: string, opts?: { publishedOnly?: boolean }): Promise<Chapter | null> {
