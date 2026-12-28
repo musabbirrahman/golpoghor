@@ -18,6 +18,10 @@ const COVER_VARIANTS: Record<string, CoverVariant> = {
   "book:kapalkundala": "ink",
   "book:kabuliwala": "paper",
   "book:srikanta": "river",
+  "book:chokher-bali": "paper",
+  "character:feluda": "ink",
+  "character:byomkesh": "river",
+  "character:shuvro": "paper",
 };
 
 export function coverVariantFor(kind: "book" | "character", slug: string): CoverVariant {

@@ -276,8 +276,7 @@ function parseCharacterEntries(
 ): CharacterEntry[] | null {
   if (
     section.h.en !== "Main characters" &&
-    section.h.en !== "People in Himu's world" &&
-    section.h.en !== "People in Misir Ali's world"
+    !/^People in .+'s world$/.test(section.h.en)
   ) {
     return null;
   }

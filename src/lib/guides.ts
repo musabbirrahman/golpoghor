@@ -1763,6 +1763,201 @@ export const BOOK_GUIDES: Record<string, BookGuide> = {
       { to: "/genres/contemporary", label: { bn: "গল্পনীড়ে আরও গল্প পড়ুন", en: "More stories on GolpoNeer" } },
     ],
   },
+  "chokher-bali": {
+    slug: "chokher-bali",
+    title: { bn: "চোখের বালি", en: "Chokher Bali" },
+    author: { bn: "রবীন্দ্রনাথ ঠাকুর", en: "Rabindranath Tagore" },
+    kind: { bn: "উপন্যাস", en: "Novel" },
+    year: "1903",
+    metaTitle: {
+      bn: "চোখের বালি উপন্যাস — রবীন্দ্রনাথের কাহিনী, বিনোদিনী চরিত্র ও বিশ্লেষণ",
+      en: "Chokher Bali by Rabindranath Tagore — Story, Binodini & Literary Guide",
+    },
+    metaDescription: {
+      bn: "রবীন্দ্রনাথ ঠাকুরের চোখের বালি (১৯০৩) উপন্যাসের স্পয়লারমুক্ত কাহিনী, বিনোদিনী-মহেন্দ্র-আশা-বিহারীর চরিত্র বিশ্লেষণ ও থিম জানুন—গল্পনীড়ের পূর্ণাঙ্গ গাইড।",
+      en: "Rabindranath Tagore's Chokher Bali (1903): spoiler-aware plot guide, Binodini, Mahendra, Asha & Bihari character analysis, themes, and literary context.",
+    },
+    blurb: {
+      bn: "বিধবা বিনোদিনীর আকাঙ্ক্ষা, অভিমান ও আত্মমর্যাদার টানাপোড়েন — বাংলা সাহিত্যের প্রথম আধুনিক মনস্তাত্ত্বিক উপন্যাস।",
+      en: "A young widow's denied desire, pride, and quiet defiance — Bangla literature's first modern psychological novel.",
+    },
+    hook: {
+      bn: "বিনোদিনী, মহেন্দ্র, আশা ও বিহারীর মনে জমে ওঠা ঈর্ষা, প্রেম ও নীরব বিদ্রোহের আখ্যান।",
+      en: "Desire, jealousy, friendship, and self-respect tangled inside a late-19th-century Bengali home.",
+    },
+    intro: [
+      {
+        bn: "‘চোখের বালি’ (১৯০৩) রবীন্দ্রনাথ ঠাকুরের অন্যতম শ্রেষ্ঠ ও সাহসী সামাজিক উপন্যাস, যাকে বাংলা সাহিত্যের প্রথম আধুনিক মনস্তাত্ত্বিক উপন্যাস হিসেবে বিবেচনা করা হয়। উনিশ শতকের শেষভাগে কলকাতার এক বনেদি পরিবারের ভেতরে বাল্যবিধবা বিনোদিনী, মহেন্দ্র, আশা ও বিহারীর সম্পর্ককে ঘিরেই এই কাহিনী গড়ে উঠেছে। উল্লেখ্য, এই পাতাটি বর্তমানে একটি মৌলিক পাঠ-গাইড — মূল ক্লাসিক উপন্যাসটি গল্পনীড়ের পরবর্তী প্রকাশ-তালিকায় রয়েছে।",
+        en: "Chokher Bali (1903) is one of Rabindranath Tagore's boldest social novels and is widely celebrated as Bangla literature's first modern psychological novel. Set inside a well-to-do late-19th-century Kolkata household, it traces the tangled emotions of a young widow, Binodini, alongside Mahendra, Asha, and Bihari. Please note: this page is currently a reading guide only — the full public-domain classic is next in GolpoNeer's classics queue.",
+      },
+      {
+        bn: "১৯০১ থেকে ১৯০২ সালে ‘বঙ্গদর্শন’ পত্রিকায় ধারাবাহিক প্রকাশের সময় থেকেই বইটি পাঠকদের মধ্যে তীব্র আলোড়ন তোলে। কোনো বাইরের নাটকীয় বিপর্যয়ের চেয়েও এখানে বেশি ভয়ঙ্কর হয়ে ওঠে মানুষের মনের গোপন ঈর্ষা, অহংকার, অবদমিত কামনা আর সামাজিক বিধিনিষেধের নিঃশব্দ লড়াই। সেই কারণেই এক শতাব্দীরও বেশি সময় পরও বিনোদিনীর প্রশ্নগুলো আজকের পাঠকের কাছে তাজা লাগে।",
+        en: "From its serialisation in Bangadarshan during 1901–1902, the novel stirred vigorous debate among Bengali readers. Its tension comes not from melodramatic catastrophe but from hidden jealousy, vanity, suppressed longing, and the silent clash between individual feeling and rigid domestic duty. That inner honesty keeps Binodini's dilemmas strikingly alive more than a century later.",
+      },
+    ],
+    facts: [
+      { label: { bn: "লেখক", en: "Author" }, value: { bn: "রবীন্দ্রনাথ ঠাকুর (১৮৬১–১৯৪১)", en: "Rabindranath Tagore (1861–1941)" } },
+      { label: { bn: "ধরন", en: "Type" }, value: { bn: "মনস্তাত্ত্বিক সামাজিক উপন্যাস", en: "Psychological social novel" } },
+      { label: { bn: "প্রথম প্রকাশ", en: "First published" }, value: { bn: "বঙ্গদর্শনে ধারাবাহিক (১৯০১–০২), গ্রন্থাকারে ১৯০৩", en: "Serialised in Bangadarshan (1901–02), book 1903" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "উনিশ শতকের শেষভাগ, কলকাতা ও কাশী", en: "Late 19th-century Kolkata and Kashi" } },
+      { label: { bn: "প্রধান চরিত্র", en: "Main characters" }, value: { bn: "বিনোদিনী, মহেন্দ্র, আশা, বিহারী", en: "Binodini, Mahendra, Asha, Bihari" } },
+      { label: { bn: "গল্পনীড়ে অবস্থা", en: "On GolpoNeer" }, value: { bn: "বর্তমানে গাইড (মূল উপন্যাস পরবর্তী ক্লাসিক তালিকায়)", en: "Guide only (full text next in classics queue)" } },
+    ],
+    sections: [
+      {
+        h: { bn: "কাহিনী সংক্ষেপ", en: "The story" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের সারসংক্ষেপে উপন্যাসের গুরুত্বপূর্ণ মোড় ও পরিণতির ইঙ্গিত রয়েছে। কলকাতার সচ্ছল পরিবারের একমাত্র সন্তান মহেন্দ্র মায়ের অতিরিক্ত স্নেহে বেড়ে ওঠা এক আত্মকেন্দ্রিক যুবক। তার বিয়ের জন্য প্রথমে রূপসী ও শিক্ষিতা বিনোদিনীর প্রস্তাব এলেও মহেন্দ্র তা ফিরিয়ে দেয়। পরে সে কাকিমার আশ্রিতা, সরল ও অল্পশিক্ষিতা কিশোরী আশালতাকে ভালোবেসে বিয়ে করে। এদিকে বিনোদিনীর বিয়ে হয়ে যায় এক অসুস্থ যুবকের সঙ্গে, এবং অল্পদিনের মধ্যেই সে বৈধব্যের কঠোর জীবনে বাঁধা পড়ে।",
+            en: "Spoiler note: the summary below discusses major developments through the novel's emotional conclusion. Mahendra, the pampered only son of a wealthy Kolkata household, grows up sheltered and self-absorbed. He initially brushes aside a marriage proposal for the poised, educated Binodini and instead marries Ashalata, a gentle, naive orphan girl raised by her aunt. Binodini is married off to an ailing man and soon enters the harsh confinement expected of a young Hindu widow.",
+          },
+          {
+            bn: "মহেন্দ্রের মা রাজলক্ষ্মী পুত্রবধূ আশার প্রতি অবচেতন ঈর্ষা ও সংসারের কাজে সহায়তার অজুহাতে গ্রামের বাড়ি থেকে বিনোদিনীকে নিজের সংসারে নিয়ে আসেন। শুরুতেই সহজ-সরল আশা বিনোদিনীকে প্রাণের সখী মেনে নেয়; দুজন পরস্পরকে নাম ধরে ডাকে ‘চোখের বালি’। কিন্তু সংসারের ভেতরে অচিরেই জন্ম নেয় অদৃশ্য ভাঙন। বিনোদিনী দেখতে পায় যে যে-সুখ, ভালোবাসা ও সম্মান তারও প্রাপ্য হতে পারত, অদক্ষ আশা তা অনায়াসে ভোগ করছে। নিজের বুদ্ধিমত্তা ও আকর্ষণের জোরে সে মহেন্দ্রের মনকে নাড়িয়ে দেয়; অন্যদিকে মহেন্দ্রের স্থির ও নীতিবান বন্ধু বিহারীর প্রতিও তার গভীর, জটিল শ্রদ্ধা ও অনুরাগ জাগে।",
+            en: "Partly out of simmering jealousy toward her new daughter-in-law and partly seeking companionship, Mahendra's mother Rajlakshmi brings Binodini into the family home. Warm-hearted Asha immediately adopts Binodini as her closest friend, and the two playfully call each other Chokher Bali. Yet quiet fractures quickly widen. Seeing the domestic tenderness she herself was denied, Binodini lets her sharp wit draw Mahendra away from his wife — while gradually feeling an unexpected, painful pull toward Mahendra's principled friend Bihari.",
+          },
+          {
+            bn: "ক্রমে ভুল-বোঝাবুঝি, চিঠিপত্র, অভিমান ও পালানোর ঘটনায় চারজনের জীবন ছিন্নভিন্ন হয়ে যায়। আশা নিষ্পাপ কিশোরী থেকে ধীরে ধীরে আত্মমর্যাদাসম্পন্ন নারীতে পরিণত হয়; মহেন্দ্র নিজের অহংকার ও ভীরুতার মূল্য বোঝে; আর বিনোদিনীও শেষ মুহূর্তে নিজের অস্তিত্ব ও মর্যাদার ওপর দাঁড়িয়ে স্বাধীন পথ বেছে নেয়। উপন্যাসটি কোনো সরল শাস্তি বা পুরস্কারের ছকে শেষ হয় না, বরং প্রতিটি চরিত্রকে তাদের নিজের সত্যের মুখোমুখি দাঁড় করিয়ে দেয়।",
+            en: "Secrets, intercepted letters, injured pride, and a sudden departure fracture all four lives. Asha sheds her childhood dependence and finds quiet dignity; Mahendra confronts the hollowness of his vanity; and Binodini ultimately claims moral agency instead of accepting pity or a compromised domestic refuge. Tagore refuses neat melodramatic justice, leaving each figure altered by hard-won self-knowledge.",
+          },
+        ],
+      },
+      {
+        h: { bn: "প্রধান চরিত্র", en: "Main characters" },
+        paras: [
+          {
+            bn: "বিনোদিনী — উপন্যাসের প্রাণকেন্দ্র ও বাংলা কথাসাহিত্যের অন্যতম জটিল নারী চরিত্র। শিক্ষিতা, বুদ্ধিমতী ও তীব্র আত্মসম্মানী হয়েও বিধবা সমাজের শৃঙ্খলে সে বন্দী। তার ঈর্ষা ও কৌশলের পেছনে রয়েছে না-পাওয়া জীবনের তীব্র ক্ষোভ, তবু নিজের মর্যাদা রক্ষায় সে কখনো ছোট হয়ে যায় না।",
+            en: "Binodini — the magnetic heart of the novel and one of Bengali literature's richest female creations. Educated, incisive, and fiercely proud, she refuses to flatten herself into the silent stereotype demanded of widows. Her resentment carries sharp edges, yet her refusal to beg for affection preserves a startling dignity.",
+          },
+          {
+            bn: "মহেন্দ্র — ধনী ঘরের আদুরে যুবক, যার ভালোবাসা অনেকটাই নিজের ইচ্ছা ও অধিকারবোধের ওপর দাঁড়িয়ে। আশার ওপর গভীর নির্ভরতা থেকে বিনোদিনীর প্রতি দুর্বার আকর্ষণ — দুই মেরুতেই সে নিজের দুর্বলতা ও অস্থিরতা প্রকাশ করে। তার চরিত্রের মাধ্যমে লেখক পুরুষের আত্মম্ভরিতার নগ্ন রূপ এঁকেছেন।",
+            en: "Mahendra — a privileged young man whose passion revolves closely around possession and impulse. Swinging from smothering fondness for Asha to reckless infatuation with Binodini, he embodies emotional immaturity shielded by wealth and maternal indulgence.",
+          },
+          {
+            bn: "আশা — শুরুতে লাজুক, অপ্রস্তুত ও স্বামীর ছায়ায় বাঁধা এক কিশোরী বধূ। বিনোদিনীর আঘাত ও স্বামীর বিশ্বাসভঙ্গের তিক্ত অভিজ্ঞতা তাকে ভেঙে দেয় না, বরং ধীরে ধীরে দৃঢ় ও আত্মবিশ্বাসী করে তোলে। উপন্যাস শেষে তার নীরব পরিপক্বতা পাঠককে গভীরভাবে নাড়া দেয়।",
+            en: "Asha — initially shy, unlettered, and eager to please, she trusts Binodini completely. Betrayal hurts her deeply, yet instead of collapsing she learns self-command, household responsibility, and quiet moral poise — achieving one of the novel's truest transformations.",
+          },
+          {
+            bn: "বিহারী — মহেন্দ্রের বাল্যবন্ধু এবং উপন্যাসের নৈতিক ভারসাম্যের প্রতীক। বাইরে কঠোর ও যুক্তিবাদী হলেও ভেতরে সে অত্যন্ত সংবেদনশীল ও নিঃস্বার্থ। বিনোদিনীর জটিল সত্যকে প্রথম দিকে প্রত্যাখ্যান করলেও ক্রমে সে তার বেদনা ও সাহস বুঝতে পারে।",
+            en: "Bihari — Mahendra's steadfast friend and the story's moral anchor. Guarded and principled on the surface, he possesses a rare generosity underneath. Though initially wary of Binodini, he grows to respect her honesty and hidden strength without offering false sentiment.",
+          },
+          {
+            bn: "রাজলক্ষ্মী ও অন্নপূর্ণা — গৃহস্থালির দুই ভিন্ন মানসিকতার প্রতিনিধি। রাজলক্ষ্মীর স্নেহ অনেক সময় অধিকারবোধ ও ঈর্ষায় রূপ নিয়ে সংকটকে ত্বরান্বিত করে; অন্যদিকে কাকিমা অন্নপূর্ণার শান্ত ত্যাগ, সহমর্মিতা ও সংযম পুরো পরিবারের ওপর নীরব সান্ত্বনা ছড়ায়।",
+            en: "Rajlakshmi and Annapurna — two contrasting elders of the household. Rajlakshmi's fierce maternal possessiveness quietly sparks much of the conflict, whereas Annapurna's calm renunciation and empathy offer steady emotional shelter amid rising storms.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "‘চোখের বালি’র সবচেয়ে বড় থিম হলো অবদমিত আকাঙ্ক্ষা ও সামাজিক বিধিনিষেধের সংঘাত। উনিশ শতকের রক্ষণশীল বাঙালি সমাজে বিধবার জীবন ছিল কঠোর ত্যাগের নিয়মাবলিতে বাঁধা; তার নিজস্ব ইচ্ছা, প্রেম বা ক্ষোভকে অস্বীকার করা হতো। রবীন্দ্রনাথ দেখান, মানুষের মনকে নিয়মের বেড়াজালে চাপা দিলে তা হারিয়ে যায় না — বরং ঈর্ষা, অভিমান ও ভাঙনের রূপ নিয়ে আরও প্রবলভাবে ফিরে আসে।",
+            en: "At its core, Chokher Bali confronts the collision between living human desire and rigid social prohibition. Nineteenth-century orthodoxy expected young widows to extinguish longing and vanish into duty. Tagore demonstrates that suppressed feeling never simply dissolves; denied healthy light, it resurfaces as envy, defiance, and fractured loyalty.",
+          },
+          {
+            bn: "এর পাশাপাশি রয়েছে আত্মমর্যাদা, বন্ধুত্বের পরীক্ষা এবং ভালোবাসা বনাম অধিকারবোধের পার্থক্য। মহেন্দ্রের প্রেম যেখানে নিজের সুখ খোঁজে, সেখানে আশা ও বিহারীর সংযম এবং বিনোদিনীর চূড়ান্ত সিদ্ধান্ত দেখায় — প্রকৃত মর্যাদা ও ভালোবাসা কখনো অন্যকে ছোট করে বাঁচে না।",
+            en: "Running alongside are searching questions about dignity, tested friendship, and love versus ownership. Mahendra confuses desire with entitlement, whereas Asha's growth, Bihari's restraint, and Binodini's eventual independence reveal that genuine affection demands respect rather than possession.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "উপন্যাসটি তৎকালীন মার্জিত সাধু ভাষায় লেখা হলেও এর সংলাপ ও মানসিক বিশ্লেষণ অবিশ্বাস্য রকমের জীবন্ত ও আধুনিক। রবীন্দ্রনাথ বাইরের ঘটনার দীর্ঘ বর্ণনা এড়িয়ে সরাসরি চরিত্রগুলোর নীরব চাহনি, দ্বিধা, চিঠির ভাষা ও কথার আড়ালের অর্থ তুলে ধরেছেন। প্রতিটি অধ্যায় যেন এক-একটি মনস্তাত্ত্বিক নাটকের দৃশ্য।",
+            en: "Written in polished literary Bangla (sadhu bhasha), the prose nonetheless crackles with psychological immediacy. Tagore moves briskly past decorative scene-setting to spotlight unspoken glances, hesitations, letters, and loaded household silences — turning ordinary drawing rooms into taut emotional stages.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "রবীন্দ্রনাথের নিজস্ব সম্পাদনায় নবপর্যায় ‘বঙ্গদর্শন’ পত্রিকায় ১৯০১–০২ সালে (বৈশাখ ১৩০৮ থেকে কার্তিক ১৩০৯ বঙ্গাব্দ) উপন্যাসটি ধারাবাহিকভাবে প্রকাশিত হয় এবং ১৯০৩ সালে গ্রন্থাকারে বের হয়। তখন বিধবা বিবাহ আন্দোলন ও নারী শিক্ষার প্রশ্ন বাংলায় তীব্র আলোচনার বিষয় ছিল। ‘চোখের বালি’ কোনো প্রচারমূলক প্রবন্ধ না হয়েও নারীর অন্তর্জগৎকে পুরুষের সমান জটিলতা ও মর্যাদায় তুলে ধরে বাংলা উপন্যাসকে এক ধাপে আধুনিক যুগে পৌঁছে দেয়।",
+            en: "Serialised in the revived Bangadarshan under Tagore's editorship (1901–1902, Baishakh 1308 to Kartik 1309 BS) before appearing as a book in 1903, the novel arrived amid fierce debates over widow remarriage and women's education. Rather than preaching a reformist sermon, Tagore gave a woman's inner consciousness full complexity and ambiguity, ushering Bengali fiction decisively into modernity.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও পড়া হয়", en: "Why it is still read" },
+        paras: [
+          {
+            bn: "প্রকাশের এক শতাব্দীর বেশি পরেও ‘চোখের বালি’র চরিত্রগুলোকে সাদা-কালো নৈতিক ছকে ফেলা যায় না। বিনোদিনী কেবল খলনায়িকা নন, আবার নিষ্পাপ ভুক্তভোগীও নন; তিনি রক্তমাংসের মানুষ। মানুষের অহংকার, ভালোবাসা ও ভুল সিদ্ধান্তের এই নিরপেক্ষ বিশ্লেষণ আজও নতুন পাঠককে টানে এবং সাহিত্য-আলোচনায় প্রাসঙ্গিক রাখে।",
+            en: "Over a century later, readers return because Tagore refuses easy villains or spotless saints. Binodini is neither pure victim nor simple schemer; she is strikingly human. That unflinching honesty about jealousy, vanity, and self-respect keeps the novel endlessly rewarding for modern readers and adaptations alike.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কাদের জন্য ও কীভাবে পড়বেন", en: "Who should read it and where to begin" },
+        paras: [
+          {
+            bn: "যারা গভীর চরিত্র-বিশ্লেষণ, পারিবারিক সম্পর্কের সূক্ষ্ম মনস্তত্ত্ব এবং ক্লাসিক বাংলা গদ্য ভালোবাসেন, তাদের জন্য ‘চোখের বালি’ অবশ্যপাঠ্য। মূল উপন্যাসটি এখনো গল্পনীড়ে প্রকাশিত হয়নি — এটি আমাদের পরবর্তী ক্লাসিক তালিকায় রয়েছে। ততদিন রবীন্দ্রনাথের ‘শেষের কবিতা’, ‘কাবুলিওয়ালা’ বা তাঁর অন্যান্য প্রকাশিত গল্পগুলো গল্পনীড়েই পড়তে পারেন।",
+            en: "If you enjoy layered character drama, intimate domestic tension, and classic Bangla prose, Chokher Bali belongs at the top of your reading list. The full novel is not live on GolpoNeer yet — it is queued next in our classics programme. In the meantime, explore Tagore's published works right on his author page here.",
+          },
+        ],
+      },
+    ],
+    quotes: [
+      {
+        text: {
+          bn: "সংসারের কঠিন কর্তব্য হইতে প্রেমকে ফুলের মতো ছিঁড়িয়া স্বতন্ত্র করিয়া লইলে তাহা কেবল আপনার রসে আপনাকে সজীব রাখিতে পারে না, তাহা ক্রমেই বিমর্ষ ও বিকৃত হইয়া আসে।",
+          en: "When love is plucked like a flower away from the hard duties of domestic life, it cannot keep itself alive on its own sap alone; little by little it grows cheerless and distorted.",
+        },
+        note: { bn: "‘চোখের বালি’ উপন্যাস থেকে", en: "From Chokher Bali" },
+      },
+    ],
+    faq: [
+      {
+        q: { bn: "চোখের বালি উপন্যাসের লেখক কে এবং এটি কবে প্রকাশিত হয়?", en: "Who wrote Chokher Bali and when was it published?" },
+        a: {
+          bn: "চোখের বালি রবীন্দ্রনাথ ঠাকুরের লেখা। এটি ১৯০১–০২ সালে ‘বঙ্গদর্শন’ পত্রিকায় ধারাবাহিকভাবে এবং ১৯০৩ সালে প্রথম গ্রন্থাকারে প্রকাশিত হয়।",
+          en: "Chokher Bali was written by Rabindranath Tagore. It was serialised in Bangadarshan in 1901–1902 and first published as a book in 1903.",
+        },
+      },
+      {
+        q: { bn: "‘চোখের বালি’ নামের অর্থ কী?", en: "What does the title 'Chokher Bali' mean?" },
+        a: {
+          bn: "‘চোখের বালি’ কথার অর্থ চোখের ভেতর পড়ে থাকা ক্ষুদ্র বালুকণা বা অসহ্য কাঁটা। আশা ও বিনোদিনী প্রথমে সখী হিসেবে একে অপরকে এ নামে ডাকলেও পরে এই নামটিই তাদের সম্পর্কের সূক্ষ্ম অস্বস্তির প্রতীক হয়ে ওঠে।",
+          en: "Literally 'a grain of sand in the eye', it begins as an affectionate nickname between Asha and Binodini before turning into a sharp metaphor for the quiet irritation and rivalry haunting the household.",
+        },
+      },
+      {
+        q: { bn: "চোখের বালি উপন্যাসের প্রধান চারটি চরিত্র কারা?", en: "Who are the four central characters in Chokher Bali?" },
+        a: {
+          bn: "উপন্যাসের প্রধান চারটি চরিত্র হলো বাল্যবিধবা বিনোদিনী, ধনী যুবক মহেন্দ্র, মহেন্দ্রের সরল স্ত্রী আশা এবং মহেন্দ্রের নীতিবান বন্ধু বিহারী।",
+          en: "The four central characters are the young widow Binodini, the wealthy and self-centred Mahendra, his gentle wife Asha, and Mahendra's principled friend Bihari.",
+        },
+      },
+      {
+        q: { bn: "একে বাংলা সাহিত্যের প্রথম আধুনিক মনস্তাত্ত্বিক উপন্যাস বলা হয় কেন?", en: "Why is it called Bangla literature's first modern psychological novel?" },
+        a: {
+          bn: "কারণ বাইরের ঘটনা বা ঐতিহাসিক রোমান্সের বদলে রবীন্দ্রনাথ এখানে চরিত্রগুলোর অবদমিত ইচ্ছা, ঈর্ষা, অপরাধবোধ ও অন্তর্দ্বন্দ্বকে অত্যন্ত বাস্তব ও নিরাসক্ত দৃষ্টিতে বিশ্লেষণ করেছেন।",
+          en: "Rather than relying on historical spectacle or external melodrama, Tagore probes inner motive — repressed longing, envy, vanity, and moral conflict — with unprecedented realism.",
+        },
+      },
+      {
+        q: { bn: "শেষের কবিতার তুলনায় চোখের বালি কেমন আলাদা?", en: "How does Chokher Bali differ from Shesher Kobita?" },
+        a: {
+          bn: "শেষের কবিতা কাব্যিক, বুদ্ধিদীপ্ত ও রোমান্টিক প্রেমের উপন্যাস; অন্যদিকে চোখের বালি তুলনামূলক গভীর, তীব্র ও বাস্তবমুখী পারিবারিক মনস্তত্ত্বের আখ্যান।",
+          en: "Shesher Kobita is airy, witty, and lyrical in its romance, whereas Chokher Bali is darker, tighter, and rooted in domestic psychology and late-19th-century social restraint.",
+        },
+      },
+      {
+        q: { bn: "চোখের বালি উপন্যাসটি কি এখন গল্পনীড়ে পড়া যাবে?", en: "Can I read the full Chokher Bali novel on GolpoNeer right now?" },
+        a: {
+          bn: "এখনো নয়। বর্তমানে এখানে কেবল এই মৌলিক গাইডটি রয়েছে; মূল ক্লাসিক উপন্যাসটি আমাদের পরবর্তী প্রকাশ-তালিকায় আছে। ততদিন রবীন্দ্রনাথ ঠাকুরের লেখক পাতায় তাঁর প্রকাশিত গল্পগুলো পড়তে পারেন।",
+          en: "Not yet. This page is currently a guide only, and the full classic is next in our classics queue. Meanwhile, you can read Tagore's published works via his author page on GolpoNeer.",
+        },
+      },
+    ],
+    // TODO(classics-queue): Once Chokher Bali is live, point readCta to /stories/golponeer/<slug> and add key to STORY_TO_GUIDE.
+    readCta: { to: "/authors/rabindranath-tagore", label: { bn: "রবীন্দ্রনাথ ঠাকুরের প্রকাশিত গল্প পড়ুন", en: "Read Tagore's published stories on GolpoNeer" } },
+    related: [
+      { to: "/books/kapalkundala", label: { bn: "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়", en: "Kapalkundala by Bankimchandra" } },
+      { to: "/books/shesher-kobita", label: { bn: "শেষের কবিতা — রবীন্দ্রনাথ ঠাকুর", en: "Shesher Kobita by Tagore" } },
+      { to: "/books/kabuliwala", label: { bn: "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুর", en: "Kabuliwala by Tagore" } },
+      { to: "/books/devdas", label: { bn: "দেবদাস — শরৎচন্দ্র চট্টোপাধ্যায়", en: "Devdas by Sarat Chandra" } },
+    ],
+  },
 };
 
 export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
@@ -2176,6 +2371,581 @@ export const CHARACTER_GUIDES: Record<string, CharacterGuide> = {
       { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস", en: "Opekkha by Humayun Ahmed" } },
     ],
   },
+  feluda: {
+    slug: "feluda",
+    name: { bn: "ফেলুদা", en: "Feluda" },
+    creator: { bn: "সত্যজিৎ রায়", en: "Satyajit Ray" },
+    metaTitle: {
+      bn: "ফেলুদা চরিত্র — সত্যজিৎ রায়ের ফেলুদা কে, তোপসে-জটায়ু ও পড়ার ক্রম",
+      en: "Feluda Character — Satyajit Ray's Detective, Topshe, Jatayu & Reading Order",
+    },
+    metaDescription: {
+      bn: "সত্যজিৎ রায়ের ফেলুদা কে? প্রদোষচন্দ্র মিত্রের পরিচয়, তোপসে ও জটায়ু, প্রথম গল্প ফেলুদার গোয়েন্দাগিরি (১৯৬৫) ও নতুন পাঠকের পড়ার ক্রম জানুন গল্পনীড়ে।",
+      en: "Who is Satyajit Ray's Feluda? Meet Pradosh Mitter, Topshe & Jatayu, explore Feludar Goyendagiri (1965), and follow the best beginner reading order.",
+    },
+    blurb: {
+      bn: "মগজাস্ত্র, চারমিনার আর শাণিত পর্যবেক্ষণ — সত্যজিৎ রায়ের সৃষ্টি বাংলা সাহিত্যের সবচেয়ে প্রিয় গোয়েন্দা ফেলুদা।",
+      en: "Sharp observation, wit, and mogojastro — Satyajit Ray's beloved Bengali detective Feluda.",
+    },
+    hook: {
+      bn: "তোপসে ও জটায়ুকে নিয়ে কলকাতা থেকে জয়সলমীর — ফেলুদার মগজাস্ত্রের বিশ্বজুড়ে রহস্যযাত্রা।",
+      en: "From Kolkata lanes to desert forts, Feluda solves mysteries with sharp observation and calm wit.",
+    },
+    intro: [
+      {
+        bn: "ফেলুদা (পুরো নাম প্রদোষচন্দ্র মিত্র) বিশ্ববরেণ্য চলচ্চিত্রকার ও লেখক সত্যজিৎ রায়ের সৃষ্টি বাংলা সাহিত্যের অন্যতম জনপ্রিয় গোয়েন্দা চরিত্র। ১৯৬৫–৬৬ সালে ‘সন্দেশ’ পত্রিকায় ‘ফেলুদার গোয়েন্দাগিরি’ গল্পে তার প্রথম আবির্ভাব ঘটে। তোপসে ও জটায়ুকে নিয়ে ৩৫টি সম্পূর্ণ গল্প ও উপন্যাসে ফেলুদা কেবল রহস্যই সমাধান করেনি, পাঠককে ঘুরিয়ে এনেছে ভারত ও বিদেশের অজানা ইতিহাস ও ভূগোলে। উল্লেখ্য, কপিরাইটযুক্ত হওয়ায় ফেলুদার মূল বইগুলো গল্পনীড়ে নেই — এটি একটি মৌলিক চরিত্র ও পড়ার ক্রম গাইড।",
+        en: "Feluda (full name Pradosh Chandra Mitter) is one of Bengali literature's most cherished fictional detectives, created by filmmaker and author Satyajit Ray. He first appeared in Feludar Goyendagiri (Sandesh, 1965–66). Across 35 completed stories and novels alongside his cousin Topshe and novelist friend Jatayu, Feluda pairs crisp deduction with vivid travel, art, and history. Note: Feluda books are under copyright and are not free to read on GolpoNeer — this is an original guide and reading order only.",
+      },
+      {
+        bn: "রক্তাক্ত হিংসা বা স্থূল চমকের বদলে ফেলুদার শক্তি হলো তার শাণিত পর্যবেক্ষণ, পরিপাটি সাধারণ জ্ঞান ও শান্ত যুক্তিবোধ — যাকে সে নিজেই বলে ‘মগজাস্ত্র’। ছোট-বড় সব বয়সের পাঠকের কাছেই তাই ফেলুদা মানে নির্মল রোমাঞ্চ, রসবোধ আর এক চিরসবুজ বন্ধুত্বের গল্প।",
+        en: "Instead of graphic violence or cheap shock, Feluda wins through calm scrutiny, wide curiosity, and agile reasoning — the toolkit he famously calls mogojastro (brain weapon). That blend of fair-play mystery, dry humour, and generous warmth makes the series timeless for teenagers and adults alike.",
+      },
+    ],
+    facts: [
+      { label: { bn: "স্রষ্টা", en: "Creator" }, value: { bn: "সত্যজিৎ রায় (১৯২১–১৯৯২)", en: "Satyajit Ray (1921–1992)" } },
+      { label: { bn: "পুরো নাম", en: "Full name" }, value: { bn: "প্রদোষচন্দ্র মিত্র (ফেলুদা)", en: "Pradosh Chandra Mitter (Feluda)" } },
+      { label: { bn: "প্রথম আবির্ভাব", en: "First appearance" }, value: { bn: "ফেলুদার গোয়েন্দাগিরি (সন্দেশ, ১৯৬৫–৬৬)", en: "Feludar Goyendagiri (Sandesh, 1965–66)" } },
+      { label: { bn: "ঠিকানা", en: "Address" }, value: { bn: "২১ রজনী সেন রোড, কলকাতা", en: "21 Rajani Sen Road, Kolkata" } },
+      { label: { bn: "গল্প ও উপন্যাস", en: "Books" }, value: { bn: "৩৫টি সম্পূর্ণ গল্প ও উপন্যাস", en: "35 completed stories and novels" } },
+      { label: { bn: "মূল অস্ত্র", en: "Key method" }, value: { bn: "মগজাস্ত্র — পর্যবেক্ষণ ও যুক্তি", en: "Mogojastro — observation and logic" } },
+    ],
+    sections: [
+      {
+        h: { bn: "চরিত্রের বৈশিষ্ট্য ও মগজাস্ত্র", en: "Character traits and mogojastro" },
+        paras: [
+          {
+            bn: "ছয় ফুটের কাছাকাছি লম্বা, তীক্ষ্ণ দৃষ্টিসম্পন্ন ও মার্জিত রুচির মানুষ ফেলুদা শারীরিক ফিটনেসের দিকেও সচেতন। প্রতিদিন সকালে ব্যায়াম করে, নিজের সঙ্গে কোল্ট রিভলভার রাখে বটে, তবে বেশিরভাগ রহস্যের সমাধান করে মগজাস্ত্র দিয়ে। মানুষের চোখের ভাষা, পোশাকের ধুলো, হাতের লেখার বাঁক কিংবা পুরনো নথির সামান্য অসঙ্গতি তার চোখ এড়ায় না।",
+            en: "Tall, athletic, and disciplined, Feluda keeps himself sharp with daily exercise and carries a revolver when needed, yet relies overwhelmingly on his brain. A faint ink smudge, a misquoted historical date, an anxious glance, or the dust on a traveller's shoe is often enough for him to reconstruct an entire scheme.",
+          },
+          {
+            bn: "শার্লক হোমসের পর্যবেক্ষণ-শক্তি থাকলেও ফেলুদা একেবারেই বাঙালি — সে কৌতূহলী, আড্ডাবাজ, ইতিহাস-পাগল এবং বন্ধুদের প্রতি গভীরভাবে যত্নশীল। ছোট ভাই তোপসের কাছে সে আদর্শ বড়দা, আর জটায়ুর সরল অজ্ঞতা নিয়ে হালকা মজা করলেও বিপদের সময় সবচেয়ে আগে তার পাশেই দাঁড়ায়।",
+            en: "Though clearly inspired by Sherlock Holmes, Feluda feels unmistakably Bengali in warmth and poise. He loves puzzles, music, architecture, and classical history, mentors his young cousin gently, and gently teases Jatayu without ever undermining their loyal friendship.",
+          },
+        ],
+      },
+      {
+        h: { bn: "গল্প থেকে উপন্যাসে ফেলুদার বিবর্তন", en: "Character arc across the stories" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের আলোচনায় ফেলুদা সিরিজের উল্লেখযোগ্য বইয়ের প্রকাশ-ক্রম ও প্রধান চরিত্রদের আগমনের ইঙ্গিত রয়েছে। প্রথম গল্প ‘ফেলুদার গোয়েন্দাগিরি’ (সন্দেশ, ১৯৬৫–৬৬) ছিল দার্জিলিংয়ের পটভূমিতে লেখা এক সংক্ষিপ্ত শৌখিন তদন্ত। এরপর প্রথম উপন্যাস ‘বাদশাহী আংটি’ (সন্দেশে ১৯৬৬–৬৭, গ্রন্থাকারে ১৯৬৯) থেকে ফেলুদা হয়ে ওঠে আরও আত্মবিশ্বাসী পেশাদার গোয়েন্দা।",
+            en: "Spoiler note: this overview traces the series' publication milestones and character introductions. Feludar Goyendagiri (Sandesh, 1965–66) starts small, as an amateur holiday mystery in Darjeeling. With the first full novel Badshahi Angti (serialised 1966–67, book 1969), Feluda steps confidently into the polished sleuth readers adore.",
+          },
+          {
+            bn: "১৯৭১ সালে শারদীয়া ‘দেশ’ পত্রিকায় প্রকাশিত ‘সোনার কেল্লা’ পুরো সিরিজের মোড় ঘুরিয়ে দেয়। এখানেই প্রথম হাজির হন জনপ্রিয় থ্রিলার লেখক লালমোহন গাঙ্গুলী ওরফে জটায়ু, আর জন্ম নেয় ফেলুদা-তোপসে-জটায়ুর অমর ত্রয়ী। এরপর ‘বাক্স-রহস্য’ (১৯৭২), ‘রয়েল বেঙ্গল রহস্য’ (১৯৭৪) ও ‘জয় বাবা ফেলুনাথ’ (১৯৭৫)-এ রহস্যের পরিসর আরও বড়, জমজমাট ও পরিপক্ব হয়ে ওঠে।",
+            en: "The landmark 1971 novel Sonar Kella (Sharadiya Desh) transformed the series forever by introducing thriller writer Lalmohan Ganguly, better known as Jatayu. From Baksho Rahashya (1972) through Royal Bengal Rahashya (1974) and Joi Baba Felunath (1975), the trio's chemistry and plotting reached classic perfection.",
+          },
+          {
+            bn: "আশির ও নব্বইয়ের দশকের শুরু পর্যন্ত সত্যজিৎ রায় মোট ৩৫টি সম্পূর্ণ ফেলুদা কাহিনী লেখেন (কয়েকটি অসম্পূর্ণ খসড়াও রয়েছে)। শেষ দিকের উপন্যাস ‘রবার্টসনের রুবি’ (১৯৯২) পর্যন্ত ফেলুদার শাণিত মেধা, পরিশীলিত রসবোধ ও বাঙালির ভ্রমণপিপাসা একবিন্দুও ম্লান হয়নি।",
+            en: "By his passing in 1992, Satyajit Ray had completed 35 Feluda stories and novels alongside a handful of unfinished drafts. Right through later adventures such as Robertsoner Ruby (1992), Feluda's curiosity, restraint, and love of travel stayed remarkably crisp.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ফেলুদার জগতের মানুষ ও সম্পর্ক", en: "People in Feluda's world" },
+        paras: [
+          {
+            bn: "তোপসে (তপেশরঞ্জন মিত্র) — ফেলুদার খুড়তুতো ভাই এবং প্রায় সব গল্পের কথক। সাধারণ পাঠকের চোখ দিয়েই সে ফেলুদার তীক্ষ্ণ বুদ্ধি ও অদ্ভুত কাজকর্ম দেখে। তার বিস্ময়, সরলতা ও বিশ্বস্ততাই পাঠককে অভিযানের ভেতরে টেনে আনে।",
+            en: "Topshe (Tapesh Ranjan Mitter) — Feluda's younger cousin and the series' faithful narrator. Through his observant, unpretentious eyes, readers share the thrill of discovery, travel, and learning beside a brilliant older mentor.",
+          },
+          {
+            bn: "জটায়ু (লালমোহন গাঙ্গুলী) — কাল্পনিক রোমাঞ্চ উপন্যাসের জনপ্রিয় লেখক, যিনি ‘সোনার কেল্লা’ থেকে স্থায়ী সঙ্গী হয়ে ওঠেন। সহজ-সরল, একটু ভীতু কিন্তু অসীম মনের মানুষ জটায়ুর রসাত্মক সংলাপ ও ভুল-তথ্যের মজা সিরিজটিকে প্রাণবন্ত করে রাখে।",
+            en: "Jatayu (Lalmohan Ganguly) — the enthusiastic, mild-mannered pulp novelist who joins the duo in Sonar Kella. Easily startled yet deeply loyal, his comical idioms and exaggerated plots bring effortless warmth and laughter to every trip.",
+          },
+          {
+            bn: "সিধু জ্যাঠা — ফেলুদার পিতার বন্ধু এবং এক চলমান বিশ্বকোষ। কলকাতার বাড়িতে বসেই পুরনো ইতিহাস, সংবাদপত্রের কাটিং ও অজানা তথ্যের ভাণ্ডার খুলে তিনি বহু কঠিন তদন্তে ফেলুদাকে সঠিক দিশা দেখান।",
+            en: "Sidhu Jyatha — an elderly family friend and walking encyclopedia. From his book-lined study in Kolkata, his encyclopaedic memory and tidy clippings routinely hand Feluda the decisive missing clue.",
+          },
+          {
+            bn: "মগনলাল মেঘরাজ — ফেলুদার সবচেয়ে স্মরণীয় ও চতুর প্রতিপক্ষ। ‘জয় বাবা ফেলুনাথ’ ও ‘যত কাণ্ড কাঠমাণ্ডুতে’র মতো উপন্যাসে তার ঠান্ডা মাথার ধূর্ততা ফেলুদার মগজাস্ত্রকে সবচেয়ে কঠিন পরীক্ষার মুখে ফেলে।",
+            en: "Maganlal Meghraj — Feluda's most memorable recurring antagonist. Wealthy, suave, and dangerously calm in stories like Joi Baba Felunath and Joto Kando Kathmandute, he forces Feluda to operate at absolute peak sharpness.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "ফেলুদার গল্পগুলোর বড় শক্তি হলো জ্ঞানান্বেষণ ও ভ্রমণচেতনা। প্রতিটি রহস্যের সঙ্গে জড়িয়ে থাকে কোনো প্রাচীন দুর্গ, জাদুঘর, ভাস্কর্য, সংগীত বা লোককথার ইতিহাস — ফলে গল্প পড়া মানে একই সঙ্গে নতুন জায়গা ও সংস্কৃতি আবিষ্কার করা।",
+            en: "Beyond puzzle-solving, Feluda celebrates curiosity, heritage, and travel. Every mystery weaves naturally into regional history, architecture, classical music, or antique art — rewarding readers with a sense of having genuinely explored a new corner of the subcontinent.",
+          },
+          {
+            bn: "পাশাপাশি থাকে সততা, যুক্তিবাদ ও নির্মল বন্ধুত্বের মূল্যবোধ। জটিল অপরাধী বা ধনকুবেরের সামনেও ফেলুদা কখনো মাথা নোয়াবে না; তবু তার ন্যায়বোধে কোনো অহংকার বা নিষ্ঠুরতা নেই।",
+            en: "Just as vital are integrity, rational thinking, and unselfish friendship. Feluda never bows to wealth or intimidation, yet his justice stays measured, humane, and wonderfully free of cynicism.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "সত্যজিৎ রায়ের গদ্য একেবারে চিত্রনাট্যের মতো পরিষ্কার, ছন্দময় ও নির্মেদ। একটি দৃশ্য সাজাতে তাঁর বাড়তি শব্দের দরকার হয় না। তোপসের সহজ কথনশৈলী ও জটায়ুর রসিক সংলাপের ফাঁকে তিনি নিপুণভাবে ছড়িয়ে দেন ক্লু, যাতে সতর্ক পাঠক ফেলুদার আগেই রহস্যের সমাধান করার আনন্দ পান।",
+            en: "Satyajit Ray's prose moves with a filmmaker's precision — lean, visual, and briskly paced. Clues sit fairly in plain sight between travel sketches and Jatayu's comic remarks, letting attentive readers race alongside Feluda toward the reveal.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "ষাটের দশকের মাঝামাঝি থেকে নব্বইয়ের দশকের শুরু পর্যন্ত ‘সন্দেশ’ ও শারদীয়া ‘দেশ’ পত্রিকার মাধ্যমে ফেলুদা দুই বাংলার কিশোর-তরুণদের কাছে শরৎ-উৎসবের অবিচ্ছেদ্য অংশ হয়ে ওঠে। পরে সত্যজিৎ রায়ের পরিচালিত ‘সোনার কেল্লা’ ও ‘জয় বাবা ফেলুনাথ’ চলচ্চিত্র চরিত্রটিকে আরও জীবন্ত ও চিরস্থায়ী করে তোলে।",
+            en: "Across Sandesh and annual Sharadiya Desh issues from the mid-1960s to the early 1990s, each new Feluda mystery became a cherished festive ritual across Bengal. Ray's own film adaptations of Sonar Kella and Joi Baba Felunath cemented the trio forever in cultural memory.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও এত প্রিয়", en: "Why the character is still loved" },
+        paras: [
+          {
+            bn: "আজকের দ্রুতগতির ও শোরগোলপূর্ণ দুনিয়ায় ফেলুদার পরিমিত রুচি, বই-ভালোবাসা, বন্ধুত্বের উষ্ণতা আর পরিষ্কার রহস্যবোধ এক নির্মল আশ্রয় এনে দেয়। প্রথমবার পড়া কিশোর যেমন রোমাঞ্চ পায়, তেমনি পুরনো পাঠকও ফিরে পায় শৈশবের চেনা স্বস্তি।",
+            en: "In a noisy, hyper-fast media world, Feluda's poise, bookishness, fair-play mysteries, and loyal camaraderie feel wonderfully refreshing — gripping for a first-time teenager and deeply comforting on a tenth reread.",
+          },
+        ],
+      },
+      {
+        h: { bn: "নতুন পাঠকের পড়ার ক্রম ও সেরা শুরুর বই", en: "Reading order and best starting books" },
+        paras: [
+          {
+            bn: "ফেলুদার প্রায় প্রতিটি বই স্বতন্ত্রভাবেই পড়া যায়, তবে চরিত্রগুলোর বেড়ে ওঠা বুঝতে এই ক্রমটি দারুণ: ১) ‘ফেলুদার গোয়েন্দাগিরি’ (১৯৬৫–৬৬) — শুরু ও তোপসের কথন; ২) ‘বাদশাহী আংটি’ (১৯৬৬–৬৭) — প্রথম পূর্ণাঙ্গ উপন্যাস; ৩) ‘সোনার কেল্লা’ (১৯৭১) — জটায়ুর আবির্ভাব ও অমর ক্লাসিক; ৪) ‘রয়েল বেঙ্গল রহস্য’ (১৯৭৪) — জমজমাট ধাঁধা ও অরণ্যের আবহ; ৫) ‘জয় বাবা ফেলুনাথ’ (১৯৭৫) — মগনলাল মেঘরাজের সঙ্গে টানটান লড়াই। মনে রাখবেন, ফেলুদার মূল বইগুলো কপিরাইটভুক্ত এবং গল্পনীড়ে ফ্রি পড়ার জন্য নেই — তবে রহস্যের স্বাদ পেতে গল্পনীড়ের রহস্য বিভাগটি ঘুরে দেখতে পারেন।",
+            en: "Most Feluda adventures stand happily alone, though this starting order showcases the trio's evolution beautifully: 1) Feludar Goyendagiri (1965–66) for the debut; 2) Badshahi Angti (1966–67) for the first full novel; 3) Sonar Kella (1971) for Jatayu's unforgettable arrival; 4) Royal Bengal Rahashya (1974) for crisp clues and forest atmosphere; and 5) Joi Baba Felunath (1975) for the classic clash with Maganlal Meghraj. Reminder: Feluda books remain in copyright and are not free on GolpoNeer — explore original and classic mysteries in our mystery genre shelf instead.",
+          },
+        ],
+      },
+    ],
+    quotes: [],
+    faq: [
+      {
+        q: { bn: "ফেলুদার স্রষ্টা কে এবং তার পুরো নাম কী?", en: "Who created Feluda and what is his full name?" },
+        a: {
+          bn: "ফেলুদার স্রষ্টা সত্যজিৎ রায় (১৯২১–১৯৯২)। চরিত্রটির পুরো নাম প্রদোষচন্দ্র মিত্র, ডাকনাম ফেলু বা ফেলুদা।",
+          en: "Feluda was created by Satyajit Ray (1921–1992). His full name is Pradosh Chandra Mitter.",
+        },
+      },
+      {
+        q: { bn: "ফেলুদার প্রথম গল্প কোনটি এবং কবে প্রকাশিত হয়?", en: "What is the first Feluda story and when was it published?" },
+        a: {
+          bn: "ফেলুদার প্রথম গল্প ‘ফেলুদার গোয়েন্দাগিরি’। এটি ১৯৬৫–৬৬ সালে ‘সন্দেশ’ পত্রিকায় ধারাবাহিকভাবে প্রকাশিত হয়।",
+          en: "The first Feluda story is Feludar Goyendagiri, published in instalments in Sandesh magazine in 1965–66.",
+        },
+      },
+      {
+        q: { bn: "তোপসে ও জটায়ু কে, এবং জটায়ু কোন বইয়ে প্রথম আসেন?", en: "Who are Topshe and Jatayu, and when does Jatayu first appear?" },
+        a: {
+          bn: "তোপসে (তপেশরঞ্জন মিত্র) ফেলুদার খুড়তুতো ভাই ও কাহিনীকথক। জটায়ু (লালমোহন গাঙ্গুলী) একজন রসিক থ্রিলার লেখক, যিনি ১৯৭১ সালের ‘সোনার কেল্লা’ উপন্যাসে প্রথম যুক্ত হন।",
+          en: "Topshe (Tapesh Ranjan Mitter) is Feluda's younger cousin and narrator. Jatayu (Lalmohan Ganguly) is a soft-hearted thriller writer who joins the duo in Sonar Kella (1971).",
+        },
+      },
+      {
+        q: { bn: "সত্যজিৎ রায় মোট কয়টি ফেলুদা কাহিনী লিখেছেন?", en: "How many Feluda stories did Satyajit Ray write?" },
+        a: {
+          bn: "সত্যজিৎ রায় মোট ৩৫টি সম্পূর্ণ ফেলুদা গল্প ও উপন্যাস লিখেছেন; এছাড়া তাঁর কয়েকটি অসম্পূর্ণ খসড়াও রয়েছে।",
+          en: "Satyajit Ray completed 35 Feluda stories and novels in total, along with a few unfinished drafts.",
+        },
+      },
+      {
+        q: { bn: "নতুন পাঠক কোন ফেলুদা বই দিয়ে শুরু করবেন?", en: "Which Feluda book should a new reader start with?" },
+        a: {
+          bn: "ধারাবাহিকভাবে পড়তে চাইলে ‘ফেলুদার গোয়েন্দাগিরি’ ও ‘বাদশাহী আংটি’ দিয়ে শুরু করুন; আর একক ক্লাসিক চাইলে ‘সোনার কেল্লা’ বা ‘জয় বাবা ফেলুনাথ’ সেরা।",
+          en: "Start with Feludar Goyendagiri and Badshahi Angti to follow chronological growth, or jump straight into Sonar Kella or Joi Baba Felunath for peak classics.",
+        },
+      },
+      {
+        q: { bn: "ফেলুদার বইগুলো কি গল্পনীড়ে ফ্রি পড়া বা ডাউনলোড করা যায়?", en: "Are Feluda books free to read or download on GolpoNeer?" },
+        a: {
+          bn: "না। ফেলুদার সব বই কপিরাইটভুক্ত, তাই গল্পনীড়ে কোনো মূল বই বা PDF নেই। এই গাইডটি কেবল পরিচিতি ও পড়ার ক্রম বোঝার জন্য তৈরি; গল্প পড়তে চাইলে অনুমোদিত সংস্করণ সংগ্রহ করুন বা গল্পনীড়ের রহস্য গল্প দেখুন।",
+          en: "No. Feluda books remain under copyright, so GolpoNeer offers no full text or PDF downloads — only this original guide and reading order. Read authorised editions, or browse GolpoNeer's mystery stories.",
+        },
+      },
+    ],
+    readCta: { to: "/genres/mystery", label: { bn: "গল্পনীড়ে রহস্য গল্প পড়ুন", en: "Read mystery stories on GolpoNeer" } },
+    related: [
+      { to: "/characters/byomkesh", label: { bn: "ব্যোমকেশ বক্সী — সত্যান্বেষী চরিত্র", en: "Byomkesh Bakshi — the truth-seeker" } },
+      { to: "/characters/misir-ali", label: { bn: "মিসির আলি — যুক্তিবাদী রহস্য-সন্ধানী", en: "Misir Ali — the rationalist sleuth" } },
+      { to: "/characters/himu", label: { bn: "হিমু চরিত্র — হুমায়ূন আহমেদ", en: "Himu — Humayun Ahmed's wanderer" } },
+      { to: "/genres/mystery", label: { bn: "গল্পনীড়ে রহস্য গল্প খুঁজুন", en: "Explore mystery stories on GolpoNeer" } },
+    ],
+  },
+  byomkesh: {
+    slug: "byomkesh",
+    name: { bn: "ব্যোমকেশ বক্সী", en: "Byomkesh Bakshi" },
+    creator: { bn: "শরদিন্দু বন্দ্যোপাধ্যায়", en: "Sharadindu Bandyopadhyay" },
+    metaTitle: {
+      bn: "ব্যোমকেশ বক্সী চরিত্র — শরদিন্দুর সত্যান্বেষী কে, অজিত ও পড়ার ক্রম",
+      en: "Byomkesh Bakshi Character — Sharadindu's Satyanweshi, Ajit & Reading Order",
+    },
+    metaDescription: {
+      bn: "শরদিন্দু বন্দ্যোপাধ্যায়ের ব্যোমকেশ বক্সী কে? ‘সত্যান্বেষী’ পরিচয়, অজিত ও সত্যবতী, ১৯৩২ সালের প্রথম গল্পের ক্রম ও নতুন পাঠকের গাইড জানুন গল্পনীড়ে।",
+      en: "Who is Byomkesh Bakshi? Explore Sharadindu's Satyanweshi identity, Ajit & Satyabati, the 1932 debut nuance, and a clear beginner reading order.",
+    },
+    blurb: {
+      bn: "নিজেকে গোয়েন্দা নয়, ‘সত্যান্বেষী’ বলে পরিচয় দেন ব্যোমকেশ বক্সী — মানুষের মনের অন্ধকার ও সত্যের তীক্ষ্ণ সন্ধানী।",
+      en: "Refusing the label detective, Byomkesh Bakshi calls himself Satyanweshi — seeker of truth inside human folly.",
+    },
+    hook: {
+      bn: "অজিতকে পাশে নিয়ে কলকাতার অলিগলি থেকে মানব-মনস্তত্ত্বের জটিল সত্য খুঁজে বের করেন সত্যান্বেষী।",
+      en: "With chronicler Ajit beside him, Kolkata's classic truth-seeker uncovers motives behind quiet crimes.",
+    },
+    intro: [
+      {
+        bn: "ব্যোমকেশ বক্সী (১৯৩২–১৯৭০) প্রখ্যাত কথাসাহিত্যিক শরদিন্দু বন্দ্যোপাধ্যায়ের সৃষ্টি বাংলা সাহিত্যের সবচেয়ে পরিপক্ব ও প্রভাবশালী রহস্য-সন্ধানী চরিত্র। নিজেকে তিনি ‘গোয়েন্দা’ বলে পরিচয় দিতে অপছন্দ করেন; বরং বলেন ‘সত্যান্বেষী’ — সত্যের সন্ধানী। বিশ্বস্ত বন্ধু ও কাহিনীকথক অজিত এবং স্ত্রী সত্যবতীকে নিয়ে ৩২টি সম্পূর্ণ (ও ১টি অসম্পূর্ণ) গল্প-উপন্যাসে তিনি উন্মোচন করেছেন মানুষের লোভ, ঈর্ষা ও অপরাধের মনস্তত্ত্ব। উল্লেখ্য, কপিরাইটযুক্ত হওয়ায় ব্যোমকেশের মূল বইগুলো গল্পনীড়ে নেই — এটি একটি মৌলিক গাইড মাত্র।",
+        en: "Byomkesh Bakshi (1932–1970) is the deeply humane, razor-sharp sleuth created by master storyteller Sharadindu Bandyopadhyay. Famously disliking the word detective, he introduces himself as a Satyanweshi — a seeker of truth. Across 32 completed stories and novels (plus one unfinished), beside friend Ajit and wife Satyabati, Byomkesh probes greed, love, and buried guilt. Note: Byomkesh books are under copyright and are not free to read on GolpoNeer — this is an original guide only.",
+      },
+      {
+        bn: "ফেলুদার তুলনায় ব্যোমকেশের জগৎ আরও প্রাপ্তবয়স্ক, সংসারঘনিষ্ঠ ও মনস্তাত্ত্বিকভাবে গাঢ়। এখানে অপরাধ শুধু কোনো চতুর ধাঁধা নয়, বরং মধ্যবিত্ত মানুষের দুর্বলতা, অভিমান ও সময়ের পরিবর্তনের নিখুঁত প্রতিচ্ছবি।",
+        en: "Compared with lighter adventure mysteries, Byomkesh occupies a distinctly adult, domestic world. Crime is never merely a clever puzzle here; it grows straight out of middle-class pride, desperation, secrecy, and human fragility.",
+      },
+    ],
+    facts: [
+      { label: { bn: "স্রষ্টা", en: "Creator" }, value: { bn: "শরদিন্দু বন্দ্যোপাধ্যায় (১৮৯৯–১৯৭০)", en: "Sharadindu Bandyopadhyay (1899–1970)" } },
+      { label: { bn: "পরিচয়", en: "Identity" }, value: { bn: "সত্যান্বেষী (গোয়েন্দা নন)", en: "Satyanweshi (truth-seeker)" } },
+      { label: { bn: "প্রথম আবির্ভাব", en: "First appearance" }, value: { bn: "পথের কাঁটা ও সত্যান্বেষী (১৯৩২)", en: "Pother Kanta & Satyanweshi (1932)" } },
+      { label: { bn: "পটভূমি", en: "Setting" }, value: { bn: "কলকাতা (হ্যারিসন রোড ও কেয়াতলা)", en: "Kolkata (Harrison Road & Keyatala)" } },
+      { label: { bn: "গল্প ও উপন্যাস", en: "Books" }, value: { bn: "৩২টি সম্পূর্ণ ও ১টি অসম্পূর্ণ গল্প", en: "32 completed + 1 unfinished story" } },
+      { label: { bn: "সহচর", en: "Companions" }, value: { bn: "অজিত কুমার বন্দ্যোপাধ্যায় ও সত্যবতী", en: "Ajit Kumar Bandyopadhyay & Satyabati" } },
+    ],
+    sections: [
+      {
+        h: { bn: "‘সত্যান্বেষী’ পরিচয় ও চরিত্রের বৈশিষ্ট্য", en: "The Satyanweshi identity and character traits" },
+        paras: [
+          {
+            bn: "ব্যোমকেশ বক্সী নিজেকে নিছক চোর-ডাকাত ধরার পেশাদার গোয়েন্দা ভাবেন না। তাঁর কাছে প্রতিটি অপরাধের আসল লক্ষ্য হলো সত্যকে খুঁজে বের করা — তারপর সেই সত্যকে আইন নাকি মানবিক করুণার হাতে তুলে দেবেন, তা পরিস্থিতির ওপর নির্ভর করে। অনেক গল্পেই অপরাধী ধরা পড়ার পরও ব্যোমকেশের চোখে থাকে গভীর বিষাদ ও সহানুভূতি।",
+            en: "Byomkesh insists he investigates truth, not merely criminals. Whether a culprit ends in court or receives a grim mercy depends on the moral weight of what really happened. Often the moment a mystery clears, Byomkesh looks more reflective and sorrowful than triumphant.",
+          },
+          {
+            bn: "ধূসর ধুতি-পাঞ্জাবি, তীক্ষ্ণ চোখ আর সংযত রসবোধের আড়ালে তিনি সাধারণ সংসারী মানুষও বটে। তিনি বিয়ে করেন, ছেলেকে নিয়ে ঘর বাঁধেন, বাজারের হিসাব করেন — তবু প্রয়োজনে জীবনের ঝুঁকি নিতে পিছপা হন না। এই স্বাভাবিকতাই তাঁকে বাংলা সাহিত্যের সবচেয়ে রক্তমাংসের রহস্য-সন্ধানী করে তুলেছে।",
+            en: "Dressed in plain dhoti and panjabi, sharp-eyed yet understated, he inhabits ordinary life fully — marrying, raising a son, teasing Ajit, worrying about rent — which makes his cool moral nerve feel entirely believable.",
+          },
+        ],
+      },
+      {
+        h: { bn: "গল্প থেকে উপন্যাসে ব্যোমকেশের বিবর্তন", en: "Character arc across the stories" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের আলোচনায় ১৯৩২ সাল থেকে ১৯৭০ সাল পর্যন্ত ব্যোমকেশ সিরিজের প্রকাশ-ক্রম ও পারিবারিক পরিবর্তনের ইঙ্গিত রয়েছে। প্রথম দিকের প্রকাশ-ক্রমে একটি মজার তথ্য আছে: শরদিন্দু বন্দ্যোপাধ্যায় ১৯৩২ সালে প্রথম লিখে ও প্রকাশ করেছিলেন ‘পথের কাঁটা’ ও ‘সীমন্ত-হীরা’। কিন্তু ‘ব্যোমকেশ সমগ্র’-এ প্রথম স্থানে রাখা হয় ‘সত্যান্বেষী’ (১৯৩২)-কে — কারণ সেখানেই ‘অতুলচন্দ্র মিত্র’ ছদ্মনামে থাকা ব্যোমকেশের সঙ্গে অজিতের প্রথম পরিচয় ও ‘সত্যান্বেষী’ নামের সূচনা ঘটে।",
+            en: "Spoiler note: this overview references series chronology and personal milestones from 1932 to 1970. An important chronology nuance sits right at the beginning: Pother Kanta and Seemanto-Heera were written and published first in 1932, yet Satyanweshi (1932) is placed first in official Byomkesh Samagra editions because it stages the origin story — Byomkesh living under the alias Atul Chandra Mitra, meeting Ajit, and declaring himself Satyanweshi.",
+          },
+          {
+            bn: "১৯৩৩ সালের ‘অর্থমনর্থম্’ গল্পে ব্যোমকেশের জীবনে আসেন সত্যবতী, যাঁর সঙ্গে বিয়ের পর হ্যারিসন রোডের মেসবাড়ি ছাড়িয়ে সিরিজটি সংসারী গভীরতা পায়। ‘চোরাবালি’ (১৯৩৪)-র মতো মাঝের গল্পগুলো থেকে শুরু করে ‘চিড়িয়াখানা’ (১৯৫৩) ও ‘শজারুর কাঁটা’ (১৯৬৭)-র মতো পরিণত উপন্যাসে ব্যোমকেশ হয়ে ওঠেন আরও ধীরস্থির, দার্শনিক ও সূক্ষ্ম মনস্তত্ত্ববিদ।",
+            en: "In Arthamanartham (1933), Satyabati enters the narrative, gradually anchoring Byomkesh beyond bachelor lodgings into warm family life. Through landmarks like Chorabali (1934), Chiriakhana (1953), and Shajarur Kanta (1967), the sleuth grows calmer, wryer, and ever more perceptive about human frailty.",
+          },
+          {
+            bn: "১৯৭০ সালে শরদিন্দু বন্দ্যোপাধ্যায়ের মৃত্যুর কারণে শেষ কাহিনী ‘বিশুপাল বধ’ অসম্পূর্ণ থেকে যায়। চার দশকের এই দীর্ঘ যাত্রায় ব্যোমকেশ ও অজিতের বয়স বাড়ে, কলকাতার চেহারা বদলায়, তবু সত্যের প্রতি ব্যোমকেশের নিষ্ঠা অটুট থাকে।",
+            en: "His creator's death in 1970 left the final mystery, Bishupal Bodh, unfinished. Across nearly four decades, Byomkesh and Ajit visibly age as Kolkata transforms around them — yet their quiet fidelity to truth never wavers.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ব্যোমকেশের জগতের মানুষ ও সম্পর্ক", en: "People in Byomkesh's world" },
+        paras: [
+          {
+            bn: "অজিত কুমার বন্দ্যোপাধ্যায় — ব্যোমকেশের অন্তরঙ্গ বন্ধু, বাড়ির সদস্য এবং বেশিরভাগ গল্পের কথক। লেখক অজিতের সরলতা, আন্তরিকতা ও সূক্ষ্ম হাস্যরস ব্যোমকেশের তীক্ষ্ণ যুক্তিকে মানবিক উষ্ণতায় ভরিয়ে তোলে।",
+            en: "Ajit Kumar Bandyopadhyay — Byomkesh's closest friend, housemate, and primary chronicler. A writer by profession, Ajit's steady affection, curiosity, and gentle self-deprecation bring warmth and balance to Byomkesh's razor intellect.",
+          },
+          {
+            bn: "সত্যবতী — ব্যোমকেশের স্ত্রী, যিনি ‘অর্থমনর্থম্’ গল্পে প্রবেশ করে পুরো সিরিজের অন্যতম প্রিয় চরিত্রে পরিণত হন। বুদ্ধিমতী, স্নেহশীলা ও দৃঢ়চেতা সত্যবতী কখনোই নীরব ছায়া নন; বরং স্বামীর বিপদের দিনে তিনি সবচেয়ে নির্ভরযোগ্য ভরসা।",
+            en: "Satyabati — Byomkesh's wife, introduced in Arthamanartham. Witty, perceptive, and grounded, she refuses to stay a passive domestic backdrop — anchoring the household and challenging Byomkesh whenever his cases grow reckless.",
+          },
+          {
+            bn: "খোকা ও পারিবারিক জীবন — সত্যবতী ও ব্যোমকেশের সংসারের সহজ আনন্দগুলো রহস্য-গল্পের অন্ধকারকে সহনীয় করে তোলে। কেয়াতলার বাড়িতে চা-পান, আড্ডা ও দৈনন্দিন খুঁটিনাটিই বাংলা গোয়েন্দা সাহিত্যে ব্যোমকেশকে অনন্য করে রেখেছে।",
+            en: "Khoka and domestic life — the small rhythms of tea, family banter, and raising a child keep the darker human crimes from ever turning bleak or cynical.",
+          },
+          {
+            bn: "পুলিশ ও প্রতিপক্ষ — প্রচলিত গোয়েন্দা গল্পের মতো পুলিশকে এখানে নিছক বোকা দেখানো হয় না; বরং অনেকেই ব্যোমকেশের দক্ষতাকে শ্রদ্ধা করেন। আর অপরাধীরা অধিকাংশ সময় সাধারণ সমাজেরই মুখোশধারী মানুষ, যাদের লোভ বা ভয় তাদের অপরাধে ঠেলে দেয়।",
+            en: "Police and adversaries — officers frequently respect Byomkesh rather than serving as clumsy comic relief, and villains are rarely cartoon masterminds; more often they are ordinary, respectable citizens cornered by greed, passion, or fear.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "ব্যোমকেশ সিরিজের মূল থিম হলো সত্যের নৈতিক ওজন। শরদিন্দু দেখান, অপরাধ কেবল কোনো আইন ভাঙা নয় — মানুষের অবদমিত ঈর্ষা, পারিবারিক গোপনীয়তা ও প্রবৃত্তির সংঘাতই বেশিরভাগ হত্যাকাণ্ডের জন্ম দেয়। তাই সমাধানের পরও প্রশ্ন থেকে যায়: ন্যায়বিচার আর ক্ষমার সীমারেখা ঠিক কোথায়?",
+            en: "The heart of Byomkesh is the moral weight of truth. Sharadindu shows that crimes erupt out of ordinary domestic secrets, bruised pride, and quiet obsession — leaving readers to ask where strict justice ends and human compassion begins.",
+          },
+          {
+            bn: "পাশাপাশি আছে শহুরে মধ্যবিত্ত জীবনের মুখোশ ও ভণ্ডামির সূক্ষ্ম পর্যবেক্ষণ। সমাজের চোখে সম্মানিত চিকিৎসক, জমিদার কিংবা শিক্ষিত ভদ্রলোকের ভেতরেও লুকিয়ে থাকতে পারে ভয়ঙ্কর দুর্বলতা — ব্যোমকেশ কোনো চিৎকার ছাড়াই সেই পর্দা সরিয়ে দেন।",
+            en: "Alongside morality runs a penetrating look at middle-class respectability and its masks. Physicians, landlords, and polished gentlemen often hide fragile secrets beneath polite exteriors, and Byomkesh peels those layers back without theatrical outrage or melodrama.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "শরদিন্দু বন্দ্যোপাধ্যায়ের মার্জিত সাধু ও চলিত গদ্যের অসাধারণ সমন্বয়, পরিমিত সংলাপ ও সূক্ষ্ম রসবোধ ব্যোমকেশকে সাহিত্যের উচ্চতায় বসিয়েছে। প্রতিটি চরিত্রের কথার ধরনে আলাদা বৈশিষ্ট্য থাকে, আর রহস্যের জট খোলে ধৈর্যশীল পর্যবেক্ষণের মধ্য দিয়ে। অজিতের চোখে বর্ণিত গল্পগুলোতে রহস্যের টানটান উত্তেজনার পাশাপাশি ধরা পড়ে বন্ধুত্বের উষ্ণতা ও কলকাতার বর্ষা-সন্ধ্যার শান্ত আবহ।",
+            en: "Sharadindu's crisp, literary elegance elevates mystery fiction into lasting prose. Distinct dialogue voices, taut pacing, and understated irony turn even brief stories into unforgettable character studies. Through Ajit's steady narration, razor-sharp deduction sits comfortably beside warm friendship, quiet jokes, and the unmistakable hush of rainy Kolkata evenings.",
+          },
+        ],
+      },
+      {
+        h: { bn: "ঐতিহাসিক ও সাংস্কৃতিক পটভূমি", en: "Historical and cultural context" },
+        paras: [
+          {
+            bn: "ত্রিশের দশকের পরাধীন কলকাতার মেসবাড়ি থেকে স্বাধীনতার পরের কেয়াতলা — ব্যোমকেশ সিরিজের ভেতর দিয়ে বাঙালির চার দশকের সামাজিক পরিবর্তন জীবন্ত হয়ে উঠেছে। সত্যজিৎ রায়ের পরিচালিত ‘চিড়িয়াখানা’ (১৯৬৭)-সহ পরবর্তী বহু চলচ্চিত্র ও ধারাবাহিক ব্যোমকেশকে নতুন প্রজন্মের কাছেও সমান জনপ্রিয় করে রেখেছে।",
+            en: "Moving from 1930s Harrison Road boarding houses into post-Independence Kolkata, the canon captures four decades of shifting Bengali urban life. Classic adaptations — beginning with Satyajit Ray's Chiriakhana (1967) — have kept Byomkesh vibrant for every generation.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও এত প্রিয়", en: "Why the character is still loved" },
+        paras: [
+          {
+            bn: "কারণ ব্যোমকেশ কোনো অতিমানব নন; তিনি যুক্তিবাদী, সংসারী, রসিক এবং একই সঙ্গে গভীরভাবে মানবিক। যে পাঠক শুধু খুনির নাম জানার চেয়ে অপরাধের পেছনের মানুষটিকে বুঝতে চান, ব্যোমকেশ তাঁর জন্য চিরকালীন পছন্দ।",
+            en: "Readers return because Byomkesh never feels superhuman. He is observant, domestic, wry, and quietly compassionate — built for anyone who cares as much about why someone sinned as who did it.",
+          },
+        ],
+      },
+      {
+        h: { bn: "নতুন পাঠকের পড়ার ক্রম ও শুরুর গল্প", en: "Reading order and where to start" },
+        paras: [
+          {
+            bn: "নতুন পাঠকদের জন্য সেরা পড়ার ক্রম: ১) ‘সত্যান্বেষী’ (১৯৩২) — অজিতের সঙ্গে প্রথম সাক্ষাৎ ও ‘সত্যান্বেষী’ পরিচয়; ২) ‘পথের কাঁটা’ (১৯৩২) — চতুর গ্রামোফোন-পিন রহস্য; ৩) ‘অর্থমনর্থম্’ (১৯৩৩) — সত্যবতীর আগমন; ৪) ‘চোরাবালি’ (১৯৩৪) — জমিদারবাড়ির গা-ছমছমে রহস্য; ৫) ‘চিড়িয়াখানা’ (১৯৫৩) ও ‘শজারুর কাঁটা’ (১৯৬৭) — পরিণত উপন্যাসের সেরা উদাহরণ। মনে রাখবেন, ব্যোমকেশের মূল বইগুলো কপিরাইটভুক্ত এবং গল্পনীড়ে ফ্রি পড়ার জন্য নেই — রহস্য গল্প পড়তে গল্পনীড়ের রহস্য বিভাগটি দেখতে পারেন।",
+            en: "Best starting order for new readers: 1) Satyanweshi (1932) for the iconic introduction to Ajit; 2) Pother Kanta (1932) for the ingenious gramophone-pin puzzle; 3) Arthamanartham (1933) to meet Satyabati; 4) Chorabali (1934) for atmospheric tension; and 5) Chiriakhana (1953) and Shajarur Kanta (1967) for Sharadindu's mature psychological peak. Reminder: Byomkesh stories remain in copyright and are not free on GolpoNeer — explore mysteries in our mystery shelf instead.",
+          },
+        ],
+      },
+    ],
+    quotes: [],
+    faq: [
+      {
+        q: { bn: "ব্যোমকেশ বক্সীর স্রষ্টা কে এবং ‘সত্যান্বেষী’ মানে কী?", en: "Who created Byomkesh Bakshi and what does Satyanweshi mean?" },
+        a: {
+          bn: "ব্যোমকেশ বক্সীর স্রষ্টা শরদিন্দু বন্দ্যোপাধ্যায় (১৮৯৯–১৯৭০)। ‘সত্যান্বেষী’ অর্থ সত্যের সন্ধানী — প্রথাগত গোয়েন্দা পরিচয়ের বদলে ব্যোমকেশ নিজেকে এই নামেই ডাকেন।",
+          en: "Sharadindu Bandyopadhyay (1899–1970) created Byomkesh Bakshi. Satyanweshi means 'seeker of truth' — the title Byomkesh prefers over detective.",
+        },
+      },
+      {
+        q: { bn: "ব্যোমকেশের প্রথম গল্প কোনটি — পথের কাঁটা নাকি সত্যান্বেষী?", en: "Which Byomkesh story came first — Pother Kanta or Satyanweshi?" },
+        a: {
+          bn: "১৯৩২ সালে রচনা ও প্রকাশের হিসেবে ‘পথের কাঁটা’ ও ‘সীমন্ত-হীরা’ আগে এসেছিল। তবে কাহিনীর ধারাবাহিকতায় অজিতের সঙ্গে প্রথম পরিচয় থাকায় ‘ব্যোমকেশ সমগ্র’-এ ‘সত্যান্বেষী’ (১৯৩২)-কে প্রথম গল্প হিসেবে রাখা হয়।",
+          en: "By 1932 writing and publication order, Pother Kanta and Seemanto-Heera came first. However, Satyanweshi (1932) stands first in official Byomkesh Samagra anthologies because it introduces how Byomkesh met Ajit.",
+        },
+      },
+      {
+        q: { bn: "ব্যোমকেশের গল্পে অজিত ও সত্যবতীর ভূমিকা কী?", en: "What are the roles of Ajit and Satyabati?" },
+        a: {
+          bn: "অজিত ব্যোমকেশের বিশ্বস্ত বন্ধু ও বেশিরভাগ গল্পের কথক। সত্যবতী ব্যোমকেশের স্ত্রী, যিনি ‘অর্থমনর্থম্’ (১৯৩৩) গল্পে প্রবেশ করে তাঁর জীবন ও চরিত্রে গভীর মানবিক ভারসাম্য আনেন।",
+          en: "Ajit is Byomkesh's close friend and chief narrator. Satyabati is his intelligent, grounded wife, introduced in Arthamanartham (1933).",
+        },
+      },
+      {
+        q: { bn: "ব্যোমকেশকে নিয়ে মোট কয়টি গল্প ও উপন্যাস লেখা হয়েছে?", en: "How many Byomkesh stories exist in total?" },
+        a: {
+          bn: "মোট ৩২টি সম্পূর্ণ গল্প-উপন্যাস এবং ১টি অসম্পূর্ণ কাহিনী (‘বিশুপাল বধ’, ১৯৭০) রয়েছে।",
+          en: "There are 32 completed stories and novels, plus 1 unfinished story — Bishupal Bodh (1970).",
+        },
+      },
+      {
+        q: { bn: "ফেলুদার তুলনায় ব্যোমকেশ কীভাবে আলাদা?", en: "How does Byomkesh differ from Feluda?" },
+        a: {
+          bn: "ফেলুদা কিশোর-তরুণদের উপযোগী ভ্রমণ ও যুক্তিনির্ভর রোমাঞ্চকাহিনী; অন্যদিকে ব্যোমকেশ আরও প্রাপ্তবয়স্ক, সংসারঘনিষ্ঠ এবং অপরাধের পেছনের জটিল মানব-মনস্তত্ত্বকে বেশি গুরুত্ব দেন।",
+          en: "Feluda leans into brisk, youth-friendly travel and fair-play adventure, whereas Byomkesh inhabits an adult domestic world focused tightly on psychological motive and moral complexity.",
+        },
+      },
+      {
+        q: { bn: "ব্যোমকেশ বক্সীর গল্পগুলো কি গল্পনীড়ে ফ্রি পড়া বা ডাউনলোড করা যায়?", en: "Are Byomkesh stories free to read or download on GolpoNeer?" },
+        a: {
+          bn: "না। ব্যোমকেশ বক্সীর বইগুলো কপিরাইটভুক্ত, তাই গল্পনীড়ে কোনো মূল পাঠ বা PDF ডাউনলোড নেই। এটি একটি মৌলিক পরিচিতি ও পড়ার ক্রম গাইড।",
+          en: "No. Byomkesh stories remain under copyright, so GolpoNeer does not host full text or PDF downloads — only this original character and reading-order guide.",
+        },
+      },
+    ],
+    readCta: { to: "/genres/mystery", label: { bn: "গল্পনীড়ে রহস্য গল্প পড়ুন", en: "Read mystery stories on GolpoNeer" } },
+    related: [
+      { to: "/characters/feluda", label: { bn: "ফেলুদা — সত্যজিৎ রায়ের গোয়েন্দা", en: "Feluda — Satyajit Ray's detective" } },
+      { to: "/characters/misir-ali", label: { bn: "মিসির আলি — যুক্তিবাদী রহস্য-সন্ধানী", en: "Misir Ali — the rationalist sleuth" } },
+      { to: "/characters/himu", label: { bn: "হিমু চরিত্র — হুমায়ূন আহমেদ", en: "Himu — Humayun Ahmed's wanderer" } },
+      { to: "/genres/mystery", label: { bn: "গল্পনীড়ে রহস্য গল্প খুঁজুন", en: "Explore mystery stories on GolpoNeer" } },
+    ],
+  },
+  shuvro: {
+    slug: "shuvro",
+    name: { bn: "শুভ্র", en: "Shuvro" },
+    creator: { bn: "হুমায়ূন আহমেদ", en: "Humayun Ahmed" },
+    metaTitle: {
+      bn: "শুভ্র চরিত্র — হুমায়ূন আহমেদের শুভ্র কে, বইয়ের তালিকা ও পড়ার ক্রম",
+      en: "Shuvro Character — Humayun Ahmed's Shuvro, Book List & Reading Order",
+    },
+    metaDescription: {
+      bn: "হুমায়ূন আহমেদের শুভ্র কে? হিমু ও মিসির আলির সঙ্গে তার পার্থক্য, দারুচিনি দ্বীপ থেকে শুভ্র গেছে বনে—৬টি বইয়ের সম্পূর্ণ তালিকা ও পড়ার ক্রম জানুন।",
+      en: "Who is Humayun Ahmed's Shuvro? Compare him with Himu and Misir Ali, explore all 6 books from Daruchini Dwip to Shuvro Geche Bone, and get the order.",
+    },
+    blurb: {
+      bn: "পুরু চশমা, নির্মল সততা আর অদ্ভুত সারল্য — হুমায়ূন আহমেদের ‘শুদ্ধতম মানুষ’ শুভ্র।",
+      en: "Thick glasses, spotless honesty, and gentle innocence — Humayun Ahmed's purest soul, Shuvro.",
+    },
+    hook: {
+      bn: "হিমুর বিপরীতে ও মিসির আলির চেয়ে কোমল — শুভ্র এক নরম, সৎ ও সংবেদনশীল যুবকের প্রতিচ্ছবি।",
+      en: "Neither rebellious like Himu nor sceptical like Misir Ali — Shuvro is quiet innocence meeting real life.",
+    },
+    intro: [
+      {
+        bn: "শুভ্র বাংলাদেশের জনপ্রিয় কথাসাহিত্যিক হুমায়ূন আহমেদের সৃষ্টি তৃতীয় কিংবদন্তি চরিত্র — হিমু ও মিসির আলির পাশে এক শান্ত, শুদ্ধতম মানুষ। পুরু চশমা পরা, অতিরিক্ত সুরক্ষিত পরিবেশে বড় হওয়া এই সৎ ও লাজুক যুবকটি প্রথম উপন্যাস আকারে আসে ‘দারুচিনি দ্বীপ’-এ (১৯৯১; খসড়া গল্প ছিল ‘একটি সাদা গাড়ি’)। মোট ৬টি প্রধান উপন্যাসে শুভ্রর বেড়ে ওঠা ও কঠিন বাস্তবতার মুখোমুখি হওয়ার গল্প বলা হয়েছে। উল্লেখ্য, হুমায়ূন আহমেদের বইগুলো কপিরাইটভুক্ত — তাই গল্পনীড়ে কোনো মূল বই নেই; এটি কেবল মৌলিক গাইড।",
+        en: "Shuvro is the third beloved pillar in Humayun Ahmed's iconic character triad alongside Himu and Misir Ali — conceived as a gentle, unstained young man ('shuddhotomo manush'). Wearing thick glasses and raised inside a fiercely sheltered home, he steps into his first full novel in Daruchini Dwip (1991; seeded earlier in the short story Ekti Shada Gari). Across 6 core novels, we watch his sheltered innocence collide with adult reality. Note: Humayun Ahmed's books remain in copyright and are not free to read on GolpoNeer.",
+      },
+      {
+        bn: "হিমু যেখানে সবাইকে বিভ্রান্ত করে এবং মিসির আলি যেখানে রহস্যের জট খোলেন, শুভ্র সেখানে নিজেই অপ্রস্তুত বিস্ময়ে পৃথিবীকে দেখে। তার নির্মল সারল্যের সামনেই পাঠকের কাছে স্পষ্ট হয়ে ওঠে বড়দের জগতের ভণ্ডামি, লোভ আর অব্যক্ত ভালোবাসা।",
+        en: "Where Himu delights in unsettling everyone and Misir Ali dissects eerie puzzles, Shuvro encounters the ordinary world with quiet, earnest wonder. Against his transparent decency, everyday adult pretensions stand out with disarming clarity.",
+      },
+    ],
+    facts: [
+      { label: { bn: "স্রষ্টা", en: "Creator" }, value: { bn: "হুমায়ূন আহমেদ (১৯৪৮–২০১২)", en: "Humayun Ahmed (1948–2012)" } },
+      { label: { bn: "পরিচিতি", en: "Archetype" }, value: { bn: "শুদ্ধতম মানুষ — শান্ত, চশমাধারী ও সৎ", en: "The purest soul — gentle, bespectacled, honest" } },
+      { label: { bn: "প্রথম আবির্ভাব", en: "First appearance" }, value: { bn: "দারুচিনি দ্বীপ (১৯৯১; খসড়া ‘একটি সাদা গাড়ি’)", en: "Daruchini Dwip (1991; prototype Ekti Shada Gari)" } },
+      { label: { bn: "বিশেষ বৈশিষ্ট্য", en: "Signature trait" }, value: { bn: "পুরু চশমা, বইপ্রেম ও নির্মল সরলতা", en: "Thick glasses, love of books, pure innocence" } },
+      { label: { bn: "উপন্যাস", en: "Novels" }, value: { bn: "৬টি প্রধান উপন্যাস", en: "6 core novels" } },
+      { label: { bn: "চলচ্চিত্র", en: "Film" }, value: { bn: "দারুচিনি দ্বীপ (২০০৭)", en: "Daruchini Dwip (2007)" } },
+    ],
+    sections: [
+      {
+        h: { bn: "শুভ্র কে — চরিত্রের বৈশিষ্ট্য ও দর্শন", en: "Who is Shuvro — character traits and worldview" },
+        paras: [
+          {
+            bn: "শুভ্র চোখে খুব কম দেখে বলে পুরু চশমা পরে — এই দৃষ্টিশক্তির দুর্বলতা ও নির্মল সরলতার কারণেই পরিচিতজনদের কাছে শুভ্রর নিজের ডাকনাম হয়ে উঠেছে ‘কানাবাবা’। সে ধনী বাবার সন্তান, তবু তার মধ্যে কোনো অহংকার নেই। মিথ্যা বলতে, চালাকি করতে কিংবা অন্যকে আঘাত দিতে সে একেবারেই জানে না।",
+            en: "Nearly blind without his thick glasses, Shuvro moves through life softly and literally sees things differently — earning himself the affectionate, teasing nickname Kanababa. Though born into comfort, he carries zero arrogance and is instinctively unable to scheme, lie, or humiliate anyone around him.",
+          },
+          {
+            bn: "অনেক সময় পাঠকের মনে হয় শুভ্র যেন বাস্তব পৃথিবীর চেয়েও একটু বেশি নিষ্পাপ। কিন্তু ঠিক এই নিরীহ চরিত্রটির ভেতরেই আছে অদ্ভুত নৈতিক দৃঢ়তা — কোনো অন্যায় বা অমানবিকতা দেখলে সে চুপচাপ মেনে নেয় না, বরং নিজের শান্ত ভাষাতেই প্রশ্ন তোলে।",
+            en: "His innocence can seem almost fragile at first, yet it hides quiet moral spine. Whenever cruelty or hypocrisy enters the room, Shuvro refuses to play along — questioning the world with calm honesty that leaves sharper minds momentarily speechless.",
+          },
+        ],
+      },
+      {
+        h: { bn: "হিমু ও মিসির আলির সঙ্গে শুভ্রর পার্থক্য", en: "How Shuvro differs from Himu and Misir Ali" },
+        paras: [
+          {
+            bn: "হুমায়ূন আহমেদের তিনটি প্রধান চরিত্র যেন মানুষের তিনটি ভিন্ন দিক: হিমু হলো যুক্তিহীন স্বাধীনতার প্রতীক, মিসির আলি হলো নির্মোহ যুক্তি ও বিজ্ঞানের প্রতীক, আর শুভ্র হলো নিষ্কলুষ বিবেক ও কোমল মানবিকতার প্রতীক। হিমু ঘর ছাড়ে, মিসির আলি ঘরবন্দী থেকে মন বিশ্লেষণ করেন, আর শুভ্র ঘরের নিরাপদ গণ্ডি পেরিয়ে প্রথমবার বাইরের কঠিন দুনিয়াকে চিনতে শেখে।",
+            en: "Humayun Ahmed's three iconic characters mirror three distinct stances toward life: Himu embodies anti-logic freedom, Misir Ali represents calm psychological reason, and Shuvro stands for unblemished conscience and tender wonder. Himu leaves home gladly, Misir Ali studies the mind from inside his room, and Shuvro reluctantly steps beyond a sheltered house to meet the messy world for the first time.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বই থেকে বইয়ে শুভ্রর বিবর্তন ও সম্পূর্ণ তালিকা", en: "Character arc and complete book list" },
+        paras: [
+          {
+            bn: "সতর্কতা: নিচের তালিকায় শুভ্র সিরিজের ৬টি প্রধান উপন্যাসের প্রকাশ-ক্রম ও মেজাজের ইঙ্গিত রয়েছে। শুভ্র চরিত্রের বীজ প্রথম বোনা হয়েছিল ‘একটি সাদা গাড়ি’ ছোটগল্পে। এরপর মূল ৬টি উপন্যাস হলো: ১) ‘দারুচিনি দ্বীপ’ (১৯৯১; কিছু তালিকায় ১৯৯০) — বন্ধুদের সঙ্গে সেন্টমার্টিন যাত্রার উচ্ছ্বাস ও তারুণ্যের গল্প; ২) ‘মেঘের ছায়া’ (১৯৯৩) — কোমল বিষাদ ও সম্পর্কের টানাপোড়েন; ৩) ‘রূপালী দ্বীপ’ (১৯৯৪) — ‘দারুচিনি দ্বীপ’-এর ধারাবাহিক অভিযাত্রা।",
+            en: "Spoiler note: this section outlines publication order and broad tone across the six core Shuvro novels. Seeded early in the short story Ekti Shada Gari, the series comprises: 1) Daruchini Dwip (1991; listed as 1990 in some catalogues) — a joyous youth journey toward St. Martin's Island; 2) Megher Chhaya (1993) — gentler melancholy and emotional ties; 3) Rupali Dwip (1994) — a follow-up island adventure.",
+          },
+          {
+            bn: "পরবর্তী পর্বে শুভ্র আরও গভীর, আত্মকেন্দ্রিক ও জটিল বাস্তবতার মুখোমুখি হয়: ৪) ‘শুভ্র’ (২০০০) — নিজের পরিবার ও বাবার জগতের সত্য আবিষ্কারের বড় উপন্যাস; ৫) ‘এই শুভ্র! এই’ (২০০৩) — পরিণত বয়সের সংবেদনশীল অধ্যায়; এবং ৬) ‘শুভ্র গেছে বনে’ (২০১০) — যেখানে সভ্যতার কোলাহল পেরিয়ে প্রকৃতি ও অন্তরের শান্তি খুঁজতে বেরিয়ে পড়ে শুভ্র।",
+            en: "The later trilogy deepens considerably as Shuvro confronts harsher truths: 4) Shuvro (2000) — his flagship coming-of-age confrontation with family secrets and power; 5) Ei Shuvro! Ei (2003) — a nuanced adult chapter; and 6) Shuvro Geche Bone (2010) — turning away from urban noise toward quiet forest solitude.",
+          },
+        ],
+      },
+      {
+        h: { bn: "শুভ্রর জগতের মানুষ ও সম্পর্ক", en: "People in Shuvro's world" },
+        paras: [
+          {
+            bn: "শুভ্রর মা ও বাবা — তার অতি-সুরক্ষিত শৈশবের দুই মেরু। বাবার প্রভাবশালী ও জটিল বাস্তব জগতের সঙ্গে শুভ্রর নিষ্পাপ নীতিবোধের সংঘাত সিরিজের সবচেয়ে গভীর নাটকীয়তা তৈরি করে; আর মায়ের ভালোবাসা তাকে আগলে রাখার চেষ্টা করে।",
+            en: "Shuvro's mother and father — the twin anchors of his sheltered upbringing. His mother shields him fiercely, while his wealthy, pragmatic father introduces the moral friction that forces Shuvro to grow up.",
+          },
+          {
+            bn: "সঞ্জু, বল্টু ও দারুচিনি দ্বীপের বন্ধুমহল — ‘দারুচিনি দ্বীপ’ উপন্যাসের প্রাণবন্ত বিশ্ববিদ্যালয়-বন্ধুদের দল, যারা শুভ্রকে তার নিঃসঙ্গ বইয়ের জগৎ থেকে টেনে নিয়ে আসে ট্রেনযাত্রা, সমুদ্রযাত্রা ও তারুণ্যের উচ্ছ্বল আড্ডায়।",
+            en: "Sanju, Boltu, and Daruchini Dwip friends — the lively university circle from Daruchini Dwip who coax Shuvro out of quiet bookshelves onto trains, ferries, and sunlit island beaches.",
+          },
+          {
+            bn: "জরি — ‘দারুচিনি দ্বীপ’ ও তারুণ্যের পর্বে শুভ্রর জীবনের সবচেয়ে মধুর, নীরব ও লাজুক অনুভূতি। উচ্চকণ্ঠ রোমান্স নয়, বরং ছোট ছোট চাহনি ও সংযত মায়াতেই তাদের সম্পর্ক মনে গেঁথে থাকে।",
+            en: "Jori — from the Daruchini Dwip circle, she represents the tender, unspoken emotional thread of Shuvro's youth. Marked by shy warmth rather than melodrama, she lingers gently in memory.",
+          },
+          {
+            bn: "বিনু — ‘শুভ্র’ (২০০০) উপন্যাসে আসা গ্রামের এক সহজ-সরল মেয়ে, যে ঢাকার ক্যাম্পাস-বন্ধুদের জগৎ থেকে সম্পূর্ণ আলাদা। বিনুর আন্তরিকতা ও গ্রামীণ সরলতা শুভ্রর পরিণত বয়সের কাহিনীতে গভীর মানবিক ছোঁয়া এনে দেয়।",
+            en: "Binu — a warm, unaffected village girl who appears in Shuvro (2000), wholly distinct from his Dhaka campus circle. Her plainspoken sincerity brings quiet emotional depth to Shuvro's later coming-of-age story.",
+          },
+        ],
+      },
+      {
+        h: { bn: "বিষয়বস্তু ও থিম", en: "Themes" },
+        paras: [
+          {
+            bn: "শুভ্র সিরিজের কেন্দ্রীয় থিম হলো নিষ্পাপতার সঙ্গে বাস্তবতার সংঘর্ষ। একজন মানুষ যখন লোভ, ক্ষমতা ও কপটতায় ভরা সমাজে ঢুকে পড়ে, তখন সে কি নিজের শুদ্ধতা ধরে রাখতে পারবে? শুভ্রর প্রতিটি যাত্রাই এই প্রশ্নের নীরব উত্তর খোঁজে।",
+            en: "At heart, Shuvro tests whether innocence can survive contact with adult realism. Entering a society shaped by money, status, and quiet compromises, Shuvro asks how far honesty can travel without breaking.",
+          },
+          {
+            bn: "এর সঙ্গে মিশে থাকে পিতা-পুত্রের দূরত্ব, একাকীত্ব ও বেড়ে ওঠার বেদনা। ‘শুভ্র’ ও ‘শুভ্র গেছে বনে’-র মতো উপন্যাসে দেখা যায়, ঘরের নিরাপদ আড়াল থেকে বেরিয়ে আসার অভিজ্ঞতা একই সঙ্গে মুক্তির এবং গভীর বিষণ্ণতার।",
+            en: "Woven alongside are father-son distance, quiet loneliness, and the bittersweet cost of growing up. In later titles like Shuvro and Shuvro Geche Bone, leaving a sheltered room feels both liberating and unexpectedly aching.",
+          },
+        ],
+      },
+      {
+        h: { bn: "রচনাশৈলী ও ভাষা", en: "Writing style and language" },
+        paras: [
+          {
+            bn: "হুমায়ূন আহমেদের স্বচ্ছ চলিত গদ্য, ছোট সংলাপ আর কোমল রসবোধ শুভ্রর বইগুলোতে এক হালকা, আকাশ-ছোঁয়া বিষণ্ণতা তৈরি করে। বিশেষ করে ‘দারুচিনি দ্বীপ’-এ তারুণ্যের উচ্ছ্বাস ও ‘শুভ্র’-তে পারিবারিক টানাপোড়েনের বৈপরীত্য অসাধারণভাবে ফুটে উঠেছে। বৃষ্টির রাত, সমুদ্রের ঢেউ কিংবা চশমা মুছতে মুছতে শুভ্রর চুপ করে থাকার মতো সাধারণ দৃশ্যগুলোই গল্পে গভীর আবেগ এনে দেয়।",
+            en: "Humayun Ahmed's crisp, conversational Bangla gives Shuvro a sunlit wistfulness — joyful and breezy on island holidays, then quietly aching inside tense family rooms. Ordinary moments like rain on glass, sea breezes, or Shuvro quietly wiping his thick spectacles carry tremendous emotional weight without a hint of melodrama.",
+          },
+        ],
+      },
+      {
+        h: { bn: "কেন আজও এত প্রিয়", en: "Why the character is still loved" },
+        paras: [
+          {
+            bn: "হিমুর মতো সবাই খালি পায়ে বেরিয়ে পড়তে পারে না, মিসির আলির মতো সবাই তীক্ষ্ণ যুক্তিবাদীও নয় — কিন্তু প্রত্যেকেই চায় জীবনের কোনো এক কোণে একটুখানি সরলতা ও সততা বেঁচে থাকুক। শুভ্র সেই বেঁচে থাকার আশাটুকুরই নাম।",
+            en: "Not everyone can wander like Himu or dissect mysteries like Misir Ali, yet almost every reader longs to believe quiet decency still has a place in the world. Shuvro keeps that gentle hope alive.",
+          },
+        ],
+      },
+      {
+        h: { bn: "নতুন পাঠকের পড়ার ক্রম", en: "Reading order for new readers" },
+        paras: [
+          {
+            bn: "সেরা পড়ার ক্রম: ১) ‘দারুচিনি দ্বীপ’, ২) ‘মেঘের ছায়া’, ৩) ‘রূপালী দ্বীপ’, ৪) ‘শুভ্র’, ৫) ‘এই শুভ্র! এই’, এবং ৬) ‘শুভ্র গেছে বনে’। শুরুতে তারুণ্যের হালকা আনন্দ চাইলে ‘দারুচিনি দ্বীপ’ সেরা; আর চরিত্রের গভীর মনস্তত্ত্ব চাইলে সরাসরি ‘শুভ্র’ দিয়েও শুরু করতে পারেন। মনে রাখবেন, হুমায়ূন আহমেদের বইগুলো কপিরাইটভুক্ত এবং গল্পনীড়ে ফ্রি পড়ার জন্য নেই — সমকালীন বাংলা গল্প পড়তে গল্পনীড়ের সমকালীন বিভাগটি ঘুরে দেখুন।",
+            en: "Recommended order: 1) Daruchini Dwip, 2) Megher Chhaya, 3) Rupali Dwip, 4) Shuvro, 5) Ei Shuvro! Ei, and 6) Shuvro Geche Bone. Begin with Daruchini Dwip for youthful warmth, or jump straight to Shuvro for emotional depth. Reminder: Humayun Ahmed's novels remain in copyright and are not free on GolpoNeer — explore original contemporary stories on GolpoNeer instead.",
+          },
+        ],
+      },
+    ],
+    quotes: [],
+    faq: [
+      {
+        q: { bn: "শুভ্র চরিত্রের স্রষ্টা কে এবং তাকে ‘শুদ্ধতম মানুষ’ বলা হয় কেন?", en: "Who created Shuvro and why is he called 'the purest soul'?" },
+        a: {
+          bn: "হুমায়ূন আহমেদ (১৯৪৮–২০১২) শুভ্র চরিত্রটির স্রষ্টা। অহংকার, মিথ্যা ও কপটতা থেকে সম্পূর্ণ মুক্ত, অত্যন্ত সৎ ও সংবেদনশীল স্বভাবের জন্য তাকে ‘শুদ্ধতম মানুষ’ বলা হয়।",
+          en: "Humayun Ahmed (1948–2012) created Shuvro. His transparent honesty, humility, and refusal to scheme earned him the affectionate epithet shuddhotomo manush ('purest human').",
+        },
+      },
+      {
+        q: { bn: "হিমু ও মিসির আলির সঙ্গে শুভ্রর পার্থক্য কী?", en: "How does Shuvro differ from Himu and Misir Ali?" },
+        a: {
+          bn: "হিমু যুক্তিবিরোধী ও নির্লিপ্ত বাউণ্ডুলে; মিসির আলি তীক্ষ্ণ যুক্তিবাদী মনোবিজ্ঞানী; আর শুভ্র হলো লাজুক, কোমল ও সৎ এক যুবক, যে ঘরের নিরাপত্তা ছেড়ে প্রথমবার বাস্তব জগতের মুখোমুখি হয়।",
+          en: "Himu is an anti-logic wanderer, Misir Ali is a rationalist psychologist, and Shuvro is a gentle, sheltered innocent learning to navigate ordinary adult compromise.",
+        },
+      },
+      {
+        q: { bn: "শুভ্র সিরিজের ৬টি বইয়ের সঠিক পড়ার ক্রম কী?", en: "What is the reading order of all 6 Shuvro books?" },
+        a: {
+          bn: "১) দারুচিনি দ্বীপ, ২) মেঘের ছায়া, ৩) রূপালী দ্বীপ, ৪) শুভ্র, ৫) এই শুভ্র! এই, এবং ৬) শুভ্র গেছে বনে।",
+          en: "1) Daruchini Dwip, 2) Megher Chhaya, 3) Rupali Dwip, 4) Shuvro, 5) Ei Shuvro! Ei, and 6) Shuvro Geche Bone.",
+        },
+      },
+      {
+        q: { bn: "শুভ্র চরিত্রের প্রথম বই কোনটি?", en: "Which book marks Shuvro's debut?" },
+        a: {
+          bn: "উপন্যাস হিসেবে প্রথম বই ‘দারুচিনি দ্বীপ’ (১৯৯১ একুশে বইমেলা; কিছু তালিকায় ১৯৯০)। এর আগে ‘একটি সাদা গাড়ি’ ছোটগল্পে চরিত্রটির প্রাথমিক খসড়া দেখা যায়।",
+          en: "His novel debut is Daruchini Dwip (1991 Ekushey Book Fair; 1990 in some listings), preceded by an early prototype in the short story Ekti Shada Gari.",
+        },
+      },
+      {
+        q: { bn: "শুভ্র সিরিজের বইগুলো কি আলাদাভাবে পড়া যায়?", en: "Can the Shuvro books be read standalone?" },
+        a: {
+          bn: "হ্যাঁ, প্রায় প্রতিটি বই স্বতন্ত্রভাবেই বোঝা যায়। তবে ‘দারুচিনি দ্বীপ’-এর পরে ‘রূপালী দ্বীপ’ এবং তারপর ‘শুভ্র’ পড়লে চরিত্রের বিকাশটা আরও ভালোভাবে অনুভব করা যায়।",
+          en: "Yes, each novel works on its own, though reading Daruchini Dwip before Rupali Dwip and then Shuvro captures his emotional growth best.",
+        },
+      },
+      {
+        q: { bn: "শুভ্র সিরিজের বইগুলো কি গল্পনীড়ে ফ্রি পড়া যাবে?", en: "Are Shuvro books free to read or download on GolpoNeer?" },
+        a: {
+          bn: "না। হুমায়ূন আহমেদের সব বই কপিরাইটভুক্ত, তাই গল্পনীড়ে কোনো মূল বই বা PDF নেই। এই পাতাটি কেবল পরিচিতি ও পড়ার ক্রম বোঝার জন্য তৈরি।",
+          en: "No. Humayun Ahmed's books remain under copyright, so GolpoNeer offers no full text or PDF downloads — only this original guide and reading order.",
+        },
+      },
+    ],
+    readCta: { to: "/genres/contemporary", label: { bn: "গল্পনীড়ে সমকালীন গল্প পড়ুন", en: "Read contemporary stories on GolpoNeer" } },
+    related: [
+      { to: "/characters/himu", label: { bn: "হিমু চরিত্র — হুমায়ূন আহমেদ", en: "Himu — Humayun Ahmed's wanderer" } },
+      { to: "/characters/misir-ali", label: { bn: "মিসির আলি — যুক্তিবাদী রহস্য-সন্ধানী", en: "Misir Ali — the rationalist sleuth" } },
+      { to: "/books/opekkha", label: { bn: "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস", en: "Opekkha by Humayun Ahmed" } },
+      { to: "/books/himu", label: { bn: "হিমু সিরিজের বইয়ের তালিকা", en: "The Himu series book list" } },
+    ],
+  },
 };
 
 export const BOOK_ORDER = [
@@ -2187,19 +2957,20 @@ export const BOOK_ORDER = [
   "kapalkundala",
   "kabuliwala",
   "srikanta",
+  "chokher-bali",
 ];
-export const CHARACTER_ORDER = ["himu", "misir-ali"];
+export const CHARACTER_ORDER = ["himu", "misir-ali", "feluda", "byomkesh", "shuvro"];
 
 export const BOOKS_INDEX: GuidePage = {
   path: "/books",
   title: { bn: "বই পরিচিতি", en: "Book Guides" },
   metaTitle: {
-    bn: "বাংলা বই পরিচিতি — দেবদাস, পথের পাঁচালী, অপেক্ষা ও ক্লাসিক গাইড",
-    en: "Bangla Book Guides — Devdas, Pather Panchali, Opekkha & Classic Reviews",
+    bn: "বাংলা বই পরিচিতি — দেবদাস, চোখের বালি, পথের পাঁচালী ও ক্লাসিক গাইড",
+    en: "Bangla Book Guides — Chokher Bali, Devdas, Pather Panchali & Classics",
   },
   metaDescription: {
-    bn: "অপেক্ষা, শেষের কবিতা, দেবদাস, পথের পাঁচালী, কপালকুণ্ডলা, কাবুলিওয়ালা, শ্রীকান্ত ও হিমু সিরিজের স্পয়লারমুক্ত কাহিনী—ছয়টি ক্লাসিক গল্পনীড়ে ফ্রি পড়ুন।",
-    en: "Spoiler-aware guides to Opekkha, Shesher Kobita, Devdas, Pather Panchali, Kapalkundala, Kabuliwala, Srikanta & Himu—with free full-text classics on GolpoNeer.",
+    bn: "চোখের বালি, অপেক্ষা, শেষের কবিতা, দেবদাস, পথের পাঁচালী, কপালকুণ্ডলা, কাবুলিওয়ালা, শ্রীকান্ত ও হিমুর স্পয়লারমুক্ত গাইড—ছয়টি ক্লাসিক গল্পনীড়ে ফ্রি পড়ুন।",
+    en: "Spoiler-aware guides to Chokher Bali, Opekkha, Shesher Kobita, Devdas, Pather Panchali, Kapalkundala, Kabuliwala, Srikanta & Himu—six classics free.",
   },
   intro: [
     {
@@ -2232,17 +3003,17 @@ export const CHARACTERS_INDEX: GuidePage = {
   path: "/characters",
   title: { bn: "প্রিয় চরিত্র", en: "Beloved Characters" },
   metaTitle: {
-    bn: "বাংলা সাহিত্যের প্রিয় চরিত্র — হিমু ও মিসির আলি পরিচিতি ও পড়ার ক্রম",
-    en: "Beloved Bangla Literary Characters — Himu & Misir Ali Guides",
+    bn: "বাংলা সাহিত্যের প্রিয় চরিত্র — হিমু, মিসির আলি, ফেলুদা, ব্যোমকেশ ও শুভ্র",
+    en: "Beloved Bangla Characters — Himu, Misir Ali, Feluda, Byomkesh & Shuvro",
   },
   metaDescription: {
-    bn: "হুমায়ূন আহমেদের হিমু ও মিসির আলি—বাংলা সাহিত্যের কিংবদন্তি চরিত্র কারা, প্রথম কোন বইয়ে এসেছেন এবং নতুন পাঠকরা কোন ক্রমে পড়বেন, জানুন গল্পনীড়ে।",
-    en: "Explore iconic Bengali literary characters like Himu and Misir Ali—origins, defining traits, key relationships, and beginner reading orders on GolpoNeer.",
+    bn: "হিমু, মিসির আলি, ফেলুদা, ব্যোমকেশ বক্সী ও শুভ্র—বাংলা সাহিত্যের পাঁচ কিংবদন্তি চরিত্রের পরিচিতি, প্রথম বই ও নতুন পাঠকের পড়ার ক্রম জানুন গল্পনীড়ে।",
+    en: "Explore Himu, Misir Ali, Feluda, Byomkesh Bakshi & Shuvro—five iconic Bangla characters, their debut books, traits, and beginner reading orders.",
   },
   intro: [
     {
-      bn: "বাংলা সাহিত্যের সবচেয়ে জনপ্রিয় চরিত্রগুলো—যেমন হুমায়ূন আহমেদের হিমু ও মিসির আলি—কারা, প্রথম কোন বইয়ে তাদের আবির্ভাব এবং নতুন পাঠকরা কোন ক্রমে পড়বেন, তা সহজ বাংলা ও ইংরেজিতে সাজানো আছে এই পাতায়।",
-      en: "Explore Bengali literature's most iconic characters—including Humayun Ahmed's Himu and Misir Ali—their first appearances, defining traits, and beginner-friendly reading orders in Bangla and English.",
+      bn: "বাংলা সাহিত্যের সবচেয়ে জনপ্রিয় পাঁচ চরিত্র—হিমু, মিসির আলি, ফেলুদা, ব্যোমকেশ বক্সী ও শুভ্র—কারা, প্রথম কোন বইয়ে তাদের আবির্ভাব এবং নতুন পাঠকরা কোন ক্রমে পড়বেন, তা সহজ বাংলা ও ইংরেজিতে সাজানো আছে এই পাতায়।",
+      en: "Explore five iconic Bengali literary characters—Himu, Misir Ali, Feluda, Byomkesh Bakshi, and Shuvro—their first appearances, defining traits, and beginner-friendly reading orders in Bangla and English.",
     },
   ],
   sections: [],
@@ -2377,6 +3148,7 @@ export const GUIDES_HUB: GuidesHub = {
       guides: [
         { kind: "book", slug: "shesher-kobita" },
         { kind: "book", slug: "kabuliwala" },
+        { kind: "book", slug: "chokher-bali" },
       ],
     },
     {
@@ -2387,6 +3159,7 @@ export const GUIDES_HUB: GuidesHub = {
         { kind: "book", slug: "himu" },
         { kind: "character", slug: "himu" },
         { kind: "character", slug: "misir-ali" },
+        { kind: "character", slug: "shuvro" },
       ],
     },
     {
@@ -2408,6 +3181,16 @@ export const GUIDES_HUB: GuidesHub = {
       name: { bn: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়", en: "Bankimchandra Chattopadhyay" },
       authorPage: "/authors/bankimchandra-chattopadhyay",
       guides: [{ kind: "book", slug: "kapalkundala" }],
+    },
+    {
+      id: "satyajit-ray",
+      name: { bn: "সত্যজিৎ রায়", en: "Satyajit Ray" },
+      guides: [{ kind: "character", slug: "feluda" }],
+    },
+    {
+      id: "sharadindu-bandyopadhyay",
+      name: { bn: "শরদিন্দু বন্দ্যোপাধ্যায়", en: "Sharadindu Bandyopadhyay" },
+      guides: [{ kind: "character", slug: "byomkesh" }],
     },
   ],
   faq: [

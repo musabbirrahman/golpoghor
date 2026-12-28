@@ -94,6 +94,7 @@ for (const slug of [
   "kapalkundala",
   "kabuliwala",
   "srikanta",
+  "chokher-bali",
 ]) {
   check(`books: links /books/${slug}`, books.body.includes(`href="https://golponeer.com/books/${slug}"`));
 }
@@ -104,7 +105,9 @@ check("books: BreadcrumbList + FAQPage JSON-LD", books.body.includes('"@type":"B
 const chars = await call({ kind: "characters" }, GB);
 check("characters: 200", chars.statusCode === 200);
 check("characters: h1", chars.body.includes("<h1>প্রিয় চরিত্র</h1>"));
-check("characters: links misir-ali", chars.body.includes('href="https://golponeer.com/characters/misir-ali"'));
+for (const slug of ["himu", "misir-ali", "feluda", "byomkesh", "shuvro"]) {
+  check(`characters: links /characters/${slug}`, chars.body.includes(`href="https://golponeer.com/characters/${slug}"`));
+}
 check("characters: BreadcrumbList + FAQPage JSON-LD", chars.body.includes('"@type":"BreadcrumbList"') && chars.body.includes('"@type":"FAQPage"'));
 
 const app = await call({ kind: "app" }, GB);
@@ -162,10 +165,11 @@ for (const slug of [
   "kapalkundala",
   "kabuliwala",
   "srikanta",
+  "chokher-bali",
 ]) {
   check(`guides hub: links /books/${slug}`, hub.body.includes(`href="https://golponeer.com/books/${slug}"`));
 }
-for (const slug of ["himu", "misir-ali"]) {
+for (const slug of ["himu", "misir-ali", "feluda", "byomkesh", "shuvro"]) {
   check(`guides hub: links /characters/${slug}`, hub.body.includes(`href="https://golponeer.com/characters/${slug}"`));
 }
 check(
@@ -187,6 +191,14 @@ check(
 check(
   "guides hub: NO Humayun Ahmed author page link",
   !hub.body.includes("/authors/humayun-ahmed"),
+);
+check(
+  "guides hub: NO Satyajit Ray author page link",
+  !hub.body.includes("/authors/satyajit-ray"),
+);
+check(
+  "guides hub: NO Sharadindu author page link",
+  !hub.body.includes("/authors/sharadindu-bandyopadhyay"),
 );
 check("guides hub: links /write", hub.body.includes('href="https://golponeer.com/write"'));
 check("guides hub: CollectionPage JSON-LD", hub.body.includes('"@type":"CollectionPage"'));
@@ -289,6 +301,115 @@ for (const nb of newBookChecks) {
   check(`${nb.slug}: readCta link`, r.body.includes(`href="${nb.ctaHref}"`));
   check(`${nb.slug}: og/twitter tags`, r.body.includes(`<meta property="og:title" content="${nb.title}" />`) && r.body.includes(`<meta property="og:url" content="https://golponeer.com/books/${nb.slug}" />`) && r.body.includes('<meta name="twitter:title"'));
   check(`${nb.slug}: NO bake preload / __BAKED_FEATURED__`, !r.body.includes('rel="preload"') && !r.body.includes("__BAKED_FEATURED__"));
+}
+
+// 5c. Batch 2 new guides (Googlebot) — full prerender, metadata, JSON-LD, FAQ, honest copyright/queue notes.
+const batch2Checks = [
+  {
+    kind: "character",
+    pathPrefix: "/characters/",
+    schemaType: "Article",
+    slug: "feluda",
+    title: "ফেলুদা চরিত্র — সত্যজিৎ রায়ের ফেলুদা কে, তোপসে-জটায়ু ও পড়ার ক্রম | গল্পনীড়",
+    h1: "ফেলুদা",
+    creatorOrAuthor: "সৃষ্টি: সত্যজিৎ রায়",
+    fact: "ফেলুদার গোয়েন্দাগিরি",
+    expectedLinks: [
+      "https://golponeer.com/genres/mystery",
+      "https://golponeer.com/characters/byomkesh",
+      "https://golponeer.com/characters/misir-ali",
+    ],
+    forbiddenLinks: ["/authors/satyajit-ray", "/authors/sharadindu-bandyopadhyay", "/authors/humayun-ahmed"],
+  },
+  {
+    kind: "character",
+    pathPrefix: "/characters/",
+    schemaType: "Article",
+    slug: "byomkesh",
+    title: "ব্যোমকেশ বক্সী চরিত্র — শরদিন্দুর সত্যান্বেষী কে, অজিত ও পড়ার ক্রম | গল্পনীড়",
+    h1: "ব্যোমকেশ বক্সী",
+    creatorOrAuthor: "সৃষ্টি: শরদিন্দু বন্দ্যোপাধ্যায়",
+    fact: "সত্যান্বেষী",
+    expectedLinks: [
+      "https://golponeer.com/genres/mystery",
+      "https://golponeer.com/characters/feluda",
+      "https://golponeer.com/characters/misir-ali",
+    ],
+    forbiddenLinks: ["/authors/sharadindu-bandyopadhyay", "/authors/satyajit-ray", "/authors/humayun-ahmed"],
+  },
+  {
+    kind: "character",
+    pathPrefix: "/characters/",
+    schemaType: "Article",
+    slug: "shuvro",
+    title: "শুভ্র চরিত্র — হুমায়ূন আহমেদের শুভ্র কে, বইয়ের তালিকা ও পড়ার ক্রম | গল্পনীড়",
+    h1: "শুভ্র",
+    creatorOrAuthor: "সৃষ্টি: হুমায়ূন আহমেদ",
+    fact: "দারুচিনি দ্বীপ",
+    expectedLinks: [
+      "https://golponeer.com/characters/himu",
+      "https://golponeer.com/characters/misir-ali",
+      "https://golponeer.com/books/opekkha",
+    ],
+    forbiddenLinks: ["/authors/humayun-ahmed", "/authors/satyajit-ray", "/authors/sharadindu-bandyopadhyay"],
+  },
+  {
+    kind: "book",
+    pathPrefix: "/books/",
+    schemaType: "Book",
+    slug: "chokher-bali",
+    title: "চোখের বালি উপন্যাস — রবীন্দ্রনাথের কাহিনী, বিনোদিনী চরিত্র ও বিশ্লেষণ | গল্পনীড়",
+    h1: "চোখের বালি",
+    creatorOrAuthor: "<p>রবীন্দ্রনাথ ঠাকুর</p>",
+    fact: "বঙ্গদর্শনে ধারাবাহিক (১৯০১–০২), গ্রন্থাকারে ১৯০৩",
+    expectedLinks: [
+      "https://golponeer.com/authors/rabindranath-tagore",
+      "https://golponeer.com/books/shesher-kobita",
+      "https://golponeer.com/books/kabuliwala",
+    ],
+    forbiddenLinks: ["/authors/humayun-ahmed", "/authors/satyajit-ray", "/authors/sharadindu-bandyopadhyay"],
+  },
+];
+for (const b2 of batch2Checks) {
+  const urlPath = `${b2.pathPrefix}${b2.slug}`;
+  const r = await call({ kind: b2.kind, slug: b2.slug }, GB);
+  check(`batch2 ${b2.slug}: 200`, r.statusCode === 200);
+  check(`batch2 ${b2.slug}: 1h cache`, /s-maxage=3600/.test(r.headers["Cache-Control"] || ""));
+  check(`batch2 ${b2.slug}: title`, r.body.includes(`<title>${b2.title}</title>`));
+  check(`batch2 ${b2.slug}: canonical`, r.body.includes(`<link rel="canonical" href="https://golponeer.com${urlPath}" />`));
+  check(`batch2 ${b2.slug}: og:title + og:url + twitter:title`, r.body.includes(`<meta property="og:title" content="${b2.title}" />`) && r.body.includes(`<meta property="og:url" content="https://golponeer.com${urlPath}" />`) && r.body.includes(`<meta name="twitter:title" content="${b2.title}" />`));
+  check(`batch2 ${b2.slug}: NO false free-read claim in title/desc`, !/<title>[^<]*ফ্রি পড়ুন/.test(r.body) && !/<meta\s+name="description"\s+content="[^"]*ফ্রি পড়ুন/.test(r.body));
+  check(`batch2 ${b2.slug}: h1 + author/creator`, r.body.includes(`<h1>${b2.h1}</h1>`) && r.body.includes(b2.creatorOrAuthor));
+  check(`batch2 ${b2.slug}: key fact`, r.body.includes(b2.fact));
+  const faqMatches = r.body.match(/"@type":"Question"/g) || [];
+  check(`batch2 ${b2.slug}: FAQ section (>= 5 questions)`, r.body.includes("<h2>সাধারণ প্রশ্ন</h2>") && faqMatches.length >= 5, `found ${faqMatches.length}`);
+  check(`batch2 ${b2.slug}: ${b2.schemaType} + FAQPage + BreadcrumbList JSON-LD`, r.body.includes(`"@type":"${b2.schemaType}"`) && r.body.includes('"@type":"FAQPage"') && r.body.includes('"@type":"BreadcrumbList"') && r.body.includes("data-page-jsonld"));
+  for (const href of b2.expectedLinks) {
+    check(`batch2 ${b2.slug}: links ${href}`, r.body.includes(`href="${href}"`));
+  }
+  for (const bad of b2.forbiddenLinks) {
+    check(`batch2 ${b2.slug}: NO ${bad}`, !r.body.includes(bad));
+  }
+  check(`batch2 ${b2.slug}: NO bake preload / __BAKED_FEATURED__`, !r.body.includes('rel="preload"') && !r.body.includes("__BAKED_FEATURED__"));
+}
+
+// 5d. Batch 2 review-fix regressions.
+check("books index meta includes চোখের বালি", books.body.includes("চোখের বালি") && /<meta\s+name="description"\s+content="[^"]*চোখের বালি/.test(books.body));
+for (const name of ["হিমু", "মিসির আলি", "ফেলুদা", "ব্যোমকেশ", "শুভ্র"]) {
+  check(`characters index meta includes ${name}`, /<meta\s+name="description"\s+content="[^"]*/.test(chars.body) && chars.body.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1].includes(name));
+}
+for (const slug of ["feluda", "byomkesh", "shuvro"]) {
+  const r = await call({ kind: "character", slug }, GB);
+  check(`batch2 ${slug}: NO synthetic quotes section`, !r.body.includes("<h2>বিখ্যাত উক্তি</h2>"));
+}
+{
+  const byom = await call({ kind: "character", slug: "byomkesh" }, GB);
+  check("batch2 byomkesh: চোরাবালি (১৯৩৪) and শজারুর কাঁটা", byom.body.includes("‘চোরাবালি’ (১৯৩৪)") && byom.body.includes("শজারুর কাঁটা") && !byom.body.includes("সজারুর") && !byom.body.includes("চোরাবালি’ (১৯৩৮)"));
+  const shuv = await call({ kind: "character", slug: "shuvro" }, GB);
+  check("batch2 shuvro: কানাবাবা nickname & বিনু village girl & সঞ্জু, বল্টু", shuv.body.includes("ডাকনাম হয়ে উঠেছে ‘কানাবাবা’") && !shuv.body.includes("কানাবাবা ও বহির্জগতের মানুষ") && shuv.body.includes("সঞ্জু, বল্টু ও দারুচিনি দ্বীপের বন্ধুমহল") && shuv.body.includes("গ্রামের এক সহজ-সরল মেয়ে"));
+  const cb = await call({ kind: "book", slug: "chokher-bali" }, GB);
+  const tagoreHits = (cb.body.match(/href="https:\/\/golponeer\.com\/authors\/rabindranath-tagore"/g) || []).length;
+  check("batch2 chokher-bali: kapalkundala related + single tagore CTA link", cb.body.includes('href="https://golponeer.com/books/kapalkundala"') && tagoreHits === 1, `tagoreHits=${tagoreHits}`);
 }
 
 // 6. Non-indexer UA — the SPA shell untouched, no-store.
@@ -561,9 +682,10 @@ for (const slug of ["toString", "constructor", "hasOwnProperty", "__proto__"]) {
     const tagore = await callHandler(ogPageHandler, { kind: "author", username: "rabindranath-tagore" });
     check("og-page tagore: 200", tagore.statusCode === 200);
     check(
-      "og-page tagore: links /books/shesher-kobita and /books/kabuliwala",
+      "og-page tagore: links /books/shesher-kobita, /books/kabuliwala, and /books/chokher-bali",
       tagore.body.includes('href="https://golponeer.com/books/shesher-kobita"') &&
-        tagore.body.includes('href="https://golponeer.com/books/kabuliwala"'),
+        tagore.body.includes('href="https://golponeer.com/books/kabuliwala"') &&
+        tagore.body.includes('href="https://golponeer.com/books/chokher-bali"'),
     );
 
     const sharat = await callHandler(ogPageHandler, { kind: "author", username: "sharat-chandra-chattopadhyay" });
