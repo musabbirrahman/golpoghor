@@ -389,7 +389,7 @@ function resolveGuide(kind, slug) {
     ];
     return {
       path: `/books/${g.slug}`,
-      title: `${g.metaTitle.bn} | GolpoNeer`,
+      title: `${g.metaTitle.bn} | গল্পনীড়`,
       description: metaDescription(g.metaDescription.bn),
       content: parts.join("\n"),
       jsonLd: jsonLdScript([
@@ -426,7 +426,7 @@ function resolveGuide(kind, slug) {
     ];
     return {
       path: `/characters/${g.slug}`,
-      title: `${g.metaTitle.bn} | GolpoNeer`,
+      title: `${g.metaTitle.bn} | গল্পনীড়`,
       description: metaDescription(g.metaDescription.bn),
       content: parts.join("\n"),
       jsonLd: jsonLdScript([
@@ -543,7 +543,7 @@ function resolveGuide(kind, slug) {
     ];
     return {
       path: hub.path,
-      title: `${hub.metaTitle.bn} | GolpoNeer`,
+      title: `${hub.metaTitle.bn} | গল্পনীড়`,
       description: metaDescription(hub.metaDescription.bn),
       content: parts.join("\n"),
       jsonLd: jsonLdScript([
@@ -567,6 +567,10 @@ function resolveGuide(kind, slug) {
             url: item.url,
           })),
         },
+        breadcrumbNode([
+          { name: "গল্পনীড়", path: "/" },
+          { name: "গাইড", path: "/guides" },
+        ]),
         faqNode(hub.faq),
       ]),
     };
@@ -585,7 +589,7 @@ function resolveGuide(kind, slug) {
     ];
     return {
       path: page.path,
-      title: `${page.metaTitle.bn} | GolpoNeer`,
+      title: `${page.metaTitle.bn} | গল্পনীড়`,
       description: metaDescription(page.metaDescription.bn),
       content: parts.join("\n"),
       jsonLd: jsonLdScript([
@@ -629,11 +633,12 @@ function resolveGuide(kind, slug) {
           `<div><h2><a href="${esc(`${SITE}${encodePath(c.to)}`)}">${esc(c.title)}</a></h2>` +
           `<p>${esc(c.sub)}</p><p>${esc(c.blurb)}</p></div>`,
       ),
+      ...guideFaq(page.faq),
       ...guideRelated(page.related),
     ];
     return {
       path: page.path,
-      title: `${page.metaTitle.bn} | GolpoNeer`,
+      title: `${page.metaTitle.bn} | গল্পনীড়`,
       description: metaDescription(page.metaDescription.bn),
       content: parts.join("\n"),
       jsonLd: jsonLdScript([
@@ -647,6 +652,11 @@ function resolveGuide(kind, slug) {
             url: SITE + c.to,
           })),
         },
+        breadcrumbNode([
+          { name: "গাইড", path: "/guides" },
+          { name: page.title.bn, path: page.path },
+        ]),
+        faqNode(page.faq),
       ]),
     };
   }

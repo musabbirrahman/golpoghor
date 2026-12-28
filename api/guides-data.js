@@ -27,12 +27,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1997",
     "metaTitle": {
-      "bn": "অপেক্ষা — হুমায়ূন আহমেদ: কাহিনী, চরিত্র ও পাঠ-পর্যালোচনা",
-      "en": "Opekkha by Humayun Ahmed: Story, Characters and Review"
+      "bn": "অপেক্ষা উপন্যাস — হুমায়ূন আহমেদের কাহিনী, সুরাইয়া চরিত্র ও পাঠ-গাইড",
+      "en": "Opekkha by Humayun Ahmed — Story Summary, Characters & Reading Guide"
     },
     "metaDescription": {
-      "bn": "হুমায়ূন আহমেদের অপেক্ষা উপন্যাসের কাহিনী, চরিত্র বিশ্লেষণ, থিম ও পাঠ-পর্যালোচনা — সুরাইয়ার দীর্ঘ অপেক্ষা আর মধ্যবিত্ত জীবনের টানাপোড়েনের গল্প।",
-      "en": "Humayun Ahmed's Opekkha: full spoiler-aware story, deep character analysis, themes, writing style and reading guide to Suraiya's long wait."
+      "bn": "হুমায়ূন আহমেদের অপেক্ষা (১৯৯৭) উপন্যাসের স্পয়লারমুক্ত কাহিনী, সুরাইয়া-ইমন-ফিরোজের চরিত্র বিশ্লেষণ ও পাঠ-পর্যালোচনা জানুন—নতুন পাঠকদের পূর্ণাঙ্গ গাইড।",
+      "en": "Humayun Ahmed's Opekkha (1997): spoiler-aware plot overview, Suraiya, Imon & Firoz character analysis, themes, and why this middle-class Dhaka novel endures."
     },
     "blurb": {
       "bn": "স্বামী নিখোঁজ, স্ত্রী সুরাইয়ার বছরের পর বছর অপেক্ষা — হুমায়ূন আহমেদের সবচেয়ে হৃদয়ছোঁয়া উপন্যাসগুলোর একটি।",
@@ -44,8 +44,8 @@ export const BOOK_GUIDES = {
     },
     "intro": [
       {
-        "bn": "একজন মানুষ কোনো খবর না দিয়ে, কোনো চিহ্ন না রেখে হঠাৎ জীবন থেকে হারিয়ে গেলে তার পেছনে পড়ে থাকা পরিবারের দিনগুলো কীভাবে কাটে? হুমায়ূন আহমেদের ‘অপেক্ষা’ (১৯৯৭) সেই গভীর, নীরব প্রশ্নের উত্তর খোঁজে ঢাকার এক মধ্যবিত্ত সংসারের ভেতর দিয়ে।",
-        "en": "When a man vanishes from everyday life without warning or trace, how do the people left behind survive the days that follow? Humayun Ahmed's Opekkha (1997) explores that quiet, devastating question from inside an ordinary middle-class household in Dhaka."
+        "bn": "‘অপেক্ষা’ (১৯৯৭) হুমায়ূন আহমেদের অন্যতম সংবেদনশীল ও পাঠকপ্রিয় পারিবারিক উপন্যাস। ঢাকার এক মধ্যবিত্ত সংসারে স্বামী হাসানুজ্জামান হঠাৎ নিখোঁজ হয়ে গেলে স্ত্রী সুরাইয়া, ছেলে ইমন ও দেবর ফিরোজের দীর্ঘ প্রতীক্ষা ও জীবনসংগ্রামই এই বইয়ের মূল গল্প। কেন উপন্যাসটি এখনো পাঠককে কাঁদায়, তা জানতে পড়ুন এই গাইড।",
+        "en": "Opekkha (1997) is one of Humayun Ahmed's most poignant middle-class family novels. Set in Dhaka, it follows Suraiya, her young son Imon, and brother-in-law Firoz after her husband Hasanuzzaman disappears without a trace. This guide covers the spoiler-aware story, key characters, themes, and why the novel remains a classic."
       },
       {
         "bn": "স্ত্রী সুরাইয়া, ছোট্ট ছেলে ইমন আর দেবর ফিরোজকে নিয়ে ছিল হাসানুজ্জামানের শান্ত সংসার। একদিন তিনি বেরিয়ে গিয়ে আর ফিরলেন না। সেদিন থেকেই শুরু হয় এক দীর্ঘ অপেক্ষা — মাস পেরিয়ে বছর যায়, বাইরের পৃথিবী বদলে যায়, কিন্তু সুরাইয়ার মনের ঘড়ি যেন আটকে থাকে প্রত্যাবর্তনের বিশ্বাসে। ২২০ পৃষ্ঠার এই উপন্যাস সেই অপেক্ষারই সূক্ষ্ম, মর্মস্পর্শী আখ্যান।",
@@ -360,12 +360,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1929",
     "metaTitle": {
-      "bn": "শেষের কবিতা — রবীন্দ্রনাথ ঠাকুর: কাহিনী, চরিত্র ও বিখ্যাত উক্তি",
-      "en": "Shesher Kobita by Tagore: Story, Characters and Famous Lines"
+      "bn": "শেষের কবিতা — রবীন্দ্রনাথের কাহিনী, অমিত-লাবণ্য, উক্তি ও ফ্রি পড়ুন",
+      "en": "Shesher Kobita by Tagore — Story, Amit-Labanya, Quotes & Read Free"
     },
     "metaDescription": {
-      "bn": "রবীন্দ্রনাথ ঠাকুরের শেষের কবিতা উপন্যাসের পূর্ণাঙ্গ কাহিনী, অমিত-লাবণ্যের প্রেম, চরিত্র বিশ্লেষণ, ভাষাশৈলী ও বিখ্যাত উক্তি — গল্পনীড়ের বিস্তারিত গাইড।",
-      "en": "Tagore's Shesher Kobita: full story, Amit and Labanya's love, deep character analysis, themes, poetic style, historical context and famous lines."
+      "bn": "রবীন্দ্রনাথ ঠাকুরের শেষের কবিতা (১৯২৯) উপন্যাসের কাহিনী, অমিত-লাবণ্যের প্রেম, বিখ্যাত উক্তি ও বিশ্লেষণ জানুন—গল্পনীড়ে সম্পূর্ণ উপন্যাস ফ্রি পড়ুন।",
+      "en": "Rabindranath Tagore's Shesher Kobita (1929): story guide, Amit and Labanya analysis, famous poetic lines, and read the full novel free on GolpoNeer."
     },
     "blurb": {
       "bn": "শিলংয়ের পাহাড়ে অমিত আর লাবণ্যের প্রেম — বাংলা সাহিত্যের সবচেয়ে কাব্যিক উপন্যাস।",
@@ -707,12 +707,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1917",
     "metaTitle": {
-      "bn": "দেবদাস — শরৎচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও পাঠ-পর্যালোচনা",
-      "en": "Devdas by Sarat Chandra: Story, Characters and Review"
+      "bn": "দেবদাস উপন্যাস — শরৎচন্দ্রের কাহিনী, চরিত্র ও সম্পূর্ণ বই ফ্রি পড়ুন",
+      "en": "Devdas by Sarat Chandra — Story, Characters & Read Free Online"
     },
     "metaDescription": {
-      "bn": "শরৎচন্দ্রের দেবদাস উপন্যাসের পূর্ণাঙ্গ কাহিনী, দেবদাস-পার্বতী-চন্দ্রমুখী বিশ্লেষণ, থিম ও পাঠ-পর্যালোচনা। পুরো উপন্যাসটি গল্পনীড়ে ফ্রি পড়ুন।",
-      "en": "Sarat Chandra's Devdas: full story, deep analysis of Devdas, Parvati and Chandramukhi, themes, style and context. Read the full novel free on GolpoNeer."
+      "bn": "শরৎচন্দ্র চট্টোপাধ্যায়ের দেবদাস (১৯১৭) উপন্যাসের স্পয়লারমুক্ত কাহিনী, দেবদাস-পার্বতী-চন্দ্রমুখীর বিশ্লেষণ ও থিম জানুন—গল্পনীড়ে সম্পূর্ণ উপন্যাস ফ্রি পড়ুন।",
+      "en": "Sarat Chandra Chattopadhyay's Devdas (1917): spoiler-aware story guide, Devdas-Parvati-Chandramukhi analysis, and read the full classic novel free on GolpoNeer."
     },
     "blurb": {
       "bn": "দেবদাস, পার্বতী আর চন্দ্রমুখী — বাংলা সাহিত্যের সবচেয়ে বিখ্যাত বিয়োগান্ত প্রেমের উপন্যাস, গল্পনীড়ে ফ্রি পড়ুন।",
@@ -1040,12 +1040,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1990",
     "metaTitle": {
-      "bn": "হিমু সিরিজ — হুমায়ূন আহমেদ: বইয়ের তালিকা ও পড়ার ক্রম",
-      "en": "The Himu Series by Humayun Ahmed: Book List and Reading Order"
+      "bn": "হিমু সিরিজের সব বই — হুমায়ূন আহমেদের বইয়ের তালিকা ও পড়ার ক্রম",
+      "en": "Himu Series Book List & Reading Order — Humayun Ahmed Guide"
     },
     "metaDescription": {
-      "bn": "হুমায়ূন আহমেদের হিমু সিরিজের বইয়ের তালিকা, পড়ার ক্রম, চরিত্র ও বিশ্লেষণ — ময়ূরাক্ষী থেকে শুরু করে সব প্রধান হিমু উপন্যাসের পূর্ণাঙ্গ গাইড।",
-      "en": "Humayun Ahmed's Himu series: complete reading guide, key book list, story structure, characters, themes, style and where to start from Moyurakkhi."
+      "bn": "হুমায়ূন আহমেদের হিমু সিরিজের প্রধান বইয়ের তালিকা, ময়ূরাক্ষী (১৯৯০) থেকে কোন ক্রমে পড়বেন, রূপা-বাদল চরিত্র ও নতুন পাঠকের সম্পূর্ণ গাইড জানুন গল্পনীড়ে।",
+      "en": "Humayun Ahmed's Himu series: key book list from Moyurakkhi (1990), beginner reading order, characters, themes, and honest availability guide on GolpoNeer."
     },
     "blurb": {
       "bn": "হলুদ পাঞ্জাবি, খালি পা, যুক্তির বিপরীতে চলা হিমু — সিরিজের বইয়ের তালিকা ও পড়ার ক্রম।",
@@ -1057,8 +1057,8 @@ export const BOOK_GUIDES = {
     },
     "intro": [
       {
-        "bn": "হলুদ পাঞ্জাবি, খালি পা, পকেটে কোনো টাকা নেই — তবু ঢাকা শহরের অলিগলি ঘুরে বেড়ানো এই যুবকের নাম বাংলা সাহিত্যের সবচেয়ে চেনা প্রতীকদের একটি। হুমায়ূন আহমেদের ‘হিমু সিরিজ’ শুরু হয় ১৯৯০ সালে ‘ময়ূরাক্ষী’ উপন্যাস দিয়ে এবং পরবর্তী দুই দশকে কুড়িটির বেশি উপন্যাসে পরিণত হয় বাংলাদেশের সবচেয়ে জনপ্রিয় ধারাবাহিক সাহিত্যে।",
-        "en": "A yellow panjabi, bare feet, and no money in his pockets — yet this wandering young man remains one of the most iconic figures in modern Bengali fiction. Humayun Ahmed's Himu series began in 1990 with Moyurakkhi and grew over the next two decades into more than twenty novels, capturing the imagination of an entire generation in Bangladesh and West Bengal."
+        "bn": "হুমায়ূন আহমেদের ‘হিমু সিরিজ’ বাংলা সাহিত্যের সবচেয়ে জনপ্রিয় ধারাবাহিক উপন্যাসমালা, যার শুরু ১৯৯০ সালের ‘ময়ূরাক্ষী’ দিয়ে। কুড়িটির বেশি উপন্যাসে হলুদ পাঞ্জাবি পরা খালি পায়ের যুবক হিমু ঢাকার অলিগলি ও মধ্যবিত্ত জীবনের অসঙ্গতি ঘিরে গড়ে তুলেছে এক অনন্য পাঠক-জগৎ। এখানে পাবেন সিরিজের প্রধান বইয়ের তালিকা, চরিত্র পরিচিতি ও পড়ার সঠিক ক্রম।",
+        "en": "Humayun Ahmed's Himu series is Bangladesh's most beloved fiction sequence, beginning with Moyurakkhi (1990) and spanning over twenty novels. Centered on a barefoot wanderer in a pocketless yellow panjabi, each book can stand alone, though reading in order deepens the world. Here is the key book list, characters, and reading order."
       },
       {
         "bn": "প্রতিটি হিমু উপন্যাস আলাদাভাবে পড়া সম্ভব, কিন্তু ক্রম ধরে এগোলে হিমু, রূপা, বাদল আর ঢাকার পরিবর্তনশীল আবহ আরও স্পষ্ট হয়ে ওঠে। এই গাইডে রয়েছে সিরিজের কাঠামো, প্রধান বইগুলোর পরিচিতি, চরিত্র, থিম ও নতুন পাঠকের জন্য সাজানো পড়ার ক্রম।",
@@ -1318,6 +1318,13 @@ export const BOOK_GUIDES = {
     },
     "related": [
       {
+        "to": "/guides/himu-reading-order",
+        "label": {
+          "bn": "হিমু সিরিজ পড়ার ক্রম",
+          "en": "Himu series reading order"
+        }
+      },
+      {
         "to": "/characters/himu",
         "label": {
           "bn": "হিমু চরিত্র পরিচিতি",
@@ -1336,13 +1343,6 @@ export const BOOK_GUIDES = {
         "label": {
           "bn": "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস",
           "en": "Opekkha by Humayun Ahmed"
-        }
-      },
-      {
-        "to": "/discover",
-        "label": {
-          "bn": "গল্পনীড়ে গল্প খুঁজুন",
-          "en": "Discover stories on GolpoNeer"
         }
       }
     ]
@@ -1363,12 +1363,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1929",
     "metaTitle": {
-      "bn": "পথের পাঁচালী — বিভূতিভূষণ বন্দ্যোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ",
-      "en": "Pather Panchali by Bibhutibhushan: Story, Characters and Analysis"
+      "bn": "পথের পাঁচালী — বিভূতিভূষণের কাহিনী, অপু-দুর্গা চরিত্র ও ফ্রি পড়ুন",
+      "en": "Pather Panchali by Bibhutibhushan — Story, Apu-Durga & Read Free"
     },
     "metaDescription": {
-      "bn": "বিভূতিভূষণের পথের পাঁচালী উপন্যাসের পূর্ণাঙ্গ কাহিনী, অপু-দুর্গা-সর্বজয়ার চরিত্র বিশ্লেষণ, থিম ও ভাষাশৈলী। গল্পনীড়ে ফ্রি পড়ুন।",
-      "en": "Bibhutibhushan Bandyopadhyay's Pather Panchali: full story, Apu, Durga and Sarbajaya character analysis, themes, style and history. Read free on GolpoNeer."
+      "bn": "বিভূতিভূষণ বন্দ্যোপাধ্যায়ের পথের পাঁচালী (১৯২৯) উপন্যাসের কাহিনী, অপু-দুর্গা-সর্বজয়ার বিশ্লেষণ ও গ্রামবাংলার আবহ জানুন—গল্পনীড়ে মূল উপন্যাস ফ্রি পড়ুন।",
+      "en": "Bibhutibhushan Bandyopadhyay's Pather Panchali (1929): story guide, Apu, Durga & Sarbajaya character analysis, and read the classic novel free on GolpoNeer."
     },
     "blurb": {
       "bn": "নিশ্চিন্দিপুর গ্রামের অপু ও দুর্গার শৈশব, প্রকৃতির বিস্ময় আর দারিদ্র্যের মাঝে স্বপ্ন দেখার অমর উপন্যাস।",
@@ -1690,12 +1690,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1866",
     "metaTitle": {
-      "bn": "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ",
-      "en": "Kapalkundala by Bankimchandra: Story, Characters and Analysis"
+      "bn": "কপালকুণ্ডলা উপন্যাস — বঙ্কিমচন্দ্রের কাহিনী, চরিত্র ও ফ্রি পড়ুন",
+      "en": "Kapalkundala by Bankimchandra — Story, Characters & Read Free"
     },
     "metaDescription": {
-      "bn": "বঙ্কিমচন্দ্রের কপালকুণ্ডলা উপন্যাসের পূর্ণাঙ্গ কাহিনী, চরিত্র বিশ্লেষণ, ‘পথিক, তুমি পথ হারাইয়াছ?’ প্রেক্ষাপট ও থিম। পুরো উপন্যাসটি গল্পনীড়ে ফ্রি পড়ুন।",
-      "en": "Bankimchandra Chattopadhyay's Kapalkundala: full story, character analysis, themes, prose style and famous line. Read the complete novel free on GolpoNeer."
+      "bn": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের কপালকুণ্ডলা (১৮৬৬) উপন্যাসের কাহিনী, ‘পথিক, তুমি পথ হারাইয়াছ?’ প্রেক্ষাপট ও চরিত্র বিশ্লেষণ—পুরো বই গল্পনীড়ে ফ্রি পড়ুন।",
+      "en": "Bankimchandra Chattopadhyay's Kapalkundala (1866): story summary, character analysis, famous opening line context, and read the full novel free on GolpoNeer."
     },
     "blurb": {
       "bn": "সমুদ্রতীরের অরণ্যকন্যা কপালকুণ্ডলা আর নবকুমারের রহস্যময় ও বিয়োগান্ত রোমান্স — পুরো উপন্যাস ফ্রি পড়ুন।",
@@ -2017,12 +2017,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1892",
     "metaTitle": {
-      "bn": "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুর: কাহিনী, চরিত্র ও বিশ্লেষণ",
-      "en": "Kabuliwala by Rabindranath Tagore: Story, Characters and Analysis"
+      "bn": "কাবুলিওয়ালা গল্প — রবীন্দ্রনাথের কাহিনী, রহমত-মিনি ও ফ্রি পড়ুন",
+      "en": "Kabuliwala by Rabindranath Tagore — Summary, Characters & Read Free"
     },
     "metaDescription": {
-      "bn": "রবীন্দ্রনাথের কাবুলিওয়ালা ছোটগল্পের পূর্ণাঙ্গ কাহিনী, রহমত ও মিনির চরিত্র বিশ্লেষণ, থিম ও সাংস্কৃতিক পটভূমি। পুরো গল্পটি গল্পনীড়ে ফ্রি পড়ুন।",
-      "en": "Tagore's Kabuliwala: full story summary, Rahmat and Mini character analysis, themes, prose style and context. Read the full story free on GolpoNeer."
+      "bn": "রবীন্দ্রনাথ ঠাকুরের কাবুলিওয়ালা (১৮৯২) ছোটগল্পের মূল কাহিনী, রহমত ও মিনির চরিত্র বিশ্লেষণ ও পটভূমি জানুন—গল্পনীড়ে সম্পূর্ণ ছোটগল্পটি ফ্রি পড়ুন।",
+      "en": "Rabindranath Tagore's Kabuliwala (1892): story summary, Rahmat and Mini character analysis, themes, and read the full classic short story free on GolpoNeer."
     },
     "blurb": {
       "bn": "আফগান ফেরিওয়ালা রহমত আর ছোট্ট মিনির অবিস্মরণীয় স্নেহ — বাংলা সাহিত্যের সবচেয়ে হৃদয়ছোঁয়া ছোটগল্প।",
@@ -2309,17 +2309,17 @@ export const BOOK_GUIDES = {
         }
       },
       {
+        "to": "/guides/start-with-short-stories",
+        "label": {
+          "bn": "ছোটগল্প দিয়ে শুরু — সেরা তালিকা",
+          "en": "Start with short stories guide"
+        }
+      },
+      {
         "to": "/authors/rabindranath-tagore",
         "label": {
           "bn": "রবীন্দ্রনাথ ঠাকুরের সব গল্প",
           "en": "All Tagore stories on GolpoNeer"
-        }
-      },
-      {
-        "to": "/genres/short-story",
-        "label": {
-          "bn": "গল্পনীড়ে আরও ছোটগল্প পড়ুন",
-          "en": "More short stories on GolpoNeer"
         }
       }
     ]
@@ -2340,12 +2340,12 @@ export const BOOK_GUIDES = {
     },
     "year": "1917",
     "metaTitle": {
-      "bn": "শ্রীকান্ত — শরৎচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ",
-      "en": "Srikanta by Sarat Chandra: Story, Characters and Analysis"
+      "bn": "শ্রীকান্ত উপন্যাস — শরৎচন্দ্রের কাহিনী, চরিত্র ও প্রথম পর্ব ফ্রি পড়ুন",
+      "en": "Srikanta by Sarat Chandra — Story, Characters & Read Part 1 Free"
     },
     "metaDescription": {
-      "bn": "শরৎচন্দ্রের আত্মজৈবনিক উপন্যাস শ্রীকান্তের কাহিনী, ইন্দ্রনাথ-রাজলক্ষ্মী-অন্নদাদিদি-অভয়ার চরিত্র বিশ্লেষণ ও থিম। প্রথম পর্ব গল্পনীড়ে ফ্রি পড়ুন।",
-      "en": "Sarat Chandra Chattopadhyay's Srikanta: story across four parts, Indranath, Rajlakshmi, Annadadidi and Abhaya analysis, themes and style. Read Part 1 free."
+      "bn": "শরৎচন্দ্র চট্টোপাধ্যায়ের চার পর্বের উপন্যাস শ্রীকান্তের কাহিনী, ইন্দ্রনাথ-রাজলক্ষ্মী-অন্নদাদিদির বিশ্লেষণ ও থিম জানুন—প্রথম পর্ব গল্পনীড়ে ফ্রি পড়ুন।",
+      "en": "Sarat Chandra Chattopadhyay's Srikanta (1917–1933): four-part story overview, Indranath & Rajlakshmi character analysis, and read Part 1 free on GolpoNeer."
     },
     "blurb": {
       "bn": "ভবঘুরে শ্রীকান্তের চোখ দিয়ে বাংলা, বিহার আর বার্মার মানুষ ও সমাজ — শরৎচন্দ্রের সবচেয়ে মহৎ উপন্যাস।",
@@ -2664,12 +2664,12 @@ export const CHARACTER_GUIDES = {
       "en": "Humayun Ahmed"
     },
     "metaTitle": {
-      "bn": "হিমু চরিত্র — হুমায়ূন আহমেদের সৃষ্টি: পরিচিতি ও বৈশিষ্ট্য",
-      "en": "Himu Character by Humayun Ahmed: Introduction and Traits"
+      "bn": "হিমু চরিত্র — হুমায়ূন আহমেদের হিমু কে, কোন বই দিয়ে শুরু করবেন",
+      "en": "Himu Character — Who Is Humayun Ahmed's Himu & Where to Start"
     },
     "metaDescription": {
-      "bn": "হিমু চরিত্রের বিস্তারিত পরিচিতি — হলুদ পাঞ্জাবি, খালি পা, বই থেকে বইয়ে বিবর্তন, রূপা-বাদল সম্পর্ক, দর্শন ও পড়ার ক্রম। প্রথম আবির্ভাব ময়ূরাক্ষী (১৯৯০)।",
-      "en": "Deep guide to Humayun Ahmed's Himu: philosophy, arc across books, relationships with Rupa and Badal, themes, writing style and reading order."
+      "bn": "হুমায়ূন আহমেদের হিমু কে? পকেটহীন হলুদ পাঞ্জাবির হিমালয় চরিত্রের পরিচিতি, প্রথম বই ময়ূরাক্ষী (১৯৯০), রূপা-বাদলের সম্পর্ক ও নতুন পাঠকের পড়ার ক্রম জানুন।",
+      "en": "Who is Humayun Ahmed's Himu? Explore his yellow-panjabi philosophy, first book Moyurakkhi (1990), Rupa & Badal relationships, and the best reading order."
     },
     "blurb": {
       "bn": "হলুদ পাঞ্জাবি পরে খালি পায়ে হেঁটে বেড়ানো হিমু — যুক্তির বিপরীতে চলাই যার জীবনদর্শন।",
@@ -2681,8 +2681,8 @@ export const CHARACTER_GUIDES = {
     },
     "intro": [
       {
-        "bn": "হিমু বাংলা সাহিত্যের এমন এক চরিত্র, যে বইয়ের পাতা ছাড়িয়ে মানুষের যাপনে মিশে গেছে। পুরো নাম হিমালয়, ডাকনাম হিমু। পকেটহীন হলুদ পাঞ্জাবি পরে, খালি পায়ে সে হেঁটে বেড়ায় ঢাকার রোদ-পোড়া রাস্তায় — কোনো চাকরি নেই, স্থায়ী ঠিকানা নেই, টাকার প্রতি নেই কোনো আসক্তি।",
-        "en": "Himu is one of the rare literary creations who stepped cleanly off the page and into public life. His full name is Himalay. Barefoot and dressed in a pocketless yellow panjabi, he wanders Dhaka's sunlit streets with no job, no permanent address, and no appetite for wealth or status."
+        "bn": "হিমু (পুরো নাম হিমালয়) বাংলাদেশের কথাসাহিত্যিক হুমায়ূন আহমেদের সৃষ্টি বাংলা সাহিত্যের সবচেয়ে জনপ্রিয় চরিত্রগুলোর একটি। পকেটহীন হলুদ পাঞ্জাবি পরে খালি পায়ে ঢাকার রাস্তায় ঘুরে বেড়ানো এই যুক্তিবিরোধী যুবকের প্রথম আবির্ভাব ১৯৯০ সালের ‘ময়ূরাক্ষী’ উপন্যাসে। এই গাইডে জানবেন হিমু কে, তার মহাপুরুষ-দর্শনের মূল কথা এবং কোন বই দিয়ে পড়া শুরু করবেন।",
+        "en": "Himu (full name Himaloy) is one of Bengali literature's most iconic characters, created by Bangladeshi author Humayun Ahmed. First appearing in Moyurakkhi (1990), this barefoot, pocketless yellow-panjabi wanderer challenges Dhaka's middle-class conventions through instinct rather than logic. Here is who Himu is, why he endures, and which book to read first."
       },
       {
         "bn": "হুমায়ূন আহমেদ তাকে প্রথম পাঠকের সামনে নিয়ে আসেন ১৯৯০ সালের ‘ময়ূরাক্ষী’ উপন্যাসে। পরবর্তী দুই দশকে কুড়িটির বেশি উপন্যাসে হিমু কখনো হাসিয়েছে, কখনো স্তব্ধ করেছে, কখনো মধ্যবিত্তের নৈতিক ভণ্ডামিকে চোখে আঙুল দিয়ে দেখিয়েছে — এক অদ্ভুত মহাপুরুষ-সাধনার পথে হাঁটতে হাঁটতে।",
@@ -2964,6 +2964,13 @@ export const CHARACTER_GUIDES = {
     },
     "related": [
       {
+        "to": "/guides/himu-reading-order",
+        "label": {
+          "bn": "হিমু সিরিজ পড়ার ক্রম",
+          "en": "Himu series reading order"
+        }
+      },
+      {
         "to": "/books/himu",
         "label": {
           "bn": "হিমু সিরিজের বইয়ের তালিকা",
@@ -2983,13 +2990,6 @@ export const CHARACTER_GUIDES = {
           "bn": "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস",
           "en": "Opekkha by Humayun Ahmed"
         }
-      },
-      {
-        "to": "/discover",
-        "label": {
-          "bn": "গল্পনীড়ে গল্প খুঁজুন",
-          "en": "Discover stories on GolpoNeer"
-        }
       }
     ]
   },
@@ -3004,12 +3004,12 @@ export const CHARACTER_GUIDES = {
       "en": "Humayun Ahmed"
     },
     "metaTitle": {
-      "bn": "মিসির আলি চরিত্র — হুমায়ূন আহমেদের যুক্তিবাদী গোয়েন্দা",
-      "en": "Misir Ali Character: Humayun Ahmed's Rationalist Detective"
+      "bn": "মিসির আলি চরিত্র — হুমায়ূন আহমেদের মিসির আলি কে, পড়ার ক্রম জানুন",
+      "en": "Misir Ali Character — Who Is Humayun Ahmed's Rationalist & Reading Order"
     },
     "metaDescription": {
-      "bn": "মিসির আলি চরিত্রের বিস্তারিত পরিচিতি — ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞানের শিক্ষক, বই থেকে বইয়ে বিবর্তন, রানু-নীলু-হিমুর সম্পর্ক, দর্শন ও পড়ার ক্রম।",
-      "en": "In-depth guide to Misir Ali: Humayun Ahmed's rationalist psychology lecturer, arc across books, relationships, themes, writing style and reading order."
+      "bn": "মিসির আলি কে? হুমায়ূন আহমেদের যুক্তিবাদী মনোবিজ্ঞানী চরিত্রের পরিচিতি, প্রথম বই দেবী (১৯৮৫), হিমুর সঙ্গে পার্থক্য ও নতুন পাঠকের পড়ার ক্রম জানুন গল্পনীড়ে।",
+      "en": "Who is Misir Ali? Explore Humayun Ahmed's rationalist psychology lecturer, first book Debi (1985), how he contrasts with Himu, and the best reading order."
     },
     "blurb": {
       "bn": "যুক্তি দিয়ে অতিপ্রাকৃত রহস্যের জট খোলেন মিসির আলি — হুমায়ূন আহমেদের যুক্তিবাদী গোয়েন্দা।",
@@ -3021,8 +3021,8 @@ export const CHARACTER_GUIDES = {
     },
     "intro": [
       {
-        "bn": "রোগা শরীর, চোখে চশমা, হাতে জমে থাকা সিগারেটের ছাই আর অটল এক বিশ্বাস — পৃথিবীতে অলৌকিক বলে কিছু নেই, আছে কেবল ব্যাখ্যা না পাওয়া ঘটনা। ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞান বিভাগের খণ্ডকালীন শিক্ষক মিসির আলি বাংলা সাহিত্যের সবচেয়ে প্রিয় যুক্তিবাদী রহস্য-সন্ধানী।",
-        "en": "Frail, bespectacled, chain-smoking, and calmly sceptical, Misir Ali moves through life anchored by a single conviction: nothing in this world is truly supernatural — there are only events waiting to be explained. As a part-time psychology lecturer at Dhaka University, he stands as one of Bengali fiction's sharpest and most humane investigators."
+        "bn": "মিসির আলি হুমায়ূন আহমেদের সৃষ্টি বাংলা সাহিত্যের সবচেয়ে বিখ্যাত যুক্তিবাদী রহস্য-সন্ধানী চরিত্র। ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞান বিভাগের এই খণ্ডকালীন শিক্ষকের প্রথম আবির্ভাব ১৯৮৫ সালের ‘দেবী’ উপন্যাসে। অলৌকিক ও গা-ছমছমে ঘটনার পেছনে বৈজ্ঞানিক ও মনস্তাত্ত্বিক ব্যাখ্যা খোঁজাই তার মূল বৈশিষ্ট্য—জানুন চরিত্র পরিচিতি ও পড়ার ক্রম।",
+        "en": "Misir Ali is Bengali literature's most celebrated rationalist mystery-solver, created by Humayun Ahmed. First appearing in Debi (1985), this part-time Dhaka University psychology lecturer rejects the supernatural and uncovers psychological truths behind eerie events. Here is his profile, evolution, and where to start."
       },
       {
         "bn": "হুমায়ূন আহমেদ তাকে প্রথম পরিচয় করিয়ে দেন ১৯৮৫ সালের জুনে প্রকাশিত ‘দেবী’ উপন্যাসে। এরপর কুড়িটির বেশি উপন্যাস ও গল্পসংকলনে মিসির আলি ভৌতিক, অতীন্দ্রিয় ও গা-ছমছমে সব ঘটনার ভেতর থেকে মানুষের মনের জটিল সত্যকে টেনে বের করে এনেছেন।",
@@ -3304,6 +3304,13 @@ export const CHARACTER_GUIDES = {
     },
     "related": [
       {
+        "to": "/guides/misir-ali-reading-order",
+        "label": {
+          "bn": "মিসির আলি পড়ার ক্রম",
+          "en": "Misir Ali reading order"
+        }
+      },
+      {
         "to": "/characters/himu",
         "label": {
           "bn": "হিমু — যুক্তির বিপরীত মেরু",
@@ -3323,13 +3330,6 @@ export const CHARACTER_GUIDES = {
           "bn": "অপেক্ষা — হুমায়ূন আহমেদের উপন্যাস",
           "en": "Opekkha by Humayun Ahmed"
         }
-      },
-      {
-        "to": "/genres/mystery",
-        "label": {
-          "bn": "গল্পনীড়ে রহস্য গল্প পড়ুন",
-          "en": "Read mystery stories on GolpoNeer"
-        }
       }
     ]
   }
@@ -3343,21 +3343,52 @@ export const BOOKS_INDEX = {
     "en": "Book Guides"
   },
   "metaTitle": {
-    "bn": "বই পরিচিতি — বিখ্যাত বাংলা বইয়ের কাহিনী ও চরিত্র",
-    "en": "Book Guides — Stories and Characters of Famous Bangla Books"
+    "bn": "বাংলা বই পরিচিতি — দেবদাস, পথের পাঁচালী, অপেক্ষা ও ক্লাসিক গাইড",
+    "en": "Bangla Book Guides — Devdas, Pather Panchali, Opekkha & Classic Reviews"
   },
   "metaDescription": {
-    "bn": "অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু সিরিজ, পথের পাঁচালী, কপালকুণ্ডলা, কাবুলিওয়ালা ও শ্রীকান্ত — বাংলা বইয়ের বিস্তারিত কাহিনী ও চরিত্র বিশ্লেষণ।",
-    "en": "Opekkha, Shesher Kobita, Devdas, Himu, Pather Panchali, Kapalkundala, Kabuliwala and Srikanta — detailed bilingual guides to classic Bangla books."
+    "bn": "অপেক্ষা, শেষের কবিতা, দেবদাস, পথের পাঁচালী, কপালকুণ্ডলা, কাবুলিওয়ালা, শ্রীকান্ত ও হিমু সিরিজের স্পয়লারমুক্ত কাহিনী—ছয়টি ক্লাসিক গল্পনীড়ে ফ্রি পড়ুন।",
+    "en": "Spoiler-aware guides to Opekkha, Shesher Kobita, Devdas, Pather Panchali, Kapalkundala, Kabuliwala, Srikanta & Himu—with free full-text classics on GolpoNeer."
   },
   "intro": [
     {
-      "bn": "বাংলা সাহিত্যের বিখ্যাত বইগুলোর পরিচিতি এক জায়গায় — কাহিনী, প্রধান চরিত্র, বিষয়বস্তু আর বিখ্যাত উক্তি। কোন বই পড়বেন ঠিক করতে, কিংবা প্রিয় বইটা আবার মনে করতে, এখান থেকে শুরু করুন।",
-      "en": "Guides to famous Bangla books in one place — stories, main characters, themes and famous lines. Start here to choose your next read, or to revisit a beloved book."
+      "bn": "বাংলা সাহিত্যের সেরা উপন্যাস ও ছোটগল্পগুলোর স্পয়লারমুক্ত পরিচিতি এক জায়গায়—কাহিনী, প্রধান চরিত্র, থিম ও পড়ার ক্রম। এর মধ্যে রবীন্দ্রনাথ, শরৎচন্দ্র, বঙ্কিমচন্দ্র ও বিভূতিভূষণের ছয়টি ক্লাসিক গল্পনীড়ে সম্পূর্ণ ফ্রি পড়া যায়।",
+      "en": "Spoiler-aware guides to famous Bangla novels and short stories in one place—plots, main characters, themes, and reading orders. Six public-domain classics here can be read in full for free on GolpoNeer."
     }
   ],
   "sections": [],
-  "faq": [],
+  "faq": [
+    {
+      "q": {
+        "bn": "এই বই পরিচিতিগুলোর কোন বইগুলো গল্পনীড়ে ফ্রি পড়া যায়?",
+        "en": "Which of these books can I read free on GolpoNeer?"
+      },
+      "a": {
+        "bn": "শেষের কবিতা, দেবদাস, পথের পাঁচালী, কপালকুণ্ডলা, কাবুলিওয়ালা ও শ্রীকান্ত (প্রথম পর্ব)—এই ছয়টি পাবলিক-ডোমেইন ক্লাসিক গল্পনীড়ে সম্পূর্ণ ফ্রি পড়া যায়।",
+        "en": "Six public-domain classics—Shesher Kobita, Devdas, Pather Panchali, Kapalkundala, Kabuliwala, and Srikanta (Part 1)—are free to read in full on GolpoNeer."
+      }
+    },
+    {
+      "q": {
+        "bn": "অপেক্ষা বা হিমু সিরিজের মূল বই কি এখানে পাওয়া যাবে?",
+        "en": "Are Opekkha or Himu full books available here?"
+      },
+      "a": {
+        "bn": "না। হুমায়ূন আহমেদের বইগুলো কপিরাইটভুক্ত, তাই গল্পনীড়ে কেবল মৌলিক পরিচিতি, বিশ্লেষণ ও পড়ার ক্রম দেওয়া হয়েছে—কোনো PDF ডাউনলোড বা কপি পাঠ নেই।",
+        "en": "No. Humayun Ahmed's works remain under copyright, so GolpoNeer publishes original guides, character analysis, and reading orders only—never PDF downloads or pirated text."
+      }
+    },
+    {
+      "q": {
+        "bn": "বাংলা ক্লাসিক উপন্যাস প্রথমবার পড়লে কোনটি দিয়ে শুরু করব?",
+        "en": "Which Bangla classic should a first-time reader start with?"
+      },
+      "a": {
+        "bn": "ছোট পরিসরে শুরু করতে চাইলে রবীন্দ্রনাথের ‘কাবুলিওয়ালা’ বা শরৎচন্দ্রের ‘দেবদাস’ সেরা; আর কাব্যিক প্রেমের গল্প চাইলে ‘শেষের কবিতা’ দিয়ে শুরু করতে পারেন।",
+        "en": "For a quick start, try Tagore's Kabuliwala or Sarat Chandra's Devdas; for lyrical romance, start with Tagore's Shesher Kobita."
+      }
+    }
+  ],
   "related": [
     {
       "to": "/characters",
@@ -3382,21 +3413,52 @@ export const CHARACTERS_INDEX = {
     "en": "Beloved Characters"
   },
   "metaTitle": {
-    "bn": "প্রিয় চরিত্র — হিমু, মিসির আলি ও বাংলা সাহিত্যের কিংবদন্তি",
-    "en": "Beloved Characters — Himu, Misir Ali and Bengali Legends"
+    "bn": "বাংলা সাহিত্যের প্রিয় চরিত্র — হিমু ও মিসির আলি পরিচিতি ও পড়ার ক্রম",
+    "en": "Beloved Bangla Literary Characters — Himu & Misir Ali Guides"
   },
   "metaDescription": {
-    "bn": "হিমু, মিসির আলি — বাংলা সাহিত্যের কিংবদন্তি চরিত্রদের পরিচিতি, বৈশিষ্ট্য ও প্রথম আবির্ভাবের গল্প গল্পনীড়ে।",
-    "en": "Himu, Misir Ali — introductions, traits and first appearances of Bengali literature's legendary characters, on GolpoNeer."
+    "bn": "হুমায়ূন আহমেদের হিমু ও মিসির আলি—বাংলা সাহিত্যের কিংবদন্তি চরিত্র কারা, প্রথম কোন বইয়ে এসেছেন এবং নতুন পাঠকরা কোন ক্রমে পড়বেন, জানুন গল্পনীড়ে।",
+    "en": "Explore iconic Bengali literary characters like Himu and Misir Ali—origins, defining traits, key relationships, and beginner reading orders on GolpoNeer."
   },
   "intro": [
     {
-      "bn": "কিছু চরিত্র বইয়ের পৃষ্ঠা ছাড়িয়ে জীবনের অংশ হয়ে যায়। বাংলা সাহিত্যের সেই কিংবদন্তি চরিত্রদের পরিচিতি এখানে — তাদের বৈশিষ্ট্য, প্রথম আবির্ভাব আর কেন তারা এত প্রিয়।",
-      "en": "Some characters step off the page and into life. Here are Bengali literature's legendary characters — their traits, first appearances, and why they are so loved."
+      "bn": "বাংলা সাহিত্যের সবচেয়ে জনপ্রিয় চরিত্রগুলো—যেমন হুমায়ূন আহমেদের হিমু ও মিসির আলি—কারা, প্রথম কোন বইয়ে তাদের আবির্ভাব এবং নতুন পাঠকরা কোন ক্রমে পড়বেন, তা সহজ বাংলা ও ইংরেজিতে সাজানো আছে এই পাতায়।",
+      "en": "Explore Bengali literature's most iconic characters—including Humayun Ahmed's Himu and Misir Ali—their first appearances, defining traits, and beginner-friendly reading orders in Bangla and English."
     }
   ],
   "sections": [],
-  "faq": [],
+  "faq": [
+    {
+      "q": {
+        "bn": "হিমু ও মিসির আলির মধ্যে কোন চরিত্রটি দিয়ে শুরু করা ভালো?",
+        "en": "Should I start with Himu or Misir Ali?"
+      },
+      "a": {
+        "bn": "আড্ডা, বিদ্রূপ ও খামখেয়ালি জীবনদর্শন পছন্দ হলে ‘ময়ূরাক্ষী’ দিয়ে হিমু শুরু করুন; আর মনস্তাত্ত্বিক রহস্য ও যুক্তিবাদী বিশ্লেষণ পছন্দ হলে ‘দেবী’ দিয়ে মিসির আলি শুরু করুন।",
+        "en": "Start with Himu (Moyurakkhi) if you enjoy eccentric wit and social satire; start with Misir Ali (Debi) if you prefer psychological mysteries and logic."
+      }
+    },
+    {
+      "q": {
+        "bn": "হিমু ও মিসির আলি কি একই উপন্যাসে একসঙ্গে এসেছেন?",
+        "en": "Do Himu and Misir Ali ever appear in the same book?"
+      },
+      "a": {
+        "bn": "হ্যাঁ, ‘হিমুর দ্বিতীয় প্রহর’ উপন্যাসে হিমু ও মিসির আলি দুজনেই মুখোমুখি হয়েছেন, যা দুই সিরিজের পাঠকদের কাছে বিশেষভাবে প্রিয়।",
+        "en": "Yes—both characters meet in Himur Ditiyo Prohor, a favourite crossover for fans of both series."
+      }
+    },
+    {
+      "q": {
+        "bn": "চরিত্র গাইডগুলোতে কি মূল বইয়ের PDF দেওয়া আছে?",
+        "en": "Do these character guides include PDF downloads?"
+      },
+      "a": {
+        "bn": "না। কপিরাইটভুক্ত বইয়ের কোনো PDF বা কপি গল্পনীড়ে নেই; এই গাইডগুলো চরিত্র বোঝা ও সঠিক পড়ার ক্রম বেছে নেওয়ার জন্য তৈরি।",
+        "en": "No. GolpoNeer never hosts PDF downloads or copyrighted text; these guides help readers understand each character and pick the right reading order."
+      }
+    }
+  ],
   "related": [
     {
       "to": "/books",
@@ -3543,12 +3605,12 @@ export const GUIDES_HUB = {
     "en": "What the book is like, who the character is, and where to start — clear bilingual guides. Read a guide, open a story, or write your own."
   },
   "metaTitle": {
-    "bn": "গাইড — বই নিয়ে জানুন: বাংলা বই ও চরিত্র পরিচিতি",
-    "en": "Guides — Know the Book Before You Read: Bangla Book & Character Guides"
+    "bn": "বাংলা বই ও চরিত্র গাইড — কাহিনী, পড়ার ক্রম ও ফ্রি ক্লাসিক বই",
+    "en": "Bangla Book & Character Guides — Summaries, Reading Orders & Free Classics"
   },
   "metaDescription": {
-    "bn": "অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলিসহ ১০টি বাংলা বই ও চরিত্র — বইটা কেমন, চরিত্রটা কে, কোথা থেকে শুরু করবেন জানুন গল্পনীড়ের গাইডে।",
-    "en": "Ten detailed bilingual guides: Opekkha, Shesher Kobita, Devdas, Himu, Misir Ali, Pather Panchali, Kapalkundala, Kabuliwala and Srikanta."
+    "bn": "দেবদাস, পথের পাঁচালী, শেষের কবিতা, হিমু ও মিসির আলিসহ বাংলা বই ও চরিত্রের স্পয়লারমুক্ত গাইড, পড়ার ক্রম এবং গল্পনীড়ে ফ্রি ক্লাসিক উপন্যাস পড়ার পথ।",
+    "en": "Spoiler-aware Bangla & English guides to Devdas, Pather Panchali, Shesher Kobita, Himu, and Misir Ali—reading orders, character profiles, and free classics."
   },
   "popular": [
     {
@@ -3754,12 +3816,12 @@ export const TOPIC_GUIDES = {
       "en": "Himu Reading Order — Where to Start"
     },
     "metaTitle": {
-      "bn": "হিমু পড়ার ক্রম — হুমায়ূন আহমেদের হিমু সিরিজের সেরা গাইড",
-      "en": "Himu Reading Order — Best Order to Read Humayun Ahmed's Himu Series"
+      "bn": "হিমু সিরিজ পড়ার ক্রম — কোন বই দিয়ে শুরু করবেন, সম্পূর্ণ তালিকা",
+      "en": "Himu Reading Order — Which Book to Start With & Complete Guide"
     },
     "metaDescription": {
-      "bn": "ময়ূরাক্ষী থেকে দরজার ওপাশে, হিমু, পারাপার ও এবং হিমু — নতুন পাঠকদের জন্য হুমায়ূন আহমেদের হিমু সিরিজ পড়ার সহজ ক্রম ও পরামর্শ।",
-      "en": "From Moyurakkhi to Dorjar Opashe, Himu, Parapar, and Ebong Himu — a clear, beginner-friendly reading order for Humayun Ahmed's Himu series."
+      "bn": "হিমু সিরিজ কোন বই দিয়ে শুরু করবেন? ময়ূরাক্ষী (১৯৯০) থেকে দরজার ওপাশে, হিমু, পারাপার ও এবং হিমু—নতুন পাঠকদের জন্য হুমায়ূন আহমেদের হিমু পড়ার সহজ ক্রম।",
+      "en": "Not sure which Himu book to read first? Start with Moyurakkhi (1990), then follow this beginner-friendly reading order for Humayun Ahmed's Himu series."
     },
     "hook": {
       "bn": "ময়ূরাক্ষী থেকে শুরু করে কোন হিমু বই কখন পড়বেন — সহজ ক্রম ও পরামর্শ।",
@@ -3996,12 +4058,12 @@ export const TOPIC_GUIDES = {
       "en": "Misir Ali Reading Order — From Debi Onward"
     },
     "metaTitle": {
-      "bn": "মিসির আলি পড়ার ক্রম — দেবী, নিশীথিনী ও ভয়সহ সেরা গাইড",
-      "en": "Misir Ali Reading Order — Complete Guide Starting with Debi"
+      "bn": "মিসির আলি পড়ার ক্রম — দেবী ও নিশীথিনী থেকে শুরু করার সম্পূর্ণ গাইড",
+      "en": "Misir Ali Reading Order — Start with Debi & Nishithini Guide"
     },
     "metaDescription": {
-      "bn": "দেবী (১৯৮৫) ও নিশীথিনী (১৯৮৮) থেকে ভয় (১৯৯১), অন্যভুবন ও হিমুর দ্বিতীয় প্রহর — মিসির আলি সিরিজ পড়ার সহজ বাংলা ও ইংরেজি ক্রম।",
-      "en": "From Debi (1985) and Nishithini (1988) to Bhoy (1991), Onnobhubon, and Himur Ditiyo Prohor — a clear bilingual guide to reading Misir Ali."
+      "bn": "মিসির আলি সিরিজ কোন ক্রমে পড়বেন? দেবী (১৯৮৫) ও নিশীথিনী (১৯৮৮) থেকে ভয়, অন্যভুবন ও হিমুর দ্বিতীয় প্রহর—নতুন পাঠকদের জন্য সহজ বাংলা ও ইংরেজি পড়ার গাইড।",
+      "en": "Where to start Humayun Ahmed's Misir Ali series? Begin with Debi (1985) and Nishithini (1988), then follow this spoiler-safe reading order on GolpoNeer."
     },
     "hook": {
       "bn": "দেবী ও নিশীথিনী থেকে ভয় ও অন্যভুবন — মিসির আলির রহস্যজগৎ পড়ার সঠিক ক্রম।",
@@ -4009,8 +4071,8 @@ export const TOPIC_GUIDES = {
     },
     "intro": [
       {
-        "bn": "রোগা শরীর, চোখে চশমা, আর অটল যুক্তিবাদ — হুমায়ূন আহমেদের ‘মিসির আলি’ বাংলা সাহিত্যের সবচেয়ে আলাদা ধরনের রহস্য-সন্ধানী। ভূত, অতীন্দ্রিয় ক্ষমতা বা অলৌকিক ভয়ের আড়াল থেকে তিনি খুঁজে বের করেন মানুষের অবচেতন মনের জটিল সত্য।",
-        "en": "Quiet, bespectacled, and calmly sceptical, Humayun Ahmed's Misir Ali is unlike any classic sleuth in Bangla fiction. Behind apparent ghosts, visions, and curses, he traces the tangle back to the human mind."
+        "bn": "হুমায়ূন আহমেদের ‘মিসির আলি’ সিরিজ শুরু করার সবচেয়ে ভালো ক্রম হলো প্রথম বই ‘দেবী’ (১৯৮৫) এবং তার সরাসরি সিক্যুয়েল ‘নিশীথিনী’ (১৯৮৮) দিয়ে। ঢাকা বিশ্ববিদ্যালয়ের মনোবিজ্ঞানের শিক্ষক মিসির আলি অলৌকিক ভয়ের আড়াল থেকে মানুষের অবচেতন মনের যুক্তিবাদী ব্যাখ্যা খুঁজে বের করেন।",
+        "en": "The best way to start Humayun Ahmed's Misir Ali series is with his debut novel Debi (1985), followed immediately by its direct sequel Nishithini (1988). A part-time Dhaka University psychology lecturer, Misir Ali uncovers rational psychological explanations behind seemingly supernatural mysteries."
       },
       {
         "bn": "মিসির আলির কুড়িটির বেশি উপন্যাস ও গল্পসংকলনের মধ্যে কোনগুলো আগে পড়া উচিত, আর কোন জোড়া বই কখনোই উল্টো ক্রমে পড়া ঠিক নয় — নিচে তার সহজ গাইড। মনে রাখবেন: হুমায়ূন আহমেদের রচনা কপিরাইটভুক্ত থাকায় গল্পনীড়ে মূল বই বা PDF ডাউনলোড দেওয়া হয় না।",
@@ -4222,12 +4284,12 @@ export const TOPIC_GUIDES = {
       "en": "Start with Short Stories — An Easy Reading Guide"
     },
     "metaTitle": {
-      "bn": "ছোটগল্প দিয়ে শুরু — বাংলা ও ইংরেজি সেরা ছোটগল্পের তালিকা",
-      "en": "Start with Short Stories — Best Short Classics to Build a Reading Habit"
+      "bn": "সেরা বাংলা ছোটগল্প — ১০ মিনিটে ফ্রি পড়ার ক্লাসিক গল্পের তালিকা",
+      "en": "Best Classic Short Stories — 10-Minute Reads Free on GolpoNeer"
     },
     "metaDescription": {
-      "bn": "অল্প সময়ে পড়ার অভ্যাস গড়তে চান? পোস্টমাস্টার, কাবুলিওয়ালা, মহেশ ও The Gift of the Magi-সহ গল্পনীড়ে ফ্রি পড়ার সেরা ছোটগল্পের তালিকা।",
-      "en": "Build or restart your reading habit in 10–15 minutes a day with Postmaster, Kabuliwala, Mahesh, and The Gift of the Magi — all free in your browser."
+      "bn": "অল্প সময়ে পড়ার অভ্যাস গড়তে চান? পোস্টমাস্টার, কাবুলিওয়ালা, মহেশ ও দ্য গিফট অব দ্য ম্যাজাইসহ গল্পনীড়ে ফ্রি পড়ার সেরা বাংলা ও ইংরেজি ছোটগল্পের তালিকা।",
+      "en": "Restart your reading habit in 10–15 minutes with Postmaster, Kabuliwala, Mahesh, and The Gift of the Magi—all complete and free to read in your browser."
     },
     "hook": {
       "bn": "১০–১৫ মিনিটেই শেষ হয় এমন সেরা বাংলা ও ইংরেজি ছোটগল্প — নতুন পাঠকের জন্য।",
@@ -4235,8 +4297,8 @@ export const TOPIC_GUIDES = {
     },
     "intro": [
       {
-        "bn": "অনেকদিন ধরে বই পড়া হচ্ছে না, কিংবা ৫০০ পৃষ্ঠার উপন্যাস শুরু করতেই ক্লান্তি লাগছে? তাহলে সবচেয়ে ভালো উপায় হলো ছোটগল্প দিয়ে আবার শুরু করা। একটি ভালো ছোটগল্প ১০ থেকে ১৫ মিনিটেই শেষ হয় — আর শেষ পাতায় পৌঁছে দেয় পুরো একটা জীবনের অনুভূতি।",
-        "en": "Out of the reading habit, or intimidated by a 500-page novel? Short stories are the kindest way back in. A great short story finishes in ten to fifteen minutes — yet lingers like an entire life."
+        "bn": "অল্প সময়ে বই পড়ার অভ্যাস গড়তে বা ফিরে পেতে সেরা উপায় হলো ১০–১৫ মিনিটের ছোটগল্প দিয়ে শুরু করা। এই তালিকায় রবীন্দ্রনাথ ঠাকুর, শরৎচন্দ্র চট্টোপাধ্যায় ও ও. হেনরির সেরা ক্লাসিক ছোটগল্পগুলো সাজানো হয়েছে—প্রতিটিই গল্পনীড়ে অ্যাকাউন্ট ছাড়াই ফ্রি পড়া যায়।",
+        "en": "The easiest way to build or restart a reading habit is with 10–15 minute short stories instead of a 500-page novel. This guide gathers classic short stories by Tagore, Sarat Chandra, and O. Henry—all complete and free to read in your browser on GolpoNeer."
       },
       {
         "bn": "এই গাইডের প্রতিটি গল্পই গল্পনীড়ে ব্রাউজারে সম্পূর্ণ ফ্রি পড়া যায় — কোনো অ্যাকাউন্ট বা আলাদা অ্যাপ ডাউনলোড ছাড়াই।",
@@ -4432,12 +4494,12 @@ export const TOPIC_GUIDES = {
       "en": "How to Write and Publish on GolpoNeer"
     },
     "metaTitle": {
-      "bn": "গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন — ধাপে ধাপে গাইড",
-      "en": "How to Write and Publish on GolpoNeer — Step-by-Step Guide"
+      "bn": "গল্পনীড়ে কীভাবে গল্প লিখবেন ও প্রকাশ করবেন — ধাপে ধাপে ফ্রি গাইড",
+      "en": "How to Write & Publish Bangla or English Stories Free on GolpoNeer"
     },
     "metaDescription": {
-      "bn": "অ্যাকাউন্ট খোলা থেকে প্রথম অধ্যায় প্রকাশ, প্রচ্ছদ যোগ করা, ধারাবাহিক বা সমাপ্ত বাছাই ও পাঠক পাওয়ার টিপস — গল্পনীড়ে লেখার সম্পূর্ণ বাংলা ও ইংরেজি গাইড।",
-      "en": "From creating a free account to publishing chapters, adding a cover, choosing ongoing vs complete, and reaching your first readers on GolpoNeer."
+      "bn": "বাংলা বা ইংরেজিতে গল্প প্রকাশ করতে চান? অ্যাকাউন্ট খোলা, প্রথম অধ্যায় লেখা, প্রচ্ছদ যোগ করা ও প্রথম পাঠক পাওয়ার ধাপে ধাপে ফ্রি গাইড—কোনো অধ্যায় লক নেই।",
+      "en": "Publish original Bangla or English stories free on GolpoNeer: step-by-step guide from creating an account and adding a cover to reaching your first readers."
     },
     "hook": {
       "bn": "অ্যাকাউন্ট খোলা থেকে প্রথম গল্প প্রকাশ — সহজ ৯টি ধাপে সম্পূর্ণ গাইড।",

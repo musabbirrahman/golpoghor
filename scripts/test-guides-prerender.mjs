@@ -43,7 +43,7 @@ async function call(query, ua) {
 const opekkha = await call({ kind: "book", slug: "opekkha" }, GB);
 check("opekkha: 200", opekkha.statusCode === 200);
 check("opekkha: 1h cache", /s-maxage=3600/.test(opekkha.headers["Cache-Control"] || ""));
-check("opekkha: title", opekkha.body.includes("<title>অপেক্ষা — হুমায়ূন আহমেদ: কাহিনী, চরিত্র ও পাঠ-পর্যালোচনা | GolpoNeer</title>"));
+check("opekkha: title", opekkha.body.includes("<title>অপেক্ষা উপন্যাস — হুমায়ূন আহমেদের কাহিনী, সুরাইয়া চরিত্র ও পাঠ-গাইড | গল্পনীড়</title>"));
 check("opekkha: canonical", opekkha.body.includes('<link rel="canonical" href="https://golponeer.com/books/opekkha" />'));
 check("opekkha: own meta description", opekkha.body.includes("সুরাইয়ার দীর্ঘ অপেক্ষা"));
 check("opekkha: meta is not shell description", !opekkha.body.includes('name="description" content="GolpoNeer (গল্পনীড়) — read and publish'));
@@ -62,21 +62,23 @@ check("opekkha: NO baked featured data", !opekkha.body.includes("__BAKED_FEATURE
 check("opekkha: shell JS bundle still present", /\/assets\/index-[^"]+\.js/.test(opekkha.body));
 check("opekkha: Organization JSON-LD kept", opekkha.body.includes('"@type": "Organization"'));
 check("opekkha: read CTA", opekkha.body.includes('href="https://golponeer.com/genres/romance"') && opekkha.body.includes("এমন আরও গল্প পড়ুন গল্পনীড়ে"));
-check("opekkha: og:title is the guide's", opekkha.body.includes('<meta property="og:title" content="অপেক্ষা — হুমায়ূন আহমেদ: কাহিনী, চরিত্র ও পাঠ-পর্যালোচনা | GolpoNeer" />'));
+check("opekkha: og:title is the guide's", opekkha.body.includes('<meta property="og:title" content="অপেক্ষা উপন্যাস — হুমায়ূন আহমেদের কাহিনী, সুরাইয়া চরিত্র ও পাঠ-গাইড | গল্পনীড়" />'));
 check("opekkha: og:url is the guide's", opekkha.body.includes('<meta property="og:url" content="https://golponeer.com/books/opekkha" />'));
 check("opekkha: twitter:title is the guide's", opekkha.body.includes('<meta name="twitter:title" content="অপেক্ষা'));
 check("opekkha: NO generic og:title", !opekkha.body.includes('property="og:title" content="GolpoNeer — গল্পনীড় · A nest for stories"'));
-check("opekkha: og:description is the guide's", opekkha.body.includes('<meta property="og:description" content="হুমায়ূন আহমেদের অপেক্ষা উপন্যাসের কাহিনী'));
-check("opekkha: twitter:description is the guide's", opekkha.body.includes('<meta name="twitter:description" content="হুমায়ূন আহমেদের অপেক্ষা উপন্যাসের কাহিনী'));
+check("opekkha: og:description is the guide's", opekkha.body.includes('<meta property="og:description" content="হুমায়ূন আহমেদের অপেক্ষা (১৯৯৭) উপন্যাসের স্পয়লারমুক্ত কাহিনী'));
+check("opekkha: twitter:description is the guide's", opekkha.body.includes('<meta name="twitter:description" content="হুমায়ূন আহমেদের অপেক্ষা (১৯৯৭) উপন্যাসের স্পয়লারমুক্ত কাহিনী'));
 check("opekkha: NO generic og:description", !opekkha.body.includes('property="og:description"') || !opekkha.body.includes("Read and publish stories in Bangla and English — originals"));
 
 // 2. হিমু character guide (Googlebot).
 const himu = await call({ kind: "character", slug: "himu" }, GB);
 check("himu: 200", himu.statusCode === 200);
-check("himu: title", himu.body.includes("<title>হিমু চরিত্র — হুমায়ূন আহমেদের সৃষ্টি: পরিচিতি ও বৈশিষ্ট্য | GolpoNeer</title>"));
+check("himu: title", himu.body.includes("<title>হিমু চরিত্র — হুমায়ূন আহমেদের হিমু কে, কোন বই দিয়ে শুরু করবেন | গল্পনীড়</title>"));
 check("himu: canonical", himu.body.includes('href="https://golponeer.com/characters/himu"'));
 check("himu: h1", himu.body.includes("<h1>হিমু</h1>"));
 check("himu: Article JSON-LD", himu.body.includes('"@type":"Article"'));
+check("himu: FAQPage + BreadcrumbList JSON-LD", himu.body.includes('"@type":"FAQPage"') && himu.body.includes('"@type":"BreadcrumbList"'));
+check("himu: links reading order", himu.body.includes('href="https://golponeer.com/guides/himu-reading-order"'));
 
 // 3. Books index (Googlebot) — links to every guide.
 const books = await call({ kind: "books" }, GB);
@@ -96,12 +98,14 @@ for (const slug of [
   check(`books: links /books/${slug}`, books.body.includes(`href="https://golponeer.com/books/${slug}"`));
 }
 check("books: ItemList JSON-LD", books.body.includes('"@type":"ItemList"'));
+check("books: BreadcrumbList + FAQPage JSON-LD", books.body.includes('"@type":"BreadcrumbList"') && books.body.includes('"@type":"FAQPage"'));
 
 // 4. Characters index + app page (Googlebot).
 const chars = await call({ kind: "characters" }, GB);
 check("characters: 200", chars.statusCode === 200);
 check("characters: h1", chars.body.includes("<h1>প্রিয় চরিত্র</h1>"));
 check("characters: links misir-ali", chars.body.includes('href="https://golponeer.com/characters/misir-ali"'));
+check("characters: BreadcrumbList + FAQPage JSON-LD", chars.body.includes('"@type":"BreadcrumbList"') && chars.body.includes('"@type":"FAQPage"'));
 
 const app = await call({ kind: "app" }, GB);
 check("app: 200", app.statusCode === 200);
@@ -115,7 +119,7 @@ check("guides hub: 200", hub.statusCode === 200);
 check("guides hub: 1h cache", /s-maxage=3600/.test(hub.headers["Cache-Control"] || ""));
 check(
   "guides hub: title",
-  hub.body.includes("<title>গাইড — বই নিয়ে জানুন: বাংলা বই ও চরিত্র পরিচিতি | GolpoNeer</title>"),
+  hub.body.includes("<title>বাংলা বই ও চরিত্র গাইড — কাহিনী, পড়ার ক্রম ও ফ্রি ক্লাসিক বই | গল্পনীড়</title>"),
 );
 check(
   "guides hub: canonical",
@@ -123,15 +127,15 @@ check(
 );
 check(
   "guides hub: own meta description",
-  hub.body.includes("বইটা কেমন, চরিত্রটা কে, কোথা থেকে শুরু করবেন জানুন গল্পনীড়ের গাইডে।"),
+  hub.body.includes("দেবদাস, পথের পাঁচালী, শেষের কবিতা, হিমু ও মিসির আলিসহ বাংলা বই ও চরিত্রের স্পয়লারমুক্ত গাইড"),
 );
 check(
   "guides hub: og:title",
-  hub.body.includes('<meta property="og:title" content="গাইড — বই নিয়ে জানুন: বাংলা বই ও চরিত্র পরিচিতি | GolpoNeer" />'),
+  hub.body.includes('<meta property="og:title" content="বাংলা বই ও চরিত্র গাইড — কাহিনী, পড়ার ক্রম ও ফ্রি ক্লাসিক বই | গল্পনীড়" />'),
 );
 check(
   "guides hub: og:description",
-  hub.body.includes('<meta property="og:description" content="অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলি'),
+  hub.body.includes('<meta property="og:description" content="দেবদাস, পথের পাঁচালী, শেষের কবিতা, হিমু ও মিসির আলি'),
 );
 check(
   "guides hub: og:url",
@@ -139,11 +143,11 @@ check(
 );
 check(
   "guides hub: twitter:title",
-  hub.body.includes('<meta name="twitter:title" content="গাইড — বই নিয়ে জানুন'),
+  hub.body.includes('<meta name="twitter:title" content="বাংলা বই ও চরিত্র গাইড'),
 );
 check(
   "guides hub: twitter:description",
-  hub.body.includes('<meta name="twitter:description" content="অপেক্ষা, শেষের কবিতা, দেবদাস, হিমু ও মিসির আলি'),
+  hub.body.includes('<meta name="twitter:description" content="দেবদাস, পথের পাঁচালী, শেষের কবিতা, হিমু ও মিসির আলি'),
 );
 check("guides hub: h1", hub.body.includes("<h1>গাইড — বই নিয়ে জানুন</h1>"));
 for (const h2 of ["জনপ্রিয় গাইড", "বই পরিচিতি", "চরিত্র পরিচিতি", "লেখক অনুযায়ী", "সাধারণ প্রশ্ন"]) {
@@ -187,6 +191,7 @@ check(
 check("guides hub: links /write", hub.body.includes('href="https://golponeer.com/write"'));
 check("guides hub: CollectionPage JSON-LD", hub.body.includes('"@type":"CollectionPage"'));
 check("guides hub: ItemList JSON-LD", hub.body.includes('"@type":"ItemList"'));
+check("guides hub: BreadcrumbList JSON-LD", hub.body.includes('"@type":"BreadcrumbList"'));
 check("guides hub: FAQPage JSON-LD", hub.body.includes('"@type":"FAQPage"'));
 check("guides hub: NO bake preload", !hub.body.includes('rel="preload"'));
 check("guides hub: NO baked featured data", !hub.body.includes("__BAKED_FEATURED__"));
@@ -226,7 +231,7 @@ check(
 const newBookChecks = [
   {
     slug: "pather-panchali",
-    title: "পথের পাঁচালী — বিভূতিভূষণ বন্দ্যোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    title: "পথের পাঁচালী — বিভূতিভূষণের কাহিনী, অপু-দুর্গা চরিত্র ও ফ্রি পড়ুন | গল্পনীড়",
     h1: "পথের পাঁচালী",
     author: "বিভূতিভূষণ বন্দ্যোপাধ্যায়",
     metaSnippet: "পথের পাঁচালী",
@@ -236,7 +241,7 @@ const newBookChecks = [
   },
   {
     slug: "kapalkundala",
-    title: "কপালকুণ্ডলা — বঙ্কিমচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    title: "কপালকুণ্ডলা উপন্যাস — বঙ্কিমচন্দ্রের কাহিনী, চরিত্র ও ফ্রি পড়ুন | গল্পনীড়",
     h1: "কপালকুণ্ডলা",
     author: "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
     metaSnippet: "কপালকুণ্ডলা",
@@ -246,7 +251,7 @@ const newBookChecks = [
   },
   {
     slug: "kabuliwala",
-    title: "কাবুলিওয়ালা — রবীন্দ্রনাথ ঠাকুর: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    title: "কাবুলিওয়ালা গল্প — রবীন্দ্রনাথের কাহিনী, রহমত-মিনি ও ফ্রি পড়ুন | গল্পনীড়",
     h1: "কাবুলিওয়ালা",
     author: "রবীন্দ্রনাথ ঠাকুর",
     metaSnippet: "কাবুলিওয়ালা",
@@ -256,7 +261,7 @@ const newBookChecks = [
   },
   {
     slug: "srikanta",
-    title: "শ্রীকান্ত — শরৎচন্দ্র চট্টোপাধ্যায়: কাহিনী, চরিত্র ও বিশ্লেষণ | GolpoNeer",
+    title: "শ্রীকান্ত উপন্যাস — শরৎচন্দ্রের কাহিনী, চরিত্র ও প্রথম পর্ব ফ্রি পড়ুন | গল্পনীড়",
     h1: "শ্রীকান্ত",
     author: "শরৎচন্দ্র চট্টোপাধ্যায়",
     metaSnippet: "শ্রীকান্ত",
@@ -597,7 +602,7 @@ check("how-to-publish: 200", htp.statusCode === 200);
 check("how-to-publish: 1h cache", /s-maxage=3600/.test(htp.headers["Cache-Control"] || ""));
 check(
   "how-to-publish: title",
-  htp.body.includes("<title>গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন — ধাপে ধাপে গাইড | GolpoNeer</title>"),
+  htp.body.includes("<title>গল্পনীড়ে কীভাবে গল্প লিখবেন ও প্রকাশ করবেন — ধাপে ধাপে ফ্রি গাইড | গল্পনীড়</title>"),
 );
 check(
   "how-to-publish: canonical",
@@ -605,11 +610,11 @@ check(
 );
 check(
   "how-to-publish: own meta description",
-  htp.body.includes("অ্যাকাউন্ট খোলা থেকে প্রথম অধ্যায় প্রকাশ"),
+  htp.body.includes("বাংলা বা ইংরেজিতে গল্প প্রকাশ করতে চান? অ্যাকাউন্ট খোলা"),
 );
 check(
   "how-to-publish: og:title",
-  htp.body.includes('<meta property="og:title" content="গল্পনীড়ে কীভাবে লিখবেন ও প্রকাশ করবেন'),
+  htp.body.includes('<meta property="og:title" content="গল্পনীড়ে কীভাবে গল্প লিখবেন ও প্রকাশ করবেন'),
 );
 check(
   "how-to-publish: h1",
@@ -649,7 +654,7 @@ for (const bad of ["nonexistent", "toString", "__proto__", "constructor"]) {
 const d1GuideChecks = [
   {
     slug: "himu-reading-order",
-    title: "হিমু পড়ার ক্রম — হুমায়ূন আহমেদের হিমু সিরিজের সেরা গাইড | GolpoNeer",
+    title: "হিমু সিরিজ পড়ার ক্রম — কোন বই দিয়ে শুরু করবেন, সম্পূর্ণ তালিকা | গল্পনীড়",
     h1: "হিমু পড়ার ক্রম — কোন বই দিয়ে শুরু করবেন",
     metaSnippet: "ময়ূরাক্ষী",
     ctaHref: "https://golponeer.com/discover?language=bn",
@@ -658,7 +663,7 @@ const d1GuideChecks = [
   },
   {
     slug: "misir-ali-reading-order",
-    title: "মিসির আলি পড়ার ক্রম — দেবী, নিশীথিনী ও ভয়সহ সেরা গাইড | GolpoNeer",
+    title: "মিসির আলি পড়ার ক্রম — দেবী ও নিশীথিনী থেকে শুরু করার সম্পূর্ণ গাইড | গল্পনীড়",
     h1: "মিসির আলি পড়ার ক্রম — দেবী থেকে শুরু করে সম্পূর্ণ গাইড",
     metaSnippet: "দেবী",
     ctaHref: "https://golponeer.com/genres/mystery",
@@ -667,7 +672,7 @@ const d1GuideChecks = [
   },
   {
     slug: "start-with-short-stories",
-    title: "ছোটগল্প দিয়ে শুরু — বাংলা ও ইংরেজি সেরা ছোটগল্পের তালিকা | GolpoNeer",
+    title: "সেরা বাংলা ছোটগল্প — ১০ মিনিটে ফ্রি পড়ার ক্লাসিক গল্পের তালিকা | গল্পনীড়",
     h1: "ছোটগল্প দিয়ে শুরু — পড়ার অভ্যাস গড়ার সহজ গাইড",
     metaSnippet: "পোস্টমাস্টার",
     ctaHref: "https://golponeer.com/genres/short-story",

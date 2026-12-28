@@ -44,6 +44,10 @@ import { GuideCoverPanel, PopularGuideCard } from "../components/guide-cards";
 const SITE = "https://golponeer.com";
 const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
 
+function guideBrand(locale: "bn" | "en"): string {
+  return locale === "bn" ? "গল্পনীড়" : "GolpoNeer";
+}
+
 function localizeDigits(value: string, locale: "bn" | "en"): string {
   if (locale !== "bn") return value;
   return value.replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
@@ -923,7 +927,7 @@ export function BookGuidePage() {
   const guide: BookGuide | undefined =
     slug && Object.hasOwn(BOOK_GUIDES, slug) ? BOOK_GUIDES[slug] : undefined;
   usePageMeta({
-    title: guide ? `${guide.metaTitle[locale]} | GolpoNeer` : null,
+    title: guide ? `${guide.metaTitle[locale]} | ${guideBrand(locale)}` : null,
     description: guide ? guide.metaDescription[locale] : null,
     path: guide ? `/books/${guide.slug}` : undefined,
   });
@@ -988,7 +992,7 @@ export function CharacterGuidePage() {
   const guide: CharacterGuide | undefined =
     slug && Object.hasOwn(CHARACTER_GUIDES, slug) ? CHARACTER_GUIDES[slug] : undefined;
   usePageMeta({
-    title: guide ? `${guide.metaTitle[locale]} | GolpoNeer` : null,
+    title: guide ? `${guide.metaTitle[locale]} | ${guideBrand(locale)}` : null,
     description: guide ? guide.metaDescription[locale] : null,
     path: guide ? `/characters/${guide.slug}` : undefined,
   });
@@ -1056,7 +1060,7 @@ function GuideIndexPage({
 }) {
   const { locale } = useApp();
   usePageMeta({
-    title: `${page.metaTitle[locale]} | GolpoNeer`,
+    title: `${page.metaTitle[locale]} | ${guideBrand(locale)}`,
     description: page.metaDescription[locale],
     path: page.path,
   });
@@ -1074,7 +1078,12 @@ function GuideIndexPage({
             url: SITE + c.to,
           })),
         },
-      ],
+        breadcrumbNode([
+          { name: locale === "bn" ? "গাইড" : "Guides", path: "/guides" },
+          { name: page.title[locale], path: page.path },
+        ]),
+        faqNode(page.faq, locale),
+      ].filter(Boolean),
     }),
   );
   return (
@@ -1100,6 +1109,9 @@ function GuideIndexPage({
             </Link>
           ))}
         </div>
+        {page.faq.length > 0 && (
+          <Faq faq={page.faq} locale={locale} className="mt-8 rounded-2xl bg-white p-5 shadow-card sm:p-6" />
+        )}
         <Related related={page.related} locale={locale} />
       </div>
     </Layout>
@@ -1199,7 +1211,7 @@ export function GuidesHubPage() {
   const totalGuideCount = allCards.length + topicCards.length;
 
   usePageMeta({
-    title: `${hub.metaTitle[locale]} | GolpoNeer`,
+    title: `${hub.metaTitle[locale]} | ${guideBrand(locale)}`,
     description: hub.metaDescription[locale],
     path: hub.path,
   });
@@ -1227,6 +1239,10 @@ export function GuidesHubPage() {
             url: item.url,
           })),
         },
+        breadcrumbNode([
+          { name: locale === "bn" ? "গল্পনীড়" : "GolpoNeer", path: "/" },
+          { name: locale === "bn" ? "গাইড" : "Guides", path: "/guides" },
+        ]),
         faqNode(hub.faq, locale),
       ].filter(Boolean),
     }),
@@ -1584,7 +1600,7 @@ export function TopicGuidePage() {
   usePageMeta(
     page
       ? {
-          title: `${page.metaTitle[locale]} | GolpoNeer`,
+          title: `${page.metaTitle[locale]} | ${guideBrand(locale)}`,
           description: page.metaDescription[locale],
           path: page.path,
         }
