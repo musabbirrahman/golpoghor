@@ -171,6 +171,7 @@ const files = [
   "supabase/migrations/20261227150000_payment_notifications.sql",
   "supabase/migrations/20261227180000_payout_settings_ambiguity_fix.sql",
   "supabase/migrations/20270102120000_comments_story_notify_fix.sql",
+  "supabase/migrations/20270102180000_google_auth_profile_trigger.sql",
   "supabase/seed.sql",
 ];
 
@@ -816,6 +817,42 @@ for (const f of files) {
     for (const nt of ["comment_new", "comment_reply", "comment_loved"]) {
       if (!codeOnly.includes(`'${nt}'`))
         errors.push(`${f}: missing notification type '${nt}'`);
+    }
+  }
+
+  // Google OAuth profile trigger hardening invariants (2027-01-02)
+  if (f.includes("0102180000_google_auth_profile_trigger")) {
+    const codeOnly = sql.replace(/--[^\n]*/g, "");
+    const fnNames = [...codeOnly.matchAll(/create\s+or\s+replace\s+function\s+public\.(\w+)/gi)].map((m) =>
+      m[1].toLowerCase(),
+    );
+    if (fnNames.length !== 1 || fnNames[0] !== "handle_new_user") {
+      errors.push(`${f}: expected only [handle_new_user], found [${fnNames.join(", ")}]`);
+    }
+    if (/\bcreate\s+table\b|\balter\s+table\b|\bcreate\s+policy\b|\bdrop\s+policy\b/i.test(codeOnly)) {
+      errors.push(`${f}: migration must not alter tables or policies`);
+    }
+    const hnu = codeOnly.match(/create\s+or\s+replace\s+function\s+public\.handle_new_user\b[\s\S]*?\$\$;/i);
+    if (!hnu) {
+      errors.push(`${f}: missing handle_new_user function`);
+    } else {
+      if (!/security\s+definer/i.test(hnu[0])) errors.push(`${f}: handle_new_user must be SECURITY DEFINER`);
+      if (!/set\s+search_path\s*=\s*public,\s*pg_temp/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must set search_path = public, pg_temp`);
+      if (!/full_name/i.test(hnu[0]) || !/'name'/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must check full_name and name metadata`);
+      if (!/username_redirects/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must check username_redirects`);
+      if (!/on\s+conflict\s*\(\s*id\s*\)\s+do\s+nothing/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must guard idempotency with on conflict (id) do nothing`);
+      if (!/follow_official/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must preserve explicit-only follow_official check`);
+      if (/'reader_'\s*\|\|/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must not generate a 'reader_' fallback username`);
+      if (/\blike\s+'reader_%'/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must use left(..., 7) <> 'reader_' instead of LIKE wildcard`);
+      if (!/left\s*\(\s*v_explicit\s*,\s*7\s*\)\s*<>\s*'reader_'/i.test(hnu[0]))
+        errors.push(`${f}: handle_new_user must guard explicit reader_ via left(v_explicit, 7) <> 'reader_'`);
     }
   }
 

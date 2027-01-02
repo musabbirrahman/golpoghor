@@ -584,7 +584,17 @@ export class DemoProvider implements DataProvider {
     const id = this.db.sessionUserId;
     if (!id) return null;
     const u = this.db.users.find((x) => x.id === id);
-    return u ? { user: { id: u.id, email: u.email } } : null;
+    return u
+      ? {
+          user: {
+            id: u.id,
+            email: u.email,
+            provider: "email",
+            providers: ["email"],
+            hasSignupFollowChoice: true,
+          },
+        }
+      : null;
   }
 
   // ------------------------------------------------------------- auth
@@ -655,6 +665,15 @@ export class DemoProvider implements DataProvider {
     this.db.sessionUserId = u.id;
     this.persist();
     this.emit();
+  }
+
+  async resendSignupConfirmation(email: string): Promise<void> {
+    if (!email.trim()) throw new AppError("invalidInput", "Email is required");
+    // Demo mode does not reveal whether an email exists.
+  }
+
+  async signInWithGoogle(_nextPath?: string): Promise<void> {
+    throw new AppError("googleAuthDemoUnavailable", "Google sign-in is unavailable in demo mode.");
   }
 
   async signOut(): Promise<void> {

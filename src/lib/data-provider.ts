@@ -146,6 +146,10 @@ export interface DataProvider {
     followOfficial?: boolean;
   }): Promise<{ needsEmailConfirmation: boolean }>;
   signIn(email: string, password: string, captchaToken?: string): Promise<void>;
+  /** Resend signup verification email (Supabase auth.resend({ type: 'signup', email })). */
+  resendSignupConfirmation(email: string, captchaToken?: string): Promise<void>;
+  /** Start Google OAuth sign-in redirecting back to origin + sanitized nextPath. */
+  signInWithGoogle(nextPath?: string): Promise<void>;
   signOut(): Promise<void>;
   /** Create the caller's profile row if it is missing (self-heal after signup). */
   ensureOwnProfile(): Promise<void>;

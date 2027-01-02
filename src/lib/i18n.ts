@@ -390,8 +390,72 @@ const dict = {
       en: "Account created! Please sign in.",
     },
     confirmEmail: {
-      bn: "ইমেইলে পাঠানো লিংকে ক্লিক করে অ্যাকাউন্ট নিশ্চিত করুন। স্প্যাম ফোল্ডারেও খুঁজে দেখুন।",
-      en: "Click the link in your email to confirm your account. Check your spam folder too.",
+      bn: "ইমেইলে পাঠানো লিংকে ক্লিক করে অ্যাকাউন্ট নিশ্চিত করুন। ইনবক্সে না পেলে স্প্যাম (Spam) বা প্রোমোশনস (Promotions) ফোল্ডারও চেক করুন।",
+      en: "Click the link in your email to confirm your account. If you don't see it, check your Spam or Promotions folder.",
+    },
+    continueWithGoogle: {
+      bn: "Google দিয়ে চালিয়ে যান",
+      en: "Continue with Google",
+    },
+    orEmail: {
+      bn: "অথবা ইমেইল দিয়ে",
+      en: "or with email",
+    },
+    signupPendingTitle: {
+      bn: "আপনার ইমেইল চেক করুন",
+      en: "Check your email",
+    },
+    signupPendingBody: {
+      bn: "অ্যাকাউন্ট তৈরি হয়েছে! নিচের ইমেইলে একটি নিশ্চিতকরণ লিংক পাঠানো হয়েছে — লিংকে ক্লিক করে অ্যাকাউন্ট সক্রিয় করুন। ইনবক্সে না পেলে স্প্যাম (Spam) বা প্রোমোশনস (Promotions) ফোল্ডারও দেখে নিন।",
+      en: "Account created! We sent a verification link to the email below — click it to activate your account. Please check your Spam or Promotions folder if it's not in your inbox.",
+    },
+    resendCta: {
+      bn: "নিশ্চিতকরণ ইমেইল আবার পাঠান",
+      en: "Resend verification email",
+    },
+    resendCooldown: {
+      bn: "আবার পাঠাতে {seconds} সেকেন্ড অপেক্ষা করুন",
+      en: "Resend available in {seconds}s",
+    },
+    resendSent: {
+      bn: "এই ইমেইলে অযাচাইকৃত অ্যাকাউন্ট থাকলে নতুন নিশ্চিতকরণ লিংক পাঠানো হয়েছে। ইনবক্সের পাশাপাশি স্প্যাম (Spam) ও প্রোমোশনস (Promotions) ফোল্ডার চেক করুন।",
+      en: "If an unverified account exists for this email, a new verification link has been sent. Please check your inbox, Spam, and Promotions folders.",
+    },
+    resendHintLogin: {
+      bn: "নিশ্চিতকরণ ইমেইল পাননি? স্প্যাম বা প্রোমোশনস ফোল্ডার চেক করুন অথবা নিচের বাটনে ক্লিক করে আবার পাঠান।",
+      en: "Didn't get the verification email? Check your Spam or Promotions folder, or resend it below.",
+    },
+    backToSignIn: {
+      bn: "সাইন ইন পেজে যান",
+      en: "Go to sign in",
+    },
+    useDifferentEmail: {
+      bn: "অন্য ইমেইল ব্যবহার করুন",
+      en: "Use a different email",
+    },
+    googleWelcomeTitle: {
+      bn: "গল্পনীড়ে স্বাগতম!",
+      en: "Welcome to GolpoNeer!",
+    },
+    googleWelcomeHandle: {
+      bn: "আপনার ইউজারনেম:",
+      en: "Your username:",
+    },
+    googleWelcomeRenameHint: {
+      bn: "চাইলে যেকোনো সময় প্রোফাইল সেটিংস থেকে ইউজারনেম বদলাতে পারবেন।",
+      en: "You can change your username anytime in Profile Settings.",
+    },
+    googleFollowPromptBody: {
+      bn: "নতুন সংকলন, নির্বাচিত গল্প ও আপডেট পেতে গল্পনীড় (@golponeer)-কে অনুসরণ করতে চান?",
+      en: "Would you like to follow @golponeer for new anthologies, curated picks, and updates?",
+    },
+    googleFollowConfirm: {
+      bn: "@golponeer অনুসরণ করুন",
+      en: "Follow @golponeer",
+    },
+    googleFollowSkip: {
+      bn: "এখন নয়",
+      en: "Not now",
     },
   },
   write: {
@@ -1577,8 +1641,24 @@ const dict = {
       en: "Some information isn't valid. Check the title and slug, then try again.",
     },
     emailNotConfirmed: {
-      bn: "ইমেইল এখনো নিশ্চিত হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করুন।",
-      en: "Email not confirmed yet. Click the link sent to your inbox.",
+      bn: "ইমেইল এখনো নিশ্চিত হয়নি। ইনবক্স, স্প্যাম (Spam) বা প্রোমোশনস (Promotions) ফোল্ডারে পাঠানো লিংকে ক্লিক করুন।",
+      en: "Email not confirmed yet. Click the link sent to your inbox, Spam, or Promotions folder.",
+    },
+    googleAuthUnavailable: {
+      bn: "গুগল সাইন-ইন এখনো চালু হয়নি। আপাতত ইমেইল ও পাসওয়ার্ড দিয়ে চালিয়ে যান।",
+      en: "Google sign-in is not enabled yet. Please use email and password for now.",
+    },
+    googleAuthDemoUnavailable: {
+      bn: "ডেমো মোডে গুগল সাইন-ইন চালু নেই। ডেমো অ্যাকাউন্ট বা ইমেইল দিয়ে সাইন ইন করুন।",
+      en: "Google sign-in is unavailable in demo mode. Use a demo account or email instead.",
+    },
+    googleAuthFailed: {
+      bn: "গুগল দিয়ে সাইন ইন করা যায়নি। আবার চেষ্টা করুন অথবা ইমেইল ব্যবহার করুন।",
+      en: "Could not sign in with Google. Please try again or use email.",
+    },
+    googleAuthCancelled: {
+      bn: "গুগল সাইন-ইন বাতিল করা হয়েছে।",
+      en: "Google sign-in was cancelled.",
     },
     captchaFailed: {
       bn: "যাচাইকরণ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",

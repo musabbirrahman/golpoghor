@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/react";
 import { AppProvider, useApp } from "./lib/app-context";
 import { Layout, ScrollToTopOnNavigate } from "./components/layout";
+import { GoogleFollowPrompt } from "./components/google-follow-prompt";
 import { ButtonLink, EmptyState } from "./components/ui";
 import { HomePage, DiscoverPage, SearchPage } from "./pages/discovery";
 import { LegalPage } from "./pages/legal";
@@ -76,6 +77,7 @@ function RootLayout() {
     <>
       <ScrollToTopOnNavigate />
       <Outlet />
+      <GoogleFollowPrompt />
     </>
   );
 }

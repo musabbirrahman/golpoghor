@@ -517,6 +517,14 @@ export interface ReadingDayActivity {
 export interface AuthUser {
   id: string;
   email: string;
+  /** Primary auth provider from Supabase app_metadata.provider (e.g. "email", "google"). */
+  provider?: string;
+  /** Linked provider names from Supabase app_metadata.providers. */
+  providers?: string[];
+  /** Auth user creation timestamp (ISO string). */
+  createdAt?: string;
+  /** True when email signup metadata explicitly recorded follow_official. */
+  hasSignupFollowChoice?: boolean;
 }
 
 export interface Session {

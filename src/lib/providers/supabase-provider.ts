@@ -67,6 +67,12 @@ import {
   resolveNotificationPrefs,
 } from "../data-provider";
 import { isMissingPaymentsSchemaError } from "../payments";
+import { getSupabaseConfig } from "../supabase";
+import {
+  buildOAuthRedirectUrl,
+  buildUsernameCandidates,
+  deriveDisplayName,
+} from "../auth-helpers";
 import { genreAliases, genreSlugFor, normalizeGenre, sortGenres } from "../genres";
 import { normalizeSubcategories } from "../subcategories";
 import { sortUserBadges } from "../badges";
@@ -215,16 +221,34 @@ export class SupabaseProvider implements DataProvider {
   }
 
   // ------------------------------------------------------------- auth
+  private mapAuthUser(u: any) {
+    const appMeta = (u?.app_metadata ?? {}) as Record<string, unknown>;
+    const userMeta = u?.user_metadata;
+    return {
+      id: u.id,
+      email: u.email ?? "",
+      provider: typeof appMeta.provider === "string" ? appMeta.provider : undefined,
+      providers: Array.isArray(appMeta.providers)
+        ? appMeta.providers.filter((p: unknown): p is string => typeof p === "string")
+        : undefined,
+      createdAt: typeof u.created_at === "string" ? u.created_at : undefined,
+      hasSignupFollowChoice:
+        !!userMeta &&
+        typeof userMeta === "object" &&
+        Object.prototype.hasOwnProperty.call(userMeta, "follow_official"),
+    };
+  }
+
   async getSession(): Promise<Session | null> {
     const { data } = await this.sb.auth.getSession();
     const u = data.session?.user;
-    return u ? { user: { id: u.id, email: u.email ?? "" } } : null;
+    return u ? { user: this.mapAuthUser(u) } : null;
   }
 
   onAuthChange(cb: (s: Session | null) => void): () => void {
     const { data } = this.sb.auth.onAuthStateChange((_ev, session) => {
       const u = session?.user;
-      cb(u ? { user: { id: u.id, email: u.email ?? "" } } : null);
+      cb(u ? { user: this.mapAuthUser(u) } : null);
     });
     return () => data.subscription.unsubscribe();
   }
@@ -255,29 +279,45 @@ export class SupabaseProvider implements DataProvider {
     if (data) return;
     const { data: u } = await this.sb.auth.getUser();
     const meta = (u?.user?.user_metadata ?? {}) as Record<string, unknown>;
-    const username =
-      (meta.username as string) ||
-      email.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20) ||
-      `reader_${userId.slice(0, 8)}`;
-    const { error } = await this.sb.from("profiles").insert({
-      id: userId,
-      username,
-      display_name: (meta.display_name as string) || username,
-      locale: "bn",
-      role: "reader",
-    });
-    if (error && error.code !== "23505") throw toAppError(error);
-    if (error && error.code === "23505") {
-      // username collided — retry with a suffix
-      const alt = `${username}_${userId.slice(0, 4)}`;
-      const { error: e2 } = await this.sb.from("profiles").insert({
+    const actualEmail = (u?.user?.email || email || "").trim();
+    const candidates = buildUsernameCandidates(actualEmail, userId, meta);
+    let inserted = false;
+    for (const candidate of candidates) {
+      if (await this.resolveUsername(candidate)) continue;
+      const displayName = deriveDisplayName(meta, candidate);
+      const { error } = await this.sb.from("profiles").insert({
         id: userId,
-        username: alt,
-        display_name: (meta.display_name as string) || alt,
+        username: candidate,
+        display_name: displayName,
         locale: "bn",
         role: "reader",
       });
-      if (e2) throw toAppError(e2);
+      if (!error) {
+        inserted = true;
+        break;
+      }
+      if (error.code === "23505") {
+        // Check if our own profile row won the race with the DB trigger.
+        const { data: mine } = await this.sb
+          .from("profiles")
+          .select("id")
+          .eq("id", userId)
+          .maybeSingle();
+        if (mine) return;
+        // Username collided with another account — try next candidate.
+        continue;
+      }
+      if (/USERNAME_RESERVED/i.test(error.message ?? "")) continue;
+      throw toAppError(error);
+    }
+    if (!inserted) {
+      const { data: mine } = await this.sb
+        .from("profiles")
+        .select("id")
+        .eq("id", userId)
+        .maybeSingle();
+      if (!mine) throw new AppError("generic", "Could not create profile.");
+      return;
     }
     if (meta.follow_official === true || meta.follow_official === "true") {
       await this.applySignupFollowOptIn(userId);
@@ -336,8 +376,10 @@ export class SupabaseProvider implements DataProvider {
       ...(captchaToken ? { options: { captchaToken } } : {}),
     });
     if (error) {
-      if (/email not confirmed/i.test(error.message))
+      if (error.code === "email_not_confirmed" || /email not confirmed/i.test(error.message))
         throw new AppError("emailNotConfirmed", error.message);
+      if (/captcha/i.test(error.message ?? "") || /captcha/i.test(String(error.code ?? "")))
+        throw new AppError("captchaFailed", error.message);
       throw new AppError("signInFailed", error.message);
     }
     if (data.user) {
@@ -351,6 +393,68 @@ export class SupabaseProvider implements DataProvider {
     // in-memory URL promises (persisted entries stay namespaced by
     // authorization context, so they remain safe to reuse).
     this.clearCoverUrlMemory();
+  }
+
+  async resendSignupConfirmation(email: string, captchaToken?: string): Promise<void> {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) throw new AppError("invalidInput", "Email is required");
+    const { error } = await this.sb.auth.resend({
+      type: "signup",
+      email: cleanEmail,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    });
+    if (error) {
+      const msg = error.message ?? "";
+      if (/over_email_send_rate_limit|rate limit|too many|only request this after/i.test(msg)) {
+        throw new AppError("emailRateLimit", msg);
+      }
+      if (/captcha/i.test(msg) || /captcha/i.test(String(error.code ?? ""))) {
+        throw new AppError("captchaFailed", msg);
+      }
+      throw toAppError(error);
+    }
+  }
+
+  async signInWithGoogle(nextPath?: string): Promise<void> {
+    const redirectTo = buildOAuthRedirectUrl(window.location.origin, nextPath);
+    // Graceful preflight: if the Supabase Google provider is disabled, show an
+    // inline error instead of redirecting away to a raw JSON error page.
+    const cfg = getSupabaseConfig();
+    if (cfg) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      try {
+        const res = await fetch(`${cfg.url}/auth/v1/settings`, {
+          headers: { apikey: cfg.anonKey },
+          signal: ctrl.signal,
+        });
+        if (res.ok) {
+          const settings = (await res.json()) as { external?: { google?: boolean } };
+          if (settings?.external?.google === false) {
+            throw new AppError("googleAuthUnavailable", "Google sign-in is not enabled yet.");
+          }
+        }
+      } catch (err) {
+        if (err instanceof AppError) throw err;
+        // Ignore transient network/parse errors so a working OAuth flow is never blocked.
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    const { data, error } = await this.sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
+    if (error) {
+      const msg = error.message ?? "";
+      if (/unsupported provider|not enabled|provider.*disabled/i.test(msg)) {
+        throw new AppError("googleAuthUnavailable", msg);
+      }
+      throw new AppError("googleAuthFailed", msg);
+    }
+    if (!data?.url) {
+      throw new AppError("googleAuthFailed", "Failed to start Google sign-in.");
+    }
   }
 
   async signOut(): Promise<void> {

@@ -3746,6 +3746,137 @@ let appealId;
     peEntry.score === 670);
 }
 
+// auth pack: helpers, resend verification (no enumeration), Google sign-in degradation
+{
+  const authHelpers = await import("../src/lib/auth-helpers.ts");
+  const {
+    RESEND_COOLDOWN_SECONDS,
+    sanitizeNextPath,
+    buildOAuthRedirectUrl,
+    deriveDisplayName,
+    buildUsernameCandidates,
+    shouldPromptGoogleFollowOfficial,
+    parseOAuthCallbackError,
+  } = authHelpers;
+
+  check("auth pack: resend cooldown is 60s", RESEND_COOLDOWN_SECONDS === 60);
+
+  check("auth pack: sanitizeNextPath allows safe relative paths",
+    sanitizeNextPath("/discover?sort=newest") === "/discover?sort=newest" &&
+    sanitizeNextPath("/stories/a/b") === "/stories/a/b" &&
+    sanitizeNextPath("/") === "/");
+  check("auth pack: sanitizeNextPath blocks open redirects",
+    sanitizeNextPath("//evil.com") === "/" &&
+    sanitizeNextPath("https://evil.com/phish") === "/" &&
+    sanitizeNextPath("/\\evil.com") === "/" &&
+    sanitizeNextPath("/ok\r\nSet-Cookie:x=1") === "/" &&
+    sanitizeNextPath(null) === "/");
+
+  check("auth pack: buildOAuthRedirectUrl joins origin + sanitized next",
+    buildOAuthRedirectUrl("https://golponeer.com/", "/write") === "https://golponeer.com/write" &&
+    buildOAuthRedirectUrl("https://golponeer.com", "//evil.com") === "https://golponeer.com/");
+
+  const longName = "A".repeat(100);
+  check("auth pack: deriveDisplayName precedence + truncation + Bangla",
+    deriveDisplayName({ display_name: "Disp", full_name: "Full", name: "Name" }, "u") === "Disp" &&
+    deriveDisplayName({ full_name: "Full", name: "Name" }, "u") === "Full" &&
+    deriveDisplayName({ name: "Name" }, "u") === "Name" &&
+    deriveDisplayName({ given_name: "অনিকা", family_name: "সেন" }, "u") === "অনিকা সেন" &&
+    deriveDisplayName({ full_name: longName }, "u").length === 80 &&
+    deriveDisplayName({}, "fallback_user") === "fallback_user");
+
+  const c1 = buildUsernameCandidates("musab.rahman+test@gmail.com", "12345678-aaaa-bbbb-cccc-1234567890ab", {});
+  const c2 = buildUsernameCandidates("ab@gmail.com", "abcdef12-0000-0000-0000-000000000000", {});
+  const c3 = buildUsernameCandidates("___@gmail.com", "deadbeef-0000-0000-0000-000000000000", { full_name: "Anika Sen" });
+  const c4 = buildUsernameCandidates("___@gmail.com", "cafebabe-0000-0000-0000-000000000000", { full_name: "অনিকা সেন" });
+  const allCandidates = [...c1, ...c2, ...c3, ...c4];
+
+  check("auth pack: email prefix candidates strip +tag and dedupe",
+    c1[0] === "musab_rahman" && c1[1] === "musab_rahman_2" && c1[2] === "musab_rahman_3");
+  check("auth pack: short email prefix padded without reader_",
+    c2[0] === "ab_abcd");
+  check("auth pack: empty email prefix falls back to full_name",
+    c3[0] === "anika_sen");
+  check("auth pack: Bangla-only name falls back to user_<hex>",
+    c4[0] === "user_cafebabe");
+  check("auth pack: all username candidates valid and never reader_",
+    allCandidates.every((u) => /^[a-z0-9_]{3,30}$/.test(u) && !u.startsWith("reader_")));
+
+  const cReaderClub = buildUsernameCandidates("someone@gmail.com", "11112222-3333-4444-5555-666677778888", { username: "readerclub" });
+  const cLegacyExplicit = buildUsernameCandidates("maya.sen@gmail.com", "11112222-3333-4444-5555-666677778888", { username: "reader_12345678" });
+  const cReaderEmail = buildUsernameCandidates("reader.alex@gmail.com", "11112222-3333-4444-5555-666677778888", {});
+  check("auth pack: explicit readerclub allowed (no LIKE wildcard bug)",
+    cReaderClub[0] === "readerclub");
+  check("auth pack: explicit reader_* metadata skipped in favor of email prefix",
+    cLegacyExplicit[0] === "maya_sen" && !cLegacyExplicit.includes("reader_12345678"));
+  check("auth pack: email-derived reader_* prefix preserved in parity with SQL trigger",
+    cReaderEmail[0] === "reader_alex" && cReaderEmail[1] === "reader_alex_2" && cReaderEmail[2] === "reader_alex_3");
+
+  const nowMs = Date.parse("2027-01-02T12:00:00Z");
+  const freshIso = new Date(nowMs - 60_000).toISOString();
+  const staleIso = new Date(nowMs - 48 * 3600_000).toISOString();
+  const baseProfile = {
+    id: "u1",
+    username: "anika_sen",
+    display_name: "Anika Sen",
+    bio: "",
+    avatar_path: null,
+    locale: "bn",
+    role: "reader",
+    created_at: freshIso,
+    updated_at: freshIso,
+  };
+  check("auth pack: shouldPromptGoogleFollowOfficial returns true for fresh Google-only user",
+    shouldPromptGoogleFollowOfficial({
+      user: { id: "u1", email: "a@b.com", provider: "google", providers: ["google"], createdAt: freshIso, hasSignupFollowChoice: false },
+      profile: baseProfile,
+      alreadyDismissed: false,
+      nowMs,
+    }) === true);
+  check("auth pack: shouldPromptGoogleFollowOfficial skips email/linked/old/official/dismissed",
+    shouldPromptGoogleFollowOfficial({
+      user: { id: "u1", email: "a@b.com", provider: "google", providers: ["google"], createdAt: freshIso, hasSignupFollowChoice: true },
+      profile: baseProfile, alreadyDismissed: false, nowMs,
+    }) === false &&
+    shouldPromptGoogleFollowOfficial({
+      user: { id: "u1", email: "a@b.com", provider: "google", providers: ["email", "google"], createdAt: freshIso, hasSignupFollowChoice: false },
+      profile: baseProfile, alreadyDismissed: false, nowMs,
+    }) === false &&
+    shouldPromptGoogleFollowOfficial({
+      user: { id: "u1", email: "a@b.com", provider: "google", providers: ["google"], createdAt: staleIso, hasSignupFollowChoice: false },
+      profile: { ...baseProfile, created_at: staleIso }, alreadyDismissed: false, nowMs,
+    }) === false &&
+    shouldPromptGoogleFollowOfficial({
+      user: { id: "u1", email: "a@b.com", provider: "google", providers: ["google"], createdAt: freshIso, hasSignupFollowChoice: false },
+      profile: { ...baseProfile, username: "golponeer" }, alreadyDismissed: false, nowMs,
+    }) === false &&
+    shouldPromptGoogleFollowOfficial({
+      user: { id: "u1", email: "a@b.com", provider: "google", providers: ["google"], createdAt: freshIso, hasSignupFollowChoice: false },
+      profile: baseProfile, alreadyDismissed: true, nowMs,
+    }) === false);
+
+  check("auth pack: parseOAuthCallbackError maps callback errors",
+    parseOAuthCallbackError("?error=access_denied", "") === "googleAuthCancelled" &&
+    parseOAuthCallbackError("", "#error=server_error&error_description=Unsupported+provider%3A+provider+is+not+enabled") === "googleAuthUnavailable" &&
+    parseOAuthCallbackError("?error=invalid_request", "") === "googleAuthFailed" &&
+    parseOAuthCallbackError("?next=/write", "#access_token=abc&error=ignored") === null);
+
+  const dpAuth = new DemoProvider();
+  let blankErr = null;
+  try { await dpAuth.resendSignupConfirmation("   "); } catch (e) { blankErr = e?.code ?? "threw"; }
+  let existingOk = false;
+  let missingOk = false;
+  try { await dpAuth.resendSignupConfirmation("nusrat@golpoghor.demo"); existingOk = true; } catch { existingOk = false; }
+  try { await dpAuth.resendSignupConfirmation("nobody-exists@example.com"); missingOk = true; } catch { missingOk = false; }
+  let googleErr = null;
+  try { await dpAuth.signInWithGoogle("/write"); } catch (e) { googleErr = e?.code ?? "threw"; }
+
+  check("auth pack: demo resend no-enumeration + blank rejected",
+    blankErr === "invalidInput" && existingOk && missingOk);
+  check("auth pack: demo Google sign-in degrades gracefully",
+    googleErr === "googleAuthDemoUnavailable");
+}
+
 console.log("");
 for (const [st, name] of results) console.log(`${st}  ${name}`);
 const fails = results.filter((r) => r[0] === "FAIL").length;
