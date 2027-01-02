@@ -170,6 +170,7 @@ const files = [
   "supabase/migrations/20261227120000_payments_tips_support.sql",
   "supabase/migrations/20261227150000_payment_notifications.sql",
   "supabase/migrations/20261227180000_payout_settings_ambiguity_fix.sql",
+  "supabase/migrations/20270102120000_comments_story_notify_fix.sql",
   "supabase/seed.sql",
 ];
 
@@ -782,6 +783,39 @@ for (const f of files) {
             errors.push(`${f}: forbidden sensitive key '${forbidden}' found in payout_recorded notification data`);
         }
       }
+    }
+  }
+
+  // Comments story notify trigger fix invariants (2027-01-02)
+  if (f.includes("0102120000_comments_story_notify_fix")) {
+    const codeOnly = sql.replace(/--[^\n]*/g, "");
+    const fnNames = [...codeOnly.matchAll(/create\s+or\s+replace\s+function\s+public\.(\w+)/gi)].map((m) =>
+      m[1].toLowerCase(),
+    );
+    const expectedFns = ["comments_notify_on_insert", "comments_notify_on_love"];
+    if (fnNames.length !== 2 || !expectedFns.every((n) => fnNames.includes(n))) {
+      errors.push(`${f}: expected exactly [${expectedFns.join(", ")}], found [${fnNames.join(", ")}]`);
+    }
+    if (/\bcreate\s+table\b|\balter\s+table\b|\bcreate\s+policy\b|\bdrop\s+policy\b/i.test(codeOnly)) {
+      errors.push(`${f}: migration must not alter tables or policies`);
+    }
+    for (const fn of expectedFns) {
+      const m = codeOnly.match(new RegExp(`create\\s+or\\s+replace\\s+function\\s+public\\.${fn}\\b[\\s\\S]*?\\$\\$;`, "i"));
+      if (!m) {
+        errors.push(`${f}: missing function ${fn}`);
+      } else {
+        if (!/security\s+definer/i.test(m[0])) errors.push(`${f}: ${fn} must be SECURITY DEFINER`);
+        if (!/set\s+search_path\s*=\s*public\b/i.test(m[0]))
+          errors.push(`${f}: ${fn} must set search_path = public`);
+        if (/\bv_chapter\s+record\b/i.test(m[0]) || /\bv_chapter\./i.test(m[0]))
+          errors.push(`${f}: ${fn} must not declare or access unassigned v_chapter record (SQLSTATE 55000)`);
+        if (!/\bv_chapter_title\b/i.test(m[0]) || !/\bv_chapter_slug\b/i.test(m[0]))
+          errors.push(`${f}: ${fn} must declare v_chapter_title and v_chapter_slug`);
+      }
+    }
+    for (const nt of ["comment_new", "comment_reply", "comment_loved"]) {
+      if (!codeOnly.includes(`'${nt}'`))
+        errors.push(`${f}: missing notification type '${nt}'`);
     }
   }
 

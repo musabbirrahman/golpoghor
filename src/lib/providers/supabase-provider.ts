@@ -191,7 +191,8 @@ function mapEvent(row: any): ModerationEvent {
   return { ...rest, moderator: moderator ?? undefined };
 }
 
-function toAppError(e: any, fallbackCode = "generic"): AppError {
+export function toAppError(e: any, fallbackCode = "generic"): AppError {
+  if (e instanceof AppError) return e;
   const msg = e?.message ?? "Unknown error";
   if (msg.includes("RATE_LIMITED")) return new AppError("rateLimited", msg);
   if (msg.includes("FEATURED_NOT_ALLOWED")) return new AppError("notAllowed", msg);
@@ -202,7 +203,8 @@ function toAppError(e: any, fallbackCode = "generic"): AppError {
   // 23514 = CHECK constraint violation (e.g. invalid slug characters).
   // Never leak the raw Postgres code to the user.
   if (e?.code === "23514") return new AppError("invalidInput", msg);
-  return new AppError(e?.code ?? fallbackCode, msg);
+  // Never leak raw Postgres/PostgREST/Auth error codes (e.g. 55000, 42501, 42702, PGRST*) to the UI.
+  return new AppError(fallbackCode, msg);
 }
 
 export class SupabaseProvider implements DataProvider {

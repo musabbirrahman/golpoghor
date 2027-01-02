@@ -154,7 +154,7 @@ export function CommentSection({
   const [reportId, setReportId] = useState<string | null>(null);
   const [hideConfirmId, setHideConfirmId] = useState<string | null>(null);
   const [authPromptId, setAuthPromptId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<{ commentId: string; message: string } | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const scrolledHashRef = useRef<string>("");
 
@@ -265,26 +265,41 @@ export function CommentSection({
     },
   });
 
+  const formatError = (err: unknown): string | null => {
+    if (!err) return null;
+    if (err instanceof AppError) {
+      const translated = t("errors", err.code);
+      return translated === err.code ? t("errors", "generic") : translated;
+    }
+    return t("errors", "generic");
+  };
+
   const deleteMutation = useMutation({
     mutationFn: (id: string) => dp.deleteComment(id),
+    onMutate: () => {
+      setActionError(null);
+    },
     onSuccess: () => {
       setActionError(null);
       queryClient.invalidateQueries({ queryKey });
     },
-    onError: (e) => {
-      setActionError(e instanceof AppError ? t("errors", e.code) : t("errors", "generic"));
+    onError: (e, id) => {
+      setActionError({ commentId: id, message: formatError(e) ?? t("errors", "generic") });
     },
   });
 
   const authorHideMutation = useMutation({
     mutationFn: (id: string) => dp.authorHideComment(id),
+    onMutate: () => {
+      setActionError(null);
+    },
     onSuccess: () => {
       setHideConfirmId(null);
       setActionError(null);
       queryClient.invalidateQueries({ queryKey });
     },
-    onError: (e) => {
-      setActionError(e instanceof AppError ? t("errors", e.code) : t("errors", "generic"));
+    onError: (e, id) => {
+      setActionError({ commentId: id, message: formatError(e) ?? t("errors", "generic") });
     },
   });
 
@@ -314,9 +329,9 @@ export function CommentSection({
         )
       );
     },
-    onError: (e, _commentId, ctx) => {
+    onError: (e, commentId, ctx) => {
       if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
-      setActionError(e instanceof AppError ? t("errors", e.code) : t("errors", "generic"));
+      setActionError({ commentId, message: formatError(e) ?? t("errors", "generic") });
     },
   });
 
@@ -340,11 +355,34 @@ export function CommentSection({
         )
       );
     },
-    onError: (e, _commentId, ctx) => {
+    onError: (e, commentId, ctx) => {
       if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
-      setActionError(e instanceof AppError ? t("errors", e.code) : t("errors", "generic"));
+      setActionError({ commentId, message: formatError(e) ?? t("errors", "generic") });
     },
   });
+
+  const { reset: resetCreate } = createMutation;
+  const { reset: resetReply } = replyMutation;
+  const { reset: resetUpdate } = updateMutation;
+
+  const scopeKey = `${storyId}:${chapterId ?? ""}`;
+  const [prevScopeKey, setPrevScopeKey] = useState(scopeKey);
+  if (prevScopeKey !== scopeKey) {
+    setPrevScopeKey(scopeKey);
+    setReplyParentId(null);
+    setReplyBody("");
+    setEditId(null);
+    setEditBody("");
+    setHideConfirmId(null);
+    setAuthPromptId(null);
+    setActionError(null);
+  }
+
+  useEffect(() => {
+    resetCreate();
+    resetReply();
+    resetUpdate();
+  }, [scopeKey, resetCreate, resetReply, resetUpdate]);
 
   const isStoryAuthor = !!session?.user.id && session.user.id === storyAuthorId;
   const headingId = chapterId ? "comments-heading" : "story-comments-heading";
@@ -353,20 +391,9 @@ export function CommentSection({
   const placeholderText = chapterId ? t("comments", "placeholder") : t("comments", "storyPlaceholder");
   const loginNextUrl = `/login?next=${encodeURIComponent(location.pathname)}`;
 
-  const formErr =
-    createMutation.error instanceof AppError
-      ? t("errors", createMutation.error.code)
-      : createMutation.error
-        ? t("errors", "generic")
-        : replyMutation.error instanceof AppError
-          ? t("errors", replyMutation.error.code)
-          : replyMutation.error
-            ? t("errors", "generic")
-            : updateMutation.error instanceof AppError
-              ? t("errors", updateMutation.error.code)
-              : updateMutation.error
-                ? t("errors", "generic")
-                : actionError;
+  const createErr = formatError(createMutation.error);
+  const replyErr = formatError(replyMutation.error);
+  const editErr = formatError(updateMutation.error);
 
   const isDark = theme === "dark";
   const activeLikeCls = isDark
@@ -463,17 +490,28 @@ export function CommentSection({
             <textarea
               id={`comment-edit-${c.id}`}
               value={editBody}
-              onChange={(e) => setEditBody(e.target.value)}
+              onChange={(e) => {
+                setEditBody(e.target.value);
+                if (updateMutation.error) updateMutation.reset();
+              }}
               rows={3}
               maxLength={2000}
               className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-river focus:outline-none focus:ring-1 focus:ring-river ${themeSubtleBorderCls(theme)} ${themeBgText(theme)}`}
             />
+            {editErr && (
+              <p className="mt-1 text-sm text-clay" role="alert">
+                {editErr}
+              </p>
+            )}
             <div className="mt-2 flex justify-end gap-2">
               <Button
                 variant="ghost"
                 size="sm"
                 type="button"
-                onClick={() => setEditId(null)}
+                onClick={() => {
+                  setEditId(null);
+                  updateMutation.reset();
+                }}
                 className={
                   isDark
                     ? "!text-[#e8e4d8]/80 hover:!bg-white/10 hover:!text-white"
@@ -529,6 +567,8 @@ export function CommentSection({
                   return;
                 }
                 setAuthPromptId(null);
+                replyMutation.reset();
+                setActionError(null);
                 setReplyParentId((prev) => (prev === c.id ? null : c.id));
                 setReplyBody("");
               }}
@@ -570,6 +610,8 @@ export function CommentSection({
                 <button
                   type="button"
                   onClick={() => {
+                    updateMutation.reset();
+                    setActionError(null);
                     setEditId(c.id);
                     setEditBody(c.body);
                   }}
@@ -606,6 +648,12 @@ export function CommentSection({
             )}
           </div>
         </div>
+
+        {actionError?.commentId === c.id && (
+          <p className="mt-2 text-xs text-clay" role="alert">
+            {actionError.message}
+          </p>
+        )}
 
         {isStoryAuthor && !isOwner && hideConfirmId === c.id && (
           <div
@@ -663,12 +711,20 @@ export function CommentSection({
             <textarea
               id={`reply-body-${c.id}`}
               value={replyBody}
-              onChange={(e) => setReplyBody(e.target.value)}
+              onChange={(e) => {
+                setReplyBody(e.target.value);
+                if (replyMutation.error) replyMutation.reset();
+              }}
               placeholder={t("comments", "replyPlaceholder")}
               rows={2}
               maxLength={2000}
               className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:border-river focus:outline-none focus:ring-1 focus:ring-river ${themeSubtleBorderCls(theme)} ${themeBgText(theme)}`}
             />
+            {replyErr && (
+              <p className="mt-1 text-sm text-clay" role="alert">
+                {replyErr}
+              </p>
+            )}
             <div className="mt-2 flex justify-end gap-2">
               <Button
                 variant="ghost"
@@ -677,6 +733,7 @@ export function CommentSection({
                 onClick={() => {
                   setReplyParentId(null);
                   setReplyBody("");
+                  replyMutation.reset();
                 }}
                 className={
                   isDark
@@ -720,15 +777,18 @@ export function CommentSection({
           <textarea
             id={inputId}
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => {
+              setBody(e.target.value);
+              if (createMutation.error) createMutation.reset();
+            }}
             placeholder={placeholderText}
             rows={3}
             maxLength={2000}
             className={`w-full rounded-xl border px-4 py-3 focus:border-river focus:outline-none focus:ring-1 focus:ring-river ${themeSubtleBorderCls(theme)} ${themeBgText(theme)}`}
           />
-          {formErr && (
+          {createErr && (
             <p className="mt-1 text-sm text-clay" role="alert">
-              {formErr}
+              {createErr}
             </p>
           )}
           <div className="mt-2 flex justify-end">
@@ -747,11 +807,6 @@ export function CommentSection({
               {t("comments", "signInToComment")}
             </Link>
           </p>
-          {formErr && (
-            <p className="mt-1 text-sm text-clay" role="alert">
-              {formErr}
-            </p>
-          )}
         </div>
       )}
 
