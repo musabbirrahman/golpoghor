@@ -175,3 +175,34 @@ export function parseOAuthCallbackError(
   }
   return "googleAuthFailed";
 }
+
+/** Lowercase SHA-256 hex digest using Web Crypto (browser + Node 19+). */
+export async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Generate a cryptographic nonce pair for Google Identity Services + Supabase.
+ * Send `hashedNonce` to Google GIS initialize(), and `rawNonce` to Supabase signInWithIdToken().
+ */
+export async function generateGoogleNonce(): Promise<{
+  rawNonce: string;
+  hashedNonce: string;
+} | null> {
+  if (!globalThis.crypto?.getRandomValues || !globalThis.crypto?.subtle) {
+    return null;
+  }
+  const rawBytes = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(rawBytes);
+  const rawNonce = Array.from(rawBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const hashedNonce = await sha256Hex(rawNonce);
+  return { rawNonce, hashedNonce };
+}
+
+/** Clamp container width to Google GIS renderButton integer bounds [200, 400]. */
+export function clampGisButtonWidth(containerWidth: number): number {
+  if (!Number.isFinite(containerWidth) || containerWidth <= 0) return 240;
+  return Math.max(200, Math.min(400, Math.floor(containerWidth)));
+}

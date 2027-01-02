@@ -150,6 +150,8 @@ export interface DataProvider {
   resendSignupConfirmation(email: string, captchaToken?: string): Promise<void>;
   /** Start Google OAuth sign-in redirecting back to origin + sanitized nextPath. */
   signInWithGoogle(nextPath?: string): Promise<void>;
+  /** Exchange a Google Identity Services ID token + raw nonce for a Supabase session. */
+  signInWithGoogleIdToken(token: string, nonce: string, captchaToken?: string): Promise<void>;
   signOut(): Promise<void>;
   /** Create the caller's profile row if it is missing (self-heal after signup). */
   ensureOwnProfile(): Promise<void>;

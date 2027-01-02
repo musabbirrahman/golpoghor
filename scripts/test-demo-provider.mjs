@@ -3875,6 +3875,32 @@ let appealId;
     blankErr === "invalidInput" && existingOk && missingOk);
   check("auth pack: demo Google sign-in degrades gracefully",
     googleErr === "googleAuthDemoUnavailable");
+
+  // GIS + signInWithIdToken helpers
+  const { sha256Hex, generateGoogleNonce, clampGisButtonWidth } = authHelpers;
+  const helloHash = await sha256Hex("hello");
+  const nonce1 = await generateGoogleNonce();
+  const nonce2 = await generateGoogleNonce();
+  check("auth pack: sha256Hex matches known digest",
+    helloHash === "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824");
+  check("auth pack: generateGoogleNonce produces unique 64-hex pair matching sha256",
+    !!nonce1 && !!nonce2 &&
+    /^[a-f0-9]{64}$/.test(nonce1.rawNonce) &&
+    /^[a-f0-9]{64}$/.test(nonce1.hashedNonce) &&
+    nonce1.rawNonce !== nonce1.hashedNonce &&
+    nonce1.hashedNonce === (await sha256Hex(nonce1.rawNonce)) &&
+    nonce1.rawNonce !== nonce2.rawNonce);
+  check("auth pack: clampGisButtonWidth enforces GIS [200, 400] integer bounds",
+    clampGisButtonWidth(0) === 240 &&
+    clampGisButtonWidth(180) === 200 &&
+    clampGisButtonWidth(240) === 240 &&
+    clampGisButtonWidth(355.9) === 355 &&
+    clampGisButtonWidth(520) === 400);
+
+  let idTokenErr = null;
+  try { await dpAuth.signInWithGoogleIdToken("fake.jwt.token", nonce1.rawNonce); } catch (e) { idTokenErr = e?.code ?? "threw"; }
+  check("auth pack: demo signInWithGoogleIdToken degrades gracefully",
+    idTokenErr === "googleAuthDemoUnavailable");
 }
 
 console.log("");

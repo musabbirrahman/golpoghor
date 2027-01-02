@@ -676,6 +676,14 @@ export class DemoProvider implements DataProvider {
     throw new AppError("googleAuthDemoUnavailable", "Google sign-in is unavailable in demo mode.");
   }
 
+  async signInWithGoogleIdToken(
+    _token: string,
+    _nonce: string,
+    _captchaToken?: string
+  ): Promise<void> {
+    throw new AppError("googleAuthDemoUnavailable", "Google sign-in is unavailable in demo mode.");
+  }
+
   async signOut(): Promise<void> {
     this.db.sessionUserId = null;
     this.persist();

@@ -457,6 +457,39 @@ export class SupabaseProvider implements DataProvider {
     }
   }
 
+  async signInWithGoogleIdToken(
+    token: string,
+    nonce: string,
+    captchaToken?: string
+  ): Promise<void> {
+    const cleanToken = token.trim();
+    if (!cleanToken) throw new AppError("googleAuthFailed", "Missing Google credential.");
+    const { data, error } = await this.sb.auth.signInWithIdToken({
+      provider: "google",
+      token: cleanToken,
+      nonce,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    });
+    if (error) {
+      const msg = error.message ?? "";
+      if (/unsupported provider|not enabled|provider.*disabled/i.test(msg)) {
+        throw new AppError("googleAuthUnavailable", msg);
+      }
+      if (/captcha/i.test(msg) || /captcha/i.test(String(error.code ?? ""))) {
+        throw new AppError("captchaFailed", msg);
+      }
+      throw new AppError("googleAuthFailed", msg);
+    }
+    if (data.user) {
+      try {
+        await this.ensureProfile(data.user.id, data.user.email ?? "");
+      } catch {
+        /* non-fatal */
+      }
+    }
+    this.clearCoverUrlMemory();
+  }
+
   async signOut(): Promise<void> {
     const { error } = await this.sb.auth.signOut();
     // Phase 1B: a switched account must never reuse another
